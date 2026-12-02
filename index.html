@@ -1,231 +1,262 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="cuivre">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cherrier Frères — Logistique des commandes (préversion)</title>
-<meta name="theme-color" content="#FFFFFF">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<title>Cherrier Frères — Gestion des commandes (préversion)</title>
+<meta name="theme-color" content="#FAF8F5">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
 <style>
+/* ===== Design system « Cherrier Frères — Logiciels » : variables (tokens) ===== */
 :root{
-  --bg:#F6F5F1; --paper:#FFFFFF; --ink:#1C1D1A; --muted:#5F625A; --line:#E3E1DA;
-  --wine:#7A4E2D; --wine-d:#5C3920; --soft:#F3E9DF; --gold:#D9A57A; --green:#1E6B33; --orange:#8A5300; --red:#A3261B;
-  --blanc:#e2d48a; --rouge:#7a1f2b; --rose:#e8a3a0;
-  --r:10px; --shadow:0 1px 2px rgba(40,20,10,.06),0 4px 14px rgba(40,20,10,.06);
-  --serif:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fond:#FFFFFF; --fond-alt:#FAF8F5; --trait:#E6E1D8; --trait-champ:#8F887C;
+  --encre:#1E1E1E; --encre-2:#4A4740; --encre-3:#6B665D; --cuivre-marque:#D3A072;
+  --vert-texte:#2F5A10; --vert-point:#5E9A2E; --vert-pale:#E7F2DC;
+  --bleu-texte:#2A3C9A; --bleu-point:#4D63C9;
+  --rouge-texte:#9B2C2C; --rouge-point:#C2423F; --rouge-pale:#F8E5E3;
+  --font-texte:Urbanist,"Segoe UI",Arial,sans-serif;
+  --espace-1:4px; --espace-2:8px; --espace-3:12px; --espace-4:16px; --espace-6:24px; --espace-7:28px; --espace-14:56px;
+  --angle-0:0px; --angle-1:4px; --angle-2:6px;
+  --largeur-barre-laterale:240px; --largeur-detail:400px; --hauteur-ligne:48px;
+  --haut-demo:46px;
 }
+[data-theme="cuivre"]{ --accent:#D3A072; --accent-texte:#74471C; --accent-pale:#F7EEE4; --accent-select:#F1E6D8; --sur-accent:#1E1E1E; }
+
+/* ===== Design system : classes communes cf- (components/bundle.css) ===== */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:var(--font-texte);color:var(--encre);background:var(--fond);font-size:15px;line-height:22px;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-a{color:var(--wine)}
-h1,h2,h3{font-family:var(--sans);font-weight:700;letter-spacing:-.01em;margin:0}
+.cf-btn,.btn{font:inherit;font-size:14px;font-weight:600;line-height:20px;padding:9px 15px;border-radius:var(--angle-2);border:1px solid var(--trait-champ);background:var(--fond);color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;gap:var(--espace-2);text-decoration:none;white-space:nowrap}
+.cf-btn:hover,.btn:hover{background:var(--fond-alt)}
+.cf-btn-principal,.btn.p,.btn.g{background:var(--encre);border-color:var(--encre);color:var(--fond)}
+.cf-btn-principal:hover,.btn.p:hover,.btn.g:hover{background:var(--encre-2);border-color:var(--encre-2)}
+.cf-btn-danger{color:var(--rouge-texte);border-color:var(--rouge-texte)}
+.cf-btn-lien{border-color:transparent;background:transparent;padding-left:4px;padding-right:4px;text-decoration:underline;text-underline-offset:3px}
+.cf-btn:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.s{padding:6px 11px;font-size:13px}
+.cf-btn:focus-visible,.btn:focus-visible,.cf-champ:focus-within,.cf-nav a:focus-visible,.cf-onglets a:focus-visible{outline:2px solid var(--accent-texte);outline-offset:2px}
+.cf-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.cf-aide{font-size:13px;font-weight:400;color:var(--encre-3)}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{border:1px solid var(--trait-champ);border-radius:var(--angle-2);padding:8px 12px;background:var(--fond);font-size:15px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-texte);outline-offset:1px}
+textarea{width:100%;resize:vertical;line-height:21px}
+.cf-statut{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:18px;white-space:nowrap}
+.cf-statut::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--encre-3);box-sizing:border-box;flex:none}
+.cf-statut-attention{color:var(--accent-texte)}.cf-statut-attention::before{background:var(--accent)}
+.cf-statut-encours::before{background:var(--encre)}
+.cf-statut-neutre{color:var(--encre-2)}.cf-statut-neutre::before{background:transparent;border:2px solid var(--encre-3)}
+.cf-statut-ok{color:var(--vert-texte)}.cf-statut-ok::before{background:var(--vert-point)}
+.cf-statut-info{color:var(--bleu-texte)}.cf-statut-info::before{background:var(--bleu-point)}
+.cf-statut-erreur{color:var(--rouge-texte)}.cf-statut-erreur::before{background:var(--rouge-point)}
+.cf-statut-gris{color:var(--encre-3)}
+.cf-onglets{display:flex;flex-wrap:wrap;gap:24px;padding:0 var(--espace-7);border-bottom:1px solid var(--trait);font-size:14px}
+.cf-onglets a{padding:14px 0 12px;color:var(--encre-2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cf-onglets a[aria-current="page"]{color:var(--encre);font-weight:600;border-bottom-color:var(--encre)}
+.cf-onglets .cf-compte{color:var(--encre-3);margin-left:4px}
+.cf-onglets .cf-compte-attention{color:var(--accent-texte);font-weight:700;margin-left:4px}
+.cf-nav{width:var(--largeur-barre-laterale);flex:none;background:var(--fond-alt);border-right:1px solid var(--trait);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.cf-nav .cf-logo{display:block;width:150px;height:auto;margin:0 0 20px 8px;mix-blend-mode:multiply}
+.cf-nav .cf-app{font-size:13px;font-weight:600;color:var(--encre-3);margin:-12px 0 12px 12px}
+.cf-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--angle-2);color:var(--encre-2);text-decoration:none;font-weight:500}
+.cf-nav a svg{stroke:currentColor;flex:none}
+.cf-nav a:hover{background:var(--fond)}
+.cf-nav a[aria-current="page"]{background:var(--accent-select);color:var(--encre);font-weight:600}
+.cf-nav a[aria-current="page"] svg{stroke:var(--accent-texte)}
+.cf-nav .cf-badge{margin-left:auto;font-size:13px;font-weight:600;background:var(--encre);color:var(--fond);border-radius:10px;padding:0 8px}
+.cf-nav .cf-utilisateur{margin-top:auto;border-top:1px solid var(--trait);padding:14px 12px 0;font-size:14px;color:var(--encre-2)}
+.cf-barre{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espace-4);padding:18px var(--espace-7);border-bottom:1px solid var(--trait)}
+.cf-barre h1{margin:0;font-size:24px;line-height:30px;font-weight:600}
+.cf-barre .cf-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:var(--espace-2);align-items:center}
+.cf-tableau{width:100%;border-collapse:collapse;font-size:15px}
+.cf-tableau th{text-align:left;font-size:13px;font-weight:600;color:var(--encre-3);background:var(--fond-alt);padding:10px 12px;border-bottom:1px solid var(--trait);white-space:nowrap}
+.cf-tableau td{padding:13px 12px;border-bottom:1px solid var(--trait);vertical-align:middle}
+.cf-tableau th:first-child,.cf-tableau td:first-child{padding-left:var(--espace-7)}
+.cf-tableau th:last-child,.cf-tableau td:last-child{padding-right:var(--espace-7)}
+.cf-tableau .cf-nombre{text-align:right}
+.cf-tableau .cf-ref{color:var(--encre-3)}
+.cf-tableau .cf-principal{font-weight:600}
+.cf-tableau tbody tr:hover{background:var(--fond-alt)}
+.cf-tableau tr[data-act]{cursor:pointer}
+.cf-tableau tr[aria-selected="true"],.cf-tableau tr[aria-selected="true"]:hover{background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)}
+.cf-alerte{margin:0;font-size:14px;line-height:21px;color:var(--encre-2);background:var(--accent-pale);border-radius:var(--angle-2);padding:12px 14px}
+.cf-alerte strong{color:var(--accent-texte)}
+.cf-alerte-erreur{background:var(--rouge-pale)}.cf-alerte-erreur strong{color:var(--rouge-texte)}
+.cf-alerte-ok{background:var(--vert-pale)}.cf-alerte-ok strong{color:var(--vert-texte)}
+.cf-progression{height:8px;background:var(--trait);border-radius:var(--angle-1);overflow:hidden}
+.cf-progression>span{display:block;height:100%;background:var(--accent)}
+.cf-detail{width:var(--largeur-detail);flex:none;border-left:1px solid var(--trait);padding:var(--espace-6) var(--espace-7);display:flex;flex-direction:column;gap:18px}
+.cf-detail .cf-meta{font-size:13px;color:var(--encre-3)}
+.cf-detail h2{margin:4px 0 0;font-size:20px;line-height:26px;font-weight:600}
 
-/* Barre du haut */
-#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 24px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
-#top .brand{display:flex;align-items:center;gap:10px;min-width:0}
-#top .brand b{font-size:17px;white-space:nowrap}
-.brandlogo{height:54px;width:auto;display:block}
-#top .brand .sep{padding-left:14px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.3}
-#top .brand small{font-size:12px;white-space:nowrap}
-.logo{width:30px;height:30px;flex:none}
-#views{display:flex;gap:4px;margin-left:auto;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:999px}
-#views button{border:0;background:transparent;color:#3D3F3A;padding:7px 14px;border-radius:999px;font-weight:500;white-space:nowrap}
-#views button.on{background:var(--wine);color:#fff}
-#sync{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
-#sync i{width:9px;height:9px;border-radius:50%;background:#999;display:inline-block}
-#sync.ok i{background:#5cc77a;box-shadow:0 0 0 3px rgba(92,199,122,.25)}
-#sync.wait i{background:#e2b33c}
-#sync.off i{background:#e0605a}
-@media (max-width:820px){#top{flex-wrap:wrap;padding:8px 12px}#top .brand small{display:none}#views{order:3;width:100%;margin:0;justify-content:space-between}#views button{flex:1;padding:7px 6px}}
-
-.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;font-size:12.5px;background:var(--soft);white-space:nowrap}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;border:1px solid rgba(0,0,0,.15)}
-.btn{border:1px solid #CFCCC3;background:var(--paper);padding:9px 16px;border-radius:8px;font-weight:500}
-.btn:hover{border-color:#cdbfa8}
-.btn.p{background:var(--wine);border-color:var(--wine);color:#fff}
-.btn.p:hover{background:var(--wine-d)}
-.btn.g{background:var(--green);border-color:var(--green);color:#fff}
-.btn.s{padding:5px 10px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.muted{color:var(--muted)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-input[type=text],input[type=number],input[type=date],input[type=email],select,textarea{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 9px;min-width:0}
-textarea{width:100%;resize:vertical}
-input[type=number]{width:90px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* ===== Utilitaires propres à la préversion ===== */
+.meta{font-size:13px;line-height:18px;color:var(--encre-3)}
+.muted{color:var(--encre-2)}
+.row{display:flex;gap:var(--espace-2);align-items:center;flex-wrap:wrap}
 .sp{flex:1}
-.ok{color:var(--green)} .warn{color:var(--orange)} .ko{color:var(--red)}
-.vchip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:600}
-.vchip.ok{background:#e1f0e4;color:var(--green)} .vchip.tendu{background:#fbecd9;color:var(--orange)} .vchip.rupture{background:#f8dedc;color:var(--red)}
-
-/* ---------- Présentation ---------- */
-.pres{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
-.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;margin-bottom:34px}
-.hero h1{font-size:38px;line-height:1.1;color:var(--wine-d)}
-.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--gold);font-weight:700;margin-bottom:10px}
-.hero p{font-size:17px;color:#3D3F3A}
-.heroimg{display:flex;align-items:flex-end;gap:14px;margin:-18px -18px 16px;padding:18px 22px 0;background:var(--soft);border-radius:var(--r) var(--r) 0 0;overflow:hidden}.heroimg img{height:210px;width:auto;margin-bottom:-6px}.heroimg img.lg{height:auto;width:46%;align-self:center;margin:0 0 20px}.heroimg:empty{display:none}
-.tag{display:inline-block;background:#FBEFD9;color:#6E4300;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:600}
-.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0 6px}
-.flow div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 10px;position:relative;font-size:13.5px}
-.flow div b{display:flex;width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
-.flow div em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:4px}
-.flow div.fa b{background:var(--gold)} .flow div.fb b{background:var(--wine-d)}
-@media (max-width:900px){.hero{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}}
-.sect{margin-top:38px}
-.sect>h2{font-size:24px;margin-bottom:6px;color:var(--wine-d)}
-.supports{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
-@media (max-width:820px){.supports{grid-template-columns:1fr}}
-.sup{padding:18px;display:flex;flex-direction:column;gap:10px}
-.sup h3{font-size:20px}
-.sup .ill{height:118px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center}
-.sup ul{margin:0;padding-left:18px;color:#3D3F3A;font-size:14px}
-.how{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:14px}
-@media (max-width:820px){.how{grid-template-columns:1fr}}
-.how ol{margin:0;padding-left:20px}
-.how ol li{margin:6px 0}
-.share{padding:18px;display:flex;gap:16px;align-items:center}
-.share img{width:150px;height:150px;border-radius:6px;background:#fff;flex:none}
-.linkbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#F1F0EC;border-radius:6px;padding:7px 9px;word-break:break-all;margin:8px 0}
-.notin{columns:2;font-size:14px;color:#3D3F3A}
-@media (max-width:700px){.notin{columns:1}}
-
-/* ---------- Ordinateur ---------- */
-.pc{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 54px)}
-.side{background:#fff;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
-.side button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:10px 12px;border-radius:8px;text-align:left;font-weight:500}
-.side button:hover{background:#EEE5DA}
-.side button.on{background:var(--soft);color:var(--wine-d);font-weight:600}
-.side .n{margin-left:auto;background:var(--wine);color:#fff;border-radius:999px;font-size:11.5px;padding:1px 7px}
-.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 10px}
-.pcmain{padding:18px 22px;min-width:0}
-.pchead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.pchead h2{font-size:24px}
-@media (max-width:820px){.pc{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto;padding:8px}.side .foot{display:none}.side button{white-space:nowrap}}
-.split{display:grid;grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:1100px){.split{grid-template-columns:1fr}}
-.list{overflow:hidden}
-.li{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:11px 14px}
-.li:last-child{border-bottom:0}
-.li:hover{background:#FAF8F4}
-.li.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--wine)}
-.li .l1{display:flex;gap:8px;align-items:center}
-.li .l1 b{font-weight:600}
-.li .l2{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.unread b{color:var(--wine)}
-.unread .l1::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wine);flex:none}
-.pane{padding:18px 20px;min-width:0}
-.pane select{max-width:100%;width:100%}
-.mailbody{white-space:pre-wrap;background:#FAF9F6;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14.5px;margin:12px 0}
-table.t{width:100%;border-collapse:collapse;font-size:14px}
-table.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line)}
-table.t td{padding:8px;border-bottom:1px solid #EEEDE8;vertical-align:middle}
-table.t tr:last-child td{border-bottom:0}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.filters button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13px}
-.filters button.on{background:var(--soft);color:var(--wine-d);border-color:var(--wine);font-weight:600}
-.stepper{display:flex;gap:0;margin:14px 0 4px;overflow-x:auto}
-.stepper div{flex:1;min-width:92px;font-size:11.5px;color:var(--muted);position:relative;padding-top:16px;text-align:center}
-.stepper div::before{content:"";position:absolute;top:5px;left:0;right:0;height:3px;background:var(--line)}
-.stepper div::after{content:"";position:absolute;top:0;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--line)}
-.stepper div.done::before,.stepper div.done::after{background:var(--green)}
-.stepper div.cur{color:var(--ink);font-weight:600}
-.stepper div.cur::after{background:var(--wine);box-shadow:0 0 0 4px rgba(122,78,45,.18)}
-.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#FAF9F6;margin-top:12px}
-.box.alert{background:#fdf0ee;border-color:#efc4be}
-.box.warn{background:#fdf5e8;border-color:#efd5ae}
-.box h4{margin:0 0 6px;font-size:14px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.hist{font-size:13px;color:var(--muted);margin:0;padding-left:16px}
-.bar{height:8px;background:#ECEBE6;border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--green)}
-.empty{padding:40px;text-align:center;color:var(--muted)}
-
-/* ---------- Tablette ---------- */
-.tab{display:grid;grid-template-columns:340px 1fr;gap:0;min-height:calc(100vh - 54px);background:#EEEDE8}
-.tlist{padding:14px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--line);overflow:auto}
-.tlist h3{font-family:var(--sans);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:8px 4px 0}
-.tcard{border:2px solid transparent;background:var(--paper);border-radius:12px;padding:14px;text-align:left;box-shadow:var(--shadow);min-height:64px}
-.tcard.on{border-color:var(--wine)}
-.tcard .n{font-family:var(--serif);font-size:22px;font-weight:700}
-.tcard .c{font-size:16px;font-weight:600}
-.tcard .m{font-size:13.5px;color:var(--muted);margin-top:4px}
-.tdet{padding:18px 22px;overflow:auto}
-.tdet h2{font-size:30px}
-.tline{background:var(--paper);border-radius:14px;padding:16px;margin-top:12px;box-shadow:var(--shadow);border:1px solid var(--line)}
-.tline.done{border-color:#9fcfab;background:#f3faf4}
-.tline .top{display:flex;gap:12px;align-items:flex-start}
-.tline .nm{font-size:19px;font-weight:700}
-.tline .hb{font-size:16px;margin-top:3px}
-.tline .q{margin-left:auto;text-align:right;font-size:15px;color:var(--muted)}
-.tline .q b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
-.tsteps{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
-.tstep{flex:1;min-width:150px;min-height:56px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
-.tstep.on{background:var(--green);border-color:var(--green);color:#fff}
-.cnt{display:flex;align-items:center;gap:8px;font-size:16px}
-.cnt button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:700}
-.cnt b{min-width:72px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
-.consigne{background:#fff5c9;border:1px solid #ecd77a;border-radius:12px;padding:12px 14px;font-size:16px;margin-top:12px}
-.tfoot{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
-.tfoot .btn{min-height:58px;font-size:17px;padding:10px 22px;border-radius:12px}
-@media (max-width:860px){.tab{grid-template-columns:1fr}.tlist{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.tlist h3{display:none}.tcard{min-width:220px}}
-
-/* ---------- TV ---------- */
-.tv{background:#141512;color:#F5F2EC;min-height:100vh;padding:2.2vh 2.2vw;display:flex;flex-direction:column;gap:2vh;font-size:1.25vw}
-.tvhead{display:flex;align-items:center;gap:2vw}
-.tvhead h1{font-size:2.3vw;color:#F5F2EC;padding-left:1.4vw;border-left:2px solid #34372F}
-.tvlogo{height:4.6vw;width:auto}
-.tvhead .sub{color:#B5B2A8;font-size:1.2vw}
-.tvclock{margin-left:auto;text-align:right}
-.tvclock b{font-size:3.4vw;font-variant-numeric:tabular-nums;font-weight:600;display:block;line-height:1}
-.tvclock span{color:#B5B2A8;font-size:1.2vw}
-.tvcols{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;flex:1;min-height:0}
-.tvcol{background:#1A1C18;border-radius:1vw;padding:1.2vw;display:flex;flex-direction:column;gap:1vw;min-height:0;overflow:hidden}
-.tvcol h2{font-family:var(--sans);font-size:1.5vw;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:.8vw}
-.tvcol h2 .k{margin-left:auto;background:#2B2E28;border-radius:999px;padding:.1vw 1vw;font-size:1.4vw}
-.tvcard{background:#1F211D;border-radius:.8vw;padding:1vw 1.2vw;border-left:.5vw solid #7a1f2b}
-.tvcard .a{display:flex;align-items:baseline;gap:1vw}
-.tvcard .a b{font-size:2vw;font-family:var(--serif)}
-.tvcard .a span{min-width:0;flex:1;font-size:1.6vw;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvcard .bdg{flex:none;margin-left:auto;font-size:1vw;background:#b3261e;border-radius:999px;padding:.15vw .8vw;font-weight:700;white-space:nowrap}
-.tvcard .d{color:#B5B2A8;margin-top:.4vw;font-size:1.15vw}
-.tvcard .ln{font-size:1.15vw;margin-top:.3vw;color:#E6E3DB}
-.tvl{display:flex;align-items:center;gap:.8vw}.tvl small{color:#B5B2A8;font-size:1vw}.tvl .dot{width:1vw!important;height:1vw!important}
-.btl{width:auto;flex:none;object-fit:contain}
-.tvbar{height:.6vw;background:#2B2E28;border-radius:999px;overflow:hidden;margin-top:.6vw}
-.tvbar i{display:block;height:100%;background:#6fcf8a}
-.tvfoot{display:flex;gap:2vw;color:#B5B2A8;font-size:1.1vw;white-space:nowrap;overflow:hidden;border-top:1px solid #2B2E28;padding-top:1vh}
-.tvfoot b{color:#F5F2EC;font-weight:600}
-.tvempty{color:#6F7268;font-size:1.3vw;padding:1vw}
+.ok{color:var(--vert-texte)} .warn{color:var(--accent-texte);font-weight:700} .ko{color:var(--rouge-texte);font-weight:700}
+.empty{padding:40px var(--espace-7);color:var(--encre-3)}
 .flash{animation:flash 2.4s ease-out}
-@keyframes flash{0%{box-shadow:0 0 0 .4vw #e2b33c;transform:scale(1.02)}100%{box-shadow:0 0 0 0 transparent;transform:none}}
-body.tvmode #top{position:fixed;left:0;right:0;transform:translateY(-100%);transition:transform .3s}
-body.tvmode.showtop #top{transform:none}
+@keyframes flash{0%{background:var(--accent-select)}100%{background:transparent}}
 
-/* Modale / toast */
-#modal{position:fixed;inset:0;background:rgba(30,15,10,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+/* Barre de la préversion (sélecteur de vue) */
+#top{position:sticky;top:0;z-index:20;height:var(--haut-demo);display:flex;align-items:center;gap:var(--espace-6);padding:0 var(--espace-7);background:var(--fond);border-bottom:1px solid var(--trait);font-size:14px}
+#top .brand{font-size:13px;font-weight:600;color:var(--encre-3);white-space:nowrap}
+#views{display:flex;gap:24px;align-self:stretch}
+#views button{border:0;background:none;padding:0;color:var(--encre-2);border-bottom:2px solid transparent;cursor:pointer;font-size:14px}
+#views button.on{color:var(--encre);font-weight:600;border-bottom-color:var(--encre)}
+#sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--encre-3);white-space:nowrap}
+#sync i{width:8px;height:8px;border-radius:4px;background:var(--encre-3);display:inline-block}
+#sync.ok{color:var(--vert-texte)} #sync.ok i{background:var(--vert-point)}
+#sync.wait i{background:var(--accent)}
+#sync.off{color:var(--rouge-texte)} #sync.off i{background:var(--rouge-point)}
+body.tvmode #top{position:fixed;left:0;right:0;transform:translateY(-100%);transition:transform .25s}
+body.tvmode.showtop #top{transform:none}
+@media (max-width:760px){#top{gap:14px;padding:0 14px}#top .brand{display:none}#views{gap:16px}#sync span{display:none}}
+
+/* ===== Présentation ===== */
+.pres{max-width:1120px;margin:0 auto;padding:0 var(--espace-7) 64px}
+.pres section{padding:40px 0;border-bottom:1px solid var(--trait)}
+.pres section:last-child{border-bottom:0}
+.pres h1{margin:8px 0 12px;font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.01em}
+.pres h2{margin:0 0 6px;font-size:20px;line-height:26px;font-weight:600}
+.pres p{margin:0 0 12px;color:var(--encre-2);max-width:640px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.vitrine{background:var(--fond-alt);border:1px solid var(--trait);display:flex;align-items:flex-end;gap:12px;padding:20px 24px 0;overflow:hidden}
+.vitrine .lg{width:52%;height:auto;align-self:center;margin-bottom:20px;mix-blend-mode:multiply}
+.vitrine .bt{height:200px;width:auto;margin-bottom:-4px}
+.pres .cf-tableau td,.pres .cf-tableau th{padding-top:9px;padding-bottom:9px}
+.pres .cf-tableau th:first-child,.pres .cf-tableau td:first-child{padding-left:0}
+.pres .cf-tableau th:last-child,.pres .cf-tableau td:last-child{padding-right:0}
+.pres .cf-tableau th{background:none}
+.ecrans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);margin-top:16px}
+.ecrans>div{padding:20px 24px 22px;border-left:1px solid var(--trait);display:flex;flex-direction:column;gap:10px}
+.ecrans>div:first-child{border-left:0;padding-left:0}
+.ecrans h3{margin:0;font-size:17px;font-weight:600}
+.ecrans ul{margin:0;padding-left:18px;color:var(--encre-2);font-size:14px;line-height:21px;flex:1}
+.essai{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;margin-top:12px}
+.essai ol{margin:0;padding-left:20px;line-height:24px}
+.essai ol li{margin:4px 0}
+.qr{display:flex;gap:18px;align-items:flex-start}
+.qr img{width:136px;height:136px;flex:none;border:1px solid var(--trait)}
+.lien{font-size:13px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2);padding:7px 10px;word-break:break-all;margin:8px 0}
+.plus{columns:2;column-gap:48px;padding-left:18px;color:var(--encre-2);line-height:24px}
+@media (max-width:900px){.hero,.essai{grid-template-columns:1fr;gap:28px}.ecrans{grid-template-columns:1fr}.ecrans>div{border-left:0;border-top:1px solid var(--trait);padding-left:0}.ecrans>div:first-child{border-top:0}.plus{columns:1}}
+
+/* ===== Ordinateur ===== */
+.app{display:flex;min-height:calc(100vh - var(--haut-demo))}
+.app .cf-nav{position:sticky;top:var(--haut-demo);height:calc(100vh - var(--haut-demo))}
+.zone{flex:1;min-width:0;display:flex;flex-direction:column}
+.corps{flex:1;display:flex;min-height:0}
+.liste{flex:1;min-width:0;overflow-x:auto}
+.liste .cf-tableau td{white-space:nowrap}
+.liste .cf-tableau td.wrap{white-space:normal}
+.cf-detail .lignes{width:100%;border-collapse:collapse;font-size:14px}
+.cf-detail .lignes th{text-align:left;font-size:13px;font-weight:600;color:var(--encre-3);padding:6px 0;border-bottom:1px solid var(--trait)}
+.cf-detail .lignes td{padding:9px 0;border-bottom:1px solid var(--trait);vertical-align:top}
+.cf-detail .lignes .n{text-align:right;padding-left:10px;white-space:nowrap}
+.cf-detail .lignes input{width:78px;padding:4px 8px;text-align:right}
+.sous{color:var(--encre-3);font-size:13px}
+.ajout{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2)}
+.ajout select,.ajout input{width:100%;font-size:14px;padding:6px 8px}
+.ajout .plein{grid-column:1/-1}
+.actions{display:flex;gap:var(--espace-2);flex-wrap:wrap;align-items:center}
+.cf-detail .actions{margin-top:auto;padding-top:6px}
+.mailtxt{white-space:pre-wrap;font-size:15px;line-height:22px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2);padding:14px 16px;margin:0}
+.hist{font-size:13px;color:var(--encre-3);margin:6px 0 0;padding-left:16px}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-3)}
+.stock input{width:90px;padding:5px 8px;text-align:right}
+.titre-sec{margin:0;padding:22px var(--espace-7) 10px;font-size:17px;font-weight:600}
+@media (max-width:1180px){.corps{flex-direction:column}.cf-detail{width:auto;border-left:0;border-top:1px solid var(--trait)}}
+@media (max-width:820px){.cf-onglets{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:0 16px}.cf-barre{padding:16px}.app{flex-direction:column}.app .cf-nav{position:static;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.cf-nav .cf-logo{width:96px;margin:0 8px 0 0}.cf-nav .cf-app,.cf-nav .cf-utilisateur{display:none}}
+
+/* ===== Tablette (poste d'étiquetage) ===== */
+.tab{display:flex;min-height:calc(100vh - var(--haut-demo))}
+.tliste{width:340px;flex:none;background:var(--fond-alt);border-right:1px solid var(--trait);display:flex;flex-direction:column}
+.tliste .tete{padding:18px 20px 14px;border-bottom:1px solid var(--trait)}
+.tliste .tete img{width:120px;height:auto;mix-blend-mode:multiply;display:block;margin-bottom:6px}
+.tliste h3{margin:0;padding:16px 20px 8px;font-size:13px;font-weight:600;color:var(--encre-3)}
+.tcmd{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);background:transparent;padding:16px 20px;cursor:pointer;min-height:76px}
+.tcmd:hover{background:var(--fond)}
+.tcmd[aria-selected="true"]{background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)}
+.tcmd .l1{display:flex;align-items:center;gap:10px}
+.tcmd .cl{font-size:18px;font-weight:600}
+.tcmd .l2{font-size:14px;color:var(--encre-2);margin-top:4px}
+.tdet{flex:1;min-width:0;display:flex;flex-direction:column}
+.tdet .cf-barre h1{font-size:28px;line-height:34px}
+.tdet .info{padding:14px var(--espace-7);border-bottom:1px solid var(--trait);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px;color:var(--encre-2)}
+.tdet .info b{color:var(--encre)}
+.tdet .bloc{padding:16px var(--espace-7);border-bottom:1px solid var(--trait)}
+.tligne{padding:20px var(--espace-7);border-bottom:1px solid var(--trait)}
+.tligne.fini{background:var(--vert-pale)}
+.tligne .haut{display:flex;gap:18px;align-items:center}
+.tligne .btl{height:84px;width:auto;flex:none}
+.tligne .nm{font-size:22px;line-height:28px;font-weight:600}
+.tligne .hb{font-size:17px;color:var(--encre-2);margin-top:2px}
+.tligne .q{margin-left:auto;text-align:right;white-space:nowrap}
+.tligne .q b{display:block;font-size:34px;line-height:38px;font-weight:600}
+.tligne .q span{font-size:15px;color:var(--encre-3)}
+.etapes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.etape{flex:1;min-width:160px;min-height:60px;border:1px solid var(--trait-champ);border-radius:var(--angle-2);background:var(--fond);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;cursor:pointer}
+.etape .case{width:22px;height:22px;border:2px solid var(--trait-champ);border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none}
+.etape.on{background:var(--vert-pale);border-color:var(--vert-point);color:var(--vert-texte)}
+.etape.on .case{background:var(--vert-point);border-color:var(--vert-point)}
+.cpt{display:flex;align-items:center;gap:10px;font-size:17px}
+.cpt button{width:56px;height:56px;border-radius:var(--angle-2);border:1px solid var(--trait-champ);background:var(--fond);font-size:26px;font-weight:600;cursor:pointer}
+.cpt b{min-width:84px;text-align:center;font-size:22px;font-weight:600}
+.tpied{display:flex;gap:12px;flex-wrap:wrap;padding:20px var(--espace-7) 28px;align-items:center}
+.tpied .btn{min-height:60px;font-size:17px;padding:12px 24px}
+.btn.grand{min-height:60px;font-size:17px;padding:12px 24px}
+@media (max-width:900px){.tab{flex-direction:column}.tliste{width:auto;border-right:0;border-bottom:1px solid var(--trait)}.tliste .tete{display:none}}
+
+/* ===== TV (atelier) — version classique, fond clair ===== */
+.tv{line-height:1.2;width:100%;min-height:100vh;height:100vh;background:var(--fond);display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+.tvh{display:flex;align-items:center;gap:2.1vw;padding:1.05vw 2.9vw;background:var(--fond-alt);border-bottom:2px solid var(--trait)}
+.tvh img{height:5vw;width:auto;mix-blend-mode:multiply;display:block}
+.tvh .t{font-size:2.3vw;line-height:1.2;font-weight:600}
+.tvh .h{margin-left:auto;font-size:2.7vw;font-weight:500}
+.tvc{padding:2.1vw 2.9vw 1.9vw;border-bottom:2px solid var(--trait);display:flex;align-items:flex-end;gap:2.9vw}
+.tvc .g{flex:1;min-width:0}
+.tvc .k{font-size:1.56vw;font-weight:600;color:var(--accent-texte);text-transform:uppercase;letter-spacing:.02em}
+.tvc .titre{font-size:4.17vw;line-height:1.05;font-weight:600;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvc .det{font-size:2.3vw;color:var(--encre-2);margin-top:.3vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvc .pr{display:flex;align-items:center;gap:1.25vw;margin-top:1.45vw}
+.tvc .pr .cf-progression{flex:1;height:1.25vw;background:#EFE9E0}
+.tvc .pr b{font-size:1.9vw;font-weight:600;white-space:nowrap}
+.tvc .d{text-align:right;border-left:2px solid var(--trait);padding-left:2.9vw}
+.tvc .d span{font-size:1.56vw;color:var(--encre-2)}
+.tvc .d b{display:block;font-size:10.4vw;line-height:.9;font-weight:600}
+.tvt{width:100%;border-collapse:collapse;font-size:2.08vw}
+.tvt th{text-align:left;font-size:1.35vw;font-weight:600;color:var(--encre-2);padding:1.15vw 1.25vw .73vw;border-bottom:2px solid var(--trait)}
+.tvt td{padding:1.1vw 1.25vw;border-bottom:2px solid var(--trait);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.tvt th:first-child,.tvt td:first-child{padding-left:2.9vw}
+.tvt th:last-child,.tvt td:last-child{padding-right:2.9vw;text-align:right}
+.tvt .f{font-weight:600}
+.tvt .m{color:var(--encre-2)}
+.tvt tr.att td{background:var(--accent-pale);color:var(--accent-texte)}
+.tvt tr.pret td{color:var(--vert-texte)}
+.tvt .cf-statut{font-size:1.35vw;gap:.6vw}
+.tvt .cf-statut::before{width:.8vw;height:.8vw;border-radius:.4vw}
+.tvvide{padding:2.1vw 2.9vw;font-size:2.08vw;color:var(--encre-3)}
+
+/* ===== Modale, toast ===== */
+#modal{position:fixed;inset:0;background:rgba(30,30,30,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 #modal.on{display:flex}
-#modal .mbox{background:var(--paper);border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-#modal h3{font-size:21px;margin-bottom:10px}
-#modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-#modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
-#modal .grid2 input,#modal .grid2 select{width:100%}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--wine-d);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:60;font-size:14px;pointer-events:none}
+#modal .mbox{background:var(--fond);border:1px solid var(--trait);border-radius:var(--angle-2);max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px 28px}
+#modal h3{margin:0 0 12px;font-size:20px;line-height:26px;font-weight:600}
+#modal label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+#modal input,#modal select{width:100%}
+#modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#modal .actions{margin-top:18px;padding-top:16px;border-top:1px solid var(--trait)}
+#modal p{color:var(--encre-2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:var(--angle-2);opacity:0;transition:.2s;z-index:60;font-size:14px;font-weight:600;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
 <header id="top">
-  <div class="brand">
-    <img class="brandlogo" src="img/logo.png" alt="Cherrier Frères" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'Cherrier Frères'}))">
-    <div class="sep">Logistique des commandes<br><small>préversion d'essai</small></div>
-  </div>
-  <nav id="views">
+  <span class="brand">Gestion des commandes · préversion d'essai</span>
+  <nav id="views" aria-label="Choisir l'écran">
     <button data-view="pres">Présentation</button>
     <button data-view="pc">Ordinateur</button>
     <button data-view="tab">Tablette</button>
@@ -264,8 +295,9 @@ const isoD = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "
 const plusJ = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return isoD(d); };
 const TODAY = () => isoD(new Date());
 const fmtD = s => { if (!s) return "—"; const [y, m, d] = s.split("-"); return new Date(+y, m - 1, +d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
-const fmtT = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const fmtDT = t => { const d = new Date(t); return (isoD(d) === TODAY() ? "Aujourd'hui" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + " " + fmtT(t); };
+const fmtT = t => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
+const fmtDT = t => { const d = new Date(t); return (isoD(d) === TODAY() ? "aujourd'hui" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + " à " + fmtT(t); };
+const quand = t => { const d = new Date(t); return (isoD(d) === TODAY() ? "aujourd'hui" : "le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + " à " + fmtT(t); };
 const ago = m => Date.now() - m * 60000;
 
 /* ---------- données de départ (fictives) ---------- */
@@ -368,7 +400,7 @@ const nbCartons = l => Math.ceil(alloc(l) / (l.carton || 6));
 
 function apply(S, e) {
   const p = e.p || {}; const o = p.id ? S.orders.find(x => x.id === p.id) : null;
-  const hist = (o, txt) => { if (o) { o.hist.push({ t: e.t, txt }); S.log.push({ t: e.t, txt: "N°" + o.num + " · " + txt }); } };
+  const hist = (o, txt) => { if (o) { o.hist.push({ t: e.t, txt }); S.log.push({ t: e.t, txt: "Commande " + o.num + " · " + txt }); } };
   switch (e.type) {
     case "reset": { const f = SEED(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f); S.log.push({ t: e.t, txt: "Démo réinitialisée" }); break; }
     case "mail_new": S.mails.unshift(Object.assign({}, p.mail, { recu: e.t, lu: false, traite: false })); S.log.push({ t: e.t, txt: "Nouveau mail de " + cli(p.mail.client).nom }); break;
@@ -515,140 +547,143 @@ function render(force) {
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 30));
 
-const badge = s => `<span class="badge" style="background:${ST[s].bg};color:${ST[s].c}">${ST[s].court}</span>`;
+/* ---------- éléments communs (design system) ---------- */
 const BTL = { blanc: "img/bouteille-blanc.png", rouge: "img/bouteille-rouge.png", rose: "img/bouteille-rose.png" };
-const btl = (cid, h) => `<img class="btl" src="${BTL[cuv(cid).coul]}" alt="" style="height:${h}" onerror="this.outerHTML='<span class=&quot;dot&quot; style=&quot;width:18px;height:18px;margin-top:4px;background:${COUL[cuv(cid).coul]}&quot;></span>'">`;
-const dot = cid => `<span class="dot" style="background:${COUL[cuv(cid).coul]}"></span>`;
+const btl = cid => `<img class="btl" src="${BTL[cuv(cid).coul]}" alt="" onerror="this.remove()">`;
 const cuvLib = cid => { const c = cuv(cid); return esc(c.nom) + " " + c.mill; };
+const qteTxt = (n, carton) => (carton && n % carton === 0 ? `${n / carton} × ${carton}` : `${n} bt`);
+function statutDe(o) {
+  if (o.pb && ACTIVE_ST.includes(o.statut)) return ["erreur", "Problème signalé"];
+  switch (o.statut) {
+    case "nouvelle": return worst(verdict(o)) !== "ok" ? ["attention", "À arbitrer"] : ["info", "Reçue"];
+    case "attente": return ["neutre", "Attente client"];
+    case "etiquetage": return ["neutre", "Confirmée"];
+    case "encours": return ["encours", "En étiquetage"];
+    case "prete": return ["ok", "Prête"];
+    case "enlevement": return ["ok", "Enlèvement réservé"];
+    case "expediee": return ["gris", "Enlevée"];
+    case "annulee": return ["erreur", "Annulée"];
+  }
+  return ["", ""];
+}
+const stat = o => { const [c, l] = statutDe(o); return `<span class="cf-statut cf-statut-${c}">${l}</span>`; };
+const I = {
+  cmd: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  stock: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  enl: '<path d="M3 7h11v9H3z M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  check: '<path d="m5 12 5 5 9-10"/>'
+};
+const ico = (k, s = 18, sw = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const LOGO = `<img class="cf-logo" src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">`;
 
 /* ===== Présentation ===== */
 function baseLink(view) { return location.origin + location.pathname + (SALLE !== "principale" ? "?salle=" + SALLE : "") + "#" + view; }
 function vPres() {
   const tabLink = baseLink("tab");
+  const etapes = [
+    ["Le mail du client arrive", "Ordinateur", "Boîte mail relevée dans Outlook"],
+    ["Le stock est vérifié", "Ordinateur", "Disponibilité calculée, arbitrage si le stock est juste"],
+    ["Réponse au client", "Ordinateur", "Mail prérempli, à relire et envoyer"],
+    ["Étiquetage et cartons", "Tablette", "Contre-étiquettes, étiquetage, mise en cartons"],
+    ["Suivi à l'atelier", "TV", "Ce qu'on prépare maintenant, et ensuite"],
+    ["Enlèvement réservé", "Ordinateur", "Message au transporteur, référence notée"],
+    ["Client prévenu", "Ordinateur", "Mail d'expédition prérempli"]
+  ];
   return `<div class="pres">
   <section class="hero">
     <div>
-      <div class="kicker">Cherrier Frères · Domaine de la Rossignole · préversion d'essai</div>
-      <h1>Un seul outil pour suivre chaque commande, du mail au camion.</h1>
-      <p>Les commandes arrivent par mail, le bureau vérifie le stock et répond au client, puis le poste d'étiquetage reçoit la commande sur sa tablette. La TV de l'atelier montre en permanence ce qui reste à faire.</p>
-      <div class="row" style="margin-top:16px">
-        <button class="btn p" data-act="view" data-v="pc">Essayer la vue ordinateur</button>
-        <button class="btn" data-act="view" data-v="tab">Vue tablette</button>
-        <button class="btn" data-act="view" data-v="tv">Vue TV</button>
+      <div class="meta">Cherrier Frères · Domaine de la Rossignole · préversion d'essai</div>
+      <h1>Gestion des commandes</h1>
+      <p>Les commandes arrivent par mail. Le bureau vérifie le stock et répond au client, puis le poste d'étiquetage reçoit la commande sur sa tablette. La TV de l'atelier montre ce qu'on prépare maintenant et ce qui suit.</p>
+      <div class="actions" style="margin:18px 0 16px">
+        <button class="btn p" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button>
+        <button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button>
+        <button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button>
       </div>
-      <p class="muted" style="font-size:13px;margin-top:14px"><span class="tag">Données fictives</span>&nbsp; Clients, stocks et commandes sont inventés pour l'essai : rien n'est relié aux fichiers ni à la messagerie du domaine.</p>
+      <p class="cf-alerte" style="max-width:640px"><strong>Données fictives.</strong> Les cuvées sont celles du domaine, mais les clients, les stocks et les commandes sont inventés pour l'essai. Rien n'est relié aux fichiers ni à la messagerie du domaine.</p>
     </div>
-    <div class="card" style="padding:18px">
-      <div class="heroimg"><img class="lg" src="img/logo.png" alt="Cherrier Frères" onerror="this.remove()"><span class="sp"></span><img src="img/bouteille-blanc.png" alt="" onerror="this.remove()"><img src="img/bouteille-rouge.png" alt="" onerror="this.remove()"></div>
-      <h3 style="font-size:18px;margin-bottom:8px">En ce moment dans la démo</h3>
+    <div>
+      <div class="vitrine"><img class="lg" src="img/logo.png" alt="Cherrier Frères" onerror="this.remove()"><span class="sp"></span><img class="bt" src="img/bouteille-blanc.png" alt="" onerror="this.remove()"><img class="bt" src="img/bouteille-rouge.png" alt="" onerror="this.remove()"></div>
+      <h2 style="margin-top:20px">En ce moment dans la démo</h2>
       ${presStats()}
     </div>
   </section>
 
-  <section class="sect">
+  <section>
     <h2>Le parcours d'une commande</h2>
-    <p class="muted">Chaque étape est validée par une personne : le logiciel prépare et rappelle, mais il ne décide jamais à votre place.</p>
-    <div class="flow">
-      <div><b>1</b>Le mail du client arrive<em>Ordinateur · boîte mail</em></div>
-      <div><b>2</b>Le stock est vérifié<em>Ordinateur · arbitrage si besoin</em></div>
-      <div><b>3</b>Réponse au client<em>Ordinateur · mail prérempli</em></div>
-      <div class="fa"><b>4</b>Étiquetage et cartons<em>Tablette · poste de conditionnement</em></div>
-      <div class="fb"><b>5</b>Suivi à l'atelier<em>TV · à faire / en cours / prêt</em></div>
-      <div><b>6</b>Enlèvement réservé<em>Ordinateur · message au transporteur</em></div>
-      <div><b>7</b>Client prévenu<em>Ordinateur · mail d'expédition</em></div>
-    </div>
+    <p>Chaque étape est validée par une personne : le logiciel prépare et rappelle, il ne décide jamais à votre place.</p>
+    <table class="cf-tableau"><thead><tr><th>N°</th><th>Étape</th><th>Écran</th><th>Ce que fait le logiciel</th></tr></thead><tbody>
+    ${etapes.map((e, i) => `<tr><td class="cf-ref">${i + 1}</td><td class="cf-principal">${e[0]}</td><td>${e[1]}</td><td class="muted">${e[2]}</td></tr>`).join("")}
+    </tbody></table>
   </section>
 
-  <section class="sect">
+  <section>
     <h2>Trois écrans, une seule liste de commandes</h2>
-    <div class="supports">
-      <div class="card sup">
-        <div class="ill">${svgPC()}</div>
-        <h3>Ordinateur — le bureau</h3>
-        <ul><li>Mails reçus et création de la commande</li><li>Disponibilité calculée selon le stock et les réserves des clients habituels</li><li>Réponses, transporteur et notification préremplies</li></ul>
-        <button class="btn p" data-act="view" data-v="pc">Ouvrir</button>
-      </div>
-      <div class="card sup">
-        <div class="ill">${svgTab()}</div>
-        <h3>Tablette — poste d'étiquetage</h3>
-        <ul><li>Les commandes à préparer, dans l'ordre</li><li>Grosses cases à cocher : contre-étiquettes, étiquetage, cartons</li><li>Consignes du bureau, signalement d'un problème</li></ul>
-        <button class="btn p" data-act="view" data-v="tab">Ouvrir</button>
-      </div>
-      <div class="card sup">
-        <div class="ill">${svgTV()}</div>
-        <h3>TV — atelier</h3>
-        <ul><li>À étiqueter, en cours, prêtes à partir</li><li>Commandes urgentes mises en avant</li><li>Se met à jour seule, sans toucher à rien</li></ul>
-        <button class="btn p" data-act="view" data-v="tv">Ouvrir</button>
-      </div>
+    <div class="ecrans">
+      <div><h3>Ordinateur — le bureau</h3><ul><li>Mails reçus et création de la commande</li><li>Disponibilité selon le stock et la réserve des clients habituels</li><li>Réponses, transporteur et avis d'expédition préremplis</li></ul><div><button class="btn" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button></div></div>
+      <div><h3>Tablette — poste d'étiquetage</h3><ul><li>Les commandes à préparer, dans l'ordre</li><li>Grandes cases : contre-étiquettes, étiquetage, cartons</li><li>Consignes du bureau, signalement d'un problème</li></ul><div><button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button></div></div>
+      <div><h3>TV — atelier</h3><ul><li>Ce qu'on prépare maintenant, en très grand</li><li>Les préparations suivantes</li><li>Se met à jour seule</li></ul><div><button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button></div></div>
     </div>
   </section>
 
-  <section class="sect">
+  <section>
     <h2>Comment tester</h2>
-    <div class="how">
-      <div class="card" style="padding:18px 20px">
-        <ol>
-          <li>Sur l'<b>ordinateur</b>, ouvrez la vue <b>Ordinateur</b>, onglet <b>Boîte mail</b>.</li>
-          <li>Sur la <b>tablette</b>, ouvrez ce même lien (ou scannez le QR code), puis choisissez <b>Tablette</b>.</li>
-          <li>Au bureau, ouvrez un mail, cliquez sur <b>Créer la commande</b>, regardez la disponibilité, puis <b>Rédiger la réponse</b> et <b>Confirmer</b>.</li>
-          <li>La commande apparaît <b>en direct</b> sur la tablette : cochez les étapes, puis <b>Commande prête</b>.</li>
-          <li>De retour au bureau : <b>Réserver l'enlèvement</b>, puis <b>Enlevée → prévenir le client</b>.</li>
-          <li>Le bouton <b>Simuler un mail entrant</b> ajoute une nouvelle commande quand vous voulez.</li>
-        </ol>
-        <p class="muted" style="font-size:13px;margin-bottom:0">Tous les appareils qui ouvrent le lien voient la même démo. Le point vert en haut à droite indique que la synchronisation fonctionne.</p>
-      </div>
-      <div class="card share">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(tabLink)}" alt="QR code vers la vue tablette" onerror="this.style.display='none'">
-        <div style="min-width:0">
-          <b>Ouvrir sur la tablette</b>
-          <div class="linkbox">${esc(tabLink)}</div>
-          <div class="row"><button class="btn s" data-act="copy" data-txt="${esc(tabLink)}">Copier le lien</button></div>
-          <p class="muted" style="font-size:12.5px;margin:10px 0 0">Salle de démo : <b>${esc(SALLE)}</b> · <a href="#" data-act="salle">créer une salle privée</a> · <a href="#" data-act="reset">remettre la démo à zéro</a></p>
-        </div>
+    <div class="essai">
+      <ol>
+        <li>Sur l'<b>ordinateur</b>, ouvrez l'écran du bureau, rubrique <b>Boîte mail</b>.</li>
+        <li>Sur la <b>tablette</b>, ouvrez ce même lien (ou scannez le code), puis choisissez <b>Tablette</b> en haut.</li>
+        <li>Au bureau, ouvrez un mail, cliquez sur <b>Créer la commande</b>, regardez la disponibilité, puis <b>Répondre au client</b> et <b>Confirmer la commande</b>.</li>
+        <li>La commande arrive <b>en direct</b> sur la tablette : cochez les étapes, puis <b>Marquer comme prête</b>.</li>
+        <li>Au bureau : <b>Réserver l'enlèvement</b>, puis <b>Prévenir le client</b>.</li>
+        <li><b>Simuler un mail</b> ajoute une nouvelle commande quand vous voulez.</li>
+      </ol>
+      <div>
+        <div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(tabLink)}" alt="Code QR vers l'écran tablette" onerror="this.remove()">
+        <div style="min-width:0"><b>Ouvrir sur la tablette</b><div class="lien">${esc(tabLink)}</div><button class="btn s" data-act="copy" data-txt="${esc(tabLink)}">Copier le lien</button></div></div>
+        <p class="meta" style="margin-top:14px">Salle de démo : <b>${esc(SALLE)}</b> · <a href="#" data-act="salle" style="color:inherit">créer une salle privée</a> · <a href="#" data-act="reset" style="color:inherit">remettre la démo à zéro</a><br>Tous les appareils qui ouvrent le lien voient la même démo. Le point vert en haut à droite indique que la synchronisation fonctionne.</p>
       </div>
     </div>
   </section>
 
-  <section class="sect">
+  <section>
     <h2>Ce que la version installée fera en plus</h2>
-    <ul class="notin">
-      <li>Lire les vrais mails reçus dans Outlook (sans changer d'adresse)</li>
+    <ul class="plus">
+      <li>Lire les vrais mails reçus dans Outlook, sans changer d'adresse</li>
       <li>Reprendre le stock du fichier Excel du domaine</li>
-      <li>Préparer les contre-étiquettes pour BarTender (l'impression reste lancée à la main)</li>
-      <li>Tourner sur un ordinateur dédié au domaine, sans passer par Internet</li>
+      <li>Imprimer les contre-étiquettes exportées de BarTender, sur un clic</li>
+      <li>Tourner sur l'ordinateur du domaine, sans passer par Internet</li>
       <li>Garder l'historique des commandes et des clients</li>
-      <li>Gérer les 20 à 30 habillages réels, les vrais clients et le stock des 9 cuvées</li>
+      <li>Gérer les 20 à 30 habillages réels et les vrais clients</li>
     </ul>
-    <p class="muted" style="font-size:13px">Pour cette préversion seulement, la synchronisation passe par un service public gratuit (ntfy.sh). N'y saisissez donc pas de vraies données clients.</p>
+    <p class="meta" style="margin-top:12px">Pour cette préversion seulement, la synchronisation passe par un service public gratuit (ntfy.sh). N'y saisissez pas de vraies données clients.</p>
   </section>
   </div>`;
 }
 function presStats() {
   const c = s => S.orders.filter(o => o.statut === s).length;
-  const nm = S.mails.filter(m => !m.traite).length;
-  const rows = [["Mails à traiter", nm], ["Nouvelles commandes", c("nouvelle")], ["En attente du client", c("attente")], ["À étiqueter / en cours", c("etiquetage") + c("encours")], ["Prêtes / enlèvement réservé", c("prete") + c("enlevement")], ["Expédiées", c("expediee")]];
-  return `<table class="t">${rows.map(r => `<tr><td>${r[0]}</td><td class="num"><b>${r[1]}</b></td></tr>`).join("")}</table>
-  <p class="muted" style="font-size:12.5px;margin:10px 0 0">Dernière action : ${esc(lastLog())}</p>`;
+  const rows = [["Mails à traiter", S.mails.filter(m => !m.traite).length], ["Commandes reçues", c("nouvelle")], ["En attente du client", c("attente")], ["À étiqueter ou en étiquetage", c("etiquetage") + c("encours")], ["Prêtes ou enlèvement réservé", c("prete") + c("enlevement")], ["Enlevées", c("expediee")]];
+  return `<table class="cf-tableau"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="cf-nombre cf-principal">${r[1]}</td></tr>`).join("")}</tbody></table>
+  <p class="meta" style="margin-top:10px">Dernière action : ${esc(lastLog())}</p>`;
 }
-const svgPC = () => `<svg width="120" height="90" viewBox="0 0 120 90"><rect x="10" y="6" width="100" height="62" rx="5" fill="#2B2A26"/><rect x="15" y="11" width="90" height="52" rx="2" fill="#FFFFFF"/><rect x="15" y="11" width="22" height="52" fill="var(--soft)"/><rect x="42" y="17" width="56" height="5" rx="2" fill="#7A4E2D"/><rect x="42" y="27" width="40" height="4" rx="2" fill="#E3E1DA"/><rect x="42" y="35" width="50" height="4" rx="2" fill="#E3E1DA"/><rect x="42" y="43" width="34" height="4" rx="2" fill="#E3E1DA"/><path d="M44 68h32l4 12H40z" fill="#2B2A26"/><rect x="34" y="80" width="52" height="4" rx="2" fill="#2B2A26"/></svg>`;
-const svgTab = () => `<svg width="130" height="90" viewBox="0 0 130 90"><rect x="8" y="8" width="114" height="76" rx="9" fill="#2B2A26"/><rect x="15" y="15" width="100" height="62" rx="3" fill="#FFFFFF"/><rect x="20" y="21" width="90" height="16" rx="3" fill="var(--soft)"/><rect x="20" y="41" width="28" height="12" rx="3" fill="#1E6B33"/><rect x="51" y="41" width="28" height="12" rx="3" fill="#1E6B33"/><rect x="82" y="41" width="28" height="12" rx="3" fill="#fff" stroke="#E3E1DA"/><rect x="60" y="60" width="50" height="12" rx="3" fill="#7A4E2D"/></svg>`;
-const svgTV = () => `<svg width="140" height="92" viewBox="0 0 140 92"><rect x="6" y="4" width="128" height="74" rx="4" fill="#141512"/><rect x="12" y="16" width="36" height="56" rx="3" fill="#1F211D"/><rect x="52" y="16" width="36" height="56" rx="3" fill="#1F211D"/><rect x="92" y="16" width="36" height="56" rx="3" fill="#1F211D"/><rect x="15" y="20" width="30" height="10" rx="2" fill="#7A4E2D"/><rect x="15" y="33" width="30" height="10" rx="2" fill="#7A4E2D"/><rect x="55" y="20" width="30" height="10" rx="2" fill="#4F3590"/><rect x="95" y="20" width="30" height="10" rx="2" fill="#1E6B33"/><rect x="95" y="33" width="30" height="10" rx="2" fill="#1E6B33"/><rect x="12" y="7" width="40" height="5" rx="2" fill="#F5F2EC"/><path d="M60 78h20l3 8H57z" fill="#141512"/></svg>`;
 
 /* ===== Ordinateur ===== */
 function vPC() {
   const nm = S.mails.filter(m => !m.traite).length;
-  const nn = S.orders.filter(o => o.statut === "nouvelle" || o.pb).length;
+  const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
-  const tab = (id, lib, n) => `<button class="${ui.pcTab === id ? "on" : ""}" data-act="pctab" data-v="${id}">${lib}${n ? `<span class="n">${n}</span>` : ""}</button>`;
-  return `<div class="pc">
-    <aside class="side">
-      ${tab("mails", "Boîte mail", nm)}
-      ${tab("cmd", "Commandes", nn)}
-      ${tab("stock", "Stock", 0)}
-      ${tab("enl", "Enlèvements", ne)}
-      <div class="foot">Connecté en tant que <b>Bureau</b><br>Salle : ${esc(SALLE)}</div>
+  const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge">${n}</span>` : ""}</a>`;
+  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "enl" ? pcEnl() : pcCmd();
+  return `<div class="app">
+    <aside class="cf-nav">
+      ${LOGO}<div class="cf-app">Gestion des commandes</div>
+      ${lien("cmd", "Commandes", "cmd", na)}
+      ${lien("mails", "Boîte mail", "mail", nm)}
+      ${lien("stock", "Stock", "stock", 0)}
+      ${lien("enl", "Enlèvements", "enl", ne)}
+      <div class="cf-utilisateur">Bureau<br><span class="meta">Salle de démo : ${esc(SALLE)}</span></div>
     </aside>
-    <section class="pcmain">${ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "enl" ? pcEnl() : pcCmd()}</section>
+    <div class="zone">${corps}</div>
   </div>`;
 }
 
@@ -656,27 +691,27 @@ function pcMails() {
   const mails = S.mails.slice().sort((a, b) => b.recu - a.recu);
   if (!ui.mail || !mails.find(m => m.id === ui.mail)) ui.mail = (mails.find(m => !m.traite) || mails[0] || {}).id;
   const m = mails.find(x => x.id === ui.mail);
-  return `<div class="pchead"><h2>Boîte mail</h2><span class="muted">cherrierfreres@orange.fr — relevée depuis Outlook</span><span class="sp"></span><button class="btn" data-act="simmail">+ Simuler un mail entrant</button></div>
-  <div class="split">
-    <div class="card list">${mails.map(x => { const c = cli(x.client); return `<button class="li ${x.id === ui.mail ? "on" : ""} ${!x.lu ? "unread" : ""}" data-act="mail" data-id="${x.id}">
-      <div class="l1"><b>${esc(c.nom)}</b><span class="sp"></span>${x.traite ? `<span class="chip">Commande créée</span>` : ""}<span class="muted" style="font-size:12px">${fmtDT(x.recu)}</span></div>
-      <div class="l2">${esc(x.sujet)} — ${esc(x.corps.replace(/\s+/g, " ").slice(0, 90))}</div></button>`; }).join("") || `<div class="empty">Aucun mail</div>`}</div>
-    <div class="card pane">${m ? mailPane(m) : `<div class="empty">Sélectionnez un mail</div>`}</div>
+  return `<div class="cf-barre"><h1>Boîte mail</h1><span class="meta">cherrierfreres@orange.fr · relevée depuis Outlook</span><div class="cf-actions"><button class="btn p" data-act="simmail">Simuler un mail</button></div></div>
+  <div class="corps">
+    <div class="liste"><table class="cf-tableau"><thead><tr><th>Reçu</th><th>De</th><th>Objet</th><th>État</th></tr></thead><tbody>
+    ${mails.map(x => { const c = cli(x.client); return `<tr data-act="mail" data-id="${x.id}" ${x.id === ui.mail ? 'aria-selected="true"' : ""}>
+      <td class="cf-ref">${fmtDT(x.recu)}</td><td class="${x.lu ? "" : "cf-principal"}">${esc(c.nom)}</td><td class="wrap ${x.lu ? "muted" : "cf-principal"}">${esc(x.sujet)}</td>
+      <td>${x.traite ? `<span class="cf-statut cf-statut-ok">Commande créée</span>` : x.lu ? `<span class="cf-statut cf-statut-neutre">À traiter</span>` : `<span class="cf-statut cf-statut-info">Nouveau</span>`}</td></tr>`; }).join("")}
+    </tbody></table>${mails.length ? "" : `<div class="empty">Aucun mail.</div>`}</div>
+    <section class="cf-detail">${m ? mailPane(m) : `<div class="meta">Sélectionnez un mail.</div>`}</section>
   </div>`;
 }
 function mailPane(m) {
   const c = cli(m.client);
   const o = m.order ? ord(m.order) : null;
-  return `<div class="row"><h3 style="font-size:20px">${esc(m.sujet)}</h3></div>
-  <div class="muted" style="font-size:13.5px;margin-top:4px">De : <b style="color:var(--ink)">${esc(c.nom)}</b> &lt;${esc(c.email)}&gt; · ${fmtDT(m.recu)} · ${c.hab ? `<span class="chip">Client habituel</span>` : `<span class="chip">Nouveau / occasionnel</span>`}</div>
-  <div class="mailbody">${esc(m.corps)}</div>
-  ${o ? `<div class="box"><b>Commande n°${o.num} créée.</b> ${badge(o.statut)} <button class="btn s" style="margin-left:8px" data-act="goorder" data-id="${o.id}">Voir la commande</button></div>` : `
-  <div class="box">
-    <h4>Lignes repérées dans le mail (vous pourrez les corriger)</h4>
-    <table class="t"><tr><th>Cuvée</th><th>Habillage</th><th class="num">Bouteilles</th><th class="num">Carton</th></tr>
-    ${m.lignes.map(l => `<tr><td>${dot(l.cuvee)} ${cuvLib(l.cuvee)}</td><td>${esc(hab(l.hab).nom)}</td><td class="num">${l.qte}</td><td class="num">${l.carton}</td></tr>`).join("")}</table>
-    <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13px">Date souhaitée : ${fmtD(m.souhaitee)}</span><span class="sp"></span><button class="btn p" data-act="mkorder" data-id="${m.id}">Créer la commande</button></div>
-  </div>`}`;
+  return `<div><div class="cf-meta">Reçu ${quand(m.recu)} · ${esc(c.email)}</div><h2>${esc(m.sujet)}</h2><div class="muted" style="font-size:14px;margin-top:2px">${esc(c.nom)} — ${esc(c.ville)} · ${c.hab ? "client habituel" : "client occasionnel"}</div></div>
+  <pre class="mailtxt">${esc(m.corps)}</pre>
+  ${o ? `<p class="cf-alerte cf-alerte-ok"><strong>Commande ${o.num} créée.</strong> ${stat(o)}</p><div class="actions"><button class="btn" data-act="goorder" data-id="${o.id}">Voir la commande</button></div>` : `
+  <div><div style="font-weight:600;margin-bottom:4px">Lignes repérées dans le mail</div>
+  <table class="lignes"><tr><th>Cuvée · habillage</th><th class="n">Demandé</th></tr>
+  ${m.lignes.map(l => `<tr><td>${cuvLib(l.cuvee)}<br><span class="sous">${esc(hab(l.hab).nom)}</span></td><td class="n">${qteTxt(l.qte, l.carton)}</td></tr>`).join("")}</table>
+  <div class="cf-aide" style="margin-top:8px">Livraison souhaitée avant le ${fmtD(m.souhaitee)}. Vous pourrez tout corriger dans la commande.</div></div>
+  <div class="actions"><button class="btn p" data-act="mkorder" data-id="${m.id}">Créer la commande</button></div>`}`;
 }
 
 function pcCmd() {
@@ -684,14 +719,15 @@ function pcCmd() {
   const list = S.orders.filter(F[ui.filtre]).sort((a, b) => FLOW.indexOf(a.statut) - FLOW.indexOf(b.statut) || (a.souhaitee < b.souhaitee ? -1 : 1));
   if (!ui.order || !ord(ui.order)) ui.order = (list[0] || {}).id;
   const o = ord(ui.order);
-  const fb = (id, lib) => `<button class="${ui.filtre === id ? "on" : ""}" data-act="filtre" data-v="${id}">${lib} <span class="muted">${S.orders.filter(F[id]).length}</span></button>`;
-  return `<div class="pchead"><h2>Commandes</h2><span class="sp"></span><button class="btn" data-act="neworder">+ Saisir une commande</button></div>
-  <div class="filters" style="margin-bottom:12px">${fb("actives", "En cours")}${fb("nouvelle", "Nouvelles")}${fb("attente", "Attente client")}${fb("atelier", "À l'atelier")}${fb("depart", "Départ")}${fb("expediee", "Terminées")}${fb("toutes", "Toutes")}</div>
-  <div class="split">
-    <div class="card list">${list.map(x => { const c = cli(x.client); const v = x.statut === "nouvelle" ? worst(verdict(x)) : null; return `<button class="li ${x.id === ui.order ? "on" : ""} ${flashIds.has(x.id) ? "flash" : ""}" data-act="order" data-id="${x.id}">
-      <div class="l1"><b>N°${x.num}</b> <span>${esc(c.nom)}</span><span class="sp"></span>${x.pb ? `<span class="badge" style="background:var(--red)">Problème</span>` : ""}${badge(x.statut)}</div>
-      <div class="l2">${totBt(x)} bt · ${totCartons(x)} cartons · pour le ${fmtD(x.souhaitee)}${v ? ` · <span class="${v === "ok" ? "ok" : v === "tendu" ? "warn" : "ko"}">${VLIB[v]}</span>` : ""}</div></button>`; }).join("") || `<div class="empty">Aucune commande ici</div>`}</div>
-    <div class="card pane">${o ? orderPane(o) : `<div class="empty">Sélectionnez une commande</div>`}</div>
+  const onglet = (id, lib, att) => { const n = S.orders.filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
+  return `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions"><button class="btn" data-act="pctab" data-v="mails">Relever les mails</button><button class="btn p" data-act="neworder">Nouvelle commande</button></div></div>
+  <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("nouvelle", "À vérifier", true)}${onglet("attente", "Attente client")}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
+  <div class="corps">
+    <div class="liste"><table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th>Reçue</th><th>Pour le</th><th class="cf-nombre">Cartons</th><th>Statut</th></tr></thead><tbody>
+    ${list.map(x => `<tr data-act="order" data-id="${x.id}" ${x.id === ui.order ? 'aria-selected="true"' : ""} class="${flashIds.has(x.id) ? "flash" : ""}">
+      <td class="cf-ref">${x.num}</td><td class="cf-principal">${esc(cli(x.client).nom)}</td><td class="muted">${fmtD(isoD(new Date(x.recu)))}</td><td class="muted">${fmtD(x.souhaitee)}</td><td class="cf-nombre">${totCartons(x)}</td><td>${stat(x)}</td></tr>`).join("")}
+    </tbody></table>${list.length ? "" : `<div class="empty">Aucune commande ici.</div>`}</div>
+    <section class="cf-detail">${o ? orderPane(o) : `<div class="meta">Sélectionnez une commande.</div>`}</section>
   </div>`;
 }
 
@@ -699,75 +735,67 @@ function orderPane(o) {
   const c = cli(o.client);
   const edit = o.statut === "nouvelle" || o.statut === "attente";
   const v = verdict(o);
-  const si = FLOW.indexOf(o.statut);
-  const stepper = `<div class="stepper">${FLOW.map((s, i) => `<div class="${i < si ? "done" : i === si ? "cur" : ""}">${ST[s].court}</div>`).join("")}</div>`;
   const rows = o.lignes.map((l, i) => {
-    const vv = v[l.cuvee];
-    return `<tr><td>${dot(l.cuvee)} ${cuvLib(l.cuvee)}</td><td>${esc(hab(l.hab).nom)}</td><td class="num">${l.qte}</td><td class="num">${l.carton}</td>
-      <td>${edit ? `<span class="vchip ${vv.level}" title="Stock ${vv.stock} · réservé ${vv.reserve} · réserve habituels ${vv.resHab}">${VLIB[vv.level]} · ${Math.max(0, vv.dispo)} dispo</span>` : `<span class="muted">${nbCartons(l)} cartons</span>`}</td>
-      <td class="num">${edit ? `<input type="number" min="0" step="${l.carton}" value="${alloc(l)}" data-k="al-${o.id}-${i}" data-ch="alloc" data-id="${o.id}" data-i="${i}" style="width:84px">` : `<b>${alloc(l)}</b>`}</td>
-      <td>${o.statut === "nouvelle" ? `<button class="btn s" data-act="delline" data-id="${o.id}" data-i="${i}" title="Supprimer la ligne">✕</button>` : ""}</td></tr>`;
+    const vv = v[l.cuvee]; const cls = !edit ? "" : vv.level === "rupture" ? "ko" : vv.level === "tendu" ? "warn" : "";
+    return `<tr><td>${cuvLib(l.cuvee)}<br><span class="sous">${esc(hab(l.hab).nom)}</span>${o.statut === "nouvelle" ? ` · <button class="cf-btn-lien btn s" style="padding:0;border:0;font-size:13px" data-act="delline" data-id="${o.id}" data-i="${i}">retirer</button>` : ""}</td>
+      <td class="n">${qteTxt(l.qte, l.carton)}</td>
+      <td class="n ${cls}">${edit ? `<input type="number" min="0" step="${l.carton}" value="${alloc(l)}" data-k="al-${o.id}-${i}" data-ch="alloc" data-id="${o.id}" data-i="${i}" title="Bouteilles accordées"><br><span class="sous">${Math.max(0, vv.dispo)} dispo</span>` : qteTxt(alloc(l), l.carton)}</td></tr>`;
   }).join("");
   const w = worst(v);
-  const arb = edit && w !== "ok" ? `<div class="box ${w === "rupture" ? "alert" : "warn"}">
-    <h4>${w === "rupture" ? "Stock insuffisant : arbitrage à faire" : "Stock tendu : la commande entame la réserve des clients habituels"}</h4>
-    ${Object.entries(v).filter(([, x]) => x.level !== "ok").map(([cid, x]) => `<div style="font-size:13.5px;margin:4px 0">${dot(cid)} <b>${cuvLib(cid)}</b> : demandé ${x.demande} · stock nu ${x.stock} · déjà réservé ${x.reserve} · réserve habituels ${x.resHab}${x.attente ? ` · ${x.attente} demandés dans d'autres nouvelles commandes` : ""} → <b>${x.max} possibles</b> pour ce client</div>`).join("")}
-    <div class="row" style="margin-top:8px"><button class="btn s" data-act="maxalloc" data-id="${o.id}">Accorder le maximum possible</button><span class="muted" style="font-size:12.5px">Vous gardez la main : modifiez la colonne « Accordé » si besoin.</span></div>
-  </div>` : "";
-  const addRow = o.statut === "nouvelle" ? `<tr><td><select data-ch="add" data-f="cuvee">${S.cuvees.map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select></td>
-    <td><select data-ch="add" data-f="hab">${S.habs.map(x => `<option value="${x.id}" ${ui.add.hab === x.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></td>
-    <td class="num"><input type="number" min="1" value="${ui.add.qte}" data-ch="add" data-f="qte" style="width:70px"></td>
-    <td class="num"><select data-ch="add" data-f="carton">${[6, 12, 24].map(n => `<option ${+ui.add.carton === n ? "selected" : ""}>${n}</option>`).join("")}</select></td>
-    <td colspan="3"><button class="btn s" data-act="addline" data-id="${o.id}">+ Ajouter la ligne</button></td></tr>` : "";
-
+  const arb = edit && w !== "ok" ? `<div class="cf-alerte ${w === "rupture" ? "cf-alerte-erreur" : ""}">
+    ${Object.entries(v).filter(([, x]) => x.level !== "ok").map(([cid, x]) => `<div><strong>${w === "rupture" ? "Stock insuffisant" : "Stock juste"} :</strong> ${cuvLib(cid)}, ${x.demande} demandées. Stock nu ${x.stock}, déjà réservé ${x.reserve}, réserve des clients habituels ${x.resHab}${x.attente ? `, ${x.attente} demandées dans d'autres commandes reçues` : ""}. ${x.max} possibles pour ce client.</div>`).join("")}
+    <div style="margin-top:8px"><button class="btn s" data-act="maxalloc" data-id="${o.id}">Accorder le maximum possible</button></div></div>` : "";
+  const ajout = o.statut === "nouvelle" ? `<div class="ajout">
+    <select class="plein" data-ch="add" data-f="cuvee">${S.cuvees.map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select>
+    <select class="plein" data-ch="add" data-f="hab">${S.habs.map(x => `<option value="${x.id}" ${ui.add.hab === x.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select>
+    <input type="number" min="1" value="${ui.add.qte}" data-ch="add" data-f="qte" title="Bouteilles">
+    <select data-ch="add" data-f="carton">${[6, 12, 24].map(n => `<option value="${n}" ${+ui.add.carton === n ? "selected" : ""}>cartons de ${n}</option>`).join("")}</select>
+    <button class="btn s plein" data-act="addline" data-id="${o.id}">Ajouter la ligne</button></div>` : "";
   let act = "";
   switch (o.statut) {
-    case "nouvelle": act = `<button class="btn p" data-act="reply" data-id="${o.id}">Rédiger la réponse au client</button><button class="btn" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Confirmée sans attendre (client habituel) — envoyée à l'étiquetage">Confirmer directement → étiquetage</button><span class="sp"></span><button class="btn" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
-    case "attente": act = `<button class="btn p" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Le client a confirmé — envoyée à l'étiquetage">Le client a confirmé → envoyer à l'étiquetage</button><button class="btn" data-act="reply" data-id="${o.id}">Revoir la réponse</button><span class="sp"></span><button class="btn" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
-    case "etiquetage": case "encours": act = `<div style="flex:1;min-width:220px"><div class="row" style="font-size:13.5px"><span>Au poste d'étiquetage (tablette)</span><span class="sp"></span><b>${Math.round(progress(o) * 100)} %</b></div><div class="bar" style="margin-top:6px"><i style="width:${progress(o) * 100}%"></i></div></div><button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Reprise au bureau">Reprendre au bureau</button>`; break;
-    case "prete": act = `<button class="btn p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button><span class="muted" style="font-size:13px">${o.colis || totCartons(o)} colis · ${o.palettes || 0} palette(s) · ~${poids(o)} kg</span>`; break;
-    case "enlevement": act = `<div style="font-size:14px">${esc(o.enl?.tr || "")} · <b>${fmtD(o.enl?.date)}</b>${o.enl?.ref ? ` · réf. ${esc(o.enl.ref)}` : ""}</div><span class="sp"></span><button class="btn" data-act="enl" data-id="${o.id}">Modifier</button><button class="btn g" data-act="ship" data-id="${o.id}">Enlevée → prévenir le client</button>`; break;
-    case "expediee": act = `<span class="muted">Commande terminée. Stock nu mis à jour.</span>`; break;
-    case "annulee": act = `<span class="muted">Commande annulée.</span><button class="btn s" data-act="st" data-id="${o.id}" data-v="nouvelle" data-txt="Commande réactivée">Réactiver</button>`; break;
+    case "nouvelle": act = `<button class="btn p" data-act="reply" data-id="${o.id}">Répondre au client</button><button class="btn" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Confirmée sans attendre (client habituel) — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
+    case "attente": act = `<button class="btn p" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Le client a confirmé — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn" data-act="reply" data-id="${o.id}">Revoir la réponse</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
+    case "etiquetage": case "encours": act = `<div style="width:100%"><div class="row" style="font-size:14px;margin-bottom:6px"><span class="muted">Au poste d'étiquetage</span><span class="sp"></span><b>${Math.round(progress(o) * 100)} %</b></div><div class="cf-progression"><span style="width:${progress(o) * 100}%"></span></div></div><button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Reprise au bureau">Reprendre au bureau</button>`; break;
+    case "prete": act = `<button class="btn p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button><span class="meta">${o.colis || totCartons(o)} colis · ${o.palettes || 0} palette(s) · ${poids(o)} kg environ</span>`; break;
+    case "enlevement": act = `<div class="muted" style="width:100%;font-size:14px">${esc(o.enl?.tr || "")}, ${fmtD(o.enl?.date)}${o.enl?.ref ? ` · réf. ${esc(o.enl.ref)}` : ""}</div><button class="btn p" data-act="ship" data-id="${o.id}">Prévenir le client</button><button class="btn" data-act="enl" data-id="${o.id}">Modifier l'enlèvement</button>`; break;
+    case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
+    case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="nouvelle" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
-  return `<div class="row"><h3 style="font-size:22px">N°${o.num} · ${esc(c.nom)}</h3><span class="sp"></span>${badge(o.statut)}</div>
-  <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(c.ville)} · ${c.hab ? "client habituel" : "client occasionnel"} · reçue ${fmtDT(o.recu)} ·
-    pour le ${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 6px">` : `<b style="color:var(--ink)">${fmtD(o.souhaitee)}</b>`}</div>
-  ${o.statut !== "annulee" ? stepper : ""}
-  ${o.pb ? `<div class="box alert"><h4>Problème signalé par le poste d'étiquetage · ${fmtT(o.pb.t)}</h4><div>${esc(o.pb.txt)}</div><div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
-  <div style="overflow-x:auto;margin-top:12px"><table class="t"><tr><th>Cuvée</th><th>Habillage</th><th class="num">Demandé</th><th class="num">Carton</th><th>${edit ? "Disponibilité" : "Colis"}</th><th class="num">Accordé</th><th></th></tr>${rows}${addRow}</table></div>
-  ${arb}
-  <div style="margin-top:14px"><label class="muted" style="font-size:13px">Consignes pour le poste d'étiquetage (variantes de dernière minute…)</label>
-  <textarea rows="2" data-k="nt-${o.id}" data-ch="notes" data-id="${o.id}" placeholder="Ex. : 2 cartons à part, étiquette spéciale, palette filmée…">${esc(o.notes)}</textarea></div>
+  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(c.ville)}</h2>
+    <div class="muted" style="font-size:14px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· livraison souhaitée avant le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:14px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
+  ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
+  <table class="lignes"><tr><th>Cuvée · habillage</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
+  ${ajout}${arb}
+  <label class="cf-label">Consignes pour l'étiquetage<textarea rows="2" data-k="nt-${o.id}" data-ch="notes" data-id="${o.id}" placeholder="Variantes de dernière minute, cartons à part, palette filmée…" style="font-weight:400">${esc(o.notes)}</textarea></label>
   <div class="actions">${act}</div>
-  <details style="margin-top:14px"><summary class="muted" style="font-size:13px;cursor:pointer">Historique (${o.hist.length})</summary><ul class="hist">${o.hist.slice().reverse().map(h => `<li>${fmtDT(h.t)} — ${esc(h.txt)}</li>`).join("")}</ul></details>`;
+  <details><summary>Historique (${o.hist.length})</summary><ul class="hist">${o.hist.slice().reverse().map(h => `<li>${fmtDT(h.t)} — ${esc(h.txt)}</li>`).join("")}</ul></details>`;
 }
 
 function pcStock() {
-  return `<div class="pchead"><h2>Stock de bouteilles nues</h2><span class="muted">Dans la version installée : repris du fichier Excel du domaine</span></div>
-  <div class="card" style="overflow-x:auto"><table class="t">
-    <tr><th>Cuvée</th><th class="num">Stock nu</th><th class="num">Réservé</th><th class="num">Disponible</th><th class="num">Réserve habituels</th><th class="num">Libre (autres clients)</th><th class="num">Demandé (nouvelles)</th><th style="width:160px"></th></tr>
-    ${S.cuvees.map(c => { const r = reserved(c.id); const d = c.stock - r; const lib = d - c.res; const pn = pendingNew(c.id); const pct = c.stock ? Math.max(0, Math.min(100, d / c.stock * 100)) : 0;
-      return `<tr><td>${dot(c.id)} ${esc(c.nom)} ${c.mill}</td>
-      <td class="num"><input type="number" min="0" value="${c.stock}" data-k="st-${c.id}" data-ch="stock" data-id="${c.id}" data-f="stock"></td>
-      <td class="num">${r}</td><td class="num"><b class="${d < 0 ? "ko" : ""}">${d}</b></td>
-      <td class="num"><input type="number" min="0" value="${c.res}" data-k="rs-${c.id}" data-ch="stock" data-id="${c.id}" data-f="res" style="width:76px"></td>
-      <td class="num ${lib < 0 ? "ko" : lib < pn ? "warn" : ""}">${lib}</td><td class="num">${pn || "—"}</td>
-      <td><div class="bar"><i style="width:${pct}%;background:${pct < 25 ? "var(--orange)" : "var(--green)"}"></i></div></td></tr>`; }).join("")}
-  </table></div>
-  <div class="box" style="font-size:13.5px"><b>Comment lire ce tableau.</b> « Réservé » compte les bouteilles promises dans les commandes en attente de confirmation ou en préparation. La « réserve habituels » est une quantité que vous gardez de côté pour vos clients réguliers. Un nouveau client ne peut prendre que le « libre », ce qui simplifie l'arbitrage en cas de risque de rupture. Le stock nu baisse quand une commande est marquée expédiée.</div>`;
+  return `<div class="cf-barre"><h1>Stock</h1><span class="meta">Bouteilles nues · dans la version installée, lu depuis le fichier Excel du domaine</span></div>
+  <div class="liste"><table class="cf-tableau stock"><thead><tr><th>Cuvée</th><th class="cf-nombre">Stock nu</th><th class="cf-nombre">Réservé</th><th class="cf-nombre">Disponible</th><th class="cf-nombre">Réserve habituels</th><th class="cf-nombre">Libre</th><th class="cf-nombre">Demandé (reçues)</th></tr></thead><tbody>
+    ${S.cuvees.map(c => { const r = reserved(c.id); const d = c.stock - r; const lib = d - c.res; const pn = pendingNew(c.id);
+      return `<tr><td class="cf-principal">${esc(c.nom)} <span class="cf-ref" style="font-weight:400">${c.mill}</span></td>
+      <td class="cf-nombre"><input type="number" min="0" value="${c.stock}" data-k="st-${c.id}" data-ch="stock" data-id="${c.id}" data-f="stock"></td>
+      <td class="cf-nombre muted">${r}</td><td class="cf-nombre cf-principal ${d < 0 ? "ko" : ""}">${d}</td>
+      <td class="cf-nombre"><input type="number" min="0" value="${c.res}" data-k="rs-${c.id}" data-ch="stock" data-id="${c.id}" data-f="res"></td>
+      <td class="cf-nombre ${lib < 0 ? "ko" : lib < pn ? "warn" : ""}">${lib}</td><td class="cf-nombre muted">${pn || "—"}</td></tr>`; }).join("")}
+  </tbody></table>
+  <div style="padding:18px var(--espace-7)"><p class="cf-alerte" style="max-width:820px"><strong>Comment lire ce tableau.</strong> « Réservé » compte les bouteilles promises dans les commandes en attente du client ou en préparation. La « réserve habituels » est gardée pour les clients réguliers : un nouveau client ne peut prendre que le « libre », ce qui simplifie l'arbitrage quand le stock est juste. Le stock nu baisse quand une commande est enlevée.</p></div></div>`;
 }
 
 function pcEnl() {
   const a = S.orders.filter(o => o.statut === "prete");
   const b = S.orders.filter(o => o.statut === "enlevement").sort((x, y) => (x.enl?.date || "") < (y.enl?.date || "") ? -1 : 1);
-  const row = (o, btn) => `<tr><td><b>N°${o.num}</b></td><td>${esc(cli(o.client).nom)}<div class="muted" style="font-size:12.5px">${esc(cli(o.client).ville)}</div></td><td class="num">${o.colis || totCartons(o)}</td><td class="num">${o.palettes || 0}</td><td class="num">~${poids(o)} kg</td><td>${o.enl ? esc(o.enl.tr) + "<div class='muted' style='font-size:12.5px'>" + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") + "</div>" : `<span class="muted">pour le ${fmtD(o.souhaitee)}</span>`}</td><td>${btn}</td></tr>`;
-  const head = `<tr><th>Commande</th><th>Client</th><th class="num">Colis</th><th class="num">Palettes</th><th class="num">Poids</th><th>Transport</th><th></th></tr>`;
-  return `<div class="pchead"><h2>Enlèvements</h2><span class="muted">Les réservations se font sur le site de chaque transporteur ; ici on prépare le message et on garde la trace.</span></div>
-  <h3 style="font-size:17px;margin:6px 0 8px">Prêtes — enlèvement à réserver (${a.length})</h3>
-  <div class="card" style="overflow-x:auto"><table class="t">${head}${a.map(o => row(o, `<button class="btn s p" data-act="enl" data-id="${o.id}">Réserver</button>`)).join("") || `<tr><td colspan="7" class="muted">Rien à réserver pour l'instant.</td></tr>`}</table></div>
-  <h3 style="font-size:17px;margin:20px 0 8px">Enlèvements réservés (${b.length})</h3>
-  <div class="card" style="overflow-x:auto"><table class="t">${head}${b.map(o => row(o, `<button class="btn s g" data-act="ship" data-id="${o.id}">Enlevée</button>`)).join("") || `<tr><td colspan="7" class="muted">Aucun enlèvement réservé.</td></tr>`}</table></div>`;
+  const head = `<thead><tr><th>Réf.</th><th>Client</th><th class="cf-nombre">Colis</th><th class="cf-nombre">Palettes</th><th class="cf-nombre">Poids</th><th>Transport</th><th></th></tr></thead>`;
+  const row = (o, btn) => `<tr><td class="cf-ref">${o.num}</td><td class="cf-principal">${esc(cli(o.client).nom)} <span class="cf-ref" style="font-weight:400">— ${esc(cli(o.client).ville)}</span></td><td class="cf-nombre">${o.colis || totCartons(o)}</td><td class="cf-nombre">${o.palettes || 0}</td><td class="cf-nombre">${poids(o)} kg</td><td class="muted">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") : "pour le " + fmtD(o.souhaitee)}</td><td class="cf-nombre">${btn}</td></tr>`;
+  return `<div class="cf-barre"><h1>Enlèvements</h1><span class="meta">La réservation se fait sur le site de chaque transporteur ; ici, on prépare le message et on garde la référence.</span></div>
+  <div class="liste">
+  <h2 class="titre-sec">À réserver <span class="cf-ref" style="font-weight:400">${a.length}</span></h2>
+  <table class="cf-tableau">${head}<tbody>${a.map(o => row(o, `<button class="btn s p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button>`)).join("") || `<tr><td colspan="7" class="meta">Rien à réserver pour l'instant.</td></tr>`}</tbody></table>
+  <h2 class="titre-sec">Réservés <span class="cf-ref" style="font-weight:400">${b.length}</span></h2>
+  <table class="cf-tableau">${head}<tbody>${b.map(o => row(o, `<button class="btn s" data-act="ship" data-id="${o.id}">Prévenir le client</button>`)).join("") || `<tr><td colspan="7" class="meta">Aucun enlèvement réservé.</td></tr>`}</tbody></table>
+  </div>`;
 }
 
 /* ===== Tablette ===== */
@@ -776,14 +804,14 @@ function vTab() {
   const ready = S.orders.filter(o => o.statut === "prete").slice(-4);
   if (!ui.tabOrder || !ord(ui.tabOrder) || !["etiquetage", "encours", "prete"].includes(ord(ui.tabOrder).statut)) ui.tabOrder = (todo[0] || {}).id;
   const o = ord(ui.tabOrder);
-  const card = x => { const c = cli(x.client); const urg = x.souhaitee <= TODAY();
-    return `<button class="tcard ${x.id === ui.tabOrder ? "on" : ""} ${flashIds.has(x.id) ? "flash" : ""}" data-act="torder" data-id="${x.id}">
-      <div class="row"><span class="n">N°${x.num}</span><span class="sp"></span>${urg && x.statut !== "prete" ? `<span class="badge" style="background:var(--red)">Urgent</span>` : ""}${badge(x.statut)}</div>
-      <div class="c">${esc(c.nom)}</div><div class="m">${totBt(x)} bouteilles · ${totCartons(x)} cartons · pour le ${fmtD(x.souhaitee)}</div>
-      ${x.statut === "encours" ? `<div class="bar" style="margin-top:8px"><i style="width:${progress(x) * 100}%"></i></div>` : ""}</button>`; };
+  const item = x => `<button class="tcmd ${flashIds.has(x.id) ? "flash" : ""}" data-act="torder" data-id="${x.id}" ${x.id === ui.tabOrder ? 'aria-selected="true"' : ""}>
+      <div class="l1"><span class="cl">${esc(cli(x.client).nom)}</span><span class="sp"></span>${stat(x)}</div>
+      <div class="l2">Réf. ${x.num} · ${totCartons(x)} cartons · pour le ${fmtD(x.souhaitee)}${x.souhaitee <= TODAY() && x.statut !== "prete" ? ` · <b style="color:var(--accent-texte)">urgent</b>` : ""}</div>
+      ${x.statut === "encours" ? `<div class="cf-progression" style="margin-top:10px"><span style="width:${progress(x) * 100}%"></span></div>` : ""}</button>`;
   return `<div class="tab">
-    <div class="tlist"><h3>À préparer (${todo.length})</h3>${todo.map(card).join("") || `<div class="muted" style="padding:10px">Rien à préparer. Les nouvelles commandes confirmées au bureau apparaîtront ici.</div>`}
-    ${ready.length ? `<h3>Prêtes récemment</h3>${ready.map(card).join("")}` : ""}</div>
+    <aside class="tliste"><div class="tete"><img src="img/logo.png" alt="Cherrier Frères"><div class="meta">Poste d'étiquetage</div></div>
+      <h3>À préparer · ${todo.length}</h3>${todo.map(item).join("") || `<div class="empty" style="padding:16px 20px">Rien à préparer. Les commandes confirmées au bureau arrivent ici.</div>`}
+      ${ready.length ? `<h3>Prêtes récemment</h3>${ready.map(item).join("")}` : ""}</aside>
     <div class="tdet">${o ? tabDetail(o) : `<div class="empty" style="font-size:18px">Aucune commande à préparer pour le moment.</div>`}</div>
   </div>`;
 }
@@ -791,53 +819,59 @@ function tabDetail(o) {
   const c = cli(o.client);
   const done = o.lignes.every(l => l.ce && l.et && l.ca);
   const ro = o.statut === "prete";
-  return `<div class="row"><h2>N°${o.num} · ${esc(c.nom)}</h2><span class="sp"></span>${badge(o.statut)}</div>
-  <div class="muted" style="font-size:16px;margin-top:4px">${esc(c.ville)} · pour le <b style="color:var(--ink)">${fmtD(o.souhaitee)}</b> · ${totBt(o)} bouteilles · ${totCartons(o)} cartons</div>
-  ${o.notes ? `<div class="consigne"><b>Consignes du bureau :</b> ${esc(o.notes)}</div>` : ""}
-  ${o.pb ? `<div class="box alert" style="font-size:15px"><b>Problème signalé :</b> ${esc(o.pb.txt)} — en attente du bureau</div>` : ""}
-  ${o.statut === "etiquetage" ? `<div class="tfoot"><button class="btn p" data-act="tstart" data-id="${o.id}">▶ Commencer cette commande</button></div>` : ""}
-  ${o.lignes.map((l, i) => { const n = nbCartons(l); const ld = l.ce && l.et && l.ca;
-    const stp = (f, lib) => `<button class="tstep ${l[f] ? "on" : ""}" data-act="tstep" data-id="${o.id}" data-i="${i}" data-f="${f}" ${ro ? "disabled" : ""}>${l[f] ? "✓" : "○"} ${lib}</button>`;
-    return `<div class="tline ${ld ? "done" : ""}">
-      <div class="top">${btl(l.cuvee, "72px")}
-        <div><div class="nm">${cuvLib(l.cuvee)}</div><div class="hb">Habillage : <b>${esc(hab(l.hab).nom)}</b></div></div>
-        <div class="q"><b>${alloc(l)} bt</b>${n} cartons de ${l.carton}</div></div>
-      <div class="tsteps">${stp("ce", "Contre-étiquettes")}${stp("et", "Bouteilles étiquetées")}${stp("ca", "Mises en cartons")}</div>
-      <div class="tsteps"><span class="muted" style="font-size:15px">Cartons faits</span><div class="cnt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""}>−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""}>+</button></div></div>
+  const etape = (l, i, f, lib) => `<button class="etape ${l[f] ? "on" : ""}" data-act="tstep" data-id="${o.id}" data-i="${i}" data-f="${f}" ${ro ? "disabled" : ""}><span class="case">${l[f] ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${I.check}</svg>` : ""}</span>${lib}</button>`;
+  return `<div class="cf-barre"><h1>${esc(c.nom)}</h1>${stat(o)}<div class="cf-actions">${o.statut === "etiquetage" ? `<button class="btn p grand" data-act="tstart" data-id="${o.id}">Commencer la préparation</button>` : ""}</div></div>
+  <div class="info"><span>Réf. <b>${o.num}</b></span><span>${esc(c.ville)}</span><span>Pour le <b>${fmtD(o.souhaitee)}</b></span><span><b>${totBt(o)}</b> bouteilles · <b>${totCartons(o)}</b> cartons</span></div>
+  ${o.notes ? `<div class="bloc"><p class="cf-alerte" style="font-size:17px;line-height:25px"><strong>Consignes du bureau :</strong> ${esc(o.notes)}</p></div>` : ""}
+  ${o.pb ? `<div class="bloc"><p class="cf-alerte cf-alerte-erreur" style="font-size:17px;line-height:25px"><strong>Problème signalé :</strong> ${esc(o.pb.txt)}. En attente du bureau.</p></div>` : ""}
+  ${o.lignes.map((l, i) => { const n = nbCartons(l); const fini = l.ce && l.et && l.ca;
+    return `<div class="tligne ${fini ? "fini" : ""}">
+      <div class="haut">${btl(l.cuvee)}<div style="min-width:0"><div class="nm">${cuvLib(l.cuvee)}</div><div class="hb">Habillage ${esc(hab(l.hab).nom)}</div></div>
+        <div class="q"><b>${n} × ${l.carton}</b><span>${alloc(l)} bouteilles</span></div></div>
+      <div class="etapes">${etape(l, i, "ce", "Contre-étiquettes")}${etape(l, i, "et", "Étiquetées")}${etape(l, i, "ca", "En cartons")}</div>
+      <div class="etapes"><span class="muted" style="font-size:16px">Cartons faits</span><div class="cpt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Un carton de moins">−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""} aria-label="Un carton de plus">+</button></div></div>
     </div>`; }).join("")}
-  <div class="tline"><div class="tsteps" style="margin-top:0">
-    <span style="font-size:16px;font-weight:600">Palettes</span><div class="cnt"><button data-act="tpal" data-id="${o.id}" data-v="-1" ${ro ? "disabled" : ""}>−</button><b>${o.palettes || 0}</b><button data-act="tpal" data-id="${o.id}" data-v="1" ${ro ? "disabled" : ""}>+</button></div>
-    <span class="sp"></span><span class="muted" style="font-size:15px">Poids estimé ~${poids(o)} kg</span></div></div>
-  <div class="tfoot">
-    ${ro ? `<div class="box" style="font-size:16px;flex:1">Commande prête. Le bureau s'occupe de l'enlèvement.</div><button class="btn" data-act="treopen" data-id="${o.id}">Rouvrir</button>` : `
-    <button class="btn" data-act="tpb" data-id="${o.id}">⚠ Signaler un problème</button><span class="sp"></span>
-    <button class="btn g" data-act="tready" data-id="${o.id}" ${done ? "" : "disabled"}>✓ Commande prête</button>`}
+  <div class="tligne"><div class="etapes" style="margin-top:0"><span style="font-size:18px;font-weight:600">Palettes</span><div class="cpt"><button data-act="tpal" data-id="${o.id}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Une palette de moins">−</button><b>${o.palettes || 0}</b><button data-act="tpal" data-id="${o.id}" data-v="1" ${ro ? "disabled" : ""} aria-label="Une palette de plus">+</button></div><span class="sp"></span><span class="muted" style="font-size:16px">Poids estimé : ${poids(o)} kg</span></div></div>
+  <div class="tpied">
+    ${ro ? `<p class="cf-alerte cf-alerte-ok" style="flex:1;font-size:17px"><strong>Commande prête.</strong> Le bureau s'occupe de l'enlèvement.</p><button class="btn" data-act="treopen" data-id="${o.id}">Rouvrir la commande</button>` : `
+    <button class="btn cf-btn-danger" data-act="tpb" data-id="${o.id}">Signaler un problème</button><span class="sp"></span>
+    <button class="btn p" data-act="tready" data-id="${o.id}" ${done ? "" : "disabled"}>Marquer comme prête</button>`}
   </div>`;
 }
 
 /* ===== TV ===== */
 function vTV() {
-  const by = s => S.orders.filter(o => s.includes(o.statut)).sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1);
-  const A = by(["etiquetage"]), B = by(["encours"]), C = by(["prete", "enlevement"]);
-  const card = (o, mode) => { const c = cli(o.client); const urg = o.souhaitee <= TODAY() && mode !== "c";
-    return `<div class="tvcard ${flashIds.has(o.id) ? "flash" : ""}" style="border-left-color:${ST[o.statut].c}">
-      <div class="a"><b>N°${o.num}</b><span>${esc(c.nom)}</span>${urg ? `<span class="bdg">URGENT</span>` : o.pb ? `<span class="bdg">PROBLÈME</span>` : ""}</div>
-      ${mode === "c" ? `<div class="d">${o.statut === "enlevement" ? `🚚 ${esc((o.enl?.tr || "").split(" — ")[0])} · ${fmtD(o.enl?.date)}` : "Enlèvement à réserver"} · ${o.colis || totCartons(o)} colis${o.palettes ? " · " + o.palettes + " pal." : ""}</div>`
-        : `<div class="d">Pour le ${fmtD(o.souhaitee)} · ${totBt(o)} bt · ${totCartons(o)} cartons</div>${o.lignes.slice(0, 3).map(l => `<div class="ln tvl">${btl(l.cuvee, "3.2vw")}<span><b>${alloc(l)} ×</b> ${esc(cuv(l.cuvee).nom)}<br><small>${esc(hab(l.hab).nom)}</small></span></div>`).join("")}${o.lignes.length > 3 ? `<div class="ln">+ ${o.lignes.length - 3} autre(s)</div>` : ""}`}
-      ${mode === "b" ? `<div class="tvbar"><i style="width:${progress(o) * 100}%"></i></div>` : ""}</div>`; };
-  const col = (t, list, mode, color) => `<div class="tvcol"><h2><span class="dot" style="width:1vw;height:1vw;background:${color};border:0"></span>${t}<span class="k">${list.length}</span></h2>${list.map(o => card(o, mode)).join("") || `<div class="tvempty">Rien pour l'instant</div>`}</div>`;
+  const enc = S.orders.filter(o => o.statut === "encours").sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1);
+  const todo = S.orders.filter(o => o.statut === "etiquetage").sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1);
+  const prets = S.orders.filter(o => ["prete", "enlevement"].includes(o.statut)).sort((a, b) => (a.enl?.date || a.souhaitee) < (b.enl?.date || b.souhaitee) ? -1 : 1);
+  const cur = enc[0];
+  const li = cur ? (cur.lignes.findIndex(l => !(l.ce && l.et && l.ca)) + 1 || 1) - 1 : -1;
+  const l = cur ? cur.lignes[li] : null;
   const now = new Date();
+  const jour = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const ensuite = [];
+  if (cur) cur.lignes.forEach((x, i) => { if (i !== li && !(x.ce && x.et && x.ca)) ensuite.push({ o: cur, l: x }); });
+  enc.slice(1).concat(todo).forEach(o => o.lignes.forEach(x => ensuite.push({ o, l: x })));
+  const urg = o => o.souhaitee <= TODAY();
   return `<div class="tv">
-    <div class="tvhead"><img class="tvlogo" src="img/logo-sombre.png" alt="Cherrier Frères" onerror="this.style.display='none'"><div><h1>Préparation du jour</h1><div class="sub" style="padding-left:1.4vw">Atelier · étiquetage et conditionnement</div></div>
-      <div class="tvclock"><b id="tvclock">${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span></div></div>
-    <div class="tvcols">${col("À étiqueter", A, "a", ST.etiquetage.c)}${col("En cours", B, "b", ST.encours.c)}${col("Prêtes à partir", C, "c", ST.prete.c)}</div>
-    <div class="tvfoot">${S.log.slice(-4).reverse().map(l => `<span><b>${fmtT(l.t)}</b> ${esc(l.txt)}</span>`).join("") || "<span>En attente d'activité…</span>"}</div>
+    <header class="tvh"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div class="t">Étiquetage — ${jour}</div><div class="h" id="tvclock">${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></header>
+    ${cur ? `<section class="tvc ${flashIds.has(cur.id) ? "flash" : ""}"><div class="g">
+        <div class="k">En cours · réf. ${cur.num} · ${esc(cli(cur.client).nom)} · ${cur.enl ? "enlèvement " + fmtD(cur.enl.date) : "pour le " + fmtD(cur.souhaitee)}</div>
+        <div class="titre">${esc(cuv(l.cuvee).nom)}</div>
+        <div class="det">Habillage ${esc(hab(l.hab).nom)}${cur.notes ? " · " + esc(cur.notes) : ""}</div>
+        <div class="pr"><div class="cf-progression"><span style="width:${Math.min(100, l.faits / nbCartons(l) * 100)}%"></span></div><b>${l.faits} / ${nbCartons(l)} cartons</b></div>
+      </div><div class="d"><span>Cartons de ${l.carton}</span><b>${nbCartons(l)}</b></div></section>`
+      : `<section class="tvc"><div class="g"><div class="k">En cours</div><div class="titre" style="color:var(--encre-3)">Aucune préparation en cours</div><div class="det">${todo.length ? "Prochaine : " + esc(cli(todo[0].client).nom) : "Rien à préparer pour le moment"}</div></div></section>`}
+    <table class="tvt"><thead><tr><th>Ensuite</th><th>Client</th><th>Habillage</th><th>Cartons</th></tr></thead><tbody>
+      ${ensuite.slice(0, 4).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
+      ${prets.slice(0, Math.max(0, 5 - Math.min(4, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
+    </tbody></table>
+    ${!ensuite.length && !prets.length ? `<div class="tvvide">Rien d'autre à préparer.</div>` : ""}
   </div>`;
 }
 setInterval(() => { const el = $("#tvclock"); if (el) el.textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }, 5000);
 let topTimer; document.addEventListener("mousemove", e => { if (ui.view !== "tv") return; if (e.clientY < 90) { document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 2500); } });
 document.addEventListener("touchstart", e => { if (ui.view !== "tv") return; document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 4000); }, { passive: true });
-
 /* ===== Modale, toast, copie ===== */
 function modal(html) { $("#mbox").innerHTML = html; $("#modal").classList.add("on"); }
 function closeModal() { $("#modal").classList.remove("on"); }
@@ -896,7 +930,7 @@ document.addEventListener("click", e => {
         `Bonjour,\n\nMerci pour votre commande. ${full ? "Tout est disponible :" : "Voici ce que nous pouvons vous proposer :"}\n\n${lignesTxt(o, true)}\n\nLa commande pourra être prête pour le ${fmtD(o.souhaitee)}.\nMerci de nous confirmer ${full ? "votre commande" : "si cette proposition vous convient"}.` + SIGN,
         o.statut === "nouvelle" ? "J'ai envoyé la réponse" : "OK", () => { if (o.statut === "nouvelle") { emit("mailout", { id, kind: "réponse au client" }); emit("statut", { id, statut: "attente", txt: "Réponse envoyée au client — en attente de confirmation" }); } }); break; }
     case "st": emit("statut", { id, statut: v, txt: b.dataset.txt }); if (v === "etiquetage") toast("Envoyée au poste d'étiquetage"); break;
-    case "cancel": modal(`<h3>Annuler la commande n°${o.num} ?</h3><p>Les bouteilles réservées redeviennent disponibles.</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Non</button><button class="btn p" data-act="mok">Oui, annuler</button></div>`); modalOk = () => emit("statut", { id, statut: "annulee", txt: "Commande annulée" }); break;
+    case "cancel": modal(`<h3>Annuler la commande ${o.num} ?</h3><p>Les bouteilles réservées redeviennent disponibles.</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Non</button><button class="btn p" data-act="mok">Oui, annuler</button></div>`); modalOk = () => emit("statut", { id, statut: "annulee", txt: "Commande annulée" }); break;
     case "pbok": emit("pb", { id, txt: null }); break;
     case "enl": enlModal(o); break;
     case "ship": { const c = cli(o.client);
@@ -915,7 +949,7 @@ document.addEventListener("click", e => {
     case "tpal": emit("order_patch", { id, patch: { palettes: Math.max(0, (o.palettes || 0) + (+v)) } }); break;
     case "tready": emit("order_patch", { id, patch: { colis: totCartons(o) } }); emit("statut", { id, statut: "prete", txt: "Commande prête au conditionnement" }); toast("Le bureau est prévenu"); break;
     case "treopen": emit("statut", { id, statut: "encours", txt: "Rouverte au poste d'étiquetage" }); break;
-    case "tpb": modal(`<h3>Signaler un problème — N°${o.num}</h3><label>Qu'est-ce qui ne va pas ?</label><textarea id="pbTxt" rows="3" placeholder="Ex. : manque d'étiquettes Pierre Cherrier et Fils, carton abîmé…"></textarea>
+    case "tpb": modal(`<h3>Signaler un problème — commande ${o.num}</h3><label>Qu'est-ce qui ne va pas ?</label><textarea id="pbTxt" rows="3" placeholder="Ex. : manque d'étiquettes Pierre Cherrier et Fils, carton abîmé…"></textarea>
       <div class="row" style="margin-top:8px">${["Manque d'étiquettes", "Manque de cartons", "Bouteilles manquantes", "Erreur d'habillage"].map(t => `<button class="btn s" data-act="pbq" data-txt="${t}">${t}</button>`).join("")}</div>
       <div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Envoyer au bureau</button></div>`);
       modalOk = () => { const t = $("#pbTxt").value.trim(); if (t) { emit("pb", { id, txt: t }); toast("Problème envoyé au bureau"); } }; break;
@@ -945,7 +979,7 @@ document.addEventListener("change", e => {
 function enlModal(o) {
   const c = cli(o.client); const e0 = o.enl || {}; const colis = o.colis || totCartons(o);
   const txt = () => `Bonjour,\n\nNous avons une expédition prête chez Cherrier Frères (Domaine de la Rossignole) :\n\n- Commande : n°${o.num}\n- Destinataire : ${c.nom}, ${c.ville}\n- Colis : ${colis} cartons${o.palettes ? `, sur ${o.palettes} palette(s)` : ""}\n- Poids estimé : ${poids(o)} kg\n- Enlèvement souhaité : ${fmtD($("#eDate") ? $("#eDate").value : e0.date || plusJ(1))}\n\nMerci de nous confirmer le passage.` + SIGN;
-  modal(`<h3>Enlèvement — commande n°${o.num}</h3>
+  modal(`<h3>Réserver l’enlèvement — commande ${o.num}</h3>
     <div class="grid2">
       <div><label>Transporteur</label><select id="eTr">${S.transp.map(t => `<option ${e0.tr === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
       <div><label>Date d'enlèvement</label><input type="date" id="eDate" value="${e0.date || plusJ(1)}"></div>
