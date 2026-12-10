@@ -297,9 +297,41 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
   .carte-legende { position: static; max-width: none; border-radius: 0; border-left: 0; border-right: 0; }
   .carte-note { position: static; border-radius: 0; }
 }
+/* Animation du logo au démarrage (une fois par session de navigateur). */
+.intro { display: none; }
+.avec-intro .intro {
+  position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; background: var(--fond, #FFFFFF); cursor: pointer;
+  animation: intro-sortie 300ms cubic-bezier(0.23, 1, 0.32, 1) 1400ms both;
+}
+.intro .logo { position: relative; width: 320px; aspect-ratio: 400 / 273; }
+.intro .logo img { position: absolute; inset: 0; width: 100%; height: 100%; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+.intro .oiseau { transform-origin: 48% 52%; animation: intro-oiseau 560ms 0ms; }
+.intro .appellations { animation: intro-centre 420ms 240ms; }
+.intro .cherrier { animation: intro-volet 480ms 400ms; }
+.intro .freres { animation: intro-monte 360ms 760ms; }
+.intro .devise { animation: intro-monte 360ms 860ms; }
+.intro .nom-appli { font: 600 14px/20px var(--font-texte, Urbanist, "Segoe UI", Arial, sans-serif); letter-spacing: .6px; color: var(--encre-3, #6B665D);
+  animation: intro-monte 360ms cubic-bezier(0.23, 1, 0.32, 1) 960ms both; }
+.intro.passer { animation: intro-sortie 160ms cubic-bezier(0.23, 1, 0.32, 1) 0ms both; }
+
+@keyframes intro-oiseau { from { opacity: 0; transform: translate(4%, -7%) rotate(-7deg) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes intro-centre { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes intro-volet  { from { opacity: 0.2; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes intro-monte  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes intro-sortie { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-fondu  { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro .logo img, .intro .nom-appli { animation-name: intro-fondu; animation-duration: 300ms; }
+  .avec-intro .intro { animation-delay: 900ms; }
+}
+@media (max-width: 500px) { .intro .logo { width: 240px; } }
 </style>
+<script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true"><div class="logo"><img class="oiseau" src="img/intro/oiseau.png" alt=""><img class="appellations" src="img/intro/appellations.png" alt=""><img class="cherrier" src="img/intro/cherrier.png" alt=""><img class="freres" src="img/intro/freres.png" alt=""><img class="devise" src="img/intro/devise.png" alt=""></div><div class="nom-appli">Cahiers de traitement</div></div>
 <header id="demo">
   <a class="retour" href="./">← Démos</a>
   <span class="titre">Cahier de traitement</span>
@@ -1408,6 +1440,20 @@ window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); }
 if (!S.societe_id) S.societe_id = S.societes[0]?.id;
 rendre();
 
+</script>
+<script>
+/* Retire l'écran d'accueil à la fin de l'animation, ou tout de suite au clic / à une touche. */
+(function () {
+  var el = document.getElementById("intro");
+  if (!el || !document.documentElement.classList.contains("avec-intro")) return;
+  try { sessionStorage.setItem("intro-vue", "1"); } catch (e) { /* navigation privée */ }
+  function fin(e) { if (!e || e.target === el) { el.remove(); document.documentElement.classList.remove("avec-intro"); } }
+  el.addEventListener("animationend", fin);
+  function passer() { el.classList.add("passer"); }
+  el.addEventListener("click", passer);
+  document.addEventListener("keydown", passer, { once: true });
+  setTimeout(fin, 4000);   // filet de sécurité
+})();
 </script>
 </body>
 </html>
