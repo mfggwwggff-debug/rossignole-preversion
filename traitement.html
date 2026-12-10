@@ -253,6 +253,18 @@ body { margin: 0; }
 .hve-groupe legend { font-weight: 600; font-size: 14px; padding: 0 0 6px; }
 @media (max-width: 760px) { .hve-score { align-items: flex-start; } }
 
+/* ---------- Registre électronique, rentrée anticipée, codes BBCH ---------- */
+.registre-elec .controles { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 18px; color: var(--encre-2); }
+.registre-elec .controles li.erreur { color: var(--rouge-texte); }
+.registre-elec .controles li.info { color: var(--encre-3); }
+.registre-elec td { vertical-align: top; }
+.rentree { margin-top: 12px; border-top: 1px solid var(--trait); padding-top: 8px; }
+.rentree summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.rentree .deux { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 760px) { .rentree .deux { grid-template-columns: 1fr; } }
+.code-bbch { display: flex; align-items: center; gap: 8px; }
+.code-bbch .cf-champ { width: 64px; }
+
 /* ---------- Îlots (saisie) ---------- */
 .ilots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
 .ilots .cf-btn { padding: 4px 10px; font-size: 13px; font-weight: 500; }
@@ -374,7 +386,7 @@ function charger() {
   return JSON.parse(JSON.stringify(DONNEES));
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
-function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES)); }
+function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES)); harmoniser(); }
 
 /* ---------------------------------------------------------------- outils */
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -409,8 +421,99 @@ function annees(sid) {
 function ajouterListe(t, v) {
   v = (v || "").trim(); if (!v) return;
   const l = S.listes[t] = S.listes[t] || []; const e = l.find(x => x.v === v);
-  if (e) e.actif = 1; else l.push({ v, actif: 1 });
+  if (e) e.actif = 1; else l.push(t === "stade" && codeBbchDefaut(v) ? { v, actif: 1, code: codeBbchDefaut(v) } : { v, actif: 1 });
 }
+/* ---------------------------------------------------------- réglementaire (registre électronique) */
+const EL_VERS_BBCH = { 1: "00", 2: "01", 3: "05", 4: "07", 5: "09", 7: "11", 9: "12", 11: "14", 12: "53", 13: "16", 14: "17", 15: "55", 16: "19", 17: "57", 18: "59",
+  19: "60", 20: "61", 21: "63", 23: "65", 25: "68", 26: "69", 27: "71", 29: "73", 31: "75", 32: "77", 33: "79", 34: "81", 35: "81", 36: "83", 37: "85", 38: "89" };
+function codeBbchDefaut(v) {
+  v = String(v || "").trim(); let m = v.match(/^bbch\s*(\d{1,2})$/i); if (m) return m[1].padStart(2, "0");
+  m = v.match(/^0*(\d{1,2})(?:\s*[-à/]\s*0*\d{1,2})?$/); return m ? EL_VERS_BBCH[+m[1]] || null : null;
+}
+const codesBbch = () => Object.fromEntries((S.listes.stade || []).filter(x => x.code).map(x => [x.v, x.code]));
+const stadeLib = v => { if (!v) return ""; const c = codesBbch()[v]; return c ? `${v} (BBCH ${c})` : String(v); };
+function lireGps(texte) {
+  const t = String(texte || "").trim(); if (!t) return null; let pos = null;
+  if (/[°'"″′NSEOW]/i.test(t.replace(/e-/gi, "")) && !/^[\d\s.,;+-]+$/.test(t)) {
+    const u = t.toUpperCase().replace(/″/g, '"').replace(/[′’]/g, "'").replace(/''/g, '"').replace(/,/g, ".");
+    const re = /([NSEOW])?\s*(\d+(?:\.\d+)?)\s*[°D\s]\s*(?:(\d+(?:\.\d+)?)\s*['M\s]?\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|S\b)?\s*)?([NSEOW])?/g;
+    const v = []; let m;
+    while ((m = re.exec(u))) { if (!m[0].trim()) { re.lastIndex++; continue; } if (!m[2] || !(m[1] || m[5] || m[0].includes("°"))) continue;
+      let d = +m[2] + (+m[3] || 0) / 60 + (+m[4] || 0) / 3600; const hm = m[1] || m[5]; if (["S", "O", "W"].includes(hm)) d = -d; v.push([d, hm]); }
+    if (v.length !== 2) return null;
+    let [[a, ha], [b, hb]] = v; if (["E", "O", "W"].includes(ha) || ["N", "S"].includes(hb)) [a, b] = [b, a]; pos = [a, b];
+  } else {
+    let n = t.match(/[-+]?\d+(?:[.,]\d+)?/g) || [];
+    if (n.length === 4 && !t.includes(";")) n = [`${n[0]}.${n[1]}`, `${n[2]}.${n[3]}`];
+    if (n.length !== 2) return null; pos = n.map(x => parseFloat(x.replace(",", ".")));
+  }
+  let [lat, lon] = pos;
+  if (!(Math.abs(lat) <= 90) && Math.abs(lon) <= 90) [lat, lon] = [lon, lat];
+  if (lat >= -6 && lat <= 10 && lon >= 41 && lon <= 52) [lat, lon] = [lon, lat];
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+}
+const normaliserGps = t => { const p = lireGps(t); return p ? `${p[0].toFixed(5)}, ${p[1].toFixed(5)}` : null; };
+function harmoniser() {
+  S.parcelles.forEach(p => { const g = p.gps && normaliserGps(p.gps); if (g) p.gps = g; });
+  const l = S.listes.stade = S.listes.stade || [];
+  new Set(S.traitements.map(t => t.stade).filter(Boolean)).forEach(v => { if (!l.some(x => x.v === v)) l.push({ v, actif: 0 }); });
+  l.forEach(x => { if (!x.code) { const c = codeBbchDefaut(x.v); if (c) x.code = c; } });
+}
+const CHAMPS_SURFACES = ["idTraitement", "idIntervention", "siretApplicateur", "siretBeneficiaire", "nomProduit", "numeroAMMProduit", "dateIntervention", "heureDebut", "heureFin",
+  "delaiRentree", "doseProduitValeur", "doseProduitUnite", "volumeDeBouillie", "uniteBouillie", "usageCible", "modeApplication", "surfaceTraitee", "surfaceUnite", "numIlot",
+  "numParcelle", "codeCommuneInsee", "coordonneesGps", "cultureOepp", "codeBbch", "modeDeConduite", "commentaire"];
+const CHAMPS_ENQUETE = ["campagne", "pacage", "surface", "partSurfaceTraitee", "destinationCulture", "modeDeCulture"];
+const amm7 = v => { const d = String(v || "").replace(/\D/g, ""); return d.length === 7 ? d : ""; };
+const estEngrais = (cat, amm) => cat === "Hors IFT" && !amm7(amm);
+const nbReg = (v, d) => v === null || v === undefined || v === "" ? "" : (Number(v).toFixed(d).replace(/\.?0+$/, "") || "0");
+const uniteDose = u => { u = String(u || "").trim(); if (!u || u.includes("/")) return u; return ({ l: "L/ha", kg: "kg/ha", g: "g/ha", ml: "mL/ha" })[u.toLowerCase()] || `${u}/ha`; };
+function enregistrementsElec(sid, annee) {
+  const codes = codesBbch();
+  return lignesRegistre(sid, annee).filter(l => !estEngrais(l.categorie, l.pr.amm || prodParId(l.pr.produit_id)?.amm)).map(l => {
+    const pc = S.parcelles.find(x => x.id === l.pa.parcelle_id) || {}; const ha = (l.pa.surface_ares || 0) / 100;
+    const [surf, uSurf] = Math.round(ha * 100) / 100 > 0 ? [Math.round(ha * 100) / 100, "ha"] : [Math.round((l.pa.surface_ares || 0) * 10000) / 100, "m2"];
+    const culture = (l.s.culture || "").trim(); const oepp = culture.toLowerCase() === "vigne" ? "VITVI" : culture;
+    const [a, m, j] = l.t.date.split("-");
+    const com = [l.t.observation || ""]; if (l.t.rentree_delai || l.t.rentree_motif) com.push(`Rentrée anticipée : ${l.t.rentree_motif || ""}`.trim());
+    const partS = l.pa.surface_parcelle_ares ? Math.max(0, Math.min(100, Math.round((l.pa.surface_ares || 0) / l.pa.surface_parcelle_ares * 100))) : null;
+    return { idTraitement: `${l.t.id}-${l.pa.parcelle_id || 0}-${l.t.produits.indexOf(l.pr) + 1}`, idIntervention: `${l.t.id}-${l.pa.parcelle_id || 0}`,
+      siretApplicateur: String(l.s.siret || "").replace(/\D/g, ""), siretBeneficiaire: "", nomProduit: l.pr.produit_nom, numeroAMMProduit: amm7(l.pr.amm || prodParId(l.pr.produit_id)?.amm),
+      dateIntervention: `${j}/${m}/${a}`, heureDebut: (l.t.heure_debut || "").slice(0, 5), heureFin: (l.t.heure_fin || "").slice(0, 5), delaiRentree: l.t.rentree_delai || "",
+      doseProduitValeur: nbReg(l.pr.dose, 4), doseProduitUnite: uniteDose(l.unite), volumeDeBouillie: "", uniteBouillie: "", usageCible: l.pr.cible || "", modeApplication: l.t.mode || "",
+      surfaceTraitee: nbReg(surf, 2), surfaceUnite: uSurf, numIlot: pc.ilot_pac || "", numParcelle: pc.parcelle_pac || "", codeCommuneInsee: l.pa.code_insee || "",
+      coordonneesGps: normaliserGps(pc.gps) || normaliserGps(l.pa.gps) || "", cultureOepp: oepp, codeBbch: l.t.stade ? codes[l.t.stade] || "" : "",
+      modeDeConduite: l.s.label_ab ? "Oui" : "Non", commentaire: com.filter(Boolean).join(" — "),
+      campagne: a, pacage: l.s.pacage || "", surface: l.pa.surface_parcelle_ares ? nbReg(l.pa.surface_parcelle_ares / 100, 2) : "", partSurfaceTraitee: partS === null ? "" : String(partS),
+      destinationCulture: oepp === "VITVI" ? "raisin de cuve" : "", modeDeCulture: "" };
+  });
+}
+function controlesElec(sid, annee) {
+  const s = S.societes.find(x => x.id === sid); const l = lignesRegistre(sid, annee); const pts = [];
+  const ammDe = x => x.pr.amm || prodParId(x.pr.produit_id)?.amm;
+  if (String(s.siret || "").replace(/\D/g, "").length !== 14) pts.push(["erreur", "SIRET de la société à renseigner (14 chiffres) : Référentiels › Sociétés."]);
+  const engrais = [...new Set(l.filter(x => estEngrais(x.categorie, ammDe(x))).map(x => x.pr.produit_nom))].sort();
+  const sansAmm = [...new Set(l.filter(x => !estEngrais(x.categorie, ammDe(x)) && !amm7(ammDe(x))).map(x => x.pr.produit_nom))].sort();
+  if (sansAmm.length) pts.push(["erreur", `N° AMM à 7 chiffres manquant : ${sansAmm.join(", ")}. À compléter dans Référentiels › Produits (le n° figure sur l'étiquette et sur e-phy).`]);
+  if (engrais.length) pts.push(["info", `Non repris dans le registre électronique (classés « Hors IFT », sans AMM, donc considérés comme engrais) : ${engrais.join(", ")}.`]);
+  const sansGps = [...new Set(l.filter(x => { const pc = S.parcelles.find(p => p.id === x.pa.parcelle_id) || {}; return !normaliserGps(pc.gps) && !normaliserGps(x.pa.gps) && !(pc.ilot_pac && pc.parcelle_pac); }).map(x => x.pa.parcelle_nom))].sort();
+  if (sansGps.length) pts.push(["erreur", `Localisation manquante (point GPS ou référence PAC) : ${sansGps.join(", ")}.`]);
+  const codes = codesBbch(); const sansCode = [...new Set(l.filter(x => x.t.stade && !codes[x.t.stade]).map(x => x.t.stade))].sort();
+  if (sansCode.length) pts.push(["attention", `Stade sans code BBCH : ${sansCode.join(", ")}. À compléter dans Référentiels › Stades.`]);
+  const sansStade = new Set(l.filter(x => !x.t.stade).map(x => x.t.id)).size;
+  if (sansStade) pts.push(["info", `${sansStade} traitement(s) sans stade (historique repris des cahiers papier). Le stade n'est exigé que si l'AMM limite l'usage à certains stades.`]);
+  if (!l.length) pts.push(["info", "Aucun traitement cette année."]);
+  return pts;
+}
+function telechargerElec(sid, annee, fmt) {
+  const s = S.societes.find(x => x.id === sid); const e = enregistrementsElec(sid, annee); let contenu, type;
+  if (fmt === "json") { contenu = JSON.stringify(e.map(x => Object.fromEntries([...CHAMPS_SURFACES, ...CHAMPS_ENQUETE].map(k => [k, x[k]]))), null, 1); type = "application/json"; }
+  else { const c = v => { v = String(v ?? ""); return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    contenu = "﻿" + [CHAMPS_SURFACES.join(";"), ...e.map(x => CHAMPS_SURFACES.map(k => c(x[k])).join(";"))].join("\r\n") + "\r\n"; type = "text/csv;charset=utf-8"; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([contenu], { type })); a.download = `Registre_electronique_${nomFichier(s.nom)}_${annee}.${fmt}`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  journal(S.utilisateur, "registre électronique téléchargé", `${s.nom} ${annee} (${fmt})`); sauver();
+}
+
 function flash(txt, cat = "ok") { ui.flash.push({ txt, cat }); }
 
 /* ------------------------------------------------------------- calculs */
@@ -557,7 +660,7 @@ function detailTraitement(t, fermer) {
     ${t.remplace_id ? `<p class="cf-alerte cf-alerte-info">Corrige le <a href="${lien("traitements", { annee: t.date.slice(0, 4), statut: "tous", id: t.remplace_id })}">traitement n° ${t.remplace_id}</a>.</p>` : ""}
     <div><h3>Produits</h3><table>${t.produits.map(p => `<tr><td><strong>${esc(p.produit_nom)}</strong><br><span class="texte-3" style="font-size:13px">AMM ${esc(p.amm || "—")} · lot ${esc(p.lot || "—")} · ${esc(p.cible)}${p.cuivre_g_ha ? ` · ${nb(p.cuivre_g_ha)} g Cu/ha` : ""}</span></td>
       <td class="n">${nb(p.dose)} ${esc(p.unite || prodParId(p.produit_id)?.unite || "")}/ha</td></tr>`).join("")}</table></div>
-    <dl><dt>Stade</dt><dd>${esc(t.stade || "—")}</dd><dt>Applicateur</dt><dd>${esc(t.applicateur || "—")}</dd><dt>Matériel</dt><dd>${esc(t.materiel || "—")}</dd><dt>Mode</dt><dd>${esc(t.mode || "—")}</dd>${t.observation ? `<dt>Observation</dt><dd>${esc(t.observation)}</dd>` : ""}</dl>
+    <dl><dt>Stade</dt><dd>${esc(stadeLib(t.stade) || "—")}</dd>${t.rentree_delai ? `<dt>Rentrée anticipée</dt><dd>après ${esc(t.rentree_delai.replace(":", " h "))} : ${esc(t.rentree_motif || "")}</dd>` : ""}<dt>Applicateur</dt><dd>${esc(t.applicateur || "—")}</dd><dt>Matériel</dt><dd>${esc(t.materiel || "—")}</dd><dt>Mode</dt><dd>${esc(t.mode || "—")}</dd>${t.observation ? `<dt>Observation</dt><dd>${esc(t.observation)}</dd>` : ""}</dl>
     <div><h3>${t.parcelles.length} parcelle(s) · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}</span></td>
       <td class="n">${nb(p.surface_ares)} a${p.surface_parcelle_ares && p.surface_ares < p.surface_parcelle_ares ? ` <span class="texte-3">/ ${nb(p.surface_parcelle_ares)}</span>` : ""}</td></tr>`).join("")}</table></div>
     ${t.statut === "actif" ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("nouveau", { corriger: t.id })}">Corriger</a><a class="cf-btn" href="${lien("nouveau", { copier: t.id })}">Refaire à une autre date</a></div>
@@ -598,7 +701,7 @@ function vNouveau(q) {
       <label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${esc(sa.date || auj())}" max="${auj()}"></span></label>
       <label class="cf-label">Heure de début<span class="cf-champ"><input type="time" name="heure_debut" value="${esc(sa.heure_debut || "")}"></span></label>
       <label class="cf-label">Heure de fin<span class="cf-champ"><input type="time" name="heure_fin" value="${esc(sa.heure_fin || "")}"></span></label>
-      <label class="cf-label">Stade phénologique<span class="cf-champ"><select name="stade">${opt("stade", sa.stade)}</select></span></label></div></fieldset>
+      <label class="cf-label">Stade phénologique<span class="cf-champ"><select name="stade"><option value="">Choisir…</option>${liste("stade").map(x => `<option value="${esc(x)}" ${x === sa.stade ? "selected" : ""}>${esc(stadeLib(x))}</option>`).join("")}</select></span></label></div></fieldset>
     <fieldset><legend>Parcelles <span class="cf-aide" id="total-parcelles"></span></legend>
       <p class="cf-aide" style="margin:-6px 0 12px">Surface en ares, préremplie avec la parcelle entière. Modifiez-la si seule une partie a été traitée.</p>
       ${Object.entries(groupes).map(([app, g]) => `<div class="appellation" data-groupe>
@@ -621,7 +724,11 @@ function vNouveau(q) {
       <label class="cf-label">Mode d'application<span class="cf-champ"><select name="mode">${opt("mode", sa.mode)}</select></span></label>
       <label class="cf-label large">Observation<span class="cf-champ"><textarea name="observation" rows="2" placeholder="Conditions, volume de bouillie, incident…">${esc(sa.observation || "")}</textarea></span></label>
       <label class="cf-label">Saisi par<span class="cf-champ"><input name="saisi_par" value="${esc(sa.saisi_par && !sa.remplace_id ? sa.saisi_par : S.utilisateur || "")}" list="noms"></span></label>
-      <datalist id="noms">${liste("applicateur").map(v => `<option value="${esc(v)}">`).join("")}</datalist></div></fieldset>
+      <datalist id="noms">${liste("applicateur").map(v => `<option value="${esc(v)}">`).join("")}</datalist></div>
+      <details class="rentree" ${sa.rentree_delai || sa.rentree_motif ? "open" : ""}><summary>Rentrée anticipée dans les parcelles (rare)</summary>
+        <p class="cf-aide">À remplir seulement si quelqu'un est retourné dans les parcelles traitées avant la fin du délai de réentrée (arrêté du 4 mai 2017, article 3). Le registre officiel l'exige dans ce cas.</p>
+        <div class="deux"><label class="cf-label">Délai après le traitement<span class="cf-champ"><input name="rentree_delai" value="${esc(sa.rentree_delai || "")}" placeholder="6:00" inputmode="numeric"></span><span class="cf-aide">En heures et minutes.</span></label>
+          <label class="cf-label">Motif et mesures de protection<span class="cf-champ"><textarea name="rentree_motif" rows="2" placeholder="Ex. : réparation du palissage ; gants, combinaison, cabine filtrée">${esc(sa.rentree_motif || "")}</textarea></span></label></div></details></fieldset>
     <div class="recap"><div class="resume" id="resume"></div><div class="cf-actions"><a class="cf-btn" href="${lien("traitements")}">Abandonner</a><button class="cf-btn cf-btn-principal" type="submit">Enregistrer le traitement</button></div></div>
   </form>`;
   return { titre, barre, contenu, apres: brancherSaisie };
@@ -686,6 +793,7 @@ function lireSaisie(form) {
   return {
     date: g("date"), heure_debut: g("heure_debut"), heure_fin: g("heure_fin"), stade: g("stade"), applicateur: g("applicateur"),
     materiel: g("materiel"), mode: g("mode"), observation: g("observation"), saisi_par: g("saisi_par"), remplace_id: +g("remplace_id") || null,
+    rentree_delai: g("rentree_delai"), rentree_motif: g("rentree_motif"),
     parcelles: Object.fromEntries(f.getAll("parcelle").map(id => [id, g("surface_" + id)])),
     produits: f.getAll("produit_id").map((pid, i) => ({ produit_id: pid, dose: f.getAll("dose")[i], cible: f.getAll("cible")[i], lot: f.getAll("lot")[i] })),
   };
@@ -702,6 +810,11 @@ function validerEtEnregistrer(sa) {
     if (p) { if (surf === null || surf <= 0) err.push(`${p.nom} : la surface traitée doit être supérieure à 0.`); else if (surf > p.surface_ares + 1e-9) err.push(`${p.nom} : ${nb(surf)} ares traités, plus que la parcelle (${nb(p.surface_ares)} ares).`); }
     return [p, surf]; }).filter(([p]) => p);
   if (!parcelles.length) err.push("Cochez au moins une parcelle.");
+  let rentree = null;
+  if (sa.rentree_delai) { const m = sa.rentree_delai.match(/^(\d{1,3})\s*(?:[:hH]\s*(\d{1,2})?)?$/);
+    if (!m || +(m[2] || 0) > 59) err.push("Rentrée anticipée : écrivez le délai en heures et minutes, par exemple 6:00 ou 6h30.");
+    else rentree = `${String(+m[1]).padStart(2, "0")}:${String(+(m[2] || 0)).padStart(2, "0")}`; }
+  if (!!sa.rentree_delai !== !!sa.rentree_motif) err.push("Rentrée anticipée : indiquez à la fois le délai et le motif avec les mesures de protection.");
   const produits = sa.produits.filter(x => x.produit_id).map(x => { const p = prodParId(x.produit_id); const dose = num(x.dose);
     if (dose === null || dose <= 0) err.push(`${p.nom} : indiquez la dose à l'hectare.`);
     else if (p.dose_max_ha && dose > p.dose_max_ha) err.push(`${p.nom} : ${nb(dose)} ${p.unite}/ha dépasse la dose maximale homologuée (${nb(p.dose_max_ha)} ${p.unite}/ha).`);
@@ -713,7 +826,7 @@ function validerEtEnregistrer(sa) {
   if (err.length) return { err };
   const id = nouvelId(S.traitements);
   const t = { id, societe_id: s.id, date: sa.date, heure_debut: sa.heure_debut || null, heure_fin: sa.heure_fin || null, stade: sa.stade, applicateur: sa.applicateur,
-    materiel: sa.materiel || null, mode: sa.mode, observation: sa.observation || null, saisi_par: sa.saisi_par, cree_le: maintenant(), statut: "actif",
+    materiel: sa.materiel || null, mode: sa.mode, observation: sa.observation || null, rentree_delai: rentree, rentree_motif: sa.rentree_motif || null, saisi_par: sa.saisi_par, cree_le: maintenant(), statut: "actif",
     annule_le: null, annule_par: null, motif: null, remplace_id: sa.remplace_id,
     produits: produits.map(({ p, dose, cible, lot }) => ({ produit_id: p.id, produit_nom: p.nom, amm: p.amm, lot, dose, unite: p.unite, cible, dre_h: p.dre_h, cuivre_g_ha: Math.round(dose * (p.cuivre_g_par_unite || 0) * 10) / 10, dose_ref_ha: p.dose_ref_ha })),
     parcelles: parcelles.map(([p, surf]) => ({ parcelle_id: p.id, parcelle_nom: p.nom, surface_ares: surf, surface_parcelle_ares: p.surface_ares, gps: p.gps, code_insee: p.code_insee, appellation: p.appellation, cepage: p.cepage })) };
@@ -747,7 +860,10 @@ function vParcelles(q) {
         <datalist id="appellations"><option value="SANCERRE"><option value="MENETOU-SALON"></datalist>
         <label class="cf-label">Îlot<span class="cf-champ"><input name="ilot" value="${esc(p.ilot || "")}" list="ilots" placeholder="Ex. : Sarry"></span><span class="cf-aide">Groupe de parcelles voisines : se coche d'un clic à la saisie.</span></label>
         <datalist id="ilots">${[...new Set(S.parcelles.filter(x => x.societe_id === s.id && x.ilot).map(x => x.ilot))].sort().map(i => `<option value="${esc(i)}">`).join("")}</datalist>
-        <label class="cf-label">Point GPS<span class="cf-champ"><input name="gps" value="${esc(p.gps || "")}" placeholder="47.35351, 2.80732"></span><span class="cf-aide">Latitude, longitude. Exigé par le registre ; place la parcelle sur la carte.</span></label>
+        <label class="cf-label">Point GPS<span class="cf-champ"><input name="gps" value="${esc(p.gps || "")}" placeholder="47.35351, 2.80732"></span><span class="cf-aide">Un point dans la parcelle. Collez-le tel quel depuis Google Maps, Géoportail ou un GPS (degrés décimaux ou degrés-minutes-secondes) : il est converti au format du registre (WGS84, 5 décimales) et place la parcelle sur la carte.</span></label>
+        <div class="deux"><label class="cf-label">Référence PAC : n° d'îlot<span class="cf-champ"><input name="ilot_pac" inputmode="numeric" maxlength="4" value="${esc(p.ilot_pac || "")}"></span></label>
+          <label class="cf-label">Référence PAC : n° de parcelle<span class="cf-champ"><input name="parcelle_pac" inputmode="numeric" maxlength="3" value="${esc(p.parcelle_pac || "")}"></span></label></div>
+        <span class="cf-aide">Facultatif : numéros de la déclaration PAC (TelePAC). Repris dans le registre électronique avec le code INSEE.</span>
         <div><button class="cf-btn cf-btn-principal">Enregistrer la parcelle</button></div>
         ${p.id ? `<p class="cf-aide">Une modification ne change pas les traitements déjà saisis : le registre garde les valeurs du jour du traitement.</p>` : ""}</form>
       ${p.id ? `<div><button class="cf-btn ${p.actif ? "cf-btn-danger" : ""}" data-act="basculer-parcelle" data-id="${p.id}">${p.actif ? "Retirer la parcelle (arrachée, vendue…)" : "Remettre en place"}</button></div><a class="cf-btn cf-btn-lien" href="${lien("traitements", { parcelle: p.id })}">Voir ses traitements</a>` : ""}</section>` : ""}</div>`;
@@ -785,7 +901,7 @@ function donneesCarte(annee) {
         cuivre_annee: r.cuAn, cuivre_7ans: r.cu7, ift: r.ift, ift_bio: r.iftBio, ift_incomplet: r.iftInc, dernier: r.dernier,
         jours: r.dernier ? Math.round((jourMs(ref) - jourMs(r.dernier)) / 864e5) : null,
         reentree: reentree === null ? null : isoLocal(reentree),
-        traitements: liste.map(t => ({ id: t.id, date: t.date, stade: t.stade, materiel: t.materiel, observation: t.observation,
+        traitements: liste.map(t => ({ id: t.id, date: t.date, stade: stadeLib(t.stade), materiel: t.materiel, observation: t.observation,
           produits: t.produits.map(x => `${x.produit_nom} ${String(x.dose).replace(".", ",")} ${x.unite || prodParId(x.produit_id)?.unite || ""}`.trim()).join(" + "),
           cibles: [...new Set(t.produits.map(x => x.cible).filter(Boolean))].join(","),
           surface: t.parcelles.find(x => x.parcelle_id === p.id).surface_ares })) });
@@ -1410,11 +1526,11 @@ function vSuivi(q) {
 }
 
 /* ---------- Registres */
-const COLS = [["Point GPS", l => l.pa.gps || ""], ["Nom de la parcelle", l => l.pa.parcelle_nom], ["Code commune INSEE", l => l.pa.code_insee], ["Culture", l => l.s.culture],
+const COLS = [["Point GPS", l => normaliserGps(l.pa.gps) || l.pa.gps || ""], ["Nom de la parcelle", l => l.pa.parcelle_nom], ["Code commune INSEE", l => l.pa.code_insee], ["Culture", l => l.s.culture],
   ["Label AB sur la culture (oui / non)", l => l.s.label_ab ? "oui" : "non"], ["Nom commercial complet du PPP", l => l.pr.produit_nom], ["N° lot du produit", l => l.pr.lot], ["N° AMM du produit", l => l.pr.amm && /^\d+$/.test(l.pr.amm) ? +l.pr.amm : l.pr.amm],
   ["Date d'utilisation", l => { const [y, m, d] = l.t.date.split("-").map(Number); return new Date(y, m - 1, d); }], ["Dose utilisée à l'hectare", l => l.pr.dose], ["Unité de la dose", l => l.unite], ["Surface traitée (ares)", l => l.pa.surface_ares],
   ["Système de culture", l => l.s.systeme], ["Mode d'application", l => l.t.mode], ["Heure de début (HH:MM)", l => l.t.heure_debut], ["Heure de fin (HH:MM)", l => l.t.heure_fin], ["Cible (bioagresseur)", l => l.pr.cible],
-  ["Délai de réentrée (h)", l => l.pr.dre_h], ["Stade phénologique", l => l.t.stade], ["Nom de l'applicateur", l => l.t.applicateur], ["Matériel utilisé", l => l.t.materiel], ["Observation", l => l.t.observation], ["Dose de cuivre (g/ha)", l => l.pr.cuivre_g_ha], ["Appellation", l => l.pa.appellation]];
+  ["Délai de réentrée (h)", l => l.pr.dre_h], ["Stade phénologique (BBCH)", l => codesBbch()[l.t.stade] || ""], ["Nom de l'applicateur", l => l.t.applicateur], ["Matériel utilisé", l => l.t.materiel], ["Observation", l => l.t.observation], ["Dose de cuivre (g/ha)", l => l.pr.cuivre_g_ha], ["Appellation", l => l.pa.appellation]];
 const LARG = [24, 24, 12, 10, 12, 28, 14, 12, 12, 10, 9, 10, 13, 18, 10, 10, 14, 10, 10, 20, 12, 30, 10, 14];
 const nomFichier = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]/g, "").trim().replace(/\s+/g, "_") || "Societe";
 function telechargerRegistre(sid, annee) {
@@ -1431,13 +1547,13 @@ function telechargerRegistre(sid, annee) {
 }
 function exportComplet() {
   if (!window.XLSX) { flash("La bibliothèque Excel n'a pas pu être chargée (connexion Internet ?).", "erreur"); rendre(); return; }
-  const ent = ["Société", "SIRET", "N° traitement", "Statut", "Motif annulation", "Date", "Année", "Heure début", "Heure fin", "Parcelle", "Îlot", "Appellation", "Cépage", "Code INSEE", "Surface parcelle (ares)", "Surface traitée (ares)", "Part traitée", "Produit", "AMM", "Lot", "Dose/ha", "Unité", "Cible", "Stade", "Applicateur", "Matériel", "Mode", "Cuivre (g/ha)", "Cuivre réel (kg/ha parcelle)", "Dose de référence/ha", "Catégorie IFT", "IFT", "Observation", "Saisi par", "Saisi le"];
+  const ent = ["Société", "SIRET", "N° traitement", "Statut", "Motif annulation", "Date", "Année", "Heure début", "Heure fin", "Parcelle", "Îlot", "Appellation", "Cépage", "Code INSEE", "Surface parcelle (ares)", "Surface traitée (ares)", "Part traitée", "Produit", "AMM", "Lot", "Dose/ha", "Unité", "Cible", "Stade", "Stade BBCH", "Applicateur", "Matériel", "Mode", "Cuivre (g/ha)", "Cuivre réel (kg/ha parcelle)", "Dose de référence/ha", "Catégorie IFT", "IFT", "Observation", "Saisi par", "Saisi le"];
   const rows = [ent];
   S.societes.slice().sort((a, b) => a.nom.localeCompare(b.nom)).forEach(s => annees(s.id).slice().reverse().forEach(a => lignesRegistre(s.id, a, true).forEach(l => {
     const k = part(l.pa.surface_ares, l.pa.surface_parcelle_ares); const [y, m, d] = l.t.date.split("-").map(Number);
     const ift = l.dose_ref && l.categorie !== "Hors IFT" ? Math.round(l.pr.dose / l.dose_ref * k * 1e4) / 1e4 : "";
     rows.push([s.nom, s.siret || "", l.t.id, l.t.statut, l.t.motif || "", new Date(y, m - 1, d), y, l.t.heure_debut || "", l.t.heure_fin || "", l.pa.parcelle_nom, l.ilot, l.pa.appellation, l.pa.cepage, l.pa.code_insee || "", l.pa.surface_parcelle_ares, l.pa.surface_ares, Math.round(k * 1e4) / 1e4,
-      l.pr.produit_nom, l.pr.amm, l.pr.lot, l.pr.dose, l.unite, l.pr.cible, l.t.stade, l.t.applicateur, l.t.materiel, l.t.mode, l.pr.cuivre_g_ha, Math.round((l.pr.cuivre_g_ha || 0) * k / 1000 * 1e4) / 1e4, l.dose_ref ?? "", l.categorie, ift, l.t.observation || "", l.t.saisi_par, l.t.cree_le]);
+      l.pr.produit_nom, l.pr.amm, l.pr.lot, l.pr.dose, l.unite, l.pr.cible, l.t.stade, codesBbch()[l.t.stade] || "", l.t.applicateur, l.t.materiel, l.t.mode, l.pr.cuivre_g_ha, Math.round((l.pr.cuivre_g_ha || 0) * k / 1000 * 1e4) / 1e4, l.dose_ref ?? "", l.categorie, ift, l.t.observation || "", l.t.saisi_par, l.t.cree_le]);
   })));
   const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true }); for (let r = 1; r < rows.length; r++) { const c = ws[XLSX.utils.encode_cell({ r, c: 5 })]; if (c) c.z = "dd/mm/yyyy"; }
   ws["!cols"] = ent.map(() => ({ wch: 14 })); ws["!autofilter"] = { ref: ws["!ref"] };
@@ -1450,7 +1566,15 @@ function vRegistres() {
     <div class="principal"><table class="cf-tableau" style="margin-top:12px"><thead><tr><th>Société</th><th>Année</th><th class="cf-nombre">Lignes</th><th>Fichier</th><th></th></tr></thead><tbody>
     ${rows.map(r => `<tr ${r.s.id === soc().id ? 'aria-selected="true"' : ""}><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td class="cf-nombre">${r.n}</td><td><span class="chemin">Registre_${esc(nomFichier(r.s.nom))}_${r.a}.xlsx</span></td>
       <td style="text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-registre" data-sid="${r.s.id}" data-annee="${r.a}">Télécharger</button></td></tr>`).join("")}</tbody></table>
-    <div class="section"><h2>Avant d'envoyer à l'administration</h2><p>Les colonnes reprennent celles du cahier actuel, plus l'unité de la dose. Le registre électronique devient obligatoire le 1<sup>er</sup> janvier 2027 : dès que le modèle officiel est connu (chambre d'agriculture, DRAAF), l'ordre et le nom des colonnes s'adapteront.</p>
+    <section class="section registre-elec" id="electronique"><h2>Registre électronique officiel</h2>
+      <p>Obligatoire pour les traitements faits à partir du 1<sup>er</sup> janvier 2027 (arrêté du 24 décembre 2025). Fichier « lisible par machine » aux champs et formats de la notice du ministère du 22 septembre 2026 : stade en BBCH, point GPS en WGS84 à 5 décimales, culture en code OEPP (VITVI), dates JJ/MM/AAAA. À fournir sur demande lors d'un contrôle ; pour 2027 à 2029, conversion au plus tard le 31 janvier de l'année suivante.</p>
+      <table class="cf-tableau"><thead><tr><th>Société</th><th>Année</th><th>Vérification</th><th></th></tr></thead><tbody>
+      ${rows.map(r => { const c = controlesElec(r.s.id, r.a); const err = c.filter(x => x[0] === "erreur").length, att = c.some(x => x[0] === "attention");
+        return `<tr><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td>${err ? `<span class="cf-statut cf-statut-erreur">${err} point(s) à corriger</span>` : att ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : '<span class="cf-statut cf-statut-ok">Complet</span>'}
+          ${c.length ? `<ul class="controles">${c.map(([n, t]) => `<li class="${n}">${esc(t)}</li>`).join("")}</ul>` : ""}</td>
+          <td style="white-space:nowrap; text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-elec" data-format="csv" data-sid="${r.s.id}" data-annee="${r.a}">CSV</button> <button class="cf-btn" data-act="dl-elec" data-format="json" data-sid="${r.s.id}" data-annee="${r.a}">JSON</button></td></tr>`; }).join("")}</tbody></table>
+      <p class="cf-aide">CSV : séparateur point-virgule, UTF-8, point décimal ; s'ouvre dans Excel (Données › À partir d'un fichier texte). JSON : mêmes données plus celles des enquêtes statistiques (campagne, PACAGE, surface et part traitée, destination raisin de cuve).</p></section>
+    <div class="section"><h2>Avant d'envoyer à l'administration</h2><p>Le registre Excel ci-dessus est la version lisible du registre : mêmes données, stade en BBCH, point GPS au format réglementaire, plus l'applicateur, le matériel et le cuivre. Le fichier CSV ou JSON est celui à remettre en cas de demande du format électronique.</p>
     <p class="texte-3">L'export « toutes les données » contient toutes les sociétés, les traitements annulés, le cuivre et l'IFT calculés : c'est le fichier à brancher dans Power BI ou Excel pour les statistiques.</p></div></div>`;
   return { titre: "Registres", barre, contenu };
 }
@@ -1491,7 +1615,8 @@ function vReferentiels(q) {
   } else if (TYPES[on]) {
     contenu = `<div class="section"><form class="ligne-form" data-form="liste" data-type="${on}"><label class="cf-label">Ajouter<span class="cf-champ"><input name="valeur"></span></label><button class="cf-btn cf-btn-principal">Ajouter</button></form>
       <p class="cf-aide">Une valeur retirée n'est plus proposée à la saisie mais reste dans les traitements déjà enregistrés.</p></div>
-      <table class="cf-tableau"><thead><tr><th>${TYPES[on]}</th><th>Statut</th><th></th></tr></thead><tbody>${(S.listes[on] || []).map((x, i) => `<tr class="${x.actif ? "" : "annule"}"><td class="cf-principal">${esc(x.v)}</td><td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td>
+      ${on === "stade" ? `<p class="cf-alerte cf-alerte-info">Vous saisissez les stades sur l'échelle Eichhorn-Lorenz (E-L) ; le registre officiel exige le code BBCH à 2 chiffres. Chaque stade porte son code BBCH, affiché entre parenthèses à la saisie et seul repris dans le registre. Correspondances par défaut : E-L modifiée (Coombe, 1995) → BBCH vigne (Lorenz et al., 1995) ; corrigez-les si besoin.</p>` : ""}
+      <table class="cf-tableau"><thead><tr><th>${TYPES[on]}</th>${on === "stade" ? "<th>Code BBCH</th>" : ""}<th>Statut</th><th></th></tr></thead><tbody>${(S.listes[on] || []).map((x, i) => `<tr class="${x.actif ? "" : "annule"}"><td class="cf-principal">${esc(x.v)}</td>${on === "stade" ? `<td><form class="code-bbch" data-form="code-bbch" data-i="${i}"><span class="cf-champ"><input name="code" value="${esc(x.code || "")}" inputmode="numeric" maxlength="2" aria-label="Code BBCH du stade ${esc(x.v)}"></span><button class="cf-btn cf-btn-lien">Enregistrer</button>${x.code ? "" : ' <span class="cf-statut cf-statut-attention">À renseigner</span>'}</form></td>` : ""}<td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td>
         <td style="text-align:right"><button class="cf-btn cf-btn-lien" data-act="basculer-liste" data-type="${on}" data-i="${i}">${x.actif ? "Retirer" : "Remettre"}</button></td></tr>`).join("") || `<tr><td colspan="3" class="vide">Liste vide.</td></tr>`}</tbody></table>`;
   } else if (on === "societes") {
     const sel = S.societes.find(x => x.id === +q.get("id")); const x = sel || {};
@@ -1503,6 +1628,7 @@ function vReferentiels(q) {
           <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(x.nom || "")}"></span></label>
           <label class="cf-label">N° SIRET<span class="cf-champ"><input name="siret" inputmode="numeric" value="${esc(x.siret || "")}"></span><span class="cf-aide">14 chiffres. Imprimé en tête du registre.</span></label>
           <div class="deux"><label class="cf-label">Culture<span class="cf-champ"><input name="culture" value="${esc(x.culture || "Vigne")}"></span></label><label class="cf-label">Système de culture<span class="cf-champ"><input name="systeme" value="${esc(x.systeme || "Plein Champs")}"></span></label></div>
+          <label class="cf-label">N° PACAGE<span class="cf-champ"><input name="pacage" inputmode="numeric" maxlength="9" value="${esc(x.pacage || "")}"></span><span class="cf-aide">9 chiffres, facultatif. Demandé seulement pour les enquêtes statistiques.</span></label>
           <label class="cases"><input type="checkbox" name="label_ab" ${x.label_ab ? "checked" : ""}> Culture sous label AB</label>
           <div><button class="cf-btn cf-btn-principal">Enregistrer la société</button></div></form></section>` : ""}</div>`;
   } else {
@@ -1548,6 +1674,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act; const id = +b.dataset.id;
   if (a === "dl-registre") telechargerRegistre(+b.dataset.sid || soc().id, +b.dataset.annee);
+  else if (a === "dl-elec") telechargerElec(+b.dataset.sid, +b.dataset.annee, b.dataset.format);
   else if (a === "export") exportComplet();
   else if (a === "basculer-parcelle") { const p = S.parcelles.find(x => x.id === id); p.actif = p.actif ? 0 : 1; journal(S.utilisateur, p.actif ? "parcelle remise" : "parcelle retirée", p.nom); sauver(); rendre(); }
   else if (a === "basculer-produit") { const p = prodParId(id); p.actif = p.actif ? 0 : 1; sauver(); rendre(); }
@@ -1578,7 +1705,11 @@ document.addEventListener("submit", e => {
     const s = soc(); const nom = g("nom").toUpperCase(); const surf = num(g("surface_ares"));
     if (!nom || !surf || surf <= 0) { flash("Indiquez le nom et la surface (en ares) de la parcelle.", "erreur"); rendre(); return; }
     if (S.parcelles.some(p => p.societe_id === s.id && p.nom === nom && p.id !== +g("id"))) { flash(`Une parcelle « ${nom} » existe déjà pour cette société.`, "erreur"); rendre(); return; }
-    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps: g("gps") || null, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
+    const gps = g("gps") ? normaliserGps(g("gps")) : null; const ilotPac = g("ilot_pac").replace(/\D/g, ""); const parcPac = g("parcelle_pac").replace(/\D/g, "");
+    if (g("gps") && !gps) { flash(`Point GPS « ${g("gps")} » illisible. Exemples acceptés : 47.35351, 2.80732 · 47°21'12.6"N 2°48'26.4"E · N 47° 21.210' E 2° 48.440'.`, "erreur"); rendre(); return; }
+    if (ilotPac.length > 4 || parcPac.length > 3) { flash("Référence PAC : 4 chiffres au plus pour l'îlot, 3 pour la parcelle.", "erreur"); rendre(); return; }
+    if (g("code_insee") && !/^\d[\dAB]\d{3}$/.test(g("code_insee"))) { flash("Le code INSEE de la commune compte 5 caractères (ex. 18241).", "erreur"); rendre(); return; }
+    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, ilot_pac: ilotPac || null, parcelle_pac: parcPac || null, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
     let p = S.parcelles.find(x => x.id === +g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.parcelles), societe_id: s.id, actif: 1, ...champs }; S.parcelles.push(p); }
     journal(S.utilisateur, "parcelle enregistrée", nom); sauver(); flash(`Parcelle ${nom} enregistrée.`); aller("parcelles", { id: p.id });
   } else if (typ === "produit") {
@@ -1588,11 +1719,18 @@ document.addEventListener("submit", e => {
     let p = prodParId(g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.produits), actif: 1, ...champs }; S.produits.push(p); }
     journal(S.utilisateur, "produit enregistré", nom); sauver(); flash(`Produit ${nom} enregistré. Il s'appliquera aux prochaines saisies.`); aller("referentiels", { onglet: "produits", id: p.id });
   } else if (typ === "liste") { ajouterListe(f.dataset.type, g("valeur")); sauver(); rendre(); }
+  else if (typ === "code-bbch") {
+    const x = S.listes.stade[+f.dataset.i]; const code = g("code");
+    if (code && !/^\d{1,2}$/.test(code)) flash("Le code BBCH s'écrit avec 2 chiffres (ex. 65 pour la pleine floraison).", "erreur");
+    else { x.code = code ? code.padStart(2, "0") : null; journal(S.utilisateur, "code BBCH", `stade ${x.v}`); sauver(); flash(`Stade ${x.v} : code BBCH ${x.code || "retiré"}.`); }
+    rendre();
+  }
   else if (typ === "societe") {
     const nom = g("nom"); const siret = g("siret").replace(/\D/g, "");
     if (!nom) { flash("Indiquez le nom de la société.", "erreur"); rendre(); return; }
     if (siret && siret.length !== 14) { flash("Le n° SIRET doit compter 14 chiffres.", "erreur"); rendre(); return; }
-    const champs = { nom, siret: siret || null, culture: g("culture") || "Vigne", systeme: g("systeme") || "Plein Champs", label_ab: d.label_ab ? 1 : 0 };
+    const pacage = g("pacage").replace(/\D/g, ""); if (pacage && pacage.length !== 9) { flash("Le n° PACAGE compte 9 chiffres.", "erreur"); rendre(); return; }
+    const champs = { nom, siret: siret || null, culture: g("culture") || "Vigne", systeme: g("systeme") || "Plein Champs", label_ab: d.label_ab ? 1 : 0, pacage: pacage || null };
     let s = S.societes.find(x => x.id === +g("id")); if (s) Object.assign(s, champs); else { s = { id: nouvelId(S.societes), actif: 1, ...champs }; S.societes.push(s); }
     journal(S.utilisateur, "société enregistrée", nom); sauver(); flash(`Société ${nom} enregistrée.`); aller("referentiels", { onglet: "societes", id: s.id });
   } else if (typ === "externe") {
@@ -1611,6 +1749,7 @@ document.addEventListener("submit", e => {
   }
 });
 window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
+harmoniser();
 if (!S.societe_id) S.societe_id = S.societes[0]?.id;
 rendre();
 
