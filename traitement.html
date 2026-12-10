@@ -236,6 +236,23 @@ body { margin: 0; }
   .recap { position: sticky; }
 }
 
+/* ---------- HVE (page Cuivre et IFT) ---------- */
+.hve { margin: 28px 0 32px; padding-top: 20px; border-top: 1px solid var(--trait); display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
+.hve-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.hve-entete .cf-meta { font-size: 13px; color: var(--encre-3); }
+.hve-entete h2 { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+.hve-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.hve-score .valeur { font-size: 26px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hve-tableau td { vertical-align: top; }
+.hve-tableau .cf-aide { font-weight: 400; margin-top: 2px; }
+.hve-aide { max-width: 760px; }
+.hve-form { border: 1px solid var(--trait); border-radius: var(--angle-2); padding: 0 16px; }
+.hve-form[open] { padding-bottom: 16px; }
+.hve-form summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.hve-groupe { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hve-groupe legend { font-weight: 600; font-size: 14px; padding: 0 0 6px; }
+@media (max-width: 760px) { .hve-score { align-items: flex-start; } }
+
 /* ---------- Îlots (saisie) ---------- */
 .ilots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
 .ilots .cf-btn { padding: 4px 10px; font-size: 13px; font-weight: 500; }
@@ -1224,6 +1241,151 @@ function initCarte(D) {
 }
 
 /* ---------- Cuivre et IFT */
+/* ---------- HVE : indicateur « stratégie phytosanitaire », table Vigne (référentiel 2023) */
+const CLASSEMENTS_CMR = ["Non CMR", "CMR 2", "CMR 1"];
+const HVE_REF_DEFAUT = { hve_bassin: "Val de Loire", hve_h_pf: "1.09", hve_h_pc: "", hve_hh_pf: "11.66", hve_hh_pc: "" };
+const HVE_DECL_VIDE = { surveillance_outil: false, surveillance_collective: false, surveillance_bsv: false, alternatives_pct: null, equipements: 0, clones: null, couvert_pct: null, ift_triennal: false };
+const refsHve = () => ({ ...HVE_REF_DEFAUT, ...(S.reglages.hve || {}) });
+const declHve = (sid, a) => ({ ...HVE_DECL_VIDE, ...((S.hve || {})[`${sid}-${a}`] || {}) });
+const fnum = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(x) ? null : x; };
+const virg = (v, d) => v.toFixed(d).replace(".", ",");
+function pointsIft(ift, pc, pf) {
+  if (ift === null || pf === null) return null; if (ift > pf) return 0; if (pc === null) return null;
+  const x = (pf - pc) / 4;
+  for (const [pts, borne] of [[5, pc], [4, pc + x], [3, pc + 2 * x], [2, pc + 3 * x]]) if (ift <= borne + 1e-9) return pts;
+  return 1;
+}
+const pointsSauNt = p => p > 95 ? 10 : p <= 5 ? 0 : Math.min(9, Math.ceil((p - 5) / 10));
+const pointsPaliers = (p, paliers) => paliers.reduce((r, [s, v]) => (p !== null && p >= s - 1e-9 ? v : r), 0);
+function lignesHve(sid, annee, parcelles) {
+  const out = [];
+  S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && t.date.startsWith(String(annee))).forEach(t =>
+    t.parcelles.forEach(pa => { if (!(pa.parcelle_id in parcelles)) return; t.produits.forEach(pr => { const pd = prodParId(pr.produit_id);
+      out.push({ t, pa, pr, cat: pd?.categorie || "", cmr: pd?.cmr || "", ref: pr.dose_ref_ha ?? pd?.dose_ref_ha ?? null, k: part(pa.surface_ares, pa.surface_parcelle_ares) }); }); }));
+  return out;
+}
+function iftCampagneHve(sid, annee, parcelles, sau) {
+  let hh = 0, hb = 0; const manque = new Set();
+  lignesHve(sid, annee, parcelles).forEach(l => {
+    if (l.cat === "Biocontrôle" || l.cat === "Hors IFT" || !l.pr.dose) return;
+    if (!l.ref) { manque.add(l.pr.produit_nom); return; }
+    const v = l.pr.dose / l.ref * l.k * parcelles[l.pa.parcelle_id] / sau;
+    if (l.cat === "Herbicide") hb += v; else hh += v;
+  });
+  return { h: hb, hh, manque: [...manque].sort() };
+}
+function niveauCmr(liste) {
+  if (liste.some(([, c]) => c === "CMR 2")) return [0, liste.filter(([, c]) => c === "CMR 2").map(([n]) => n)];
+  const nc = [...new Set(liste.filter(([, c]) => !c).map(([n]) => n))].sort();
+  return nc.length ? [null, nc] : [1, []];
+}
+function evaluerHve(sid, annee) {
+  const ref = refsHve(), decl = declHve(sid, annee);
+  const [pcH, pfH, pcHH, pfHH] = ["hve_h_pc", "hve_h_pf", "hve_hh_pc", "hve_hh_pf"].map(k => fnum(ref[k]));
+  const actives = S.parcelles.filter(p => p.societe_id === sid && p.actif);
+  const parcelles = Object.fromEntries(actives.map(p => [p.id, p.surface_ares || 0]));
+  const sau = actives.reduce((x, p) => x + (p.surface_ares || 0), 0) || 1;
+  const phyto = lignesHve(sid, annee, parcelles).filter(l => l.cat !== "Hors IFT" && l.pr.dose);
+  const items = [], alertes = [];
+  const item = (cle, libelle, valeur, points, maxi, source, note = "") => items.push({ cle, libelle, valeur, points, maxi, source, note });
+  const uniq = a => [...new Map(a.map(x => [x.join("|"), x])).values()];
+  const cmr1 = [...new Set(phyto.filter(l => l.cmr === "CMR 1").map(l => l.pr.produit_nom))].sort();
+  const herbi = uniq(phyto.filter(l => l.cat === "Herbicide").map(l => [l.pr.produit_nom, l.cmr]));
+  const autres = uniq(phyto.filter(l => l.cat !== "Herbicide").map(l => [l.pr.produit_nom, l.cmr]));
+  const [pH, lH] = niveauCmr(herbi), [pHH, lHH] = niveauCmr(autres);
+  item("cmr_h", "Absence d'herbicides CMR 2", !herbi.length ? "Aucun herbicide utilisé" : pH === 0 ? "CMR 2 : " + lH.join(", ") : pH === null ? "Classement à vérifier : " + lH.join(", ") : "Aucun CMR 2", pH, 1, "registre");
+  item("cmr_hh", "Absence d'autres produits CMR 2", pHH === 0 ? "CMR 2 : " + lHH.join(", ") : pHH === null ? "Classement à vérifier : " + lHH.join(", ") : "Aucun CMR 2", pHH, 1, "registre");
+
+  const partMax = {};
+  phyto.forEach(l => { if (l.cat === "Biocontrôle" || (l.pr.cible || "").toLowerCase().includes("flavescence")) return; partMax[l.pa.parcelle_id] = Math.max(partMax[l.pa.parcelle_id] || 0, l.k); });
+  const nonTraitee = actives.reduce((x, p) => x + (p.surface_ares || 0) * (1 - (partMax[p.id] || 0)), 0); const pctNt = nonTraitee / sau * 100;
+  item("sau_nt", "Part de la surface non traitée", `${virg(pctNt, 1)} % (${virg(nonTraitee / 100, 2)} ha)`, pointsSauNt(pctNt), 10, "registre",
+    "Parcelles sans aucun produit hors biocontrôle ; une lutte obligatoire (flavescence dorée) ne compte pas.");
+
+  let { h, hh, manque } = iftCampagneHve(sid, annee, parcelles, sau); let libIft = `campagne ${annee}`;
+  if (decl.ift_triennal) {
+    const aDonnees = a => S.traitements.some(t => t.societe_id === sid && t.date.startsWith(String(a)));
+    if (aDonnees(annee - 2) && aDonnees(annee - 1)) {
+      const v = [annee - 2, annee - 1, annee].map(a => iftCampagneHve(sid, a, parcelles, sau));
+      h = v.reduce((x, r) => x + r.h, 0) / 3; hh = v.reduce((x, r) => x + r.hh, 0) / 3; manque = [...new Set(v.flatMap(r => r.manque))].sort(); libIft = `moyenne ${annee - 2}-${annee}`;
+    } else alertes.push(`Moyenne triennale impossible : il manque ${annee - 2} ou ${annee - 1} dans le registre. La campagne ${annee} est utilisée.`);
+  }
+  if (manque.length) alertes.push("IFT incomplet : dose de référence manquante pour " + manque.join(", ") + ".");
+  [["ift_h", "IFT herbicides", h, pcH, pfH], ["ift_hh", "IFT hors herbicides", hh, pcHH, pfHH]].forEach(([cle, lib, v, pc, pf]) => {
+    const k = cle.replace("ift", "hve");
+    item(cle, `${lib} (${libIft})`, manque.length ? "—" : virg(v, 2), manque.length ? null : pointsIft(v, pc, pf), 5, "registre",
+      `Référence du bassin : Pf ${ref[k + "_pf"] || "à renseigner"} · Pc ${ref[k + "_pc"] || "à renseigner"}`.replace(/\./g, ","));
+  });
+  if ((pcH === null || pcHH === null) && !manque.length) alertes.push("Renseignez les valeurs Pc du bassin (grille d'audit, onglet Scoring_Viticulture) : sans elles, seuls les IFT au-dessus de Pf (0 pt) sont notés.");
+
+  const surv = (decl.surveillance_outil ? 1 : 0) + (decl.surveillance_collective ? 1 : 0) + (decl.surveillance_bsv ? 2 : 0);
+  item("surveillance", "Surveillance active des parcelles", [["outil d'aide à la décision", decl.surveillance_outil], ["prospection collective", decl.surveillance_collective], ["réseau BSV", decl.surveillance_bsv]].filter(x => x[1]).map(x => x[0]).join(", ") || "Non renseigné", Math.min(3, surv), 3, "déclaré");
+
+  const bio = {}; phyto.filter(l => l.cat === "Biocontrôle").forEach(l => { bio[l.pa.parcelle_id] = Math.max(bio[l.pa.parcelle_id] || 0, l.k); });
+  const pctBio = Object.entries(bio).reduce((x, [p, k]) => x + parcelles[p] * k, 0) / sau * 100;
+  const alt = fnum(decl.alternatives_pct); const pctAlt = alt !== null ? alt : pctBio;
+  item("alternatives", "Méthodes alternatives à la lutte chimique", `${Math.round(pctAlt)} % de la surface` + (alt !== null ? " (déclaré)" : " (biocontrôle au registre)"),
+    pointsPaliers(pctAlt, [[25, 1], [37.5, 1.5], [50, 2], [62.5, 2.5], [75, 3]]), 3, alt !== null ? "déclaré" : "registre",
+    `Biocontrôle au registre : ${Math.round(pctBio)} % de la surface. La méthode doit avoir remplacé un traitement chimique ; un désherbage mécanique de l'inter-rang seul compte pour 2/3 de la parcelle.`);
+
+  const eq = Math.trunc(fnum(decl.equipements) || 0);
+  item("application", "Conditions d'application limitant les fuites", eq ? `${eq} équipement(s) de l'annexe 6` : "Non renseigné", Math.min(2, eq), 2, "déclaré",
+    "Ex. : buses antidérive, panneaux récupérateurs… Tous les pulvérisateurs de la famille doivent en être équipés.");
+
+  const cepages = new Set(actives.map(p => p.cepage).filter(Boolean)); const clones = Math.trunc(fnum(decl.clones) || 0);
+  if (cepages.size >= 3) item("diversite", "Diversité spécifique et variétale", `${cepages.size} cépages`, 2, 2, "registre");
+  else item("diversite", "Diversité spécifique et variétale", `${cepages.size} cépages · ` + (clones ? `${clones} clones` : "nombre de clones non renseigné"), clones >= 3 ? 2 : clones === 2 ? 1 : 0, 2, "déclaré");
+
+  const couv = fnum(decl.couvert_pct);
+  item("couvert", "Couvert végétal de l'inter-rang", couv === null ? "Non renseigné" : `${Math.round(couv)} % de l'inter-rang`, pointsPaliers(couv, [[50, 1], [75, 2], [100, 3]]), 3, "déclaré",
+    "Couvert présent toute la campagne, sans destruction chimique.");
+
+  let total = items.reduce((x, i) => x + (i.points || 0), 0);
+  if (cmr1.length) { alertes.unshift(`Produit CMR 1 utilisé (${cmr1.join(", ")}) : l'indicateur vaut 0, sauf dérogation.`); total = 0; }
+  return { items, total, valide: total >= 10 && !cmr1.length, a_verifier: items.filter(i => i.points === null).map(i => i.libelle), alertes, cmr1, references: ref, declaratif: decl, pctBio, annee };
+}
+function sectionHve(sid, annee) {
+  const e = evaluerHve(sid, annee), d = e.declaratif, r = e.references, coche = b => b ? "checked" : "";
+  const v = x => x === null || x === undefined ? "" : String(x).replace(".", ",");
+  const statut = e.cmr1.length ? '<span class="cf-statut cf-statut-erreur">CMR 1 utilisé</span>' : e.valide ? '<span class="cf-statut cf-statut-ok">Indicateur validé</span>'
+    : e.a_verifier.length ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : '<span class="cf-statut cf-statut-erreur">Moins de 10 points</span>';
+  return `<section class="hve" id="hve" aria-labelledby="hve-titre">
+    <div class="hve-entete"><div><div class="cf-meta">Certification environnementale niveau 3 · bassin ${esc(r.hve_bassin || "—")}</div><h2 id="hve-titre">HVE : stratégie phytosanitaire ${annee}</h2></div>
+      <div class="hve-score"><div><span class="valeur">${nb(e.total)}</span> <span class="texte-3">pt · 10 requis</span></div>${statut}</div></div>
+    ${e.alertes.map(a => `<p class="cf-alerte">${esc(a)}</p>`).join("")}
+    <table class="cf-tableau hve-tableau"><thead><tr><th>Critère</th><th>Situation</th><th class="cf-nombre">Points</th><th class="masquer-mobile">Source</th></tr></thead><tbody>
+    ${e.items.map(i => `<tr><td class="cf-principal">${esc(i.libelle)}${i.note ? `<div class="cf-aide">${esc(i.note)}</div>` : ""}</td><td>${esc(i.valeur)}</td>
+      <td class="cf-nombre">${i.points === null ? '<span class="cf-statut cf-statut-attention">À vérifier</span>' : `<strong>${nb(i.points)}</strong> <span class="texte-3">/ ${i.maxi}</span>`}</td>
+      <td class="masquer-mobile"><span class="cf-statut ${i.source === "registre" ? "cf-statut-info" : "cf-statut-neutre"}">${i.source === "registre" ? "Calculé" : "Déclaré"}</span></td></tr>`).join("")}
+    </tbody></table>
+    <p class="cf-aide hve-aide">Barème de l'indicateur « stratégie phytosanitaire » pour la vigne (référentiel HVE en vigueur depuis le 1er janvier 2023). Les items calculés viennent du registre ; les items déclarés se justifient à l'audit (factures, contrats, cahier d'observations). Ce bilan aide à préparer l'audit, il ne le remplace pas.</p>
+    <details class="hve-form" ${e.a_verifier.length ? "open" : ""}><summary>Compléter les éléments déclaratifs et les références du bassin</summary>
+      <form data-form="hve" class="form-detail"><input type="hidden" name="annee" value="${annee}">
+        <label class="cf-label">IFT retenu<span class="cf-champ"><select name="ift_mode"><option value="campagne">Campagne ${annee}</option><option value="triennal" ${d.ift_triennal ? "selected" : ""}>Moyenne ${annee - 2}-${annee}</option></select></span>
+          <span class="cf-aide">L'auditeur accepte la campagne évaluée ou la moyenne des 3 dernières campagnes.</span></label>
+        <fieldset class="hve-groupe"><legend>Surveillance active des parcelles</legend>
+          <label class="cases"><input type="checkbox" name="surveillance_outil" ${coche(d.surveillance_outil)}> Outil d'aide à la décision : pièges, modèle épidémiologique, kit de détection… (1 pt)</label>
+          <label class="cases"><input type="checkbox" name="surveillance_collective" ${coche(d.surveillance_collective)}> Participation à une prospection collective au-delà des obligations (1 pt)</label>
+          <label class="cases"><input type="checkbox" name="surveillance_bsv" ${coche(d.surveillance_bsv)}> Participation active au réseau d'épidémiosurveillance du BSV (2 pt)</label></fieldset>
+        <div class="deux"><label class="cf-label">Méthodes alternatives (% de la surface)<span class="cf-champ"><input name="alternatives_pct" inputmode="decimal" value="${v(d.alternatives_pct)}" placeholder="${Math.round(e.pctBio)} calculé"></span>
+            <span class="cf-aide">Biocontrôle, confusion sexuelle, désherbage mécanique… Vide : part en biocontrôle d'après le registre.</span></label>
+          <label class="cf-label">Équipements antidérive (annexe 6)<span class="cf-champ"><select name="equipements">${[0, 1, 2].map(n => `<option value="${n}" ${n === Math.trunc(fnum(d.equipements) || 0) ? "selected" : ""}>${n}${n === 2 ? " ou plus" : ""}</option>`).join("")}</select></span>
+            <span class="cf-aide">Buses antidérive, panneaux récupérateurs… sur tous les pulvérisateurs.</span></label></div>
+        <div class="deux"><label class="cf-label">Nombre de clones<span class="cf-champ"><input name="clones" type="number" min="0" value="${d.clones ?? ""}"></span>
+            <span class="cf-aide">Avec moins de 3 cépages, la diversité se compte en clones (ou sélections massales).</span></label>
+          <label class="cf-label">Inter-rang couvert (%)<span class="cf-champ"><input name="couvert_pct" inputmode="decimal" value="${v(d.couvert_pct)}"></span>
+            <span class="cf-aide">Couvert présent toute la campagne, sans destruction chimique.</span></label></div>
+        <fieldset class="hve-groupe"><legend>Références IFT du bassin (communes aux deux sociétés)</legend>
+          <label class="cf-label">Bassin viticole<span class="cf-champ"><input name="hve_bassin" value="${esc(r.hve_bassin)}"></span></label>
+          <div class="deux"><label class="cf-label">Herbicides : Pf (plafond)<span class="cf-champ"><input name="hve_h_pf" inputmode="decimal" value="${v(r.hve_h_pf)}"></span></label>
+            <label class="cf-label">Herbicides : Pc (plancher)<span class="cf-champ"><input name="hve_h_pc" inputmode="decimal" value="${v(r.hve_h_pc)}"></span></label>
+            <label class="cf-label">Hors herbicides : Pf<span class="cf-champ"><input name="hve_hh_pf" inputmode="decimal" value="${v(r.hve_hh_pf)}"></span></label>
+            <label class="cf-label">Hors herbicides : Pc<span class="cf-champ"><input name="hve_hh_pc" inputmode="decimal" value="${v(r.hve_hh_pc)}"></span></label></div>
+          <span class="cf-aide">Valeurs de la grille d'audit HVE, onglet « Scoring_Viticulture ». Au-dessus de Pf : 0 pt ; au plus Pc : 5 pt ; entre les deux, 4 paliers égaux.</span></fieldset>
+        <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form></details>
+  </section>`;
+}
+
 function vSuivi(q) {
   const s = soc(); const ans = annees(s.id); const annee = +q.get("annee") || ans[0]; const tri = q.get("tri") || "cuivre";
   const l = suivi(s.id, annee).filter(r => r.p.actif); const rep = S.reglages.repere;
@@ -1243,7 +1405,8 @@ function vSuivi(q) {
       <td class="cf-nombre">${r.jours || '<span class="cf-statut cf-statut-neutre">Aucun</span>'}</td>
       <td><div class="barre-cu"><div class="cf-progression ${pct > 100 ? "depasse" : ""}" role="img" aria-label="${Math.round(pct)} % du repère"><span style="width:${Math.min(pct, 100)}%"></span></div><span class="${pct > 100 ? "texte-rouge" : ""}" style="min-width:76px;text-align:right">${nb(r.cuAn)} kg/ha</span></div></td>
       <td class="cf-nombre ${r.cu7 > 28 ? "texte-rouge" : ""}">${nb(r.cu7)}</td><td class="cf-nombre">${r.iftInc ? '<span class="texte-3">—</span>' : nb(r.ift)}</td><td class="cf-nombre">${r.iftInc ? '<span class="texte-3">—</span>' : nb(r.iftBio)}</td></tr>`; }).join("")}</tbody></table></div>`;
-  return { titre: `Cuivre et IFT ${annee}`, barre, contenu };
+  return { titre: `Cuivre et IFT ${annee}`, barre, contenu: contenu.replace(/<\/div>\s*$/, "") + sectionHve(s.id, annee) + "</div>",
+    apres: () => { if (q.get("hve")) setTimeout(() => document.getElementById("hve")?.scrollIntoView(), 0); } };
 }
 
 /* ---------- Registres */
@@ -1303,11 +1466,12 @@ function vReferentiels(q) {
   if (on === "produits") {
     const ps = S.produits.slice().sort((a, b) => b.actif - a.actif || a.nom.localeCompare(b.nom)); const sel = ps.find(p => p.id === +q.get("id")); const p = sel || {};
     const nbU = id => S.traitements.filter(t => t.produits.some(x => x.produit_id === id)).length;
-    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Produit</th><th>AMM</th><th class="cf-nombre">Réentrée</th><th class="cf-nombre">Cuivre</th><th class="cf-nombre">Dose max</th><th class="cf-nombre">Dose de réf. (IFT)</th><th>IFT</th><th>Statut</th></tr></thead><tbody>
+    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Produit</th><th>AMM</th><th class="cf-nombre">Réentrée</th><th class="cf-nombre">Cuivre</th><th class="cf-nombre">Dose max</th><th class="cf-nombre">Dose de réf. (IFT)</th><th>IFT</th><th>CMR</th><th>Statut</th></tr></thead><tbody>
       ${ps.map(x => { const h = lien("referentiels", { onglet: "produits", id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td class="cf-ref">${esc(x.amm || "—")}</td><td class="cf-nombre">${x.dre_h ?? "—"} h</td>
         <td class="cf-nombre">${x.cuivre_g_par_unite ? `${nb(x.cuivre_g_par_unite)} g/${esc(x.unite || "?")}` : "—"}</td>
         <td class="cf-nombre">${!x.unite ? '<span class="cf-statut cf-statut-attention">Unité ?</span> ' : ""}${x.dose_max_ha ? `${nb(x.dose_max_ha)} ${esc(x.unite)}/ha` : '<span class="texte-3">—</span>'}</td>
         <td class="cf-nombre">${x.dose_ref_ha ? `${nb(x.dose_ref_ha)} ${esc(x.unite || "")}/ha` : x.categorie === "Hors IFT" ? '<span class="texte-3">—</span>' : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td>${esc(x.categorie || "")}</td>
+        <td>${x.cmr ? (x.cmr === "CMR 1" ? '<span class="cf-statut cf-statut-erreur">CMR 1</span>' : esc(x.cmr)) : x.categorie !== "Hors IFT" ? '<span class="texte-3">?</span>' : ""}</td>
         <td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td></tr>`; }).join("")}</tbody></table></div>
       ${sel || q.get("nouveau") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Référentiel commun aux sociétés${sel ? ` · utilisé ${nbU(p.id)} fois` : ""}</div><h2>${esc(p.nom || "Nouveau produit")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "produits" })}" aria-label="Fermer">×</a></div>
         <form data-form="produit" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
@@ -1320,6 +1484,8 @@ function vReferentiels(q) {
             <label class="cf-label">Dose de référence / ha<span class="cf-champ"><input name="dose_ref" inputmode="decimal" value="${p.dose_ref_ha ? nb(p.dose_ref_ha) : ""}"></span><span class="cf-aide">Pour le calcul de l'IFT.</span></label></div>
           <label class="cf-label">Catégorie pour l'IFT<span class="cf-champ"><select name="categorie"><option value="">Non classé (compte en IFT chimique)</option>${CATEGORIES_IFT.map(c => `<option ${c === p.categorie ? "selected" : ""}>${c}</option>`).join("")}</select></span>
             <span class="cf-aide">Le biocontrôle (soufre, phosphonates…) a son propre IFT. « Hors IFT » : adjuvants, engrais.</span></label>
+          <label class="cf-label">Classement CMR (HVE)<span class="cf-champ"><select name="cmr"><option value="">Non renseigné</option>${CLASSEMENTS_CMR.map(c => `<option ${c === p.cmr ? "selected" : ""}>${c}</option>`).join("")}</select></span>
+            <span class="cf-aide">D'après les mentions de danger sur e-phy ou l'étiquette : H340, H350, H360 = CMR 1 ; H341, H351, H361 = CMR 2.</span></label>
           <div><button class="cf-btn cf-btn-principal">Enregistrer le produit</button></div></form>
         ${p.id ? `<div><button class="cf-btn" data-act="basculer-produit" data-id="${p.id}">${p.actif ? "Ne plus le proposer" : "Le proposer à nouveau"}</button></div>` : ""}</section>` : ""}</div>`;
   } else if (TYPES[on]) {
@@ -1418,7 +1584,7 @@ document.addEventListener("submit", e => {
   } else if (typ === "produit") {
     const nom = g("nom"); if (!nom) { flash("Indiquez le nom commercial du produit.", "erreur"); rendre(); return; }
     if (S.produits.some(p => p.nom === nom && p.id !== +g("id"))) { flash(`Un produit « ${nom} » existe déjà.`, "erreur"); rendre(); return; }
-    const champs = { nom, amm: g("amm") || null, dre_h: g("dre_h") === "" ? null : +g("dre_h"), lot: g("lot") || null, unite: g("unite") || null, cuivre_g_par_unite: num(g("cuivre")) || 0, dose_max_ha: num(g("dose_max")), dose_ref_ha: num(g("dose_ref")), categorie: g("categorie") || null };
+    const champs = { nom, amm: g("amm") || null, dre_h: g("dre_h") === "" ? null : +g("dre_h"), lot: g("lot") || null, unite: g("unite") || null, cuivre_g_par_unite: num(g("cuivre")) || 0, dose_max_ha: num(g("dose_max")), dose_ref_ha: num(g("dose_ref")), categorie: g("categorie") || null, cmr: CLASSEMENTS_CMR.includes(g("cmr")) ? g("cmr") : null };
     let p = prodParId(g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.produits), actif: 1, ...champs }; S.produits.push(p); }
     journal(S.utilisateur, "produit enregistré", nom); sauver(); flash(`Produit ${nom} enregistré. Il s'appliquera aux prochaines saisies.`); aller("referentiels", { onglet: "produits", id: p.id });
   } else if (typ === "liste") { ajouterListe(f.dataset.type, g("valeur")); sauver(); rendre(); }
@@ -1432,6 +1598,14 @@ document.addEventListener("submit", e => {
   } else if (typ === "externe") {
     S.derniere_ext = maintenant(); journal(S.utilisateur, "sauvegarde externe", "E:\\Sauvegarde_CahierTraitement"); sauver();
     flash("Sauvegarde externe faite dans E:\\Sauvegarde_CahierTraitement (simulation) : base et registres. Vous pouvez débrancher le disque."); rendre();
+  } else if (typ === "hve") {
+    const s = soc(); const annee = +g("annee"); const pct = k => { const v = fnum(g(k)); return v === null ? null : Math.max(0, Math.min(100, v)); };
+    S.hve = S.hve || {};
+    S.hve[`${s.id}-${annee}`] = { surveillance_outil: !!d.surveillance_outil, surveillance_collective: !!d.surveillance_collective, surveillance_bsv: !!d.surveillance_bsv,
+      alternatives_pct: pct("alternatives_pct"), equipements: +g("equipements") || 0, clones: g("clones") === "" ? null : +g("clones"), couvert_pct: pct("couvert_pct"), ift_triennal: g("ift_mode") === "triennal" };
+    const refs = refsHve(); Object.keys(HVE_REF_DEFAUT).forEach(k => { const val = g(k).replace(",", "."); if (k === "hve_bassin" || val === "" || fnum(val) !== null) refs[k] = val; });
+    S.reglages.hve = refs; journal(S.utilisateur, "HVE : éléments déclaratifs", `${s.nom} ${annee}`); sauver();
+    flash("Éléments HVE enregistrés."); aller("suivi", { annee, hve: 1 });
   } else if (typ === "reglages") {
     S.reglages.repere = num(g("repere")) || 4; S.reglages.rappel = Math.max(1, +g("rappel") || 7); sauver(); flash("Réglages enregistrés."); rendre();
   }
