@@ -11,9 +11,9 @@ Présentation + trois vues : ordinateur du bureau, tablette du poste d'étiqueta
 - Les anciens liens (`…/#pc`, `…/?salle=xxxx#tab`) redirigent automatiquement vers `crm.html`.
 
 ## Cahier de traitement — `traitement.html`
-Version navigateur de l'application installée sur la tour : traitements, saisie multi-parcelles et mélanges, parcelles, cuivre et IFT, registre Excel, référentiels, sauvegardes (simulées).
+Version navigateur de l'application installée sur la tour : traitements, saisie multi-parcelles et mélanges, parcelles et îlots, carte du domaine, cuivre et IFT (chimique et biocontrôle), registre Excel, référentiels, sauvegardes (simulées).
 
-- Données : le cahier Rossignole 2026 **anonymisé** (SIRET fictif, applicateurs renommés, sans coordonnées GPS).
+- Données : l'historique réel 2025-2026 chargé au premier lancement de l'application (2 sociétés, 51 parcelles, 1 335 lignes) ; seuls les **SIRET sont remplacés** par des numéros fictifs.
 - Les saisies restent dans le navigateur (localStorage) ; bouton « Remettre la démo à zéro » en haut à droite.
-- Liens directs : `traitement.html#/traitements`, `#/nouveau`, `#/suivi`, `#/registres`.
-- Le registre Excel est produit avec SheetJS (chargé depuis cdn.jsdelivr.net).
+- Liens directs : `traitement.html#/traitements`, `#/nouveau`, `#/carte`, `#/suivi`, `#/registres`.
+- Le registre Excel est produit avec SheetJS, la carte avec Leaflet (tous deux chargés depuis cdn.jsdelivr.net) ; fonds IGN Géoplateforme, schéma dessiné si indisponibles.
