@@ -21,7 +21,7 @@
 :root{
   --fond:#FFFFFF; --fond-alt:#FAF8F5; --trait:#E6E1D8; --trait-champ:#8F887C;
   --encre:#1E1E1E; --encre-2:#4A4740; --encre-3:#6B665D; --cuivre-marque:#D3A072;
-  --cuivre:#D3A072; --cuivre-texte:#74471C; --vigne:#7E9A5A; --vigne-texte:#3E5A27;
+  --cuivre:#D3A072; --cuivre-texte:#74471C; --vigne:#7E9A5A; --vigne-texte:#3E5A27; --lie:#A35464; --lie-texte:#6E2533;
   --font-texte:Urbanist,"Segoe UI",Arial,sans-serif; --angle-2:6px;
 }
 *{box-sizing:border-box}
@@ -36,9 +36,9 @@ h1{font-size:34px;line-height:40px;font-weight:600;margin:40px 0 10px;letter-spa
 .choix{border-top:1px solid var(--trait)}
 .demo{display:grid;grid-template-columns:8px 1fr auto;gap:0 24px;padding:28px 0;border-bottom:1px solid var(--trait);align-items:start}
 .demo .barre{width:4px;height:100%;min-height:120px;border-radius:2px}
-.demo.cuivre .barre{background:var(--cuivre)} .demo.vigne .barre{background:var(--vigne)}
+.demo.cuivre .barre{background:var(--cuivre)} .demo.vigne .barre{background:var(--vigne)} .demo.lie .barre{background:var(--lie)}
 .demo .k{font-size:13px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
-.demo.cuivre .k{color:var(--cuivre-texte)} .demo.vigne .k{color:var(--vigne-texte)}
+.demo.cuivre .k{color:var(--cuivre-texte)} .demo.vigne .k{color:var(--vigne-texte)} .demo.lie .k{color:var(--lie-texte)}
 .demo h2{font-size:24px;line-height:30px;font-weight:600;margin:4px 0 8px}
 .demo p{margin:0 0 10px;color:var(--encre-2);max-width:560px}
 .demo ul{margin:0 0 4px;padding-left:18px;color:var(--encre-2);font-size:15px;line-height:22px}
@@ -65,7 +65,7 @@ footer{margin-top:28px;font-size:13px;color:var(--encre-3);line-height:20px}
   </header>
 
   <h1>Choisir une démo</h1>
-  <p class="intro">Deux logiciels sont en préparation pour le domaine. Chaque démo fonctionne directement dans le navigateur, sans rien installer. On peut revenir à cette page à tout moment par « ← Démos » en haut à gauche.</p>
+  <p class="intro">Trois logiciels sont en préparation pour le domaine. Chaque démo fonctionne directement dans le navigateur, sans rien installer. On peut revenir à cette page à tout moment par « ← Démos » en haut à gauche.</p>
 
   <div class="choix">
     <section class="demo cuivre" aria-labelledby="d-crm">
@@ -98,6 +98,21 @@ footer{margin-top:28px;font-size:13px;color:var(--encre-3);line-height:20px}
           <a href="traitement.html#/traitements">Traitements</a><a href="traitement.html#/nouveau">Nouveau traitement</a><a href="traitement.html#/carte">Carte du domaine</a><a href="traitement.html#/suivi">Cuivre et IFT</a><a href="traitement.html#/registres">Registres</a></div>
       </div>
       <a class="btn" href="traitement.html#/traitements">Ouvrir la démo</a>
+    </section>
+    <section class="demo lie" aria-labelledby="d-vinif">
+      <div class="barre" aria-hidden="true"></div>
+      <div>
+        <div class="k">Chai · Sancerre et Menetou-Salon</div>
+        <h2 id="d-vinif">Vinifications</h2>
+        <p>Remplace les classeurs « Vinifs EC » : état de chaque cuve tenu à jour par le journal de cave, répartition des assemblages, essais en labo, suivi des fermentations, outils de calcul, fiches HACCP à imprimer, archives.</p>
+        <ul>
+          <li>la vraie cuverie du domaine (85 cuves, dont 18 flexibles) ; historique de vendange 2026 fictif ;</li>
+          <li>chaque entrée, soutirage ou assemblage met à jour le contenu et la composition des cuves.</li>
+        </ul>
+        <div class="ecrans"><span>Ouvrir directement :</span>
+          <a href="vinification.html#/cuverie">Cuverie</a><a href="vinification.html#/assemblage">Répartition d'assemblage</a><a href="vinification.html#/fermentations">Fermentations</a><a href="vinification.html#/essais">Essais</a><a href="vinification.html#/imprimables">Fiches à imprimer</a></div>
+      </div>
+      <a class="btn" href="vinification.html#/cuverie">Ouvrir la démo</a>
     </section>
   </div>
 
