@@ -1293,7 +1293,7 @@ document.addEventListener("submit", ev => {
   } else if (typ === "annuler-op") {
     const o = S.operations.find(x => x.id === +f.dataset.id); const avant = calculerEtat().anomalies.length;
     o.statut = "annule"; const apres = calculerEtat().anomalies;
-    if (apres.length > avant) { o.statut = "actif"; flash(`l'opération n° ${o.id} ne peut pas être annulée : ${esc(apres[apres.length - 1].msg)} (opération n° ${apres[apres.length - 1].op.id} en dépend). Annulez d'abord les opérations plus récentes.`, "erreur"); rendre(); return; }
+    if (apres.length > avant) { o.statut = "actif"; flash(`l'opération n° ${o.id} ne peut pas être annulée : ${esc(apres[apres.length - 1].msg.replace(/\.$/, ""))} (opération n° ${apres[apres.length - 1].op.id} en dépend). Annulez d'abord les opérations plus récentes.`, "erreur"); rendre(); return; }
     Object.assign(o, { annule_le: maintenant(), annule_par: S.utilisateur, motif_annulation: g("motif") }); sauver(); flash(`Opération n° ${o.id} annulée ; la cuverie est recalculée.`); rendre();
   } else if (typ === "cuve") {
     const nom = g("nom"); const cap = num(g("cap")); const id = f.dataset.id;
