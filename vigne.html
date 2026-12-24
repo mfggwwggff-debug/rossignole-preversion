@@ -364,6 +364,8 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 
 .prest { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); flex: 1; } .pd { border-left: 1px solid var(--trait); padding: 20px 0 40px; min-width: 0; } .pd .tete { padding: 0 var(--espace-7) 12px; align-items: center; } .pd h2 { font-size: 20px; margin: 0; } .pd .cf-aide { padding: 0 var(--espace-7); }
 @media (max-width: 1000px) { .prest { grid-template-columns: minmax(0, 1fr); } .pd { border-left: 0; } }
+.pm { padding: 20px var(--espace-7) 50px; } .pm-resume { font-size: 18px; margin: 20px 0 2px; } .pm-rangs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 36px; margin-top: 14px; } .pm-r { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-bottom: 1px solid var(--trait); } .pm-r > span { flex: 1; } .pm-r input { width: 58px; font: inherit; font-size: 17px; font-weight: 600; text-align: center; padding: 8px 4px; border: 1px solid var(--trait-champ); border-radius: 4px; background: var(--fond); } .pm-r .cf-btn { width: 42px; min-height: 40px; padding: 0; justify-content: center; font-size: 18px; } .pm-r .zero { font-size: 16px; margin-left: 4px; } .pm-r.a { background: var(--accent-pale); } .pm-r.z > span { color: var(--encre-3); } .pm-r .faux { border-color: var(--rouge-point); } .pm-fiche { display: none; }
+@media print { body:has(.pm) .cf-nav, body:has(.pm) .cf-barre, body:has(.pm) .messages, .pm > *:not(.pm-fiche), .m-tab { display: none !important; } .pm { padding: 0; } .pm-fiche { display: block; } .pm-fiche h1 { font-size: 22pt; margin: 0; } .pm-fiche p { font-size: 11pt; margin: 4pt 0; } .pm-col { columns: 3; column-gap: 24pt; margin-top: 10pt; font-size: 12pt; } .pm-col div { display: flex; justify-content: space-between; border-bottom: 1px solid #999; padding: 3pt 2pt; break-inside: avoid; } .pm-col .a { font-weight: 700; } .pm-col div:not(.a) { color: #666; } }
 /* Animation du logo au démarrage (une fois par session de navigateur). */
 .intro { display: none; }
 .avec-intro .intro {
@@ -602,6 +604,7 @@ const lien = (page, params) => { const q = params ? new URLSearchParams(Object.e
 
 /* ------------------------------------------------------------- rendu */
 const ICONES = {
+  pieds: '<path d="M12 21V9 M12 13l-5-4 M12 11l5-5 M5 21h14 M4 4l4 4 M8 4L4 8"/>',
   prestataires: '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-4 3-6 6-6s6 2 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 1 4 3 4 6"/>',
   accueil: '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>', saisie: '<path d="M12 5v14M5 12h14"/>', travaux: '<path d="M5 4h14v17H5z M9 9h6 M9 13h6 M9 17h3 M9 2h6v4H9z"/>', frise: '<path d="M3 6h9 M8 12h9 M12 18h9"/>',
   traitements: '<path d="M4 6h16M4 12h16M4 18h10"/>', nouveau: '<path d="M12 5v14M5 12h14"/>',
@@ -618,7 +621,7 @@ function nav(page) {
     <div class="cf-app">Vigne</div>
     <label class="cf-label societe"><span class="cf-aide">Société</span><span class="cf-champ"><select data-ch="societe" aria-label="Société">
       ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></span></label>
-    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("prestataires", "Prestataires")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
+    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
     <div class="sep"></div>
     ${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">!</span>' : "")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
@@ -637,7 +640,7 @@ let saisieEnCours = null;
 function rendre() {
   const { page, q } = route();
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
-  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
+  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
   document.getElementById("app").innerHTML = nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`;
@@ -1697,9 +1700,10 @@ document.addEventListener("submit", e => {
 });
 </script>
 <script src="vigne-travaux.js"></script>
+<script src="vigne-pieds.js"></script>
 <script>
 window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
-harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); S.utilisateur = Domaine.utilisateur().nom;
+harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); amorcerPieds(); S.utilisateur = Domaine.utilisateur().nom;
 if (!S.societe_id) S.societe_id = S.societes[0]?.id;
 rendre();
 

@@ -16,7 +16,9 @@ function partagerLigne(o, p) {
   const n = { ...normLine({ ...l, hab: String(p.hab), qte: q, alloc: b }), mises: l.mises ? [...l.mises] : undefined }; Object.assign(l, { qte: l.qte - q, alloc: a - b, ce: false, et: false, ca: false, faits: 0 }); o.lignes.splice(p.i + 1, 0, n);
 }
 /* ---------- Palette ou vrac, cartons mélangés, livraison */
-const enPalette = o => o.cond ? o.cond === "palette" : totCartons(o) >= S.reglages.palMin;
+/* Sous le seuil (10 cartons), c'est toujours du vrac */
+const sousSeuil = o => totCartons(o) < S.reglages.palMin;
+const enPalette = o => !sousSeuil(o) && o.cond !== "vrac";
 function melanges(o) {
   if (!o.mix) return []; const out = [];
   [...new Set(o.lignes.map(l => +l.carton))].forEach(q => { let c = [], n = 0; o.lignes.forEach((l, i) => { if (+l.carton !== q) return; let r = alloc(l) % q; while (r > 0) { const p = Math.min(r, q - n); c.push([i, p]); n += p; r -= p; if (n === q) { out.push({ q, c }); c = []; n = 0; } } }); if (n) out.push({ q, c }); }); return out;
@@ -25,7 +27,7 @@ function texteMelanges(o) { const m = melanges(o); return m.length ? `<ul class=
 function blocCond(o) {
   const c = enPalette(o) ? "palette" : "vrac";
   if (!habModifiable(o)) return `<p class="cond-l"><b>${c === "palette" ? "Palette" : "Vrac"}</b>${o.mix ? ", cartons mélangés" : ""}${o.via ? `, à livrer chez <b>${esc(o.via)}</b>` : ""}</p>${texteMelanges(o)}`;
-  return `<div class="cond"><label>Conditionnement<select data-ch="cond" data-k="cd-${o.id}" data-id="${o.id}"><option value="palette" ${c === "palette" ? "selected" : ""}>Palette</option><option value="vrac" ${c === "vrac" ? "selected" : ""}>Vrac (cartons sans palette)</option></select></label><label>À livrer chez (groupage)<input type="text" value="${esc(o.via || "")}" data-ch="via" data-k="vi-${o.id}" data-id="${o.id}" placeholder="Si ce n'est pas chez le client"></label><label class="cx"><input type="checkbox" data-ch="mix" data-id="${o.id}" ${o.mix ? "checked" : ""}> Mélanger les vins pour finir les cartons</label></div>${texteMelanges(o)}`;
+  return `<div class="cond">${sousSeuil(o) ? `<div class="cond-v"><span>Conditionnement</span><b>Vrac</b><small>Moins de ${S.reglages.palMin} cartons</small></div>` : `<label>Conditionnement<select data-ch="cond" data-k="cd-${o.id}" data-id="${o.id}"><option value="palette" ${c === "palette" ? "selected" : ""}>Palette</option><option value="vrac" ${c === "vrac" ? "selected" : ""}>Vrac (cartons sans palette)</option></select></label>`}<label>À livrer chez (groupage)<input type="text" value="${esc(o.via || "")}" data-ch="via" data-k="vi-${o.id}" data-id="${o.id}" placeholder="Si ce n'est pas chez le client"></label><label class="cx"><input type="checkbox" data-ch="mix" data-id="${o.id}" ${o.mix ? "checked" : ""}> Mélanger les vins pour finir les cartons</label></div>${texteMelanges(o)}`;
 }
 /* ---------- Page Habillages */
 function pcHabs() {
