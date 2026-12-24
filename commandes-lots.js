@@ -49,10 +49,10 @@ function couche(f, P) {
 }
 function planPalettes(o) {
   const R = S.reglages, P = R.palette; const pre = []; let impossible = null; const total = totCartons(o);
-  if (total < R.palMin) return { colis: true, total, pal: [] };
+  if (!enPalette(o)) return { colis: true, total, pal: [] };
   const formats = [...new Set(o.lignes.map(l => l.carton))].sort((a, b) => b - a);
   formats.forEach(q => { const f = R.cartons[q] || R.cartons[12]; const place = couche(f, P); if (!place.length || f.h > P.h - 15) { impossible = q; return; }
-    const file = o.lignes.flatMap((l, i) => l.carton === q ? Array.from({ length: nbCartons(l) }, () => ({ i, kg: q * cuv(l.cuvee).kg + .4 })) : []);
+    const file = o.lignes.flatMap((l, i) => l.carton === q ? Array.from({ length: o.mix ? Math.floor(alloc(l) / q) : nbCartons(l) }, () => ({ i, kg: q * cuv(l.cuvee).kg + .4 })) : []).concat(melanges(o).filter(m => m.q === q).map(m => ({ i: 5, kg: q * 1.3 + .4 })));
     while (file.length) { const c = file.splice(0, place.length); pre.push({ q, f, place, c, kg: c.reduce((a, x) => a + x.kg, 0), plein: c.length / place.length }); } });
   if (impossible) return { impossible, total, pal: [] };
   pre.sort((a, b) => (b.plein === 1) - (a.plein === 1) || (a.plein === 1 ? b.kg - a.kg : b.plein - a.plein)); const pal = [];
@@ -61,8 +61,8 @@ function planPalettes(o) {
 }
 const nbPal = o => o.palettes == null ? planPalettes(o).pal.length : o.palettes;
 function vuePlan(o) {
-  const p = planPalettes(o), P = S.reglages.palette; if (p.impossible) return `<p class="cf-alerte cf-alerte-erreur">Un carton de ${p.impossible} ne tient pas sur la palette. Vérifiez les dimensions.</p>`; if (p.colis) return `<p>${p.total} cartons : trop peu pour une palette. Envoi en colis.</p>`;
-  const leg = o.lignes.map((l, i) => `<span><i style="background:${COUL_P[i % 6]}"></i>${cuvLib(l.cuvee)}, ${nbCartons(l)} × ${l.carton}</span>`).join("");
+  const p = planPalettes(o), P = S.reglages.palette; if (p.impossible) return `<p class="cf-alerte cf-alerte-erreur">Un carton de ${p.impossible} ne tient pas sur la palette. Vérifiez les dimensions.</p>`; if (p.colis) return `<p>${p.total} cartons : en vrac, sans palette.</p>`;
+  const leg = o.lignes.map((l, i) => `<span><i style="background:${COUL_P[i % 6]}"></i>${cuvLib(l.cuvee)}, ${o.mix ? Math.floor(alloc(l) / l.carton) : nbCartons(l)} × ${l.carton}</span>`).join("") + (melanges(o).length ? `<span><i style="background:${COUL_P[5]}"></i>Cartons mélangés, ${melanges(o).length}</span>` : "");
   return `<div class="pal-leg">${leg}</div><div class="pals">${p.pal.map((x, n) => { let y = 0; const k = 200 / P.L; const Ht = (P.h + 4) * k; const face = x.couches.map(c => { const cols = c.place.filter(r => r[1] < 1e-6); y += c.f.h; const Y = Ht - (15 + y) * k; const devant = c.c.length >= cols.length ? cols : cols.slice(0, c.c.length); return devant.map((r, i) => `<rect x="${(r[0] * k + 5).toFixed(1)}" y="${Y.toFixed(1)}" width="${(r[2] * k).toFixed(1)}" height="${(c.f.h * k).toFixed(1)}" fill="${COUL_P[c.c[Math.min(c.c.length - 1, c.place.indexOf(r))].i % 6]}"/>`).join(""); }).join(""); const bas = x.couches[0], haut = x.couches[x.couches.length - 1];
       const dessus = c => `<svg viewBox="0 0 210 ${(P.l * k + 10).toFixed(0)}" role="img" aria-label="Couche vue de dessus"><rect x="4" y="4" width="202" height="${(P.l * k + 2).toFixed(1)}" fill="#E9DFCF"/>${c.c.map((z, i) => { const r = c.place[i]; return `<rect x="${(r[0] * k + 5).toFixed(1)}" y="${(r[1] * k + 5).toFixed(1)}" width="${(r[2] * k).toFixed(1)}" height="${(r[3] * k).toFixed(1)}" fill="${COUL_P[z.i % 6]}"/>`; }).join("")}</svg>`;
       return `<div class="pal1"><h4>Palette ${n + 1}</h4><p>${x.couches.reduce((a, c) => a + c.c.length, 0)} cartons, ${x.couches.length} couche${x.couches.length > 1 ? "s" : ""}, ${Math.round(x.h)} cm, environ ${Math.round(x.kg)} kg</p><svg viewBox="0 0 210 ${(Ht + 2).toFixed(0)}" role="img" aria-label="Palette vue de face">${face}<rect x="5" y="${(Ht - 15 * k).toFixed(1)}" width="200" height="${(4 * k).toFixed(1)}" fill="#8F6B42"/>${[5, 88, 171].map(z => `<rect x="${z}" y="${(Ht - 11 * k).toFixed(1)}" width="34" height="${(11 * k).toFixed(1)}" fill="#8F6B42"/>`).join("")}</svg><small>Couche du bas, vue de dessus : ${bas.c.length} cartons</small>${dessus(bas)}${haut.plein < 1 && haut !== bas ? `<small>Couche du haut, incomplète : ${haut.c.length} cartons, à caler</small>${dessus(haut)}` : ""}</div>`; }).join("")}</div>`;

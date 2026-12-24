@@ -362,6 +362,8 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 @media (max-width: 1240px) { .s3 { grid-template-columns: 310px minmax(0, 1fr); } .s3-d { display: none; } .acc { grid-template-columns: 1fr 1fr; } .acc > section:last-child { grid-column: 1 / -1; border-top: 1px solid var(--trait); } }
 @media (max-width: 860px) { .acc, .s3 { grid-template-columns: minmax(0, 1fr); } .acc > section, .s3-g { border-right: 0; border-bottom: 1px solid var(--trait); padding-left: 14px; padding-right: 14px; } .s3-c { padding: 18px 14px; } .cf-nav .cf-app { display: none; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; padding: 8px 10px !important; } .cf-nav a { font-size: 14px; white-space: nowrap; flex: none; } .cf-nav a svg { display: none; } .cf-nav label.societe { flex: 0 0 170px !important; } .cf-nav label.societe > .cf-aide { display: none; } .filtres .cf-label { flex: 1 1 130px; } .filtres .cf-champ { min-width: 0; } }
 
+.prest { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); flex: 1; } .pd { border-left: 1px solid var(--trait); padding: 20px 0 40px; min-width: 0; } .pd .tete { padding: 0 var(--espace-7) 12px; align-items: center; } .pd h2 { font-size: 20px; margin: 0; } .pd .cf-aide { padding: 0 var(--espace-7); }
+@media (max-width: 1000px) { .prest { grid-template-columns: minmax(0, 1fr); } .pd { border-left: 0; } }
 /* Animation du logo au démarrage (une fois par session de navigateur). */
 .intro { display: none; }
 .avec-intro .intro {
@@ -599,6 +601,7 @@ const lien = (page, params) => { const q = params ? new URLSearchParams(Object.e
 
 /* ------------------------------------------------------------- rendu */
 const ICONES = {
+  prestataires: '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-4 3-6 6-6s6 2 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 1 4 3 4 6"/>',
   accueil: '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>', saisie: '<path d="M12 5v14M5 12h14"/>', travaux: '<path d="M5 4h14v17H5z M9 9h6 M9 13h6 M9 17h3 M9 2h6v4H9z"/>', frise: '<path d="M3 6h9 M8 12h9 M12 18h9"/>',
   traitements: '<path d="M4 6h16M4 12h16M4 18h10"/>', nouveau: '<path d="M12 5v14M5 12h14"/>',
   parcelles: '<path d="M4 4h16v16H4z M4 12h16 M12 4v16"/>', carte: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/>', suivi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -614,7 +617,7 @@ function nav(page) {
     <div class="cf-app">Vigne</div>
     <label class="cf-label societe"><span class="cf-aide">Société</span><span class="cf-champ"><select data-ch="societe" aria-label="Société">
       ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></span></label>
-    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
+    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("prestataires", "Prestataires")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
     <div class="sep"></div>
     ${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">!</span>' : "")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
@@ -633,7 +636,7 @@ let saisieEnCours = null;
 function rendre() {
   const { page, q } = route();
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
-  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
+  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
   document.getElementById("app").innerHTML = nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`;
@@ -1695,7 +1698,7 @@ document.addEventListener("submit", e => {
 <script src="vigne-travaux.js"></script>
 <script>
 window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
-harmoniser(); S.utilisateur = Domaine.utilisateur().nom;
+harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); S.utilisateur = Domaine.utilisateur().nom;
 if (!S.societe_id) S.societe_id = S.societes[0]?.id;
 rendre();
 

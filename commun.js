@@ -12,7 +12,7 @@ const Domaine = (() => {
     { id: "delphine", nom: "Delphine", role: "Ventes, vinifications, bureau", droit: "Administratrice", apps: TOUT },
     { id: "matthias", nom: "Matthias", role: "Vignes, atelier, production", droit: "Administrateur", apps: TOUT },
     { id: "anthony", nom: "Anthony", role: "Atelier et vignes", droit: "Consultation et édition", apps: ["vigne", "atelier"] },
-    { id: "kevin", nom: "Kevin", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
+    { id: "kevin", nom: "Kevin M.", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
     { id: "francois", nom: "François", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
   ];
   const DEPART = {
@@ -25,7 +25,7 @@ const Domaine = (() => {
     ],
     outils: [
       { id: "o1", nom: "Interceps et griffes" }, { id: "o2", nom: "Broyeur" }, { id: "o3", nom: "Rogneuse" },
-      { id: "o4", nom: "Machine à vendanger" }, { id: "o5", nom: "Pulvérisateur Grégoire", controle: "2024-03-15" }, { id: "o6", nom: "Semoir ventral" },
+      { id: "o4", nom: "Tête de récolte" }, { id: "o5", nom: "Pulvérisateur Grégoire", controle: "2024-03-15" }, { id: "o6", nom: "Semoir ventral" },
     ],
     plans: [
       { id: 1, tracteur: "t1", nom: "Vidange et filtre à huile", zone: "moteur", h: 250, mois: 12, piece: 1 }, { id: 2, tracteur: "t1", nom: "Filtre à gasoil", zone: "filtres", h: 500, mois: 12, piece: 2 },
@@ -73,7 +73,7 @@ const Domaine = (() => {
     journal: [],
   };
   const copie = o => JSON.parse(JSON.stringify(o));
-  function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) return d; } catch (e) { /* stockage illisible */ } return copie(DEPART); }
+  function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) { d.outils.forEach(o => { if (o.nom === "Machine à vendanger") o.nom = "Tête de récolte"; }); d.apports.forEach(x => { if (x.kg && !x.hl) { x.hl = Math.round(x.kg / 134); delete x.kg; } }); return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
   let D = charger();
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(D)); return true; } catch (e) { return false; } }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
