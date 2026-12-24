@@ -268,7 +268,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 @media (max-width:760px){.app{flex-direction:column}.app .cf-nav{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px}.app .cf-nav a{white-space:nowrap;flex:none}.app .cf-nav .cf-logo,.app .cf-nav .cf-app,.app .cf-nav .cf-utilisateur{display:none}.liste{overflow-x:auto}}
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
-<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <header id="suite"></header>
@@ -1067,5 +1067,6 @@ flush();
 if (!TABLETTE) { recevoirMises(); window.addEventListener("focus", recevoirMises); }
 setInterval(() => { if (!pendingRender && ui.view !== "pc") render(); }, 60000);
 </script>
+<script src="mobile.js"></script>
 </body>
 </html>

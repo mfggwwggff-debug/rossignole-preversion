@@ -351,6 +351,7 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
 </style>
 <link rel="stylesheet" href="commun.css">
 <script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true"><div class="logo"><img class="oiseau" src="img/intro/oiseau.png" alt=""><img class="appellations" src="img/intro/appellations.png" alt=""><img class="cherrier" src="img/intro/cherrier.png" alt=""><img class="freres" src="img/intro/freres.png" alt=""><img class="devise" src="img/intro/devise.png" alt=""></div><div class="nom-appli">Cave</div></div>
@@ -1335,5 +1336,6 @@ init(); rendre();
   setTimeout(fin, 4000);   // filet de sécurité
 })();
 </script>
+<script src="mobile.js"></script>
 </body>
 </html>

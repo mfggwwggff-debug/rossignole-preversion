@@ -341,10 +341,9 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .cf-onglets.petits { padding: 0; gap: 18px; margin-bottom: 6px; } .cf-onglets.petits a { padding: 6px 0 8px; }
 .fil { list-style: none; margin: 0; padding: 0; } .fil li { border-bottom: 1px solid var(--trait); padding: 12px 0; } .fil a { display: flex; gap: 12px; color: inherit; text-decoration: none; } .fil a > span:last-child { flex: 1; min-width: 0; } .fil small { display: block; color: var(--encre-3); font-size: 13px; } .fil a:hover strong { text-decoration: underline; } .fil .cf-progression { display: block; margin: 7px 0 3px; }
 .note-ex { margin: 0 0 6px; max-width: 360px; }
-.s3 { display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; flex: 1; align-items: start; padding-bottom: 76px; }
+.s3 { display: grid; grid-template-columns: 350px minmax(0, 1fr); flex: 1; align-items: start; padding-bottom: 76px; }
 .s3-g { padding: 20px var(--espace-6) 30px var(--espace-7); display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--trait); align-self: stretch; background: var(--fond-alt); }
 .ins { white-space: nowrap; }
-@media (min-width: 861px) { .s3-g { position: sticky; top: 46px; max-height: calc(100vh - 122px); overflow-y: auto; } }
 .s3-g legend { font-size: 14px; margin-bottom: 6px; } .s3-c { padding: 20px var(--espace-6); min-width: 0; } .s3-d { padding: 20px var(--espace-6) 20px 0; position: sticky; top: 46px; } .s3-d h2 { margin-bottom: 0; }
 .s3 .ligne-produit { grid-template-columns: 1fr 1fr; } .s3 .ligne-produit label:first-child { grid-column: 1 / -1; } .s3 #ajouter-produit { margin-top: 10px; }
 .s3-type { margin: 0; font-size: 17px; }
@@ -352,6 +351,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .jour { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; } .jour > .cf-champ { flex: 1 1 150px; } .heures { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 100%; }
 .qui-ops { display: flex; flex-wrap: wrap; gap: 6px 16px; } .qui-ops label { display: flex; gap: 7px; align-items: center; min-height: 32px; } .s3 input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent-texte); flex: none; margin: 0; }
 .defile { overflow-x: auto; } .tp { width: 100%; border-collapse: collapse; font-size: 14px; } .tp th { text-align: left; font-size: 13px; color: var(--encre-3); padding: 6px 8px; border-bottom: 1px solid var(--trait); white-space: nowrap; } .tp th small { font-weight: 400; } .tp td { padding: 6px 8px; border-bottom: 1px solid var(--trait); } .tp .n { text-align: right; white-space: nowrap; }
+.s3-act { display: flex; gap: 8px; } .s3-plan { max-width: 560px; margin-bottom: 14px; } .ilt { display: flex; align-items: center; gap: 4px; } .ilt > label { padding: 8px 6px 8px 0; } .ilt button { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; padding: 8px 4px; cursor: pointer; color: inherit; } .ilt small { font-size: 14px; margin-left: 10px; } .ilt i { font-style: normal; font-size: 22px; line-height: 22px; color: var(--encre-3); width: 24px; text-align: center; }
 .tp .il td { background: var(--fond-alt); font-weight: 600; } .tp .il label, .tp .nom { display: flex; align-items: center; gap: 9px; cursor: pointer; } .tp .il small, .tp .nom small { font-weight: 400; color: var(--encre-3); } .tp .nom small { display: block; font-size: 13px; line-height: 17px; } .tp .coche { background: var(--accent-pale); }
 .tp .surf { width: 66px; font: inherit; padding: 6px; border: 1px solid var(--trait-champ); border-radius: 4px; text-align: right; background: var(--fond); } .tp .partie { margin: 6px 0 2px 27px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: 4px; background: var(--fond); max-width: 210px; }
 .lettres .pt { margin-right: 3px; } .lettres sub { font-size: 11px; color: var(--encre-3); margin: 0 4px 0 -2px; }
@@ -397,6 +397,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 </style>
 <link rel="stylesheet" href="commun.css">
 <script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true"><div class="logo"><img class="oiseau" src="img/intro/oiseau.png" alt=""><img class="appellations" src="img/intro/appellations.png" alt=""><img class="cherrier" src="img/intro/cherrier.png" alt=""><img class="freres" src="img/intro/freres.png" alt=""><img class="devise" src="img/intro/devise.png" alt=""></div><div class="nom-appli">Vigne</div></div>
@@ -1717,5 +1718,6 @@ rendre();
   setTimeout(fin, 4000);   // filet de sécurité
 })();
 </script>
+<script src="mobile.js"></script>
 </body>
 </html>

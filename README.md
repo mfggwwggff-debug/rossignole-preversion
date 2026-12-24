@@ -22,4 +22,5 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Les saisies restent dans le navigateur (localStorage). Seul Commandes se synchronise entre appareils, par un canal public ntfy.sh. Salle à part : `commandes.html?salle=xxxx`.
 - Le choix de la personne est une simulation : il n'y a ni mot de passe ni protection dans la préversion.
 - Traçabilité : lot de commande → mise → cuves → parcelles → traitements.
+- Téléphone (`mobile.css`, `mobile.js`) : onglets en bas, panneaux à glisser, tableaux en fiches.
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.
