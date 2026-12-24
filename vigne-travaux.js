@@ -1,0 +1,243 @@
+/* Vigne : accueil, travaux sur plusieurs jours, formulaire en trois colonnes, frise du millésime. */
+"use strict";
+const FAMILLES = { hiver: "Travaux d'hiver", vert: "Travaux en vert", sol: "Sol", phyto: "Traitements et apports", recolte: "Vendange", autre: "Autres" };
+const TYPES_T = { "Taille": ["Ta", "hiver"], "Tirage des bois": ["Ti", "hiver"], "Broyage des sarments": ["Br", "hiver"], "Pliage": ["Pl", "hiver"], "Ébourgeonnage": ["Éb", "vert"], "Relevage": ["Re", "vert"], "Rognage": ["Ro", "vert"],
+  "Travail du sol": ["So", "sol"], "Désherbage": ["Dé", "sol"], "Fertilisation": ["Fe", "phyto"], "Traitements": ["Tr", "phyto"], "Plantation": ["Pt", "autre"], "Arrachage": ["Ar", "autre"], "Entretien du palissage": ["Pa", "autre"], "Vendange": ["Ve", "recolte"], "Divers": ["Di", "autre"] };
+const infoType = t => TYPES_T[t] || [String(t).slice(0, 2), "autre"];
+const puceType = (t, titre) => `<span class="pt f-${infoType(t)[1]}" title="${esc(titre || t)}">${esc(infoType(t)[0])}</span>`;
+const typesActifs = () => (S.types_travaux || []).filter(x => x.actif).map(x => x.v);
+const campagneDe = iso => { const [y, m] = iso.split("-").map(Number); return m >= 11 ? y + 1 : y; };
+const campagnes = () => { const c = new Set([...S.traitements.map(t => campagneDe(t.date)), ...S.travaux.flatMap(t => t.jours.map(j => campagneDe(j.date))), campagneDe(auj())]); return [...c].sort((a, b) => b - a); };
+const parc = id => S.parcelles.find(p => p.id === +id);
+const surfPartie = (p, partie) => { const x = partie && (p.parties || []).find(z => z.cepage === partie); return x ? x.surface_ares : p.surface_ares; };
+const nomParc = x => { const p = parc(x.parcelle_id); return (p ? p.nom : "?") + (x.partie ? ` (${x.partie})` : ""); };
+const surfJour = j => Object.values(j.surfaces).reduce((a, b) => a + b, 0);
+const surfFaite = (t, pid) => t.jours.reduce((a, j) => a + (j.surfaces[pid] || 0), 0);
+const surfTotale = t => t.parcelles.reduce((a, x) => a + x.surface, 0);
+const tracteurs = () => Domaine.d.tracteurs, outilsD = () => Domaine.d.outils;
+const nomTr = id => (tracteurs().find(t => t.id === id) || {}).nom || "", nomOu = id => (outilsD().find(t => t.id === id) || {}).nom || "";
+const PERSONNES = ["Matthias", "Anthony", "Delphine"];
+const typeTraitement = t => t.produits.length && t.produits.every(p => { const c = (prodParId(p.produit_id) || {}).categorie; return c === "Herbicide" || c === "Hors IFT"; }) && t.produits.some(p => (prodParId(p.produit_id) || {}).categorie === "Herbicide") ? "Désherbage" : "Traitements";
+const STAT = { prevu: ["info", "Prévu"], encours: ["attention", "En cours"], fait: ["ok", "Terminé"] };
+const statutT = s => `<span class="cf-statut cf-statut-${STAT[s][0]}">${STAT[s][1]}</span>`;
+const periode = t => !t.jours.length ? (t.date_prevue ? "à partir du " + dateC(t.date_prevue, true) : "sans date") : t.jours.length === 1 ? dateC(t.jours[0].date, true) : `${dateC(t.jours[0].date)} – ${dateC(t.jours[t.jours.length - 1].date)}`;
+
+/* Tout ce qui a été fait, traitements compris : une ligne par parcelle et par jour */
+function evenements(sid) {
+  const out = [];
+  S.travaux.filter(t => !sid || t.societe_id === sid).forEach(t => t.jours.forEach(j => Object.entries(j.surfaces).forEach(([pid, s]) => { if (s > 0) out.push({ type: t.type, date: j.date, pid: +pid, s, lib: `${t.type}${t.detail ? " : " + t.detail : ""}`, lien: lien("travaux", { id: t.id }), k: "w" + t.id }); })));
+  S.traitements.filter(t => (!sid || t.societe_id === sid) && t.statut === "actif").forEach(t => { const ty = typeTraitement(t); t.parcelles.forEach(p => out.push({ type: ty, date: t.date, pid: p.parcelle_id, s: p.surface_ares, lib: t.produits.map(x => x.produit_nom).join(" + "), lien: lien("traitements", { annee: t.date.slice(0, 4), id: t.id }), k: "t" + t.id })); });
+  return out;
+}
+
+/* Plan des parcelles dessiné à partir des points GPS */
+function planParcelles(liste, opt = {}) {
+  const pts = liste.map(p => ({ p, g: gpsLL(p.gps) })).filter(x => x.g); if (!pts.length) return `<p class="cf-aide">Aucune parcelle placée.</p>`;
+  const L = 320, H = opt.h || 360, m = 22; const k = Math.cos(47.3 * Math.PI / 180);
+  const xs = pts.map(x => x.g[1] * k), ys = pts.map(x => x.g[0]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const e = Math.min((L - 2 * m) / ((x1 - x0) || .001), (H - 2 * m) / ((y1 - y0) || .001)); const dx = (L - (x1 - x0) * e) / 2, dy = (H - (y1 - y0) * e) / 2;
+  const cible = opt.cocher ? "g" : "a";
+  return `<svg class="plan" viewBox="0 0 ${L} ${H}" role="img" aria-label="Plan des parcelles d'après leurs points GPS">${pts.sort((a, b) => b.p.surface_ares - a.p.surface_ares).map(({ p, g }) => {
+    const cx = dx + (g[1] * k - x0) * e, cy = H - dy - (g[0] - y0) * e, r = 4 + Math.sqrt(p.surface_ares) * .62; const parts = p.parties || [];
+    const forme = parts.length > 1 ? (() => { const f = parts[0].surface_ares / p.surface_ares, a = 2 * Math.PI * f, gx = cx + r * Math.sin(a), gy = cy - r * Math.cos(a);
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(parts[1].cepage) ? "pn" : "sb"}"/><path d="M${cx.toFixed(1)} ${cy.toFixed(1)}V${(cy - r).toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${f > .5 ? 1 : 0} 1 ${gx.toFixed(1)} ${gy.toFixed(1)}Z" class="${/pinot/i.test(parts[0].cepage) ? "pn" : "sb"}"/>`; })()
+      : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(p.cepage || "") ? "pn" : "sb"}"/>`;
+    return `<${cible} ${opt.cocher ? `data-plan="${p.id}"` : `href="${lien("parcelles", { id: p.id })}"`} class="${opt.sel && opt.sel.has(p.id) ? "sel" : ""}"><title>${esc(p.nom)} · ${esc(p.cepage || "")} · ${nb(p.surface_ares)} a</title>${forme}</${cible}>`; }).join("")}</svg>
+    <p class="cf-aide plan-aide"><i class="sb"></i> Sauvignon <i class="pn"></i> Pinot noir · la taille suit la surface</p>`;
+}
+function encepagement(sid) {
+  const c = {}; S.parcelles.filter(p => p.societe_id === sid && p.actif).forEach(p => (p.parties && p.parties.length ? p.parties : [{ cepage: p.cepage || "Non renseigné", surface_ares: p.surface_ares }]).forEach(x => { c[x.cepage] = (c[x.cepage] || 0) + x.surface_ares; }));
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+/* ---------- Accueil */
+function vAccueil(q) {
+  const s = soc(); const on = q.get("o") || "encours"; const ps = S.parcelles.filter(p => p.societe_id === s.id && p.actif);
+  const W = S.travaux.filter(t => t.societe_id === s.id); const n = k => W.filter(t => t.statut === k).length;
+  const faits = [...W.filter(t => t.statut === "fait").map(t => ({ d: t.jours[t.jours.length - 1].date, t })), ...S.traitements.filter(t => t.societe_id === s.id && t.statut === "actif").map(t => ({ d: t.date, tr: t }))].sort((a, b) => b.d.localeCompare(a.d));
+  const ligneW = t => { const f = t.jours.reduce((a, j) => a + surfJour(j), 0), tot = surfTotale(t); return `<li><a href="${lien("travaux", { id: t.id, o: t.statut })}">${puceType(t.type)}<span><strong>${esc(t.type)}</strong>${t.detail ? " · " + esc(t.detail) : ""}<small>${periode(t)} · ${ha(tot)} · ${esc(t.operateurs.join(", "))}</small>${t.statut === "encours" ? `<span class="cf-progression"><span style="width:${Math.min(100, f / tot * 100)}%"></span></span><small>${nb(f)} ares faits sur ${nb(tot)}</small>` : ""}</span></a></li>`; };
+  const ligneT = t => `<li><a href="${lien("traitements", { annee: t.date.slice(0, 4), id: t.id })}">${puceType(typeTraitement(t))}<span><strong>${esc(t.produits.map(p => p.produit_nom).join(" + "))}</strong><small>${dateC(t.date, true)} · ${t.parcelles.length} parcelles · ${ha(t.parcelles.reduce((a, p) => a + p.surface_ares, 0))}</small></span></a></li>`;
+  const fil = on === "fait" ? faits.slice(0, 14).map(x => x.t ? ligneW(x.t) : ligneT(x.tr)).join("") : W.filter(t => t.statut === on).sort((a, b) => (a.date_prevue || "").localeCompare(b.date_prevue || "")).map(ligneW).join("");
+  const enc = encepagement(s.id), max = Math.max(...enc.map(x => x[1]), 1);
+  const app = [...new Set(ps.map(p => p.appellation))].map(a => a && a.charAt(0) + a.slice(1).toLowerCase()).join(", ");
+  const ong = (k, l, c) => `<a href="${lien("accueil", { o: k })}" ${on === k ? 'aria-current="page"' : ""}>${l}${c === undefined ? "" : `<span class="cf-compte">${c}</span>`}</a>`;
+  return { titre: "Accueil", barre: `<div class="cf-barre"><div><h1>${esc(s.nom)}</h1><span class="texte-3">${ps.length} parcelles · ${ha(ps.reduce((a, p) => a + p.surface_ares, 0))} · ${esc(app)}</span></div><div class="cf-actions"><a class="cf-btn" href="${lien("saisie", { prevu: 1 })}">Prévoir un travail</a><a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Ajouter un travail</a></div></div>`,
+    contenu: `<div class="acc"><section><h2>Encépagement</h2><ul class="enc">${enc.map(([c, v]) => `<li><span class="lib">${esc(c)}</span><span class="b"><span class="${/pinot/i.test(c) ? "pn" : "sb"}" style="width:${v / max * 100}%"></span></span><strong>${ha(v)}</strong></li>`).join("")}</ul>
+        <h2>Îlots</h2><table class="mini"><tbody>${[...new Set(ps.map(p => p.ilot))].filter(Boolean).sort().map(i => { const g = ps.filter(p => p.ilot === i); return `<tr><td>${esc(i)}</td><td class="n">${g.length} parc.</td><td class="n">${ha(g.reduce((a, p) => a + p.surface_ares, 0))}</td></tr>`; }).join("")}</tbody></table></section>
+      <section><div class="tete"><h2>Parcelles</h2><a href="${lien("carte")}">Ouvrir la carte</a></div>${planParcelles(ps)}</section>
+      <section><div class="tete"><h2>Travaux</h2><a href="${lien("frise")}">Voir la frise</a></div><nav class="cf-onglets petits" aria-label="Travaux">${ong("encours", "En cours", n("encours"))}${ong("prevu", "Prévus", n("prevu"))}${ong("fait", "Réalisés")}</nav><ul class="fil">${fil || `<li class="cf-aide">Rien ici pour l'instant.</li>`}</ul></section></div>` };
+}
+
+/* ---------- Liste des travaux */
+function vTravaux(q) {
+  const s = soc(); const on = q.get("o") || "tous"; const type = q.get("type") || ""; const sel = S.travaux.find(t => t.id === +q.get("id") && t.societe_id === s.id);
+  const camp = +q.get("campagne") || (sel && sel.jours.length ? campagneDe(sel.jours[0].date) : campagneDe(auj()));
+  const dans = t => t.jours.length ? t.jours.some(j => campagneDe(j.date) === camp) : campagneDe(t.date_prevue || auj()) === camp;
+  let l = S.travaux.filter(t => t.societe_id === s.id && dans(t)); if (on !== "tous") l = l.filter(t => t.statut === on); if (type) l = l.filter(t => t.type === type);
+  const cle = t => t.jours.length ? t.jours[t.jours.length - 1].date : t.date_prevue || ""; l.sort((a, b) => cle(b).localeCompare(cle(a)) || b.id - a.id);
+  const base = { campagne: camp, type }; const ong = (k, lib) => `<a href="${lien("travaux", { ...base, o: k })}" ${on === k ? 'aria-current="page"' : ""}>${lib}</a>`;
+  return { titre: "Travaux", barre: `<div class="cf-barre"><h1>Travaux du millésime ${camp}</h1><div class="cf-actions"><a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Ajouter un travail</a></div></div><nav class="cf-onglets" aria-label="Statut">${ong("tous", "Tous")}${ong("encours", "En cours")}${ong("prevu", "Prévus")}${ong("fait", "Terminés")}<a href="${lien("traitements")}">Traitements phyto</a></nav>
+    <div class="filtres"><label class="cf-label">Millésime<span class="cf-champ"><select data-filtre="campagne">${campagnes().map(c => `<option ${c === camp ? "selected" : ""}>${c}</option>`).join("")}</select></span></label><label class="cf-label">Travail<span class="cf-champ"><select data-filtre="type"><option value="">Tous</option>${typesActifs().filter(t => t !== "Traitements").map(t => `<option ${t === type ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></span></label><p class="cf-aide note-ex">Travaux d'exemple, inventés. Seuls les traitements phyto viennent de vos cahiers.</p></div>`,
+    contenu: `<div class="zone"><div class="principal">${l.length ? `<table class="cf-tableau"><thead><tr><th>Travail</th><th>Quand</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Fait</th><th class="masquer-mobile">Tracteur, outil</th><th class="masquer-mobile">Opérateur</th><th>Statut</th></tr></thead><tbody>${l.map(t => { const h = lien("travaux", { ...base, o: on, id: t.id }); return `<tr data-href="${h}" ${sel && sel.id === t.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${puceType(t.type)} ${esc(t.type)}${t.detail ? `<small class="texte-3"> ${esc(t.detail)}</small>` : ""}</a></td><td>${periode(t)}${t.jours.length > 1 ? `<br><small class="texte-3">${t.jours.length} journées</small>` : ""}</td><td class="cf-nombre">${t.parcelles.length}</td><td class="cf-nombre">${ha(t.jours.reduce((a, j) => a + surfJour(j), 0))}<br><small class="texte-3">sur ${ha(surfTotale(t))}</small></td><td class="masquer-mobile">${esc([nomTr(t.tracteur), nomOu(t.outil)].filter(Boolean).join(", ") || "À la main")}</td><td class="masquer-mobile">${esc(t.operateurs.join(", "))}</td><td>${statutT(t.statut)}</td></tr>`; }).join("")}</tbody></table>` : `<p class="vide">Aucun travail pour ces filtres.</p>`}</div>${sel ? detailTravail(sel, lien("travaux", { ...base, o: on })) : ""}</div>` };
+}
+function detailTravail(t, fermer) {
+  const app = (parc(t.parcelles[0].parcelle_id) || {}).appellation; const plafond = (S.reglages.rendement || {})[app]; const surf = t.jours.reduce((a, j) => a + surfJour(j), 0);
+  return `<section class="cf-detail" aria-label="Détail du travail"><div style="display:flex;align-items:flex-start"><div><div class="cf-meta">Travail n° ${t.id}${t.exemple ? " · exemple" : ""} · saisi par ${esc(t.saisi_par || "—")}</div><h2>${esc(t.type)}${t.detail ? " : " + esc(t.detail) : ""}</h2></div><a class="fermer" href="${fermer}" aria-label="Fermer">×</a></div><div>${statutT(t.statut)} <span class="texte-3">${periode(t)}</span></div>
+    <dl><dt>Opérateur</dt><dd>${esc(t.operateurs.join(", ") || "—")}</dd><dt>Tracteur</dt><dd>${t.tracteur ? `<a href="atelier.html#/tracteur?id=${encodeURIComponent(t.tracteur)}">${esc(nomTr(t.tracteur))}</a>` : "Aucun"}</dd><dt>Outil</dt><dd>${esc(nomOu(t.outil) || "Aucun")}</dd>${t.kg ? `<dt>Récolte</dt><dd><strong>${nb(t.kg, 0)} kg</strong>, soit ${nb(t.kg / (surf / 100), 0)} kg/ha</dd>` : ""}${t.degre ? `<dt>Degré probable</dt><dd>${nb(t.degre, 1)} % vol.</dd>` : ""}${t.type === "Vendange" ? `<dt>Plafond</dt><dd>${plafond ? nb(plafond) + " hL/ha" : `<a href="${lien("referentiels", { onglet: "travaux" })}">à renseigner</a>`}</dd>` : ""}${t.observation ? `<dt>Observation</dt><dd>${esc(t.observation)}</dd>` : ""}</dl>
+    ${t.jours.length ? `<div><h3>Journées</h3><table>${t.jours.map(j => `<tr><td style="white-space:nowrap">${dateC(j.date, true)}</td><td>${Object.keys(j.surfaces).map(id => esc((parc(id) || {}).nom || "?") + ` <span class="texte-3">${nb(j.surfaces[id])} a</span>`).join("<br>")}</td><td class="n">${nb(surfJour(j))} a</td></tr>`).join("")}</table></div>` : ""}
+    <div><h3>Reste à faire</h3><table>${t.parcelles.map(x => { const r = Math.max(0, x.surface - surfFaite(t, x.parcelle_id)); return r > 0.01 ? `<tr><td>${esc(nomParc(x))}</td><td class="n"><strong>${nb(r)} a</strong> sur ${nb(x.surface)}</td></tr>` : ""; }).join("") || `<tr><td>Tout est fait.</td></tr>`}</table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${t.statut !== "fait" ? `<a class="cf-btn cf-btn-principal" href="${lien("saisie", { suite: t.id })}">${t.statut === "prevu" ? "Commencer" : "Ajouter une journée"}</a>` : ""}${t.statut === "encours" ? `<button class="cf-btn" data-act="w-terminer" data-id="${t.id}">Marquer comme terminé</button>` : ""}
+      ${t.type === "Vendange" && t.kg ? (t.en_cave ? `<span class="cf-statut cf-statut-ok">Envoyée à la cave</span>` : `<button class="cf-btn cf-btn-principal" data-act="w-cave" data-id="${t.id}">Envoyer à la cave</button>`) : ""}<button class="cf-btn cf-btn-danger" data-act="w-supprimer" data-id="${t.id}">Supprimer</button></div></section>`;
+}
+
+/* ---------- Formulaire en trois colonnes */
+let F = null; // saisie en cours
+function nouvelleSaisie(q) {
+  const s = soc(); const f = { cle: q.toString(), sid: s.id, mode: q.get("prevu") ? "prevu" : "fait", type: q.get("type") || "Taille", detail: "", jours: [{ date: auj(), hd: "", hf: "" }], sel: {}, tracteur: "", outil: "", ops: Domaine.utilisateur().nom === "Delphine" ? [] : [Domaine.utilisateur().nom], observation: "", kg: "", degre: "", suite: null, deja: {}, produits: [{}], stade: "", applicateur: "", materiel: "", mode_app: "", remplace_id: null, ilot: "", rentree_delai: "", rentree_motif: "" };
+  if (q.get("parcelle") && parc(q.get("parcelle"))) f.sel[+q.get("parcelle")] = { partie: "", s: [parc(q.get("parcelle")).surface_ares] };
+  const w = S.travaux.find(t => t.id === +q.get("suite") && t.societe_id === s.id);
+  if (w) { Object.assign(f, { suite: w.id, type: w.type, detail: w.detail || "", tracteur: w.tracteur || "", outil: w.outil || "", ops: [...w.operateurs], observation: w.observation || "", kg: w.kg ? nb(w.kg, 0) : "", degre: w.degre ? nb(w.degre) : "" });
+    w.parcelles.forEach(x => { const r = x.surface - surfFaite(w, x.parcelle_id); if (r > .01) { f.sel[x.parcelle_id] = { partie: x.partie || "", s: [Math.round(r * 100) / 100], max: r }; } }); }
+  const t = S.traitements.find(x => x.id === +(q.get("corriger") || q.get("copier")) && x.societe_id === s.id);
+  if (t) { const c = !!q.get("corriger"); Object.assign(f, { type: "Traitements", jours: [{ date: c ? t.date : auj(), hd: t.heure_debut || "", hf: t.heure_fin || "" }], produits: t.produits.map(p => ({ ...p })), stade: t.stade || "", applicateur: t.applicateur || "", materiel: t.materiel || "", mode_app: t.mode || "", observation: t.observation || "", remplace_id: c ? t.id : null, tracteur: t.tracteur || "", outil: t.outil || "", rentree_delai: t.rentree_delai || "", rentree_motif: t.rentree_motif || "" });
+    t.parcelles.forEach(p => { f.sel[p.parcelle_id] = { partie: p.partie || "", s: [p.surface_ares] }; }); }
+  return f;
+}
+const estPhyto = f => f.mode === "fait" && (f.type === "Traitements" || (f.type === "Désherbage" && f.detail === "Herbicide"));
+const maxSel = (id, x) => x.max !== undefined ? x.max : surfPartie(parc(id), x.partie);
+function vSaisie(q) {
+  const s = soc(); if (!F || F.cle !== q.toString() || F.sid !== s.id) F = nouvelleSaisie(q);
+  const ph = estPhyto(F); const o = (l, v, vide) => (vide !== undefined ? `<option value="">${vide}</option>` : "") + l.map(x => { const [k, lib] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(lib)}</option>`; }).join("");
+  const details = F.type === "Travail du sol" ? liste("sol") : F.type === "Désherbage" ? ["Mécanique", "Herbicide"] : null;
+  const titre = F.remplace_id ? `Corriger le traitement n° ${F.remplace_id}` : F.suite ? `${F.type} : ajouter une journée` : F.mode === "prevu" ? "Prévoir un travail" : "Ajouter un travail";
+  const col1 = `<div class="s3-g">
+    ${F.remplace_id ? `<p class="cf-alerte"><strong>Correction :</strong> le traitement n° ${F.remplace_id} sera annulé et remplacé. Les deux restent dans l'historique.</p>` : ""}
+    ${F.suite || F.remplace_id ? `<p class="s3-type">${puceType(F.type)} <strong>${esc(F.type)}</strong></p>` : `<div class="bascule" role="group" aria-label="Fait ou prévu"><button type="button" data-mode="fait" aria-pressed="${F.mode === "fait"}">Déjà fait</button><button type="button" data-mode="prevu" aria-pressed="${F.mode === "prevu"}">À prévoir</button></div>
+      <label class="cf-label">Travail<span class="cf-champ"><select data-f="type">${o(typesActifs(), F.type)}</select></span></label>`}
+    ${details ? `<label class="cf-label">${F.type === "Désherbage" ? "Comment" : "Type de travail du sol"}<span class="cf-champ"><select data-f="detail" ${F.type === "Désherbage" ? "data-refaire" : ""}>${o(details, F.detail, "Choisir…")}</select></span></label>` : ""}
+    <fieldset><legend>${F.mode === "prevu" ? "À partir du" : F.jours.length > 1 ? "Journées" : "Date"}</legend><div id="jours">${F.jours.map((j, i) => `<div class="jour"><span class="cf-champ"><input type="date" data-j="${i}" data-c="date" value="${j.date}" aria-label="Date de la journée ${i + 1}"></span>${ph ? `<span class="heures"><span class="cf-champ"><input type="time" data-j="${i}" data-c="hd" value="${j.hd}" aria-label="Heure de début"></span><span class="cf-champ"><input type="time" data-j="${i}" data-c="hf" value="${j.hf}" aria-label="Heure de fin"></span></span>` : ""}${F.jours.length > 1 ? `<button type="button" class="cf-btn cf-btn-lien" data-act="w-j-moins" data-i="${i}">Retirer</button>` : ""}</div>`).join("")}</div>
+      ${F.mode === "fait" && !F.remplace_id ? `<button type="button" class="cf-btn" data-act="w-j-plus">Ajouter une journée</button><p class="cf-aide">Travail commencé un jour, fini un autre : ajoutez chaque journée, puis indiquez la surface faite à droite.</p>` : ""}</fieldset>
+    ${ph ? `<fieldset><legend>Produits</legend><div class="produits-lignes" id="produits">${F.produits.map(lp => ligneProduit(S.produits.filter(p => p.actif).sort((a, b) => a.nom.localeCompare(b.nom)), lp)).join("")}</div><datalist id="cibles">${liste("cible").map(v => `<option value="${esc(v)}">`).join("")}</datalist><button type="button" class="cf-btn" id="ajouter-produit">Ajouter un produit</button></fieldset>
+      <label class="cf-label">Stade phénologique<span class="cf-champ"><select data-f="stade">${o(liste("stade").map(x => [x, stadeLib(x)]), F.stade, "Choisir…")}</select></span></label>
+      <label class="cf-label">Applicateur<span class="cf-champ"><select data-f="applicateur">${o(liste("applicateur"), F.applicateur, "Choisir…")}</select></span></label>
+      <label class="cf-label">Mode d'application<span class="cf-champ"><select data-f="mode_app">${o(liste("mode"), F.mode_app, "Choisir…")}</select></span></label>
+      <label class="cf-label">Matériel<span class="cf-champ"><select data-f="materiel">${o(liste("materiel"), F.materiel, "Aucun")}</select></span></label>
+      <details class="rentree" ${F.rentree_delai || F.rentree_motif ? "open" : ""}><summary>Rentrée anticipée (rare)</summary><p class="cf-aide">Seulement si quelqu'un est retourné dans la parcelle avant la fin du délai de réentrée.</p><label class="cf-label">Délai après le traitement<span class="cf-champ"><input data-f="rentree_delai" value="${esc(F.rentree_delai)}" placeholder="6:00"></span></label><label class="cf-label">Motif et protections<span class="cf-champ"><textarea data-f="rentree_motif" rows="2">${esc(F.rentree_motif)}</textarea></span></label></details>`
+      : `<fieldset><legend>Qui l'a fait</legend><div class="qui-ops">${[...new Set([...PERSONNES, ...F.ops])].map(n => `<label><input type="checkbox" data-op="${esc(n)}" ${F.ops.includes(n) ? "checked" : ""}> ${esc(n)}</label>`).join("")}</div></fieldset>
+      <label class="cf-label">Tracteur<span class="cf-champ"><select data-f="tracteur" data-tr>${o(tracteurs().filter(t => t.type !== "chariot").map(t => [t.id, t.nom + (t.immobilise ? " (immobilisé)" : "")]), F.tracteur, "Aucun, à la main")}</select></span><span class="cf-aide cf-aide-erreur" id="tr-aide"></span></label>
+      <label class="cf-label">Outil<span class="cf-champ"><select data-f="outil">${o(outilsD().map(t => [t.id, t.nom]), F.outil, "Aucun")}</select></span></label>`}
+    ${F.type === "Vendange" && F.mode === "fait" ? `<div class="deux"><label class="cf-label">Récolte (kg)<span class="cf-champ"><input data-f="kg" inputmode="decimal" value="${esc(F.kg)}"></span></label><label class="cf-label">Degré probable<span class="cf-champ"><input data-f="degre" inputmode="decimal" value="${esc(F.degre)}"></span></label></div>` : ""}
+    <label class="cf-label">Observation<span class="cf-champ"><textarea data-f="observation" rows="2">${esc(F.observation)}</textarea></span></label></div>`;
+  return { titre, barre: `<div class="cf-barre"><h1>${titre}</h1><div class="cf-actions"><span class="texte-3">${esc(s.nom)}</span></div></div>`,
+    contenu: `<form class="s3" data-form="w-saisie" novalidate>${col1}<div class="s3-c" id="s3-c"></div><div class="s3-d"><h2>Plan</h2><p class="cf-aide">Cliquez sur une parcelle pour la cocher.</p><div id="s3-plan"></div></div>
+      <div class="recap"><div class="resume" id="resume"></div><div class="cf-actions"><a class="cf-btn" href="${lien("accueil")}">Abandonner</a><button class="cf-btn cf-btn-principal" type="submit">${F.mode === "prevu" ? "Enregistrer la prévision" : "Enregistrer"}</button></div></div></form>`, apres: brancherW };
+}
+function lireProduits() { return [...document.querySelectorAll(".s3 .ligne-produit")].map(l => ({ produit_id: l.querySelector("[name=produit_id]").value, dose: l.querySelector("[name=dose]").value, cible: l.querySelector("[name=cible]").value, lot: l.querySelector("[name=lot]").value })); }
+function refaire() { if (estPhyto(F) && document.querySelector(".s3 .ligne-produit")) F.produits = lireProduits(); rendre(); }
+function dessinerParcellesW() {
+  const c = document.getElementById("s3-c"); if (!c) return; const s = soc(); const n = F.jours.length; const camp = campagneDe(F.jours[0].date || auj());
+  const w = F.suite && S.travaux.find(t => t.id === F.suite); const ps = S.parcelles.filter(p => p.societe_id === s.id && p.actif && (!w || F.sel[p.id])).sort((a, b) => (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
+  const ev = {}; evenements(s.id).filter(e => campagneDe(e.date) === camp).forEach(e => { const m = ev[e.pid] = ev[e.pid] || {}; (m[e.type] = m[e.type] || new Set()).add(e.k); });
+  const ilots = [...new Set(ps.map(p => p.ilot || "Sans îlot"))];
+  c.innerHTML = `<div class="tete"><h2>Parcelles</h2><span class="cf-aide">Déjà fait sur le millésime ${camp} : <span class="lettres">${puceType("Taille")} taille ${puceType("Traitements")} traitements…</span></span></div>
+    <div class="defile"><table class="tp"><thead><tr><th>Parcelle</th><th class="masquer-mobile">Déjà fait</th>${F.jours.map((j, i) => `<th class="n">${n > 1 ? (j.date ? dateC(j.date) : `Jour ${i + 1}`) : F.mode === "prevu" ? "Surface" : "Fait"} <small>ares</small></th>`).join("")}${F.mode === "fait" ? `<th class="n">Reste</th>` : ""}</tr></thead>
+    ${ilots.map(i => { const g = ps.filter(p => (p.ilot || "Sans îlot") === i); const k = g.filter(p => F.sel[p.id]).length; return `<tbody><tr class="il"><td colspan="${n + 3}"><label><input type="checkbox" data-il="${esc(i)}" ${k === g.length ? "checked" : ""} ${k && k < g.length ? "data-partiel" : ""}> ${esc(i)} <small>${g.length} parcelle(s), ${ha(g.reduce((a, p) => a + p.surface_ares, 0))}</small></label></td></tr>${g.map(p => { const x = F.sel[p.id]; const m = x && maxSel(p.id, x); const fait = x ? x.s.reduce((a, b) => a + (+b || 0), 0) : 0; const faits = Object.entries(ev[p.id] || {}).map(([t, k3]) => [t, k3.size]);
+      return `<tr class="${x ? "coche" : ""}"><td><label class="nom"><input type="checkbox" data-p="${p.id}" ${x ? "checked" : ""}><span>${esc(p.nom)}<small>${esc(p.cepage || "")}, <span class="ins">${nb(p.surface_ares)} a</span></small></span></label>${x && (p.parties || []).length && !w ? `<select class="partie" data-partie="${p.id}" aria-label="Partie de ${esc(p.nom)}"><option value="">Toute la parcelle</option>${p.parties.map(z => `<option value="${esc(z.cepage)}" ${x.partie === z.cepage ? "selected" : ""}>${esc(z.cepage)} seul, ${nb(z.surface_ares)} a</option>`).join("")}</select>` : ""}</td><td class="lettres masquer-mobile">${faits.map(([t, k2]) => puceType(t, `${t} : ${k2} fois`) + (k2 > 1 ? `<sub>${k2}</sub>` : "")).join("")}</td>
+        ${F.jours.map((j, d) => `<td class="n">${x ? `<input class="surf" inputmode="decimal" data-s="${p.id}" data-d="${d}" value="${x.s[d] === undefined || x.s[d] === "" ? "" : nb(x.s[d])}" aria-label="${esc(p.nom)}, ares, journée ${d + 1}">` : ""}</td>`).join("")}${F.mode === "fait" ? `<td class="n reste" data-r="${p.id}">${x ? resteTxt(m - fait, p.id) : ""}</td>` : ""}</tr>`; }).join("")}</tbody>`; }).join("")}</table></div>`;
+  c.querySelectorAll("[data-partiel]").forEach(e => { e.indeterminate = true; });
+  document.getElementById("s3-plan").innerHTML = planParcelles(ps, { cocher: true, sel: new Set(Object.keys(F.sel).map(Number)), h: 420 }); resumeW();
+}
+const resteTxt = (r, id) => r < -.01 ? `<strong class="texte-rouge">${nb(-r)} en trop</strong>` : r > .01 ? `${nb(r)}${F.jours.length > 1 ? ` <button type="button" class="lien" data-act="w-reste" data-id="${id}">finir</button>` : ""}` : "0";
+function resumeW() {
+  const el = document.getElementById("resume"); if (!el) return; const k = Object.entries(F.sel); const tot = k.reduce((a, [, x]) => a + x.s.reduce((b, v) => b + (num(v) || 0), 0), 0); const reste = k.reduce((a, [id, x]) => a + Math.max(0, maxSel(id, x) - x.s.reduce((b, v) => b + (num(v) || 0), 0)), 0);
+  el.innerHTML = !k.length ? "Cochez au moins une parcelle." : `<strong>${k.length} parcelle(s)</strong>, <strong>${ha(tot)}</strong>${F.jours.length > 1 ? ` en ${F.jours.length} journées` : ""}${F.mode === "fait" && reste > .01 ? `, reste ${nb(reste)} ares${estPhyto(F) ? "" : " : le travail restera « en cours »"}` : ""}.`;
+}
+function brancherW() {
+  const f = document.querySelector(".s3"); if (!f) return; dessinerParcellesW();
+  const alerteTr = () => { const a = document.getElementById("tr-aide"); if (a) { const t = tracteurs().find(x => x.id === F.tracteur); a.textContent = t && t.immobilise ? "Ce tracteur est noté immobilisé à l'atelier." : ""; } }; alerteTr();
+  const cocher = (id, v) => { if (v) F.sel[id] = F.sel[id] || { partie: "", s: F.jours.map((_, i) => i === 0 ? parc(id).surface_ares : "") }; else delete F.sel[id]; };
+  f.addEventListener("change", e => { const t = e.target, d = t.dataset;
+    if (d.f) { F[d.f] = t.value; if (d.f === "type") { F.detail = ""; refaire(); } else if (d.refaire !== undefined) refaire(); else if (d.f === "tracteur") alerteTr(); }
+    else if (d.op) { F.ops = t.checked ? [...F.ops, d.op] : F.ops.filter(x => x !== d.op); }
+    else if (d.c) { F.jours[+d.j][d.c] = t.value; if (d.c === "date") dessinerParcellesW(); }
+    else if (d.p) { cocher(+d.p, t.checked); dessinerParcellesW(); const b = f.querySelector(`[data-p="${d.p}"]`); if (b) b.focus(); }
+    else if (d.il) { S.parcelles.filter(p => p.societe_id === F.sid && p.actif && (p.ilot || "Sans îlot") === d.il).forEach(p => cocher(p.id, t.checked)); dessinerParcellesW(); }
+    else if (d.partie !== undefined) { const x = F.sel[d.partie]; x.partie = t.value; x.s = x.s.map((_, i) => i === 0 ? surfPartie(parc(d.partie), t.value) : ""); dessinerParcellesW(); } });
+  f.addEventListener("input", e => { const t = e.target, d = t.dataset; if (d.f && t.tagName !== "SELECT") F[d.f] = t.value; if (d.s) { const x = F.sel[d.s]; const v = num(t.value); x.s[+d.d] = t.value.trim() === "" ? "" : v === null ? t.value : v; const r = maxSel(d.s, x) - x.s.reduce((a, b) => a + (num(b) || 0), 0); f.querySelector(`[data-r="${d.s}"]`) && (f.querySelector(`[data-r="${d.s}"]`).innerHTML = resteTxt(r, d.s)); resumeW(); } });
+  f.addEventListener("click", e => { const m = e.target.closest("[data-mode]"); if (m) { F.mode = m.dataset.mode; if (F.mode === "prevu") { F.jours = [F.jours[0]]; Object.values(F.sel).forEach(x => { x.s = [x.s[0]]; }); } refaire(); return; }
+    const g = e.target.closest("[data-plan]"); if (g && !F.suite) { cocher(+g.dataset.plan, !F.sel[g.dataset.plan]); dessinerParcellesW(); } });
+  if (document.getElementById("produits")) brancherProduits(f);
+}
+function enregistrerW() {
+  const err = []; const sel = Object.entries(F.sel).map(([id, x]) => ({ p: parc(id), x, s: x.s.map(v => v === "" || v === undefined ? 0 : num(v)) }));
+  if (!sel.length) err.push("Cochez au moins une parcelle.");
+  if (F.jours.some(j => !/^\d{4}-\d{2}-\d{2}$/.test(j.date))) err.push("Indiquez la date de chaque journée.");
+  if (new Set(F.jours.map(j => j.date)).size !== F.jours.length) err.push("Deux journées ont la même date.");
+  if (F.mode === "fait" && F.jours.some(j => j.date > auj())) err.push("Une date est dans le futur. Utilisez « À prévoir » pour un travail à venir.");
+  sel.forEach(({ p, x, s }) => { if (s.some(v => v === null || v < 0)) err.push(`${p.nom} : surface illisible.`); else { const t = s.reduce((a, b) => a + b, 0), m = maxSel(p.id, x); if (t <= 0) err.push(`${p.nom} : indiquez la surface faite, ou décochez la parcelle.`); if (t > m + .01) err.push(`${p.nom} : ${nb(t)} ares saisis pour ${nb(m)} possibles.`); } });
+  if (F.jours.length > 1) F.jours.forEach((j, i) => { if (!sel.some(z => z.s[i] > 0)) err.push(`Aucune surface le ${dateC(j.date) || "jour " + (i + 1)}.`); });
+  if (F.type === "Désherbage" && !F.detail) err.push("Précisez si le désherbage est mécanique ou fait avec un herbicide.");
+  if (estPhyto(F)) {
+    F.produits = lireProduits(); const qui = Domaine.utilisateur().nom;
+    const jours = F.jours.map((j, i) => ({ date: j.date, heure_debut: j.hd, heure_fin: j.hf, stade: F.stade, applicateur: F.applicateur, materiel: F.materiel, mode: F.mode_app, observation: F.observation, saisi_par: qui, remplace_id: i === 0 ? F.remplace_id : null, rentree_delai: F.rentree_delai, rentree_motif: F.rentree_motif, produits: F.produits,
+      parcelles: Object.fromEntries(sel.filter(z => z.s[i] > 0).map(z => [z.p.id, String(z.s[i])])), parties: Object.fromEntries(sel.map(z => [z.p.id, z.x.partie])) }));
+    if (!err.length) jours.forEach(sa => { const r = validerEtEnregistrer(sa, true); (r.err || []).forEach(m => { if (!err.includes(m)) err.push(m); }); });
+    if (err.length) return { err };
+    const groupe = jours.length > 1 ? "g" + Date.now().toString(36) : F.remplace_id ? (S.traitements.find(t => t.id === F.remplace_id) || {}).groupe || null : null; const ts = jours.map(sa => { const r = validerEtEnregistrer(sa); r.t.groupe = groupe; return r; }); sauver();
+    if (F.suite) { S.travaux = S.travaux.filter(t => t.id !== F.suite); sauver(); }
+    return { ok: `${ts.length > 1 ? `${ts.length} journées de traitement enregistrées` : `Traitement n° ${ts[0].t.id} enregistré`} : ${ts.reduce((a, r) => a + r.lignes, 0)} ligne(s) au registre.`, vers: ["traitements", { annee: ts[0].t.date.slice(0, 4), id: ts[0].t.id }] };
+  }
+  if (!F.ops.length) err.push("Indiquez qui fait le travail.");
+  const kg = F.kg ? num(String(F.kg).replace(/\s/g, "")) : null; if (F.type === "Vendange" && F.mode === "fait" && F.kg && !(kg > 0)) err.push("Récolte : indiquez un poids en kg.");
+  if (err.length) return { err };
+  const commun = { detail: F.detail || null, tracteur: F.tracteur || null, outil: F.outil || null, operateurs: F.ops, observation: F.observation.trim() || null, saisi_par: Domaine.utilisateur().nom, cree_le: maintenant() };
+  if (kg) commun.kg = kg; if (num(F.degre)) commun.degre = num(F.degre);
+  let t = F.suite && S.travaux.find(x => x.id === F.suite);
+  if (!t) { t = { id: nouvelId(S.travaux), societe_id: F.sid, type: F.type, jours: [], parcelles: sel.map(z => ({ parcelle_id: z.p.id, partie: z.x.partie || null, surface: F.mode === "prevu" ? z.s[0] : maxSel(z.p.id, z.x) })) }; S.travaux.push(t); }
+  if (F.suite) commun.operateurs = [...new Set([...t.operateurs, ...F.ops])];
+  Object.assign(t, commun);
+  if (F.mode === "prevu") { t.statut = "prevu"; t.date_prevue = F.jours[0].date; }
+  else { F.jours.forEach((j, i) => { const s = Object.fromEntries(sel.filter(z => z.s[i] > 0).map(z => [z.p.id, z.s[i]])); const e = t.jours.find(x => x.date === j.date); if (e) Object.entries(s).forEach(([k, v]) => { e.surfaces[k] = (e.surfaces[k] || 0) + v; }); else t.jours.push({ date: j.date, surfaces: s }); });
+    t.jours.sort((a, b) => a.date.localeCompare(b.date)); t.statut = t.parcelles.every(x => x.surface - surfFaite(t, x.parcelle_id) < .01) ? "fait" : "encours"; }
+  journal(commun.saisi_par, F.mode === "prevu" ? "travail prévu" : "travail enregistré", `${t.type} n° ${t.id}`); sauver();
+  return { ok: t.statut === "prevu" ? "Travail prévu." : t.statut === "encours" ? "Journée enregistrée. Le travail reste en cours." : "Travail enregistré et terminé.", vers: ["travaux", { id: t.id, campagne: t.jours.length ? campagneDe(t.jours[0].date) : campagneDe(t.date_prevue) }] };
+}
+
+/* ---------- Frise du millésime */
+function vFrise(q) {
+  const s = soc(); const camp = +q.get("campagne") || Math.max(...S.traitements.filter(t => t.societe_id === s.id).map(t => campagneDe(t.date)), 2026); const fam = q.get("famille") || ""; const ilot = q.get("ilot") || "";
+  const ps = S.parcelles.filter(p => p.societe_id === s.id && p.actif && (!ilot || p.ilot === ilot)).sort((a, b) => (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
+  const t0 = Date.UTC(camp - 1, 10, 1), t1 = Date.UTC(camp, 10, 1); const pos = iso => { const [y, m, d] = iso.split("-").map(Number); return (Date.UTC(y, m - 1, d) - t0) / (t1 - t0) * 100; };
+  const ev = evenements(s.id).filter(e => campagneDe(e.date) === camp && (!fam || infoType(e.type)[1] === fam));
+  const mois = Array.from({ length: 12 }, (_, i) => { const m = (10 + i) % 12; return { n: MOIS[m], x: (Date.UTC(camp - 1, 10 + i, 1) - t0) / (t1 - t0) * 100 }; });
+  const lignes = ps.map(p => { const vus = {}; ev.filter(e => e.pid === p.id).forEach(e => { const v = vus[e.k] = vus[e.k] || { ...e, s: 0, fin: e.date }; v.s += e.s; if (e.date > v.fin) v.fin = e.date; if (e.date < v.date) v.date = e.date; });
+    const l = Object.values(vus).sort((a, b) => a.date.localeCompare(b.date)); const niv = []; l.forEach(e => { const x = pos(e.date); let n = 0; while (niv[n] !== undefined && x - niv[n] < 2.1) n++; niv[n] = x; e.x = x; e.n = n; });
+    return `<div class="fr-l"><a class="fr-n" href="${lien("parcelles", { id: p.id })}">${esc(p.nom)}<small>${nb(p.surface_ares)} a</small></a><div class="fr-p" style="height:${Math.max(1, niv.length) * 25 + 9}px">${mois.map(m => `<i style="left:${m.x}%"></i>`).join("")}${l.map(e => `<a href="${e.lien}" style="left:${Math.min(98, e.x).toFixed(2)}%;top:${5 + e.n * 25}px">${puceType(e.type, `${e.lib} · ${dateC(e.date)}${e.fin !== e.date ? " au " + dateC(e.fin) : ""} · ${nb(e.s)} a`)}</a>`).join("")}</div></div>`; });
+  const op = (l, v, vide) => `<option value="">${vide}</option>` + l.map(([k, lib]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(lib)}</option>`).join("");
+  return { titre: `Millésime ${camp}`, barre: `<div class="cf-barre"><h1>Frise du millésime ${camp}</h1><div class="cf-actions"><a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Ajouter un travail</a></div></div><div class="filtres"><label class="cf-label">Millésime<span class="cf-champ"><select data-filtre="campagne">${campagnes().map(c => `<option ${c === camp ? "selected" : ""}>${c}</option>`).join("")}</select></span></label><label class="cf-label">Îlot<span class="cf-champ"><select data-filtre="ilot">${op([...new Set(S.parcelles.filter(p => p.societe_id === s.id && p.ilot).map(p => p.ilot))].sort().map(i => [i, i]), ilot, "Tous")}</select></span></label><label class="cf-label">Travaux<span class="cf-champ"><select data-filtre="famille">${op(Object.entries(FAMILLES), fam, "Tous")}</select></span></label></div>`,
+    contenu: `<div class="frise"><div class="fr-int"><div class="fr-l fr-h"><span class="fr-n">Parcelle</span><div class="fr-p">${mois.map(m => `<span style="left:${m.x}%">${m.n}</span>`).join("")}</div></div>${lignes.join("")}</div><p class="fr-leg">${typesActifs().filter(t => ev.some(e => e.type === t)).map(t => `${puceType(t)} ${esc(t)}`).join(" &nbsp; ")}</p><p class="cf-aide">Un millésime va de novembre à octobre. Passez sur une pastille pour lire le détail, cliquez pour ouvrir. Les traitements viennent de vos cahiers ; les autres travaux sont inventés pour l'exemple.</p></div>` };
+}
+
+/* ---------- Réglages des travaux (Référentiels) */
+function blocTravaux() {
+  const l = (t, titre, cle) => `<section class="section"><h2>${titre}</h2><div class="puces-l">${t.map((x, i) => `<span class="${x.actif ? "" : "annule"}">${esc(x.v)} <button class="cf-btn-lien" data-act="w-liste" data-cle="${cle}" data-i="${i}">${x.actif ? "Retirer" : "Remettre"}</button></span>`).join("")}</div><form class="ligne-form" data-form="w-liste" data-cle="${cle}"><label class="cf-label">Ajouter<span class="cf-champ"><input name="v" required></span></label><button class="cf-btn">Ajouter</button></form></section>`;
+  const r = S.reglages.rendement || {};
+  return l(S.types_travaux, "Types de travaux", "types_travaux") + l(S.listes.sol || [], "Types de travail du sol", "sol") + `<form class="section" data-form="w-rendement"><h2>Plafond de rendement</h2><p class="cf-aide">En hL/ha, d'après le cahier des charges de l'année. Affiché avec chaque vendange.</p><div class="ligne-form"><label class="cf-label">Sancerre<span class="cf-champ"><input name="s" inputmode="decimal" value="${r.SANCERRE ? nb(r.SANCERRE) : ""}"></span></label><label class="cf-label">Menetou-Salon<span class="cf-champ"><input name="m" inputmode="decimal" value="${r["MENETOU-SALON"] ? nb(r["MENETOU-SALON"]) : ""}"></span></label><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act^='w-']"); if (!b) return; const a = b.dataset.act; const t = S.travaux.find(x => x.id === +b.dataset.id);
+  if (a === "w-j-plus") { const d = new Date((F.jours[F.jours.length - 1].date || auj()) + "T12:00"); d.setDate(d.getDate() + 1); F.jours.push({ date: Domaine.jourIso(d), hd: "", hf: "" }); if (F.jours.every(j => j.date <= Domaine.jourIso(d)) && Domaine.jourIso(d) > auj()) { F.jours.forEach((j, i) => { const x = new Date(auj() + "T12:00"); x.setDate(x.getDate() - (F.jours.length - 1 - i)); j.date = Domaine.jourIso(x); }); } Object.values(F.sel).forEach(x => x.s.push("")); refaire(); }
+  else if (a === "w-j-moins") { F.jours.splice(+b.dataset.i, 1); Object.values(F.sel).forEach(x => x.s.splice(+b.dataset.i, 1)); refaire(); }
+  else if (a === "w-reste") { const x = F.sel[b.dataset.id]; const n = F.jours.length - 1; const autres = x.s.reduce((s, v, i) => i === n ? s : s + (num(v) || 0), 0); x.s[n] = Math.round(Math.max(0, maxSel(b.dataset.id, x) - autres) * 100) / 100; dessinerParcellesW(); }
+  else if (a === "w-terminer") { t.statut = "fait"; journal(Domaine.utilisateur().nom, "travail terminé", `${t.type} n° ${t.id}`); sauver(); flash("Travail terminé."); rendre(); }
+  else if (a === "w-supprimer") { if (confirm("Supprimer ce travail ?")) { S.travaux = S.travaux.filter(x => x !== t); journal(Domaine.utilisateur().nom, "travail supprimé", `${t.type} n° ${t.id}`); sauver(); flash("Travail supprimé."); aller("travaux"); } }
+  else if (a === "w-cave") { const p0 = parc(t.parcelles[0].parcelle_id); const cep = new Set(t.parcelles.map(x => x.partie || parc(x.parcelle_id).cepage)); const surf = t.jours.reduce((x, j) => x + surfJour(j), 0);
+    Domaine.modifier(d => d.apports.push({ id: Domaine.id(d.apports), date: t.jours[t.jours.length - 1].date, app: p0.appellation === "SANCERRE" ? "S" : "M", kg: t.kg, degre: t.degre || null, couleur: [...cep].every(c => /pinot/i.test(c)) ? "Rouge" : "Blanc", parcelles: t.parcelles.map(x => ({ nom: parc(x.parcelle_id).nom, part: surfFaite(t, x.parcelle_id) / surf })), travail: t.id, statut: "attente" }));
+    t.en_cave = true; sauver(); flash("Vendange envoyée. Elle attend une cuve dans Cave, rubrique « Vendanges à encuver »."); rendre(); }
+  else if (a === "w-liste") { const l = b.dataset.cle === "sol" ? S.listes.sol : S.types_travaux; const x = l[+b.dataset.i]; x.actif = x.actif ? 0 : 1; sauver(); rendre(); }
+});
+document.addEventListener("submit", e => {
+  const typ = e.target.dataset.form; if (typ === "w-saisie") { e.preventDefault(); const r = enregistrerW(); if (r.err) { r.err.forEach(x => flash(x, "erreur")); rendre(); window.scrollTo(0, 0); } else { F = null; flash(r.ok); aller(...r.vers); } }
+  else if (typ === "w-liste") { e.preventDefault(); const v = e.target.v.value.trim(); const l = e.target.dataset.cle === "sol" ? (S.listes.sol = S.listes.sol || []) : S.types_travaux; const x = l.find(y => y.v.toLowerCase() === v.toLowerCase()); if (x) x.actif = 1; else if (v) l.push({ v, actif: 1 }); sauver(); rendre(); }
+  else if (typ === "w-rendement") { e.preventDefault(); S.reglages.rendement = { SANCERRE: num(e.target.s.value), "MENETOU-SALON": num(e.target.m.value) }; sauver(); flash("Plafonds enregistrés."); rendre(); }
+});

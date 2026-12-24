@@ -1,0 +1,59 @@
+/* Accueil commun : ce qui attend dans chaque logiciel, et la recherche par numéro de lot. */
+"use strict";
+Domaine.barre(null);
+const { esc } = Domaine, u = Domaine.utilisateur();
+const lire = (cle, defaut) => { try { const d = JSON.parse(localStorage.getItem(cle)); if (d && d.version === defaut.version) return d; } catch (e) { /* jamais ouvert ici */ } return defaut; };
+const V = lire("cf-vigne-v1", DONNEES_VIGNE), C = lire("cf-cave-v1", DONNEES_CAVE);
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const dateL = iso => { if (!iso) return ""; const [y, m, j] = iso.split("-").map(Number); return `${j === 1 ? "1er" : j} ${MOIS[m - 1]} ${y}`; };
+const nb = (v, d = 0) => Number(v || 0).toLocaleString("fr-FR", { maximumFractionDigits: d });
+const nomCuve = id => (C.cuves.find(c => c.id === id || c.nom === id) || {}).nom || String(id).replace(/^[SM]:/, "");
+const lienLot = n => `<a href="#/lot?n=${encodeURIComponent(n)}">${esc(n)}</a>`;
+
+function faits() {
+  const D = Domaine.relire(); const t = V.travaux, enCours = t.filter(x => x.statut === "encours").length, prevus = t.filter(x => x.statut === "prevu").length;
+  const imm = D.tracteurs.filter(x => x.immobilise).length, pieces = D.pieces.filter(p => p.qte <= p.seuil).length, vend = D.apports.filter(a => a.statut === "attente").length, an = String(new Date().getFullYear()), mises = D.mises.filter(m => m.date.startsWith(an)).length, r = D.resume;
+  const li = (n, un, pl, url) => `<li><a href="${url}"><b>${n}</b> ${n > 1 ? pl : un}</a></li>`;
+  return {
+    vigne: ["#7E9A5A", li(enCours, "travail en cours", "travaux en cours", "vigne.html#/travaux?o=encours") + li(prevus, "prévu", "prévus", "vigne.html#/travaux?o=prevu") + li(V.parcelles.filter(p => p.actif).length, "parcelle", "parcelles", "vigne.html#/parcelles")],
+    atelier: ["#7C93A6", li(D.tracteurs.length, "engin", "engins", "atelier.html#/garage") + li(imm, "immobilisé", "immobilisés", "atelier.html#/garage") + li(pieces, "pièce à commander", "pièces à commander", "atelier.html#/pieces")],
+    cave: ["#A35464", li(vend, "vendange à encuver", "vendanges à encuver", "cave.html#/vendanges") + li(mises, "mise cette année", "mises cette année", "cave.html#/mises") + li(C.cuves.filter(c => c.actif).length, "cuve", "cuves", "cave.html#/cuverie")],
+    commandes: ["#D3A072", u.tablette ? li(r.etiquetage, "commande à préparer", "commandes à préparer", "commandes.html#tab") : li(r.mails, "mail à traiter", "mails à traiter", "commandes.html#pc") + li(r.etiquetage, "à l'étiquetage", "à l'étiquetage", "commandes.html#pc") + li(r.pretes, "prête à enlever", "prêtes à enlever", "commandes.html#pc")],
+  };
+}
+/* Lot de commande → mise → cuves → parcelles → traitements */
+function traitementsDe(noms, app, mill) {
+  const ap = app === "S" ? "SANCERRE" : "MENETOU-SALON"; const deb = `${mill - 1}-11-01`, fin = `${mill}-10-31`; const l = [];
+  V.traitements.filter(t => t.statut === "actif" && t.date >= deb && t.date <= fin).forEach(t => { const p = t.parcelles.filter(x => noms.includes(x.parcelle_nom) && x.appellation === ap); if (p.length) l.push({ t, p }); });
+  return l.sort((a, b) => a.t.date.localeCompare(b.t.date));
+}
+function blocMise(m) {
+  if (m.inconnue) return `<section class="etape"><h3>Mise ${esc(m.num)}</h3><p>Cette mise n'est pas connue sur cet appareil.</p></section>`;
+  const tot = m.compo.reduce((a, c) => a + c[1], 0) || 1, mill = +(m.lib.match(/(\d{4})$/) || [])[1]; const noms = m.compo.map(c => c[0]); const tr = mill && noms.length ? traitementsDe(noms, m.app, mill) : []; const op = m.op && C.operations.find(o => o.id === m.op);
+  return `<section class="etape"><h3>Mise en bouteille<small>${dateL(m.date)}</small></h3><div><p><strong>${esc(m.num)}</strong>, ${esc(m.lib)}</p><p>${nb(m.bouteilles)} bouteilles, ${nb(m.vol, 2)} hL${m.exemple ? " (exemple inventé)" : ""}</p>${op && op.statut === "annule" ? `<p class="err">Cette mise a été annulée dans Cave.</p>` : ""}</div></section>
+    <section class="etape"><h3>Cuves</h3><p>${m.cuves.length ? m.cuves.map(c => `<strong>${esc(nomCuve(c))}</strong>`).join(", ") : "Non renseignées pour cette mise."}${m.op && u.apps.includes("cave") ? ` · <a href="cave.html#/journal?id=${m.op}">voir au journal de cave</a>` : ""}</p></section>
+    <section class="etape"><h3>Parcelles</h3>${noms.length ? `<table><tbody>${m.compo.map(([n, v]) => { const p = V.parcelles.find(x => x.nom === n && x.appellation === (m.app === "S" ? "SANCERRE" : "MENETOU-SALON")); return `<tr><td><strong>${esc(n)}</strong></td><td>${p ? `${esc(p.cepage || "")}, ${esc(p.commune || p.ilot || "")}` : ""}</td><td class="n">${nb(v / tot * 100)} %</td></tr>`; }).join("")}</tbody></table>` : `<p>Non renseignées pour cette mise.</p>`}</section>
+    <section class="etape"><h3>Traitements${mill ? `<small>millésime ${mill}</small>` : ""}</h3><div>${tr.length ? `<p>${tr.length} traitement${tr.length > 1 ? "s" : ""} sur ces parcelles.</p><details ${tr.length < 7 ? "open" : ""}><summary>Voir la liste</summary><div class="defile"><table><thead><tr><th>Date</th><th>Produits</th><th>Parcelles</th></tr></thead><tbody>${tr.map(({ t, p }) => `<tr><td>${u.apps.includes("vigne") ? `<a href="vigne.html#/traitements?annee=${t.date.slice(0, 4)}&id=${t.id}">${dateL(t.date)}</a>` : dateL(t.date)}</td><td>${esc(t.produits.map(x => x.produit_nom).join(", "))}</td><td>${esc(p.map(x => x.parcelle_nom).join(", "))}</td></tr>`).join("")}</tbody></table></div></details>` : `<p>${noms.length && mill ? "Aucun traitement trouvé dans les cahiers pour ce millésime." : "Impossible à retrouver sans les parcelles."}</p>`}</div></section>`;
+}
+function trace(q) {
+  const r = Domaine.chercherLot(q); const cmd = !r && Domaine.d.lots.find(l => String(l.commande) === q.trim()); const x = cmd ? Domaine.chercherLot(cmd.num) : r;
+  if (!x) return `<p class="err" role="alert">Aucun lot « ${esc(q)} ». Vérifiez le numéro sur le carton ou la bouteille.</p>`;
+  if (x.type === "commande") return `<div class="trace"><section class="etape"><h3>Commande<small>${dateL(x.lot.date)}</small></h3><div><p><strong>Lot ${esc(x.lot.num)}</strong>, commande ${esc(x.lot.commande)}, ${esc(x.lot.client)}</p><table><tbody>${x.lot.lignes.map(l => `<tr><td>${esc(l.cuvee)}</td><td class="n">${nb(l.qte)} bouteilles</td><td>${l.mises.map(lienLot).join(", ") || "mise non indiquée"}</td></tr>`).join("")}</tbody></table></div></section>${x.mises.map(blocMise).join("")}</div>`;
+  return `<div class="trace">${blocMise(x.mise)}<section class="etape"><h3>Parti chez</h3>${x.lots.length ? `<table><tbody>${x.lots.map(l => `<tr><td>${lienLot(l.num)}</td><td>${esc(l.client)}</td><td class="n">${nb(l.lignes.filter(y => y.mises.includes(x.mise.num)).reduce((a, y) => a + y.qte, 0))} bouteilles</td></tr>`).join("")}</tbody></table>` : `<p>Aucun lot de commande pour cette mise.</p>`}</section></div>`;
+}
+function rendre() {
+  const f = faits(); const [p, qs] = location.hash.replace(/^#\/?/, "").split("?"); const q = p === "lot" ? new URLSearchParams(qs).get("n") || "" : "";
+  document.getElementById("page").innerHTML = `<div class="tete"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div><h1>Bonjour ${esc(u.nom)}</h1><p>${esc(u.role)}</p></div></div>
+    <div class="apps">${u.apps.map(k => { const a = Domaine.APPS[k], url = u.tablette ? "commandes.html#tab" : a.url; return `<section class="app"><i style="background:${f[k][0]}"></i><h2><a href="${url}">${a.nom}</a></h2><ul>${f[k][1]}</ul><a class="btn" href="${url}" aria-label="Ouvrir ${a.nom}">Ouvrir</a></section>`; }).join("")}</div>
+    <section class="lot" id="lot"><h2>Retrouver un lot</h2><p>Tapez le numéro inscrit sur la bouteille ou le carton. On remonte jusqu'à la mise, aux cuves, aux parcelles et à leurs traitements.</p><form><input name="n" value="${esc(q)}" placeholder="Ex. : L26-021" aria-label="Numéro de lot" autocomplete="off"><button class="btn">Chercher</button></form><p class="essais">À essayer : ${lienLot("L26-021")} (une commande), ${lienLot("M26-01")} (une mise).</p>${q ? trace(q) : ""}</section>
+    <div class="bas"><section><h2>Ce qui est vrai, ce qui est inventé</h2><ul><li>Vrais : parcelles, traitements des cahiers 2025 et 2026, cuves, prénoms.</li><li>Inventés : autres travaux, entretiens, pièces, contenu des cuves, mises, clients, commandes, stocks.</li><li>Les SIRET sont masqués. N'entrez pas de vraies données de clients : cette page est publique.</li></ul></section>
+    <section><h2>Essayer sans crainte</h2><p>Vos essais restent dans ce navigateur, sauf Commandes, partagé en direct entre les appareils. Changez de personne en haut à droite pour voir ses droits.</p><button class="btn b2" id="zero">Tout remettre à zéro</button></section></div>`;
+  if (q) document.getElementById("lot").scrollIntoView();
+}
+document.addEventListener("submit", e => { e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const h = "#/lot?n=" + encodeURIComponent(n); if (location.hash === h) rendre(); else location.hash = h; });
+document.addEventListener("click", e => { if (e.target.id !== "zero" || !confirm("Tout remettre à zéro ? Vos essais seront effacés. Les commandes le seront sur tous les appareils.")) return;
+  const qui = u.id; Domaine.remettreAZero(); Domaine.modifier(d => { d.utilisateur = qui; });
+  const ev = [{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), t: Date.now(), d: "accueil", type: "reset", p: {} }]; try { localStorage.setItem("rossi2-ev-principale", JSON.stringify(ev)); localStorage.setItem("rossi2-out-principale", JSON.stringify(ev)); } catch (err) { /* stockage refusé */ }
+  location.hash = ""; location.reload(); });
+window.addEventListener("hashchange", rendre);
+rendre();

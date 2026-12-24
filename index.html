@@ -3,120 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cherrier Frères — Démos des logiciels</title>
-<meta name="theme-color" content="#FAF8F5">
+<title>Logiciels du domaine — préversion</title>
+<meta name="theme-color" content="#1E1E1E">
 <script>
-  /* Les anciens liens de la démo commandes (…/#pc, …/?salle=xxx#tab) continuent de fonctionner */
-  function versCrm() {
-    var h = location.hash.replace("#", "");
-    if (["pres", "pc", "tab", "tv"].indexOf(h) >= 0 || /[?&]salle=/.test(location.search)) {
-      location.replace("crm.html" + location.search + location.hash);
-    }
-  }
-  versCrm();
-  window.addEventListener("hashchange", versCrm);
+  /* Les anciens liens des commandes (…/#pc, …/?salle=xxx#tab) continuent de fonctionner */
+  (function () { var h = location.hash.replace("#", ""); if (["pres", "pc", "tab", "tv"].indexOf(h) >= 0 || /[?&]salle=/.test(location.search)) location.replace("commandes.html" + location.search + location.hash); })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun.css">
 <style>
-:root{
-  --fond:#FFFFFF; --fond-alt:#FAF8F5; --trait:#E6E1D8; --trait-champ:#8F887C;
-  --encre:#1E1E1E; --encre-2:#4A4740; --encre-3:#6B665D; --cuivre-marque:#D3A072;
-  --cuivre:#D3A072; --cuivre-texte:#74471C; --vigne:#7E9A5A; --vigne-texte:#3E5A27; --lie:#A35464; --lie-texte:#6E2533;
-  --font-texte:Urbanist,"Segoe UI",Arial,sans-serif; --angle-2:6px;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:var(--font-texte);color:var(--encre);background:var(--fond);font-size:16px;line-height:24px}
-a{color:inherit}
-.page{max-width:980px;margin:0 auto;padding:40px 28px 64px}
-header{display:flex;align-items:center;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--trait)}
-header img{width:170px;height:auto;mix-blend-mode:multiply}
-header .t{margin-left:auto;text-align:right;color:var(--encre-3);font-size:14px;line-height:20px}
-h1{font-size:34px;line-height:40px;font-weight:600;margin:40px 0 10px;letter-spacing:-.3px}
-.intro{color:var(--encre-2);max-width:640px;margin:0 0 32px}
-.choix{border-top:1px solid var(--trait)}
-.demo{display:grid;grid-template-columns:8px 1fr auto;gap:0 24px;padding:28px 0;border-bottom:1px solid var(--trait);align-items:start}
-.demo .barre{width:4px;height:100%;min-height:120px;border-radius:2px}
-.demo.cuivre .barre{background:var(--cuivre)} .demo.vigne .barre{background:var(--vigne)} .demo.lie .barre{background:var(--lie)}
-.demo .k{font-size:13px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
-.demo.cuivre .k{color:var(--cuivre-texte)} .demo.vigne .k{color:var(--vigne-texte)} .demo.lie .k{color:var(--lie-texte)}
-.demo h2{font-size:24px;line-height:30px;font-weight:600;margin:4px 0 8px}
-.demo p{margin:0 0 10px;color:var(--encre-2);max-width:560px}
-.demo ul{margin:0 0 4px;padding-left:18px;color:var(--encre-2);font-size:15px;line-height:22px}
-.demo .ecrans{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
-.demo .ecrans a{color:var(--encre-2);text-underline-offset:3px}
-.demo .ecrans a:hover{color:var(--encre)}
-.demo .ecrans span{color:var(--encre-3)}
-.btn{display:inline-block;font:inherit;font-size:15px;font-weight:600;line-height:20px;padding:11px 18px;border-radius:var(--angle-2);background:var(--encre);color:var(--fond);text-decoration:none;white-space:nowrap;margin-top:22px}
-.btn:hover{background:var(--encre-2)}
-.btn:focus-visible,.ecrans a:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
-footer{margin-top:28px;font-size:13px;color:var(--encre-3);line-height:20px}
-@media (max-width:720px){
-  .page{padding:24px 18px 48px} header img{width:130px} header .t{display:none}
-  h1{font-size:28px;line-height:34px;margin-top:28px}
-  .demo{grid-template-columns:6px 1fr;gap:0 16px} .demo .btn{grid-column:2;justify-self:start;margin-top:16px}
-}
+:root { --trait: #E6E1D8; --encre-2: #4A4740; --encre-3: #6B665D; --alt: #FAF8F5; }
+* { box-sizing: border-box; } body { margin: 0; font: 400 16px/24px Urbanist, "Segoe UI", Arial, sans-serif; color: #1E1E1E; background: #FFFFFF; font-variant-numeric: tabular-nums; }
+main { max-width: 1120px; margin: 0 auto; padding: 34px 28px 60px; }
+.tete { display: flex; align-items: center; gap: 36px; margin-bottom: 30px; } .tete img { width: 170px; } h1 { font-size: 34px; line-height: 40px; font-weight: 600; margin: 0; letter-spacing: -.3px; } .tete p { margin: 6px 0 0; color: var(--encre-2); }
+.apps { border-top: 1px solid var(--trait); } .app { display: grid; grid-template-columns: 5px 170px minmax(0, 1fr) auto; gap: 0 24px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--trait); }
+.app i { align-self: stretch; border-radius: 3px; } .app h2 { font-size: 24px; line-height: 30px; font-weight: 600; margin: 0; } .app h2 a { color: inherit; text-decoration: none; } .app h2 a:hover { text-decoration: underline; } .app ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 26px; } .app li { color: var(--encre-2); } .app li b { color: #1E1E1E; font-size: 19px; font-weight: 600; } .app li a { color: inherit; text-decoration-color: #BDB5A8; text-underline-offset: 4px; }
+.btn { font: inherit; font-size: 15px; font-weight: 600; line-height: 20px; padding: 11px 18px; border-radius: 5px; border: 1px solid #1E1E1E; background: #1E1E1E; color: #FFFFFF; text-decoration: none; cursor: pointer; white-space: nowrap; } .btn:hover { background: #4A4740; } .btn.b2 { background: #FFFFFF; color: #1E1E1E; } :focus-visible { outline: 2px solid #1E1E1E; outline-offset: 2px; }
+.lot { margin-top: 38px; scroll-margin-top: 66px; } .lot h2, .bas h2 { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 4px; } .lot > p { margin: 0 0 14px; color: var(--encre-2); max-width: 680px; } .trace td a { white-space: nowrap; } .lot form { display: flex; gap: 10px; flex-wrap: wrap; } .lot input { font: inherit; font-size: 17px; padding: 9px 14px; border: 1px solid #8F887C; border-radius: 5px; width: min(320px, 100%); }
+.essais { font-size: 14px; color: var(--encre-3); margin: 10px 0 0; } .essais a, .trace a { color: inherit; text-underline-offset: 3px; }
+.trace { margin-top: 26px; border-top: 2px solid #1E1E1E; } .etape { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--trait); } .etape h3 { margin: 0; font-size: 16px; font-weight: 600; } .etape h3 small { display: block; font-weight: 400; color: var(--encre-3); font-size: 14px; } .etape p { margin: 0 0 6px; } .etape strong { font-weight: 600; } .defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-align: left; font-size: 13px; font-weight: 600; color: var(--encre-3); padding: 4px 14px 6px 0; } td { padding: 7px 14px 7px 0; border-top: 1px solid var(--trait); vertical-align: top; } td.n, th.n { text-align: right; white-space: nowrap; } .err { background: #FBEDEC; color: #8C1D18; padding: 12px 16px; border-radius: 4px; margin-top: 18px; } details { margin-top: 8px; } summary { cursor: pointer; font-weight: 600; }
+.bas { margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 1px solid var(--trait); padding-top: 24px; } .bas ul { margin: 6px 0 0; padding-left: 18px; color: var(--encre-2); } .bas p { color: var(--encre-2); margin: 6px 0 14px; }
+@media (max-width: 760px) { main { padding: 22px 16px 48px; } .tete { gap: 18px; } .tete img { width: 108px; } h1 { font-size: 26px; line-height: 32px; } .app { grid-template-columns: 5px minmax(0, 1fr) auto; gap: 6px 14px; } .app ul { grid-column: 2 / -1; grid-row: 2; } .app i { grid-row: 1 / 3; } .etape, .bas { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">
-    <div class="t">Logiciels internes<br>Démonstrations</div>
-  </header>
-
-  <h1>Choisir une démo</h1>
-  <p class="intro">Trois logiciels sont en préparation pour le domaine. Chaque démo fonctionne directement dans le navigateur, sans rien installer. On peut revenir à cette page à tout moment par « ← Démos » en haut à gauche.</p>
-
-  <div class="choix">
-    <section class="demo cuivre" aria-labelledby="d-crm">
-      <div class="barre" aria-hidden="true"></div>
-      <div>
-        <div class="k">Bureau, étiquetage, atelier</div>
-        <h2 id="d-crm">Gestion des commandes</h2>
-        <p>Des commandes reçues par mail jusqu'à l'enlèvement par le transporteur : disponibilité par rapport au stock, réponse au client, étiquetage et conditionnement, prévenir le client.</p>
-        <ul>
-          <li>trois écrans : ordinateur du bureau, tablette du poste d'étiquetage, TV de l'atelier ;</li>
-          <li>les appareils qui ouvrent la démo se mettent à jour en direct.</li>
-        </ul>
-        <div class="ecrans"><span>Ouvrir directement :</span>
-          <a href="crm.html#pres">Présentation</a><a href="crm.html#pc">Ordinateur</a><a href="crm.html#tab">Tablette</a><a href="crm.html#tv">TV</a></div>
-      </div>
-      <a class="btn" href="crm.html#pres">Ouvrir la démo</a>
-    </section>
-
-    <section class="demo vigne" aria-labelledby="d-cahier">
-      <div class="barre" aria-hidden="true"></div>
-      <div>
-        <div class="k">Vigne · 4 sociétés</div>
-        <h2 id="d-cahier">Cahier de traitement</h2>
-        <p>Remplace les cahiers Excel : saisie contrôlée des traitements phytosanitaires, suivi du cuivre et de l'IFT par parcelle, carte du domaine, registre réglementaire Excel prêt à envoyer, sauvegardes.</p>
-        <ul>
-          <li>une saisie pour plusieurs parcelles et un mélange de produits en cuve ;</li>
-          <li>démo remplie avec l'historique 2025-2026 des deux sociétés (SIRET masqués) ; les saisies restent dans votre navigateur.</li>
-        </ul>
-        <div class="ecrans"><span>Ouvrir directement :</span>
-          <a href="traitement.html#/traitements">Traitements</a><a href="traitement.html#/nouveau">Nouveau traitement</a><a href="traitement.html#/carte">Carte du domaine</a><a href="traitement.html#/suivi">Cuivre et IFT</a><a href="traitement.html#/registres">Registres</a></div>
-      </div>
-      <a class="btn" href="traitement.html#/traitements">Ouvrir la démo</a>
-    </section>
-    <section class="demo lie" aria-labelledby="d-vinif">
-      <div class="barre" aria-hidden="true"></div>
-      <div>
-        <div class="k">Chai · Sancerre et Menetou-Salon</div>
-        <h2 id="d-vinif">Vinifications</h2>
-        <p>Remplace les classeurs « Vinifs EC » : état de chaque cuve tenu à jour par le journal de cave, répartition des assemblages, essais en labo, suivi des fermentations, outils de calcul, fiches HACCP à imprimer, archives.</p>
-        <ul>
-          <li>la vraie cuverie du domaine (85 cuves, dont 18 flexibles) ; historique de vendange 2026 fictif ;</li>
-          <li>chaque entrée, soutirage ou assemblage met à jour le contenu et la composition des cuves.</li>
-        </ul>
-        <div class="ecrans"><span>Ouvrir directement :</span>
-          <a href="vinification.html#/cuverie">Cuverie</a><a href="vinification.html#/assemblage">Répartition d'assemblage</a><a href="vinification.html#/fermentations">Fermentations</a><a href="vinification.html#/essais">Essais</a><a href="vinification.html#/imprimables">Fiches à imprimer</a></div>
-      </div>
-      <a class="btn" href="vinification.html#/cuverie">Ouvrir la démo</a>
-    </section>
-  </div>
-
-  <footer>Préversions d'essai. Données fictives ou réelles (SIRET masqués) : ne pas saisir de vraies données clients.</footer>
-</div>
+<header id="suite"></header>
+<main id="page"></main>
+<script src="commun.js"></script><script src="donnees-vigne.js"></script><script src="donnees-cave.js"></script>
+<script src="accueil.js"></script>
 </body>
 </html>

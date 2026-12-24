@@ -1,0 +1,117 @@
+/* Socle commun aux logiciels du domaine : utilisateurs, barre du haut, données partagées, recherche par lot.
+   Préversion : tout reste dans le navigateur. Dans la version installée, ces données seront sur le serveur. */
+"use strict";
+const Domaine = (() => {
+  const CLE = "cf-domaine-v1";
+  const APPS = {
+    vigne: { nom: "Vigne", url: "vigne.html#/accueil" }, atelier: { nom: "Atelier", url: "atelier.html#/garage" },
+    cave: { nom: "Cave", url: "cave.html#/cuverie" }, commandes: { nom: "Commandes", url: "commandes.html#pc" },
+  };
+  const TOUT = Object.keys(APPS);
+  const UTILISATEURS = [
+    { id: "delphine", nom: "Delphine", role: "Ventes, vinifications, bureau", droit: "Administratrice", apps: TOUT },
+    { id: "matthias", nom: "Matthias", role: "Vignes, atelier, production", droit: "Administrateur", apps: TOUT },
+    { id: "anthony", nom: "Anthony", role: "Atelier et vignes", droit: "Consultation et édition", apps: ["vigne", "atelier"] },
+    { id: "kevin", nom: "Kevin", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
+    { id: "francois", nom: "François", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
+  ];
+  const DEPART = {
+    version: 1, utilisateur: "matthias",
+    tracteurs: [
+      { id: "t1", nom: "G4", type: "enjambeur", marque: "", modele: "G4", annee: null, serie: "", immat: "", heures: 3120, heures_le: "2026-11-20", immobilise: "", photo: "" },
+      { id: "t2", nom: "GS4", type: "enjambeur", marque: "", modele: "GS4", annee: null, serie: "", immat: "", heures: 4480, heures_le: "2026-10-12", immobilise: "Fuite hydraulique, pièce attendue (exemple)", photo: "" },
+      { id: "t3", nom: "Tracteur vigneron", type: "vigneron", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 2265, heures_le: "2026-12-04", immobilise: "", photo: "" },
+      { id: "t4", nom: "Chariot élévateur", type: "chariot", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 890, heures_le: "2026-06-18", immobilise: "", photo: "" },
+    ],
+    outils: [
+      { id: "o1", nom: "Interceps et griffes" }, { id: "o2", nom: "Broyeur" }, { id: "o3", nom: "Rogneuse" },
+      { id: "o4", nom: "Machine à vendanger" }, { id: "o5", nom: "Pulvérisateur Grégoire", controle: "2024-03-15" }, { id: "o6", nom: "Semoir ventral" },
+    ],
+    plans: [
+      { id: 1, tracteur: "t1", nom: "Vidange et filtre à huile", zone: "moteur", h: 250, mois: 12, piece: 1 }, { id: 2, tracteur: "t1", nom: "Filtre à gasoil", zone: "filtres", h: 500, mois: 12, piece: 2 },
+      { id: 3, tracteur: "t1", nom: "Filtre hydraulique", zone: "hydraulique", h: 1000, mois: 24, piece: 4 }, { id: 4, tracteur: "t2", nom: "Vidange et filtre à huile", zone: "moteur", h: 250, mois: 12, piece: 1 },
+      { id: 5, tracteur: "t2", nom: "Filtre de cabine", zone: "cabine", h: 500, mois: 12, piece: 5 }, { id: 6, tracteur: "t3", nom: "Vidange et filtre à huile", zone: "moteur", h: 250, mois: 12, piece: 3 },
+      { id: 7, tracteur: "t3", nom: "Filtre à air", zone: "filtres", h: 500, mois: 12, piece: 6 }, { id: 8, tracteur: "t3", nom: "Graissage et pression des pneus", zone: "roues", h: 50, mois: 3, piece: null },
+      { id: 9, tracteur: "t4", nom: "Vérification générale périodique", zone: "cabine", h: null, mois: 6, piece: null },
+    ],
+    entretiens: [
+      { id: 1, tracteur: "t1", date: "2026-03-10", heures: 2890, plan: 1, op: "Vidange et filtre à huile", zone: "moteur", piece: 1, qte: 1, qui: "Matthias", cout: 118, note: "" },
+      { id: 2, tracteur: "t1", date: "2026-01-15", heures: 2850, plan: 2, op: "Filtre à gasoil", zone: "filtres", piece: 2, qte: 1, qui: "Anthony", cout: 34, note: "" },
+      { id: 3, tracteur: "t1", date: "2025-12-02", heures: 2840, plan: 3, op: "Filtre hydraulique", zone: "hydraulique", piece: 4, qte: 1, qui: "Matthias", cout: 76, note: "" },
+      { id: 4, tracteur: "t2", date: "2026-02-20", heures: 4260, plan: 4, op: "Vidange et filtre à huile", zone: "moteur", piece: 1, qte: 1, qui: "Anthony", cout: 118, note: "" },
+      { id: 5, tracteur: "t2", date: "2025-11-28", heures: 4210, plan: 5, op: "Filtre de cabine", zone: "cabine", piece: 5, qte: 1, qui: "Anthony", cout: 42, note: "" },
+      { id: 6, tracteur: "t3", date: "2026-12-04", heures: 2265, plan: 6, op: "Vidange et filtre à huile", zone: "moteur", piece: 3, qte: 1, qui: "Anthony", cout: 96, note: "" },
+      { id: 7, tracteur: "t3", date: "2026-04-02", heures: 2040, plan: 7, op: "Filtre à air", zone: "filtres", piece: 6, qte: 1, qui: "Anthony", cout: 51, note: "" },
+      { id: 8, tracteur: "t3", date: "2026-10-05", heures: 2230, plan: 8, op: "Graissage et pression des pneus", zone: "roues", piece: null, qte: 0, qui: "Anthony", cout: 0, note: "" },
+      { id: 9, tracteur: "t4", date: "2026-08-18", heures: null, plan: 9, op: "Vérification générale périodique", zone: "cabine", piece: null, qte: 0, qui: "Matthias", cout: 140, note: "" },
+    ],
+    pieces: [
+      { id: 1, nom: "Filtre à huile", ref: "EX-1001", empl: "Étagère A1", qte: 3, seuil: 2, tracteurs: ["t1", "t2"] }, { id: 2, nom: "Filtre à gasoil", ref: "EX-1002", empl: "Étagère A1", qte: 1, seuil: 2, tracteurs: ["t1", "t2"] },
+      { id: 3, nom: "Filtre à huile", ref: "EX-2001", empl: "Étagère A2", qte: 2, seuil: 1, tracteurs: ["t3"] }, { id: 4, nom: "Filtre hydraulique", ref: "EX-1004", empl: "Étagère A3", qte: 1, seuil: 1, tracteurs: ["t1", "t2"] },
+      { id: 5, nom: "Filtre de cabine", ref: "EX-1005", empl: "Étagère B1", qte: 0, seuil: 1, tracteurs: ["t1", "t2"] }, { id: 6, nom: "Filtre à air", ref: "EX-2006", empl: "Étagère A2", qte: 2, seuil: 1, tracteurs: ["t3"] },
+      { id: 7, nom: "Huile moteur (bidon de 20 L)", ref: "EX-3001", empl: "Local huiles", qte: 4, seuil: 2, tracteurs: ["t1", "t2", "t3"] }, { id: 8, nom: "Courroie de rogneuse", ref: "EX-4001", empl: "Panneau mural", qte: 2, seuil: 1, tracteurs: [] },
+    ],
+    // Vendanges envoyées par Vigne, en attente d'encuvage dans Cave
+    apports: [],
+    // Mises en bouteille (Cave) et lots de commande (Commandes)
+    mises: [
+      { num: "M26-01", date: "2026-09-02", cuvee: "c6", lib: "Menetou-Salon blanc 2025", cuves: ["9"], vol: 66, bouteilles: 8800, app: "M", op: 4, compo: [["LES LOGES", 26], ["GRAND PRE", 40]], exemple: true },
+      { num: "M26-02", date: "2026-10-05", cuvee: "c1", lib: "Sancerre blanc 2025", cuves: ["CE4"], vol: 60, bouteilles: 8000, app: "S", op: 412, compo: [["ROSSIGNOLE", 22], ["MILLOTTES", 20], ["COLLIOTS", 18]], exemple: true },
+      { num: "M26-03", date: "2026-06-11", cuvee: "c5", lib: "Sancerre rosé 2025", cuves: [], vol: 20, bouteilles: 2660, app: "S", op: null, compo: [["CABANE", 6], ["CHAUMES ST PÈRE", 14]], exemple: true },
+      { num: "M25-07", date: "2025-06-24", cuvee: "c2", lib: "Sancerre blanc « Nuit d’Hector » 2022", cuves: [], vol: 8, bouteilles: 1060, app: "S", op: null, compo: [], exemple: true },
+      { num: "M25-09", date: "2025-09-10", cuvee: "c4", lib: "Sancerre rouge 2024", cuves: [], vol: 25, bouteilles: 3330, app: "S", op: null, compo: [], exemple: true },
+      { num: "M26-04", date: "2026-06-12", cuvee: "c3", lib: "Sancerre blanc « L’Essentiel » 2025", cuves: [], vol: 10, bouteilles: 1330, app: "S", op: null, compo: [], exemple: true },
+      { num: "M25-10", date: "2025-09-11", cuvee: "c7", lib: "Menetou-Salon rouge 2024", cuves: [], vol: 18, bouteilles: 2400, app: "M", op: null, compo: [], exemple: true },
+      { num: "M25-11", date: "2025-09-12", cuvee: "c8", lib: "Sancerre blanc « Grand Picot » 2024", cuves: [], vol: 12, bouteilles: 1600, app: "S", op: null, compo: [], exemple: true },
+      { num: "M25-12", date: "2025-09-15", cuvee: "c9", lib: "Sancerre rouge « Grand Picot » 2023", cuves: [], vol: 9, bouteilles: 1200, app: "S", op: null, compo: [], exemple: true },
+    ],
+    lots: [
+      { num: "L26-021", commande: 1042, client: "Brussels Wine Import", date: "2026-12-24", lignes: [{ cuvee: "Sancerre blanc 2025", qte: 240, mises: ["M26-02"] }, { cuvee: "Menetou-Salon blanc 2025", qte: 120, mises: ["M26-01"] }] },
+      { num: "L26-022", commande: 1044, client: "Les Caves Ligériennes", date: "2026-12-25", lignes: [{ cuvee: "Menetou-Salon blanc 2025", qte: 600, mises: ["M26-01"] }] },
+    ],
+    resume: { mails: 3, averifier: 0, etiquetage: 2, pretes: 1, enlevement: 1 },
+    journal: [],
+  };
+  const copie = o => JSON.parse(JSON.stringify(o));
+  function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) return d; } catch (e) { /* stockage illisible */ } return copie(DEPART); }
+  let D = charger();
+  function sauver() { try { localStorage.setItem(CLE, JSON.stringify(D)); return true; } catch (e) { return false; } }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const utilisateur = () => UTILISATEURS.find(u => u.id === D.utilisateur) || UTILISATEURS[1];
+  const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  /* Barre du haut, identique dans tous les logiciels */
+  const liens = app => utilisateur().apps.map(k => `<a href="${utilisateur().tablette ? "commandes.html#tab" : APPS[k].url}" class="s-${k}" ${k === app ? 'aria-current="page"' : ""}>${APPS[k].nom}</a>`).join("");
+  const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${UTILISATEURS.map(u => `<option value="${u.id}" ${u.id === D.utilisateur ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
+  function barre(app) {
+    const el = document.getElementById("suite"); if (!el) return;
+    el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin">${app ? `<button type="button" class="s-zero" data-act="reinit">Remettre à zéro</button>` : ""}${choixUtilisateur()}</span>`;
+    if (app && !utilisateur().apps.includes(app)) {
+      document.documentElement.classList.remove("avec-intro");
+      const v = document.createElement("div"); v.className = "s-refus"; v.setAttribute("role", "alert");
+      v.innerHTML = `<h1>${esc(utilisateur().nom)} n'a pas accès à ${APPS[app].nom}</h1><p>Ses droits : ${esc(utilisateur().role.toLowerCase())}. Changez d'utilisateur en haut à droite pour continuer l'essai.</p><p><a href="./">Revenir à l'accueil</a></p>`;
+      document.body.appendChild(v);
+    }
+  }
+  document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.domaine === "utilisateur") { D = charger(); D.utilisateur = e.target.value; sauver(); location.reload(); } });
+
+  /* Recherche d'un numéro de lot, dans les deux sens */
+  const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function chercherLot(q) {
+    const n = norm(q); if (!n) return null; D = charger();
+    const lot = D.lots.find(l => norm(l.num) === n);
+    if (lot) return { type: "commande", lot, mises: [...new Set(lot.lignes.flatMap(l => l.mises))].map(m => D.mises.find(x => x.num === m) || { num: m, inconnue: true }) };
+    const mise = D.mises.find(m => norm(m.num) === n);
+    if (mise) return { type: "mise", mise, lots: D.lots.filter(l => l.lignes.some(x => x.mises.includes(mise.num))) };
+    return null;
+  }
+  return {
+    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur,
+    get d() { return D; }, relire() { D = charger(); return D; },
+    modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
+    id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,
+    departAtelier() { const c = copie(DEPART); return { tracteurs: c.tracteurs, outils: c.outils, plans: c.plans, entretiens: c.entretiens, pieces: c.pieces }; },
+    departCave() { const c = copie(DEPART); return { apports: [], mises: c.mises }; },
+    remettreAZero() { try { Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
+  };
+})();

@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="vigne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vigne — Domaine, préversion</title>
+<meta name="theme-color" content="#FAF8F5">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* Cherrier Frères — Logiciels. Jetons (thème « vigne » = Cahiers de traitement) */
+:root {
+  --fond: #FFFFFF; --fond-alt: #FAF8F5; --trait: #E6E1D8; --trait-champ: #8F887C;
+  --encre: #1E1E1E; --encre-2: #4A4740; --encre-3: #6B665D; --cuivre-marque: #D3A072;
+  --vert-texte: #2F5A10; --vert-point: #5E9A2E; --vert-pale: #E7F2DC;
+  --bleu-texte: #2A3C9A; --bleu-point: #4D63C9;
+  --rouge-texte: #9B2C2C; --rouge-point: #C2423F; --rouge-pale: #F8E5E3;
+  --accent: #7E9A5A; --accent-texte: #3E5A27; --accent-pale: #EEF2E6; --accent-select: #E2EAD6; --sur-accent: #1E1E1E;
+  --font-texte: Urbanist, "Segoe UI", Arial, sans-serif;
+  --espace-1: 4px; --espace-2: 8px; --espace-3: 12px; --espace-4: 16px; --espace-5: 20px; --espace-6: 24px; --espace-7: 28px;
+  --angle-1: 2px; --angle-2: 4px;
+  --largeur-barre-laterale: 240px; --largeur-detail: 400px;
+}
+/* Cherrier Frères — Logiciels : classes communes. Préfixe cf-. Les couleurs viennent uniquement des variables de tokens.css. */
+body { margin: 0; font-family: var(--font-texte); color: var(--encre); background: var(--fond); font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; }
+
+/* Boutons */
+.cf-btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 15px; border-radius: var(--angle-2); border: 1px solid var(--trait-champ); background: var(--fond); color: var(--encre); cursor: pointer; display: inline-flex; align-items: center; gap: var(--espace-2); }
+.cf-btn:hover { background: var(--fond-alt); }
+.cf-btn-principal { background: var(--encre); border-color: var(--encre); color: var(--fond); }
+.cf-btn-principal:hover { background: var(--encre-2); border-color: var(--encre-2); }
+.cf-btn-danger { color: var(--rouge-texte); border-color: var(--rouge-texte); }
+.cf-btn-lien { border-color: transparent; background: transparent; padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 3px; }
+.cf-btn:disabled { opacity: .45; cursor: not-allowed; }
+.cf-btn:focus-visible, .cf-champ:focus-within, .cf-nav a:focus-visible, .cf-onglets a:focus-visible { outline: 2px solid var(--accent-texte); outline-offset: 2px; }
+
+/* Champs */
+.cf-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.cf-champ { display: flex; align-items: center; gap: var(--espace-2); border: 1px solid var(--trait-champ); border-radius: var(--angle-2); padding: 8px 12px; background: var(--fond); font-weight: 400; }
+.cf-champ input, .cf-champ select { font: inherit; font-size: 15px; border: 0; outline: none; background: transparent; color: var(--encre); width: 100%; }
+.cf-aide { font-size: 13px; font-weight: 400; color: var(--encre-3); }
+.cf-champ-erreur { border-color: var(--rouge-texte); }
+.cf-aide-erreur { color: var(--rouge-texte); }
+
+/* Statuts : toujours un point + un mot */
+.cf-statut { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.cf-statut::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--encre-3); box-sizing: border-box; flex: none; }
+.cf-statut-attention { color: var(--accent-texte); } .cf-statut-attention::before { background: var(--accent); }
+.cf-statut-encours::before { background: var(--encre); }
+.cf-statut-neutre { color: var(--encre-2); } .cf-statut-neutre::before { background: transparent; border: 2px solid var(--encre-3); }
+.cf-statut-ok { color: var(--vert-texte); } .cf-statut-ok::before { background: var(--vert-point); }
+.cf-statut-info { color: var(--bleu-texte); } .cf-statut-info::before { background: var(--bleu-point); }
+.cf-statut-erreur { color: var(--rouge-texte); } .cf-statut-erreur::before { background: var(--rouge-point); }
+
+/* Onglets */
+.cf-onglets { display: flex; flex-wrap: wrap; gap: 24px; padding: 0 var(--espace-7); border-bottom: 1px solid var(--trait); font-size: 14px; }
+.cf-onglets a { padding: 14px 0 12px; color: var(--encre-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.cf-onglets a[aria-current="page"] { color: var(--encre); font-weight: 600; border-bottom-color: var(--encre); }
+.cf-onglets .cf-compte { color: var(--encre-3); margin-left: 4px; }
+.cf-onglets .cf-compte-attention { color: var(--accent-texte); font-weight: 700; margin-left: 4px; }
+
+/* Barre latérale */
+.cf-nav { width: var(--largeur-barre-laterale); box-sizing: border-box; background: var(--fond-alt); border-right: 1px solid var(--trait); padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+.cf-nav .cf-logo { display: block; width: 150px; height: auto; margin: 0 0 20px 8px; mix-blend-mode: multiply; }
+.cf-nav .cf-app { font-size: 13px; font-weight: 600; color: var(--encre-3); margin: -12px 0 12px 12px; }
+.cf-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--angle-2); color: var(--encre-2); text-decoration: none; font-weight: 500; }
+.cf-nav a svg { stroke: currentColor; flex: none; }
+.cf-nav a:hover { background: var(--fond); }
+.cf-nav a[aria-current="page"] { background: var(--accent-select); color: var(--encre); font-weight: 600; }
+.cf-nav a[aria-current="page"] svg { stroke: var(--accent-texte); }
+.cf-nav .cf-badge { margin-left: auto; font-size: 13px; font-weight: 600; background: var(--encre); color: var(--fond); border-radius: 10px; padding: 0 8px; }
+.cf-nav .cf-utilisateur { margin-top: auto; border-top: 1px solid var(--trait); padding: 14px 12px 0; font-size: 14px; color: var(--encre-2); }
+
+/* Barre du haut */
+.cf-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-4); padding: 18px var(--espace-7); border-bottom: 1px solid var(--trait); }
+.cf-barre h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; }
+.cf-barre .cf-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--espace-2); align-items: center; }
+
+/* Tableau */
+.cf-tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cf-tableau th { text-align: left; font-size: 13px; font-weight: 600; color: var(--encre-3); background: var(--fond-alt); padding: 10px 12px; border-bottom: 1px solid var(--trait); }
+.cf-tableau td { padding: 13px 12px; border-bottom: 1px solid var(--trait); }
+.cf-tableau th:first-child, .cf-tableau td:first-child { padding-left: var(--espace-7); }
+.cf-tableau th:last-child, .cf-tableau td:last-child { padding-right: var(--espace-7); }
+.cf-tableau .cf-nombre { text-align: right; }
+.cf-tableau .cf-ref { color: var(--encre-3); }
+.cf-tableau .cf-principal { font-weight: 600; }
+.cf-tableau tbody tr:hover { background: var(--fond-alt); }
+.cf-tableau tr[aria-selected="true"] { background: var(--accent-pale); box-shadow: inset 3px 0 0 var(--accent-texte); }
+
+/* Encadré d'alerte */
+.cf-alerte { margin: 0; font-size: 14px; line-height: 21px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 12px 14px; }
+.cf-alerte strong { color: var(--accent-texte); }
+.cf-alerte-erreur { background: var(--rouge-pale); } .cf-alerte-erreur strong { color: var(--rouge-texte); }
+.cf-alerte-ok { background: var(--vert-pale); } .cf-alerte-ok strong { color: var(--vert-texte); }
+
+/* Progression */
+.cf-progression { height: 8px; background: var(--trait); border-radius: var(--angle-1); overflow: hidden; }
+.cf-progression > span { display: block; height: 100%; background: var(--accent); }
+
+/* Panneau de détail */
+.cf-detail { width: var(--largeur-detail); box-sizing: border-box; border-left: 1px solid var(--trait); padding: var(--espace-6) var(--espace-7); display: flex; flex-direction: column; gap: 18px; }
+.cf-detail .cf-meta { font-size: 13px; color: var(--encre-3); }
+.cf-detail h2 { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+
+/* Aperçus */
+.cf-demo { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ---------- Appli Cahier de traitement ---------- */
+a { color: var(--accent-texte); text-underline-offset: 3px; }
+a.cf-btn { text-decoration: none; }
+a.cf-btn.cf-btn-lien { text-decoration: underline; }
+.cf-btn-principal, a.cf-btn-principal { color: var(--fond); }
+.cf-tableau th a { color: inherit; }
+.cf-tableau td.cf-nombre { white-space: nowrap; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+.app { display: flex; min-height: 100vh; }
+.cf-nav { position: sticky; top: var(--haut-demo); height: calc(100vh - var(--haut-demo)); flex: none; overflow-y: auto; }
+.cf-nav .marque { font-weight: 700; font-size: 18px; color: var(--encre); margin: 4px 0 18px 12px; letter-spacing: .2px; }
+.cf-nav .marque span { color: var(--cuivre-marque); }
+.cf-nav .cf-app { margin-top: -10px; }
+.cf-nav form.societe { margin: 0 0 14px; }
+.cf-nav form.societe select { width: 100%; }
+.cf-nav .sep { height: 1px; background: var(--trait); margin: 10px 4px; }
+main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.zone { display: flex; flex: 1; min-height: 0; align-items: stretch; }
+.zone > .principal { flex: 1; min-width: 0; overflow: auto; }
+.cf-detail { flex: none; background: var(--fond); }
+.cf-detail .fermer { margin-left: auto; color: var(--encre-3); text-decoration: none; font-size: 20px; line-height: 1; }
+.cf-detail dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+.cf-detail dt { color: var(--encre-3); }
+.cf-detail dd { margin: 0; }
+.cf-detail h3 { font-size: 14px; margin: 0 0 6px; color: var(--encre-3); font-weight: 600; }
+.cf-detail table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cf-detail table td { padding: 6px 0; border-bottom: 1px solid var(--trait); }
+.cf-detail table td.n { text-align: right; }
+.messages { padding: 12px var(--espace-7) 0; display: flex; flex-direction: column; gap: 8px; }
+.cf-alerte-info { background: var(--fond-alt); border: 1px solid var(--trait); }
+.filtres { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px var(--espace-7); border-bottom: 1px solid var(--trait); }
+.filtres .cf-label { font-size: 13px; }
+.filtres .cf-champ { padding: 6px 10px; min-width: 150px; }
+.cf-champ textarea { font: inherit; font-size: 15px; border: 0; outline: none; background: transparent; color: var(--encre); width: 100%; resize: vertical; min-height: 60px; }
+.cf-tableau tbody tr.cliquable { cursor: pointer; }
+.cf-tableau a.ligne { color: inherit; text-decoration: none; display: block; }
+.cf-tableau .annule td { color: var(--encre-3); }
+.cf-tableau .annule .cf-principal { text-decoration: line-through; font-weight: 500; }
+.vide { padding: 40px var(--espace-7); color: var(--encre-3); }
+.chiffres { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--trait); }
+.chiffres > div { padding: 16px var(--espace-7); border-right: 1px solid var(--trait); min-width: 170px; }
+.chiffres .valeur { font-size: 26px; line-height: 32px; font-weight: 600; }
+.chiffres .libelle { font-size: 13px; color: var(--encre-3); }
+.barre-cu { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.barre-cu .cf-progression { flex: 1; }
+.barre-cu .cf-progression.depasse > span { background: var(--rouge-point); }
+.texte-rouge { color: var(--rouge-texte); font-weight: 600; }
+.texte-3 { color: var(--encre-3); }
+
+/* Formulaire de saisie */
+form.saisie { padding: var(--espace-6) var(--espace-7) 120px; max-width: 1100px; display: flex; flex-direction: column; gap: 28px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-size: 18px; font-weight: 600; margin: 0 0 12px; padding: 0; }
+legend .cf-aide { margin-left: 8px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.grille .large { grid-column: 1 / -1; }
+.appellation { margin-bottom: 16px; border-top: 1px solid var(--trait); }
+.appellation .titre { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-weight: 600; }
+.appellation .titre .cf-btn { padding: 4px 10px; font-size: 13px; }
+.parcelles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 16px; }
+.parcelle { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--angle-2); }
+.parcelle:hover { background: var(--fond-alt); }
+.parcelle.coche { background: var(--accent-pale); }
+.parcelle input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent-texte); flex: none; }
+.parcelle label { flex: 1; cursor: pointer; font-size: 14px; line-height: 18px; }
+.parcelle label small { display: block; color: var(--encre-3); font-size: 12px; }
+.parcelle .surf { width: 74px; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); text-align: right; }
+.parcelle .surf:disabled { border-color: var(--trait); color: var(--encre-3); background: transparent; }
+.produits-lignes { display: flex; flex-direction: column; gap: 10px; }
+.ligne-produit { display: grid; grid-template-columns: 2.2fr 1fr 1.3fr 1.1fr auto; gap: 12px; align-items: end; padding-bottom: 10px; border-bottom: 1px solid var(--trait); }
+.ligne-produit .infos { grid-column: 1 / -1; font-size: 13px; color: var(--encre-3); margin-top: -4px; }
+.ligne-produit .retirer { margin-bottom: 4px; }
+.recap { position: fixed; bottom: 0; left: var(--largeur-barre-laterale); right: 0; background: var(--fond); border-top: 1px solid var(--trait); padding: 14px var(--espace-7); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; z-index: 5; }
+.recap .resume { font-size: 14px; color: var(--encre-2); }
+.recap .resume strong { color: var(--encre); }
+.recap .cf-actions { margin-left: auto; display: flex; gap: 8px; }
+.form-detail { display: flex; flex-direction: column; gap: 14px; }
+.form-detail .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cases { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.chemin { font-family: Consolas, "Courier New", monospace; font-size: 13px; background: var(--fond-alt); padding: 2px 6px; border-radius: var(--angle-1); word-break: break-all; }
+.section { padding: var(--espace-6) var(--espace-7); border-bottom: 1px solid var(--trait); display: flex; flex-direction: column; gap: 12px; }
+.section h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.section p { margin: 0; }
+.ligne-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.ligne-form .cf-champ { min-width: 240px; }
+.lecteur { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--trait); border-radius: var(--angle-2); cursor: pointer; }
+.lecteur:has(input:checked) { border-color: var(--accent-texte); background: var(--accent-pale); }
+
+@media (max-width: 1100px) {
+  .cf-detail { width: 340px; padding: 20px; }
+  .ligne-produit { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 860px) {
+  .app { flex-direction: column; }
+  .cf-nav { position: static; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; gap: 4px; }
+  .cf-nav .marque, .cf-nav .cf-app, .cf-nav .sep { display: none; }
+  .cf-nav form.societe { margin: 0; flex-basis: 100%; }
+  .cf-nav a { padding: 8px 10px; }
+  .cf-nav .cf-utilisateur { display: none; }
+  .zone { flex-direction: column; }
+  .cf-detail { width: 100%; border-left: 0; border-top: 1px solid var(--trait); }
+  .recap { left: 0; }
+  .cf-barre, .filtres, .cf-onglets, .section, form.saisie, .messages { padding-left: 14px; padding-right: 14px; }
+  .cf-tableau th:first-child, .cf-tableau td:first-child { padding-left: 14px; }
+  .cf-tableau th:last-child, .cf-tableau td:last-child { padding-right: 14px; }
+  .masquer-mobile { display: none; }
+}
+@media print {
+  .cf-nav, .recap, .filtres, .cf-actions, .cf-detail { display: none !important; }
+}
+
+/* ---------- Barre de démo ---------- */
+:root { --haut-demo: 46px; }
+body { margin: 0; }
+#demo { position: sticky; top: 0; z-index: 20; height: var(--haut-demo); display: flex; align-items: center; gap: 20px; padding: 0 var(--espace-7); background: var(--fond); border-bottom: 1px solid var(--trait); font-size: 14px; }
+#demo a.retour { color: var(--encre-2); text-decoration: none; font-weight: 600; white-space: nowrap; }
+#demo a.retour:hover { color: var(--encre); }
+#demo .titre { font-weight: 600; white-space: nowrap; }
+#demo .note { color: var(--encre-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#demo .cf-btn { margin-left: auto; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
+.cf-nav .cf-logo { width: 150px; margin: 0 0 20px 8px; mix-blend-mode: multiply; }
+.cf-nav .qui { width: 100%; font: inherit; font-size: 14px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); padding: 6px 8px; margin: 4px 0 6px; background: var(--fond); }
+.cf-nav label.societe { margin-bottom: 14px; }
+.cf-nav label.societe select { width: 100%; }
+@media (max-width: 860px) {
+  #demo { padding: 0 14px; gap: 12px; } #demo .note, #demo .titre { display: none; }
+  .cf-nav .cf-logo { display: none; } .cf-nav label.societe { flex-basis: 100%; margin: 0; }
+  .recap { position: sticky; }
+}
+
+/* ---------- HVE (page Cuivre et IFT) ---------- */
+.hve { margin: 28px 0 32px; padding-top: 20px; border-top: 1px solid var(--trait); display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
+.hve-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.hve-entete .cf-meta { font-size: 13px; color: var(--encre-3); }
+.hve-entete h2 { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+.hve-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.hve-score .valeur { font-size: 26px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hve-tableau td { vertical-align: top; }
+.hve-tableau .cf-aide { font-weight: 400; margin-top: 2px; }
+.hve-aide { max-width: 760px; }
+.hve-form { border: 1px solid var(--trait); border-radius: var(--angle-2); padding: 0 16px; }
+.hve-form[open] { padding-bottom: 16px; }
+.hve-form summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.hve-groupe { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hve-groupe legend { font-weight: 600; font-size: 14px; padding: 0 0 6px; }
+@media (max-width: 760px) { .hve-score { align-items: flex-start; } }
+
+/* ---------- Registre électronique, rentrée anticipée, codes BBCH ---------- */
+.registre-elec .controles { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 18px; color: var(--encre-2); }
+.registre-elec .controles li.erreur { color: var(--rouge-texte); }
+.registre-elec .controles li.info { color: var(--encre-3); }
+.registre-elec td { vertical-align: top; }
+.rentree { margin-top: 12px; border-top: 1px solid var(--trait); padding-top: 8px; }
+.rentree summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.rentree .deux { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 760px) { .rentree .deux { grid-template-columns: 1fr; } }
+.code-bbch { display: flex; align-items: center; gap: 8px; }
+.code-bbch .cf-champ { width: 64px; }
+
+/* ---------- Îlots (saisie) ---------- */
+.ilots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.ilots .cf-btn { padding: 4px 10px; font-size: 13px; font-weight: 500; }
+.ilots .cf-btn .texte-3 { font-size: 12px; }
+.ilots .cf-btn[aria-pressed="true"] { background: var(--accent-select); border-color: var(--accent-texte); color: var(--encre); font-weight: 600; }
+.ilots .cf-btn.partiel { border-style: dashed; border-color: var(--accent-texte); }
+.sous-titre-ilot { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--encre-3); text-transform: uppercase; letter-spacing: .4px; margin: 8px 0 0; }
+
+/* ---------- Carte du domaine ---------- */
+.carte-filtres .cases { padding-bottom: 8px; }
+.zone-carte { min-height: 0; }
+.carte-principal { position: relative; display: flex; flex-direction: column; overflow: hidden !important; }
+#carte { flex: 1; min-height: 480px; height: calc(100vh - 196px); background: #FFFFFF; font-family: var(--font-texte); }
+#carte.fond-schema { background: #F4F1EA; }
+.leaflet-container { font-family: var(--font-texte); }
+.carte-detail { overflow-y: auto; max-height: calc(100vh - 196px); }
+.carte-detail > * { flex-shrink: 0; }
+.carte-detail .fermer { background: none; border: 0; cursor: pointer; font: inherit; font-size: 22px; }
+.carte-detail .kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--trait); border: 1px solid var(--trait); border-radius: var(--angle-2); overflow: hidden; }
+.carte-detail .kpi > div { background: var(--fond); padding: 10px 12px; }
+.carte-detail .kpi .v { font-size: 18px; font-weight: 600; line-height: 24px; }
+.carte-detail .kpi .l { font-size: 12px; color: var(--encre-3); }
+.carte-detail dl { grid-template-columns: 120px 1fr; }
+.carte-detail details summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--encre-2); margin-bottom: 6px; }
+.carte-detail .actions-fiche { display: flex; flex-wrap: wrap; gap: 8px; }
+.tableau-ilots { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cf-detail .tableau-ilots th, .tableau-ilots th { text-align: left; font-size: 12px; font-weight: 600; color: var(--encre-3); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--trait); vertical-align: bottom; }
+.cf-detail .tableau-ilots td, .tableau-ilots td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--trait); vertical-align: top; }
+.cf-detail .tableau-ilots th:last-child, .cf-detail .tableau-ilots td:last-child { padding-right: 0; }
+.tableau-ilots td .texte-3 { display: block; font-size: 12px; }
+.tableau-ilots .n { text-align: right; white-space: nowrap; }
+button.lien { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent-texte); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.carte-legende { position: absolute; right: 12px; top: 12px; z-index: 500; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--angle-2); padding: 10px 12px; font-size: 13px; max-width: 270px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.carte-legende .titre { font-weight: 600; margin-bottom: 6px; color: var(--encre); }
+.carte-legende ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.carte-legende li { display: flex; align-items: center; gap: 8px; color: var(--encre-2); }
+.carte-legende .pastille { width: 14px; height: 14px; border-radius: 50%; flex: none; box-sizing: border-box; }
+.carte-legende .n { margin-left: auto; padding-left: 10px; color: var(--encre-3); }
+.carte-legende .aide { margin-top: 6px; font-size: 12px; color: var(--encre-3); }
+.carte-note { position: absolute; bottom: 30px; left: 12px; right: 12px; z-index: 500; margin: 0; font-size: 14px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 10px 12px; }
+.leaflet-tooltip.etiquette-ilot, .leaflet-tooltip.etiquette-commune, .leaflet-tooltip.etiquette-parcelle,
+.leaflet-tooltip.etiquette-distance, .leaflet-tooltip.etiquette-secteur { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.leaflet-tooltip.etiquette-ilot::before, .leaflet-tooltip.etiquette-commune::before, .leaflet-tooltip.etiquette-parcelle::before,
+.leaflet-tooltip.etiquette-distance::before, .leaflet-tooltip.etiquette-secteur::before { display: none; }
+.etiquette-ilot { font-size: 12px; font-weight: 700; color: var(--encre-2) !important; text-transform: uppercase; letter-spacing: .5px;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+.etiquette-commune { font-size: 11px; font-style: italic; color: var(--encre-3) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+.etiquette-secteur { font-size: 14px; font-weight: 700; color: var(--encre) !important; letter-spacing: 1px; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+.etiquette-distance { font-size: 12px; color: var(--encre-3) !important; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+.etiquette-parcelle { font-size: 11px; font-weight: 600; color: var(--encre) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; display: none; }
+#carte.noms-visibles .etiquette-parcelle { display: block; }
+#carte:not(.communes-visibles) .etiquette-commune { display: none; }
+#carte:not(.vue-large) .etiquette-secteur, #carte:not(.vue-large) .etiquette-distance, #carte:not(.vue-large) .lien-secteurs { display: none; }
+#carte.vue-large .etiquette-ilot { display: none; }
+.leaflet-tooltip.infobulle { font-family: var(--font-texte); font-size: 13px; color: var(--encre); border-color: var(--trait); }
+@media (max-width: 860px) {
+  #carte { height: 60vh; min-height: 360px; }
+  .carte-detail { max-height: none; }
+  .carte-legende { position: static; max-width: none; border-radius: 0; border-left: 0; border-right: 0; }
+  .carte-note { position: static; border-radius: 0; }
+}
+/* ---------- Travaux : pastilles, accueil, formulaire en trois colonnes, frise ---------- */
+.pt { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 1; color: #FFFFFF; background: #6B665D; flex: none; vertical-align: middle; }
+.pt.f-hiver { background: #7A5A3A; } .pt.f-vert { background: #4E7A34; } .pt.f-sol { background: #8E6A12; } .pt.f-phyto { background: #35558F; } .pt.f-recolte { background: #7B2C40; }
+.sb { fill: #A9BE6A; background: #A9BE6A; } .pn { fill: #7B2C40; background: #7B2C40; }
+.acc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr); flex: 1; }
+.acc > section { padding: 22px var(--espace-7) 40px; border-right: 1px solid var(--trait); min-width: 0; } .acc > section:last-child { border-right: 0; }
+.acc h2, .s3 h2 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0 0 12px; } .acc section > h2:not(:first-child) { margin-top: 30px; }
+.tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.enc { list-style: none; margin: 0; padding: 0; } .enc li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; } .enc .b { grid-column: 1 / -1; height: 14px; background: var(--fond-alt); } .enc .b span { display: block; height: 100%; }
+.mini { width: 100%; border-collapse: collapse; font-size: 14px; } .mini td { padding: 7px 0; border-bottom: 1px solid var(--trait); } .mini .n { text-align: right; white-space: nowrap; }
+.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1; } .plan g { cursor: pointer; } .plan .sel circle { stroke: #1E1E1E; stroke-width: 3; } .plan a:hover circle { stroke: #1E1E1E; }
+.plan-aide { margin: 8px 0 0; } .plan-aide i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 2px 0 8px; } .plan-aide i:first-child { margin-left: 0; }
+.cf-onglets.petits { padding: 0; gap: 18px; margin-bottom: 6px; } .cf-onglets.petits a { padding: 6px 0 8px; }
+.fil { list-style: none; margin: 0; padding: 0; } .fil li { border-bottom: 1px solid var(--trait); padding: 12px 0; } .fil a { display: flex; gap: 12px; color: inherit; text-decoration: none; } .fil a > span:last-child { flex: 1; min-width: 0; } .fil small { display: block; color: var(--encre-3); font-size: 13px; } .fil a:hover strong { text-decoration: underline; } .fil .cf-progression { display: block; margin: 7px 0 3px; }
+.note-ex { margin: 0 0 6px; max-width: 360px; }
+.s3 { display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; flex: 1; align-items: start; padding-bottom: 76px; }
+.s3-g { padding: 20px var(--espace-6) 30px var(--espace-7); display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--trait); align-self: stretch; background: var(--fond-alt); }
+.ins { white-space: nowrap; }
+@media (min-width: 861px) { .s3-g { position: sticky; top: 46px; max-height: calc(100vh - 122px); overflow-y: auto; } }
+.s3-g legend { font-size: 14px; margin-bottom: 6px; } .s3-c { padding: 20px var(--espace-6); min-width: 0; } .s3-d { padding: 20px var(--espace-6) 20px 0; position: sticky; top: 46px; } .s3-d h2 { margin-bottom: 0; }
+.s3 .ligne-produit { grid-template-columns: 1fr 1fr; } .s3 .ligne-produit label:first-child { grid-column: 1 / -1; } .s3 #ajouter-produit { margin-top: 10px; }
+.s3-type { margin: 0; font-size: 17px; }
+.bascule { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--trait-champ); border-radius: 4px; overflow: hidden; } .bascule button { font: inherit; font-weight: 600; border: 0; background: var(--fond); padding: 10px; cursor: pointer; } .bascule [aria-pressed="true"] { background: var(--encre); color: var(--fond); }
+.jour { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; } .jour > .cf-champ { flex: 1 1 150px; } .heures { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 100%; }
+.qui-ops { display: flex; flex-wrap: wrap; gap: 6px 16px; } .qui-ops label { display: flex; gap: 7px; align-items: center; min-height: 32px; } .s3 input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent-texte); flex: none; margin: 0; }
+.defile { overflow-x: auto; } .tp { width: 100%; border-collapse: collapse; font-size: 14px; } .tp th { text-align: left; font-size: 13px; color: var(--encre-3); padding: 6px 8px; border-bottom: 1px solid var(--trait); white-space: nowrap; } .tp th small { font-weight: 400; } .tp td { padding: 6px 8px; border-bottom: 1px solid var(--trait); } .tp .n { text-align: right; white-space: nowrap; }
+.tp .il td { background: var(--fond-alt); font-weight: 600; } .tp .il label, .tp .nom { display: flex; align-items: center; gap: 9px; cursor: pointer; } .tp .il small, .tp .nom small { font-weight: 400; color: var(--encre-3); } .tp .nom small { display: block; font-size: 13px; line-height: 17px; } .tp .coche { background: var(--accent-pale); }
+.tp .surf { width: 66px; font: inherit; padding: 6px; border: 1px solid var(--trait-champ); border-radius: 4px; text-align: right; background: var(--fond); } .tp .partie { margin: 6px 0 2px 27px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: 4px; background: var(--fond); max-width: 210px; }
+.lettres .pt { margin-right: 3px; } .lettres sub { font-size: 11px; color: var(--encre-3); margin: 0 4px 0 -2px; }
+.trois { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 6px; margin-top: 6px; } .trois .cf-champ { padding: 7px 8px; } .parties legend { font-size: 14px; margin-bottom: 2px; }
+.frise { padding: 18px var(--espace-7) 40px; } .fr-int { min-width: 860px; } .frise { overflow-x: auto; } .fr-l { display: grid; grid-template-columns: 210px 1fr; border-bottom: 1px solid var(--trait); } .fr-n { padding: 6px 10px 6px 0; font-size: 14px; font-weight: 600; color: inherit; text-decoration: none; position: sticky; left: 0; background: var(--fond); z-index: 1; } .fr-n small { font-weight: 400; color: var(--encre-3); margin-left: 6px; white-space: nowrap; }
+.fr-p { position: relative; } .fr-p i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--trait); } .fr-p a { position: absolute; z-index: 1; line-height: 0; } .fr-p a:hover { outline: 2px solid var(--encre); outline-offset: 1px; border-radius: 3px; } .fr-h .fr-p { height: 32px; } .fr-h .fr-p span { position: absolute; top: 6px; padding-left: 6px; font-size: 13px; color: var(--encre-3); } .fr-h .fr-n { color: var(--encre-3); font-size: 13px; }
+.fr-leg { font-size: 14px; line-height: 30px; margin: 16px 0 4px; } .puces-l { display: flex; flex-wrap: wrap; gap: 8px 20px; } .puces-l .annule { color: var(--encre-3); text-decoration: line-through; } button.cf-btn-lien { background: none; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; color: var(--accent-texte); }
+@media (max-width: 1240px) { .s3 { grid-template-columns: 310px minmax(0, 1fr); } .s3-d { display: none; } .acc { grid-template-columns: 1fr 1fr; } .acc > section:last-child { grid-column: 1 / -1; border-top: 1px solid var(--trait); } }
+@media (max-width: 860px) { .acc, .s3 { grid-template-columns: minmax(0, 1fr); } .acc > section, .s3-g { border-right: 0; border-bottom: 1px solid var(--trait); padding-left: 14px; padding-right: 14px; } .s3-c { padding: 18px 14px; } .cf-nav .cf-app { display: none; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; padding: 8px 10px !important; } .cf-nav a { font-size: 14px; white-space: nowrap; flex: none; } .cf-nav a svg { display: none; } .cf-nav label.societe { flex: 0 0 170px !important; } .cf-nav label.societe > .cf-aide { display: none; } .filtres .cf-label { flex: 1 1 130px; } .filtres .cf-champ { min-width: 0; } }
+
+/* Animation du logo au démarrage (une fois par session de navigateur). */
+.intro { display: none; }
+.avec-intro .intro {
+  position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; background: var(--fond, #FFFFFF); cursor: pointer;
+  animation: intro-sortie 300ms cubic-bezier(0.23, 1, 0.32, 1) 1400ms both;
+}
+.intro .logo { position: relative; width: 320px; aspect-ratio: 400 / 273; }
+.intro .logo img { position: absolute; inset: 0; width: 100%; height: 100%; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+.intro .oiseau { transform-origin: 48% 52%; animation: intro-oiseau 560ms 0ms; }
+.intro .appellations { animation: intro-centre 420ms 240ms; }
+.intro .cherrier { animation: intro-volet 480ms 400ms; }
+.intro .freres { animation: intro-monte 360ms 760ms; }
+.intro .devise { animation: intro-monte 360ms 860ms; }
+.intro .nom-appli { font: 600 14px/20px var(--font-texte, Urbanist, "Segoe UI", Arial, sans-serif); letter-spacing: .6px; color: var(--encre-3, #6B665D);
+  animation: intro-monte 360ms cubic-bezier(0.23, 1, 0.32, 1) 960ms both; }
+.intro.passer { animation: intro-sortie 160ms cubic-bezier(0.23, 1, 0.32, 1) 0ms both; }
+
+@keyframes intro-oiseau { from { opacity: 0; transform: translate(4%, -7%) rotate(-7deg) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes intro-centre { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes intro-volet  { from { opacity: 0.2; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes intro-monte  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes intro-sortie { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-fondu  { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro .logo img, .intro .nom-appli { animation-name: intro-fondu; animation-duration: 300ms; }
+  .avec-intro .intro { animation-delay: 900ms; }
+}
+@media (max-width: 500px) { .intro .logo { width: 240px; } }
+</style>
+<link rel="stylesheet" href="commun.css">
+<script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true"><div class="logo"><img class="oiseau" src="img/intro/oiseau.png" alt=""><img class="appellations" src="img/intro/appellations.png" alt=""><img class="cherrier" src="img/intro/cherrier.png" alt=""><img class="freres" src="img/intro/freres.png" alt=""><img class="devise" src="img/intro/devise.png" alt=""></div><div class="nom-appli">Vigne</div></div>
+<header id="suite"></header>
+<div class="app" id="app"></div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="commun.js"></script><script>Domaine.barre("vigne");</script>
+<script src="donnees-vigne.js"></script>
+<script>
+/* Démo navigateur du Cahier de traitement — Cherrier Frères
+   Mêmes écrans et mêmes règles que l'application installée sur le serveur,
+   mais les données restent dans ce navigateur (rien n'est envoyé). */
+"use strict";
+const CLE = "cf-vigne-v1";
+let S = charger();
+const ui = { flash: [] };
+
+function charger() {
+  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_VIGNE.version) return d; } } catch (e) {}
+  return JSON.parse(JSON.stringify(DONNEES_VIGNE));
+}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
+function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_VIGNE)); harmoniser(); }
+
+/* ---------------------------------------------------------------- outils */
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const auj = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const maintenant = () => { const d = new Date(); return auj() + " " + d.toTimeString().slice(0, 8); };
+function dateC(iso, jour) {
+  if (!iso) return "";
+  const [y, m, j] = iso.slice(0, 10).split("-").map(Number); const d = new Date(y, m - 1, j);
+  let t = `${j} ${MOIS[m - 1]}`; if (y !== new Date().getFullYear()) t += " " + y;
+  return jour ? `${JOURS[d.getDay()]} ${t}` : t;
+}
+const heure = v => { if (!v) return ""; const [h, m] = v.split(":"); return `${+h} h ${m}`; };
+function nb(v, d = 2) {
+  if (v === null || v === undefined || v === "") return "";
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+  if (isNaN(n)) return esc(v);
+  return n.toLocaleString("fr-FR", { maximumFractionDigits: d });
+}
+const ha = a => nb((a || 0) / 100) + " ha";
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".").trim()); return isNaN(n) ? null : n; };
+const soc = () => S.societes.find(s => s.id === S.societe_id) || S.societes[0];
+const liste = (t, tout) => (S.listes[t] || []).filter(x => tout || x.actif).map(x => x.v);
+const prodParId = id => S.produits.find(p => p.id === +id);
+const nouvelId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+function journal(qui, action, objet) { S.journal.unshift({ quand: maintenant(), qui: qui || "", action, objet: objet || "" }); }
+function annees(sid) {
+  const a = new Set(S.traitements.filter(t => t.societe_id === sid).map(t => +t.date.slice(0, 4)));
+  a.add(new Date().getFullYear()); return [...a].sort((x, y) => y - x);
+}
+function ajouterListe(t, v) {
+  v = (v || "").trim(); if (!v) return;
+  const l = S.listes[t] = S.listes[t] || []; const e = l.find(x => x.v === v);
+  if (e) e.actif = 1; else l.push(t === "stade" && codeBbchDefaut(v) ? { v, actif: 1, code: codeBbchDefaut(v) } : { v, actif: 1 });
+}
+/* ---------------------------------------------------------- réglementaire (registre électronique) */
+const EL_VERS_BBCH = { 1: "00", 2: "01", 3: "05", 4: "07", 5: "09", 7: "11", 9: "12", 11: "14", 12: "53", 13: "16", 14: "17", 15: "55", 16: "19", 17: "57", 18: "59",
+  19: "60", 20: "61", 21: "63", 23: "65", 25: "68", 26: "69", 27: "71", 29: "73", 31: "75", 32: "77", 33: "79", 34: "81", 35: "81", 36: "83", 37: "85", 38: "89" };
+function codeBbchDefaut(v) {
+  v = String(v || "").trim(); let m = v.match(/^bbch\s*(\d{1,2})$/i); if (m) return m[1].padStart(2, "0");
+  m = v.match(/^0*(\d{1,2})(?:\s*[-à/]\s*0*\d{1,2})?$/); return m ? EL_VERS_BBCH[+m[1]] || null : null;
+}
+const codesBbch = () => Object.fromEntries((S.listes.stade || []).filter(x => x.code).map(x => [x.v, x.code]));
+const stadeLib = v => { if (!v) return ""; const c = codesBbch()[v]; return c ? `${v} (BBCH ${c})` : String(v); };
+function lireGps(texte) {
+  const t = String(texte || "").trim(); if (!t) return null; let pos = null;
+  if (/[°'"″′NSEOW]/i.test(t.replace(/e-/gi, "")) && !/^[\d\s.,;+-]+$/.test(t)) {
+    const u = t.toUpperCase().replace(/″/g, '"').replace(/[′’]/g, "'").replace(/''/g, '"').replace(/,/g, ".");
+    const re = /([NSEOW])?\s*(\d+(?:\.\d+)?)\s*[°D\s]\s*(?:(\d+(?:\.\d+)?)\s*['M\s]?\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|S\b)?\s*)?([NSEOW])?/g;
+    const v = []; let m;
+    while ((m = re.exec(u))) { if (!m[0].trim()) { re.lastIndex++; continue; } if (!m[2] || !(m[1] || m[5] || m[0].includes("°"))) continue;
+      let d = +m[2] + (+m[3] || 0) / 60 + (+m[4] || 0) / 3600; const hm = m[1] || m[5]; if (["S", "O", "W"].includes(hm)) d = -d; v.push([d, hm]); }
+    if (v.length !== 2) return null;
+    let [[a, ha], [b, hb]] = v; if (["E", "O", "W"].includes(ha) || ["N", "S"].includes(hb)) [a, b] = [b, a]; pos = [a, b];
+  } else {
+    let n = t.match(/[-+]?\d+(?:[.,]\d+)?/g) || [];
+    if (n.length === 4 && !t.includes(";")) n = [`${n[0]}.${n[1]}`, `${n[2]}.${n[3]}`];
+    if (n.length !== 2) return null; pos = n.map(x => parseFloat(x.replace(",", ".")));
+  }
+  let [lat, lon] = pos;
+  if (!(Math.abs(lat) <= 90) && Math.abs(lon) <= 90) [lat, lon] = [lon, lat];
+  if (lat >= -6 && lat <= 10 && lon >= 41 && lon <= 52) [lat, lon] = [lon, lat];
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+}
+const normaliserGps = t => { const p = lireGps(t); return p ? `${p[0].toFixed(5)}, ${p[1].toFixed(5)}` : null; };
+function harmoniser() {
+  S.parcelles.forEach(p => { const g = p.gps && normaliserGps(p.gps); if (g) p.gps = g; });
+  const l = S.listes.stade = S.listes.stade || [];
+  new Set(S.traitements.map(t => t.stade).filter(Boolean)).forEach(v => { if (!l.some(x => x.v === v)) l.push({ v, actif: 0 }); });
+  l.forEach(x => { if (!x.code) { const c = codeBbchDefaut(x.v); if (c) x.code = c; } });
+}
+const CHAMPS_SURFACES = ["idTraitement", "idIntervention", "siretApplicateur", "siretBeneficiaire", "nomProduit", "numeroAMMProduit", "dateIntervention", "heureDebut", "heureFin",
+  "delaiRentree", "doseProduitValeur", "doseProduitUnite", "volumeDeBouillie", "uniteBouillie", "usageCible", "modeApplication", "surfaceTraitee", "surfaceUnite", "numIlot",
+  "numParcelle", "codeCommuneInsee", "coordonneesGps", "cultureOepp", "codeBbch", "modeDeConduite", "commentaire"];
+const CHAMPS_ENQUETE = ["campagne", "pacage", "surface", "partSurfaceTraitee", "destinationCulture", "modeDeCulture"];
+const amm7 = v => { const d = String(v || "").replace(/\D/g, ""); return d.length === 7 ? d : ""; };
+const estEngrais = (cat, amm) => cat === "Hors IFT" && !amm7(amm);
+const nbReg = (v, d) => v === null || v === undefined || v === "" ? "" : (Number(v).toFixed(d).replace(/\.?0+$/, "") || "0");
+const uniteDose = u => { u = String(u || "").trim(); if (!u || u.includes("/")) return u; return ({ l: "L/ha", kg: "kg/ha", g: "g/ha", ml: "mL/ha" })[u.toLowerCase()] || `${u}/ha`; };
+function enregistrementsElec(sid, annee) {
+  const codes = codesBbch();
+  return lignesRegistre(sid, annee).filter(l => !estEngrais(l.categorie, l.pr.amm || prodParId(l.pr.produit_id)?.amm)).map(l => {
+    const pc = S.parcelles.find(x => x.id === l.pa.parcelle_id) || {}; const ha = (l.pa.surface_ares || 0) / 100;
+    const [surf, uSurf] = Math.round(ha * 100) / 100 > 0 ? [Math.round(ha * 100) / 100, "ha"] : [Math.round((l.pa.surface_ares || 0) * 10000) / 100, "m2"];
+    const culture = (l.s.culture || "").trim(); const oepp = culture.toLowerCase() === "vigne" ? "VITVI" : culture;
+    const [a, m, j] = l.t.date.split("-");
+    const com = [l.t.observation || ""]; if (l.t.rentree_delai || l.t.rentree_motif) com.push(`Rentrée anticipée : ${l.t.rentree_motif || ""}`.trim());
+    const partS = l.pa.surface_parcelle_ares ? Math.max(0, Math.min(100, Math.round((l.pa.surface_ares || 0) / l.pa.surface_parcelle_ares * 100))) : null;
+    return { idTraitement: `${l.t.id}-${l.pa.parcelle_id || 0}-${l.t.produits.indexOf(l.pr) + 1}`, idIntervention: `${l.t.id}-${l.pa.parcelle_id || 0}`,
+      siretApplicateur: String(l.s.siret || "").replace(/\D/g, ""), siretBeneficiaire: "", nomProduit: l.pr.produit_nom, numeroAMMProduit: amm7(l.pr.amm || prodParId(l.pr.produit_id)?.amm),
+      dateIntervention: `${j}/${m}/${a}`, heureDebut: (l.t.heure_debut || "").slice(0, 5), heureFin: (l.t.heure_fin || "").slice(0, 5), delaiRentree: l.t.rentree_delai || "",
+      doseProduitValeur: nbReg(l.pr.dose, 4), doseProduitUnite: uniteDose(l.unite), volumeDeBouillie: "", uniteBouillie: "", usageCible: l.pr.cible || "", modeApplication: l.t.mode || "",
+      surfaceTraitee: nbReg(surf, 2), surfaceUnite: uSurf, numIlot: pc.ilot_pac || "", numParcelle: pc.parcelle_pac || "", codeCommuneInsee: l.pa.code_insee || "",
+      coordonneesGps: normaliserGps(pc.gps) || normaliserGps(l.pa.gps) || "", cultureOepp: oepp, codeBbch: l.t.stade ? codes[l.t.stade] || "" : "",
+      modeDeConduite: l.s.label_ab ? "Oui" : "Non", commentaire: com.filter(Boolean).join(" — "),
+      campagne: a, pacage: l.s.pacage || "", surface: l.pa.surface_parcelle_ares ? nbReg(l.pa.surface_parcelle_ares / 100, 2) : "", partSurfaceTraitee: partS === null ? "" : String(partS),
+      destinationCulture: oepp === "VITVI" ? "raisin de cuve" : "", modeDeCulture: "" };
+  });
+}
+function controlesElec(sid, annee) {
+  const s = S.societes.find(x => x.id === sid); const l = lignesRegistre(sid, annee); const pts = [];
+  const ammDe = x => x.pr.amm || prodParId(x.pr.produit_id)?.amm;
+  if (String(s.siret || "").replace(/\D/g, "").length !== 14) pts.push(["erreur", "SIRET de la société à renseigner (14 chiffres) : Référentiels › Sociétés."]);
+  const engrais = [...new Set(l.filter(x => estEngrais(x.categorie, ammDe(x))).map(x => x.pr.produit_nom))].sort();
+  const sansAmm = [...new Set(l.filter(x => !estEngrais(x.categorie, ammDe(x)) && !amm7(ammDe(x))).map(x => x.pr.produit_nom))].sort();
+  if (sansAmm.length) pts.push(["erreur", `N° AMM à 7 chiffres manquant : ${sansAmm.join(", ")}. À compléter dans Référentiels › Produits (le n° figure sur l'étiquette et sur e-phy).`]);
+  if (engrais.length) pts.push(["info", `Non repris dans le registre électronique (classés « Hors IFT », sans AMM, donc considérés comme engrais) : ${engrais.join(", ")}.`]);
+  const sansGps = [...new Set(l.filter(x => { const pc = S.parcelles.find(p => p.id === x.pa.parcelle_id) || {}; return !normaliserGps(pc.gps) && !normaliserGps(x.pa.gps) && !(pc.ilot_pac && pc.parcelle_pac); }).map(x => x.pa.parcelle_nom))].sort();
+  if (sansGps.length) pts.push(["erreur", `Localisation manquante (point GPS ou référence PAC) : ${sansGps.join(", ")}.`]);
+  const codes = codesBbch(); const sansCode = [...new Set(l.filter(x => x.t.stade && !codes[x.t.stade]).map(x => x.t.stade))].sort();
+  if (sansCode.length) pts.push(["attention", `Stade sans code BBCH : ${sansCode.join(", ")}. À compléter dans Référentiels › Stades.`]);
+  const sansStade = new Set(l.filter(x => !x.t.stade).map(x => x.t.id)).size;
+  if (sansStade) pts.push(["info", `${sansStade} traitement(s) sans stade (historique repris des cahiers papier). Le stade n'est exigé que si l'AMM limite l'usage à certains stades.`]);
+  if (!l.length) pts.push(["info", "Aucun traitement cette année."]);
+  return pts;
+}
+function telechargerElec(sid, annee, fmt) {
+  const s = S.societes.find(x => x.id === sid); const e = enregistrementsElec(sid, annee); let contenu, type;
+  if (fmt === "json") { contenu = JSON.stringify(e.map(x => Object.fromEntries([...CHAMPS_SURFACES, ...CHAMPS_ENQUETE].map(k => [k, x[k]]))), null, 1); type = "application/json"; }
+  else { const c = v => { v = String(v ?? ""); return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    contenu = "﻿" + [CHAMPS_SURFACES.join(";"), ...e.map(x => CHAMPS_SURFACES.map(k => c(x[k])).join(";"))].join("\r\n") + "\r\n"; type = "text/csv;charset=utf-8"; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([contenu], { type })); a.download = `Registre_electronique_${nomFichier(s.nom)}_${annee}.${fmt}`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  journal(S.utilisateur, "registre électronique téléchargé", `${s.nom} ${annee} (${fmt})`); sauver();
+}
+
+function flash(txt, cat = "ok") { ui.flash.push({ txt, cat }); }
+
+/* ------------------------------------------------------------- calculs */
+const part = (s, sp) => !sp ? 1 : Math.min(1, (s || 0) / sp);
+function lignesRegistre(sid, annee, avecAnnules) {
+  const s = S.societes.find(x => x.id === sid); const out = [];
+  S.traitements.filter(t => t.societe_id === sid && t.date.startsWith(String(annee)) && (avecAnnules || t.statut === "actif"))
+    .sort((a, b) => (a.date + (a.heure_debut || "") + String(a.id).padStart(6)).localeCompare(b.date + (b.heure_debut || "") + String(b.id).padStart(6)))
+    .forEach(t => t.parcelles.forEach(pa => t.produits.forEach(pr => {
+      const pd = prodParId(pr.produit_id);
+      out.push({ t, s, pa, pr, unite: pr.unite || pd?.unite || "", dose_ref: pr.dose_ref_ha ?? pd?.dose_ref_ha ?? null, categorie: pd?.categorie || "", ilot: S.parcelles.find(x => x.id === pa.parcelle_id)?.ilot || "" });
+    })));
+  return out;
+}
+function suivi(sid, annee) {
+  const res = new Map(S.parcelles.filter(p => p.societe_id === sid).map(p => [p.id, { p, jours: new Set(), cuAn: 0, cu7: 0, ift: 0, iftBio: 0, iftInc: false, dernier: null }]));
+  S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && +t.date.slice(0, 4) >= annee - 6 && +t.date.slice(0, 4) <= annee)
+    .forEach(t => t.parcelles.forEach(pa => t.produits.forEach(pr => {
+      const r = res.get(pa.parcelle_id); if (!r) return;
+      const k = part(pa.surface_ares, pa.surface_parcelle_ares); const cu = (pr.cuivre_g_ha || 0) * k / 1000;
+      r.cu7 += cu;
+      if (+t.date.slice(0, 4) === annee) {
+        r.cuAn += cu; r.jours.add(t.date); if (!r.dernier || t.date > r.dernier) r.dernier = t.date;
+        const pd = prodParId(pr.produit_id); const cat = pd?.categorie || ""; const ref = pr.dose_ref_ha ?? pd?.dose_ref_ha;
+        if (cat === "Hors IFT" || !pr.dose) { /* adjuvant, engrais ou dose nulle : hors IFT */ }
+        else if (!ref) r.iftInc = true;
+        else if (cat === "Biocontrôle") r.iftBio += pr.dose / ref * k;
+        else r.ift += pr.dose / ref * k;
+      }
+    })));
+  return [...res.values()].map(r => ({ ...r, jours: r.jours.size }));
+}
+const CATEGORIES_IFT = ["Fongicide", "Insecticide", "Herbicide", "Biocontrôle", "Hors IFT"];
+function manqueRef(sid, annee) {
+  return [...new Set(S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && t.date.startsWith(String(annee)))
+    .flatMap(t => t.produits.filter(p => { const pd = prodParId(p.produit_id); return p.dose > 0 && pd?.categorie !== "Hors IFT" && !(p.dose_ref_ha ?? pd?.dose_ref_ha); }).map(p => p.produit_nom)))].sort();
+}
+
+/* ------------------------------------------------------------- routage */
+function route() {
+  const h = location.hash.replace(/^#\/?/, "") || "accueil";
+  const [p, q] = h.split("?"); return { page: p, q: new URLSearchParams(q || "") };
+}
+function aller(page, params) {
+  const q = params ? new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString() : "";
+  const h = "#/" + page + (q ? "?" + q : "");
+  if (location.hash === h) rendre(); else location.hash = h;
+}
+const lien = (page, params) => { const q = params ? new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString() : ""; return "#/" + page + (q ? "?" + q : ""); };
+
+/* ------------------------------------------------------------- rendu */
+const ICONES = {
+  accueil: '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>', saisie: '<path d="M12 5v14M5 12h14"/>', travaux: '<path d="M5 4h14v17H5z M9 9h6 M9 13h6 M9 17h3 M9 2h6v4H9z"/>', frise: '<path d="M3 6h9 M8 12h9 M12 18h9"/>',
+  traitements: '<path d="M4 6h16M4 12h16M4 18h10"/>', nouveau: '<path d="M12 5v14M5 12h14"/>',
+  parcelles: '<path d="M4 4h16v16H4z M4 12h16 M12 4v16"/>', carte: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/>', suivi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  registres: '<path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/>', referentiels: '<path d="M4 4h16v16H4z M4 9h16 M9 9v11"/>',
+  sauvegardes: '<path d="M4 4h13l3 3v13H4z M8 4v5h8V4 M8 20v-6h8v6"/>',
+};
+function nav(page) {
+  const s = soc(); const jExt = S.derniere_ext ? Math.floor((Date.now() - new Date(S.derniere_ext.replace(" ", "T"))) / 864e5) : null;
+  const rappel = jExt === null || jExt >= S.reglages.rappel;
+  const a = (p, lib, badge) => `<a href="${lien(p)}" ${page === p ? 'aria-current="page"' : ""}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[p]}</svg>${lib}${badge || ""}</a>`;
+  return `<nav class="cf-nav" aria-label="Rubriques">
+    <img class="cf-logo" src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">
+    <div class="cf-app">Vigne</div>
+    <label class="cf-label societe"><span class="cf-aide">Société</span><span class="cf-champ"><select data-ch="societe" aria-label="Société">
+      ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></span></label>
+    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
+    <div class="sep"></div>
+    ${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">!</span>' : "")}
+    <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
+      <span style="font-size:13px">${esc(s.nom)}</span></div>
+  </nav>`;
+}
+function messages(page) {
+  const jExt = S.derniere_ext ? Math.floor((Date.now() - new Date(S.derniere_ext.replace(" ", "T"))) / 864e5) : null;
+  const f = ui.flash.splice(0);
+  const rappel = false; // le rappel reste sur la rubrique Sauvegardes
+  if (!f.length && !rappel) return "";
+  return `<div class="messages">${f.map(m => `<p class="cf-alerte ${m.cat === "erreur" ? "cf-alerte-erreur" : m.cat === "ok" ? "cf-alerte-ok" : ""}" role="${m.cat === "erreur" ? "alert" : "status"}"><strong>${m.cat === "erreur" ? "À corriger :" : m.cat === "ok" ? "C'est fait." : "À noter :"}</strong> ${esc(m.txt)}</p>`).join("")}
+    ${rappel ? `<p class="cf-alerte"><strong>Sauvegarde externe :</strong> ${jExt === null ? "aucune n'a encore été faite." : `la dernière date de ${jExt} jours.`} <a href="${lien("sauvegardes")}">Brancher le disque et sauvegarder</a></p>` : ""}</div>`;
+}
+let saisieEnCours = null;
+function rendre() {
+  const { page, q } = route();
+  if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
+  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
+  const v = (vues[page] || vAccueil)(q);
+  if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
+  document.getElementById("app").innerHTML = nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`;
+  if (v.apres) v.apres();
+  document.title = (v.titre || "Vigne") + " — Domaine, préversion";
+}
+
+/* ---------- Traitements */
+function vTraitements(q) {
+  const s = soc(); const ans = annees(s.id); const annee = +q.get("annee") || ans[0];
+  const statut = q.get("statut") || "actif"; const pid = +q.get("parcelle") || 0; const produit = q.get("produit") || "";
+  const base = { annee, parcelle: pid || "", produit };
+  let l = S.traitements.filter(t => t.societe_id === s.id && t.date.startsWith(String(annee)));
+  const comptes = { actif: l.filter(t => t.statut === "actif").length, annule: l.filter(t => t.statut === "annule").length };
+  if (statut !== "tous") l = l.filter(t => t.statut === statut);
+  if (pid) l = l.filter(t => t.parcelles.some(p => p.parcelle_id === pid));
+  if (produit) l = l.filter(t => t.produits.some(p => p.produit_nom === produit));
+  l.sort((a, b) => (b.date + (b.heure_debut || "")).localeCompare(a.date + (a.heure_debut || "")) || b.id - a.id);
+  const sel = S.traitements.find(t => t.id === +q.get("id") && t.societe_id === s.id);
+  const parcelles = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => a.nom.localeCompare(b.nom));
+  const produits = [...new Set(S.traitements.filter(t => t.societe_id === s.id).flatMap(t => t.produits.map(p => p.produit_nom)))].sort();
+  const barre = `<div class="cf-barre"><h1>Traitements ${annee}</h1><div class="cf-actions">
+      <button class="cf-btn" data-act="dl-registre" data-annee="${annee}">Télécharger le registre</button>
+      <a class="cf-btn cf-btn-principal" href="${lien("saisie", { type: "Traitements" })}">Nouveau traitement</a></div></div>
+    <nav class="cf-onglets" aria-label="Statut">
+      <a href="${lien("traitements", { ...base, statut: "actif" })}" ${statut === "actif" ? 'aria-current="page"' : ""}>Enregistrés<span class="cf-compte">${comptes.actif}</span></a>
+      <a href="${lien("traitements", { ...base, statut: "annule" })}" ${statut === "annule" ? 'aria-current="page"' : ""}>Annulés<span class="cf-compte">${comptes.annule}</span></a>
+      <a href="${lien("traitements", { ...base, statut: "tous" })}" ${statut === "tous" ? 'aria-current="page"' : ""}>Tous</a></nav>
+    <div class="filtres">
+      <label class="cf-label">Année<span class="cf-champ"><select data-filtre="annee">${ans.map(a => `<option ${a === annee ? "selected" : ""}>${a}</option>`).join("")}</select></span></label>
+      <label class="cf-label">Parcelle<span class="cf-champ"><select data-filtre="parcelle"><option value="">Toutes</option>${parcelles.map(p => `<option value="${p.id}" ${p.id === pid ? "selected" : ""}>${esc(p.nom)}</option>`).join("")}</select></span></label>
+      <label class="cf-label">Produit<span class="cf-champ"><select data-filtre="produit"><option value="">Tous</option>${produits.map(p => `<option ${p === produit ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></span></label></div>`;
+  const lignes = l.map(t => {
+    const surf = t.parcelles.reduce((x, p) => x + p.surface_ares, 0);
+    const cibles = [...new Set(t.produits.map(p => p.cible))].join(", ");
+    const h = lien("traitements", { ...base, statut, id: t.id });
+    return `<tr data-href="${h}" class="${t.statut === "annule" ? "annule" : ""}" ${sel && sel.id === t.id ? 'aria-selected="true"' : ""}>
+      <td class="cf-ref"><a class="ligne" href="${h}">${t.id}</a></td>
+      <td style="white-space:nowrap">${dateC(t.date, true)}${t.heure_debut ? `<br><span class="texte-3" style="font-size:13px">${heure(t.heure_debut)}${t.heure_fin ? " – " + heure(t.heure_fin) : ""}</span>` : ""}</td>
+      <td class="cf-principal">${esc(t.produits.map(p => p.produit_nom).join(" + "))}</td><td class="masquer-mobile">${esc(cibles)}</td>
+      <td class="cf-nombre">${t.parcelles.length}</td><td class="cf-nombre">${ha(surf)}</td><td class="masquer-mobile">${esc(t.applicateur || "—")}</td>
+      <td>${t.statut === "annule" ? '<span class="cf-statut cf-statut-neutre">Annulé</span>' : '<span class="cf-statut cf-statut-ok">Au registre</span>'}</td></tr>`;
+  }).join("");
+  const contenu = `<div class="zone"><div class="principal">${l.length ? `<table class="cf-tableau"><thead><tr><th>N°</th><th>Date</th><th>Produits</th><th class="masquer-mobile">Cible</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Surface</th><th class="masquer-mobile">Applicateur</th><th>Statut</th></tr></thead><tbody>${lignes}</tbody></table>`
+    : `<p class="vide">Aucun traitement pour ces filtres. <a href="${lien("saisie", { type: "Traitements" })}">Saisir un traitement</a></p>`}</div>
+    ${sel ? detailTraitement(sel, lien("traitements", { ...base, statut })) : ""}</div>`;
+  return { titre: `Traitements ${annee}`, barre, contenu };
+}
+function detailTraitement(t, fermer) {
+  const remplacePar = S.traitements.find(x => x.remplace_id === t.id);
+  const surf = t.parcelles.reduce((x, p) => x + p.surface_ares, 0);
+  return `<section class="cf-detail" aria-label="Détail du traitement">
+    <div style="display:flex;align-items:flex-start"><div><div class="cf-meta">Traitement n° ${t.id} · saisi par ${esc(t.saisi_par || "—")} le ${dateC(t.cree_le)} à ${heure(t.cree_le.slice(11, 16))}</div>
+      <h2>${dateC(t.date, true)}${t.heure_debut ? ", " + heure(t.heure_debut) + (t.heure_fin ? " – " + heure(t.heure_fin) : "") : ""}</h2></div>
+      <a class="fermer" href="${fermer}" aria-label="Fermer">×</a></div>
+    ${t.statut === "annule" ? `<p class="cf-alerte"><strong>Annulé</strong> le ${dateC(t.annule_le)} par ${esc(t.annule_par)} : ${esc(t.motif)}. ${remplacePar ? `<a href="${lien("traitements", { annee: remplacePar.date.slice(0, 4), id: remplacePar.id })}">Voir le n° ${remplacePar.id}</a>` : ""}</p>` : ""}
+    ${t.remplace_id ? `<p class="cf-alerte cf-alerte-info">Corrige le <a href="${lien("traitements", { annee: t.date.slice(0, 4), statut: "tous", id: t.remplace_id })}">traitement n° ${t.remplace_id}</a>.</p>` : ""}
+    <div><h3>Produits</h3><table>${t.produits.map(p => `<tr><td><strong>${esc(p.produit_nom)}</strong><br><span class="texte-3" style="font-size:13px">AMM ${esc(p.amm || "—")} · lot ${esc(p.lot || "—")} · ${esc(p.cible)}${p.cuivre_g_ha ? ` · ${nb(p.cuivre_g_ha)} g Cu/ha` : ""}</span></td>
+      <td class="n">${nb(p.dose)} ${esc(p.unite || prodParId(p.produit_id)?.unite || "")}/ha</td></tr>`).join("")}</table></div>
+    ${t.groupe ? `<p class="cf-alerte cf-alerte-info">Traitement fait en plusieurs jours : ${S.traitements.filter(x => x.groupe === t.groupe && (x.statut === "actif" || x.id === t.id)).map(x => x.id === t.id ? `<strong>${dateC(x.date)}</strong>` : `<a href="${lien("traitements", { annee: x.date.slice(0, 4), id: x.id })}">${dateC(x.date)}</a>`).join(", ")}. Une ligne par jour au registre.</p>` : ""}<dl><dt>Stade</dt><dd>${esc(stadeLib(t.stade) || "—")}</dd>${t.rentree_delai ? `<dt>Rentrée anticipée</dt><dd>après ${esc(t.rentree_delai.replace(":", " h "))} : ${esc(t.rentree_motif || "")}</dd>` : ""}<dt>Applicateur</dt><dd>${esc(t.applicateur || "—")}</dd><dt>Matériel</dt><dd>${esc(t.materiel || "—")}</dd><dt>Mode</dt><dd>${esc(t.mode || "—")}</dd>${t.observation ? `<dt>Observation</dt><dd>${esc(t.observation)}</dd>` : ""}</dl>
+    <div><h3>${t.parcelles.length} parcelle(s) · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)}${p.partie ? " (" + esc(p.partie) + ")" : ""} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}</span></td>
+      <td class="n">${nb(p.surface_ares)} a${p.surface_parcelle_ares && p.surface_ares < p.surface_parcelle_ares ? ` <span class="texte-3">/ ${nb(p.surface_parcelle_ares)}</span>` : ""}</td></tr>`).join("")}</table></div>
+    ${t.statut === "actif" ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { corriger: t.id })}">Corriger</a><a class="cf-btn" href="${lien("saisie", { copier: t.id })}">Refaire à une autre date</a></div>
+    <details><summary class="cf-btn cf-btn-lien" style="padding-left:0">Annuler ce traitement</summary>
+      <form data-form="annuler" data-id="${t.id}" class="form-detail" style="margin-top:12px">
+        <label class="cf-label">Motif<span class="cf-champ"><input name="motif" placeholder="Ex. : saisi deux fois"></span></label>
+        <label class="cf-label">Votre nom<span class="cf-champ"><input name="qui" value="${esc(S.utilisateur || "")}"></span></label>
+        <p class="cf-aide">Le traitement sort du registre mais reste visible dans « Annulés ».</p>
+        <div><button class="cf-btn cf-btn-danger">Annuler le traitement</button></div></form></details>`
+      : `<div><a class="cf-btn" href="${lien("saisie", { copier: t.id })}">Ressaisir à partir de celui-ci</a></div>`}
+  </section>`;
+}
+
+function ligneProduit(produits, lp) {
+  return `<div class="ligne-produit">
+    <label class="cf-label">Produit<span class="cf-champ"><select name="produit_id" data-produit><option value="">Choisir…</option>${produits.map(p => `<option value="${p.id}" ${p.id === +lp.produit_id ? "selected" : ""}>${esc(p.nom)}</option>`).join("")}</select></span></label>
+    <label class="cf-label">Dose / ha<span class="cf-champ"><input name="dose" inputmode="decimal" value="${lp.dose !== undefined && lp.dose !== null && lp.dose !== "" ? nb(lp.dose, 3) : ""}"><span class="texte-3" data-unite></span></span></label>
+    <label class="cf-label">Cible<span class="cf-champ"><input name="cible" list="cibles" value="${esc(lp.cible || "")}" autocomplete="off"></span></label>
+    <label class="cf-label">N° de lot<span class="cf-champ"><input name="lot" value="${esc(lp.lot || "")}"></span></label>
+    <button type="button" class="cf-btn cf-btn-lien retirer" data-retirer>Retirer</button><div class="infos" data-infos></div></div>`;
+}
+function brancherProduits(form) {
+  const fmt = (n, d = 2) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: d });
+  const majProduit = (l, remplir) => {
+    const p = prodParId(l.querySelector("[data-produit]").value); const inf = l.querySelector("[data-infos]"), u = l.querySelector("[data-unite]");
+    if (!p) { inf.textContent = ""; u.textContent = ""; return; }
+    u.textContent = (p.unite || "?") + "/ha"; if (remplir && p.lot) l.querySelector("[name=lot]").value = p.lot;
+    const dose = num(l.querySelector("[name=dose]").value); const m = ["AMM " + (p.amm || "—"), "réentrée " + (p.dre_h ?? "—") + " h"];
+    if (p.cuivre_g_par_unite && dose !== null) m.push(fmt(dose * p.cuivre_g_par_unite, 0) + " g de cuivre/ha"); else if (p.cuivre_g_par_unite) m.push(fmt(p.cuivre_g_par_unite, 0) + " g de cuivre par " + (p.unite || "unité"));
+    if (p.dose_max_ha) m.push("dose max " + fmt(p.dose_max_ha) + " " + (p.unite || "") + "/ha");
+    if (!p.unite) m.push("unité à renseigner dans Référentiels");
+    inf.textContent = m.join(" · "); inf.style.color = (!p.unite || (p.dose_max_ha && dose > p.dose_max_ha)) ? "var(--rouge-texte)" : "";
+  };
+  const brancher = l => {
+    l.querySelector("[data-produit]").addEventListener("change", () => { majProduit(l, true); });
+    l.querySelector("[name=dose]").addEventListener("input", () => majProduit(l, false));
+    l.querySelector("[data-retirer]").onclick = () => { const all = form.querySelectorAll(".ligne-produit"); if (all.length > 1) l.remove(); else l.querySelectorAll("input,select").forEach(e => e.value = ""); };
+    majProduit(l, false);
+  };
+  const cont = form.querySelector("#produits"); cont.querySelectorAll(".ligne-produit").forEach(brancher);
+  form.querySelector("#ajouter-produit").onclick = () => { const n = cont.querySelector(".ligne-produit").cloneNode(true); n.querySelectorAll("input,select").forEach(e => e.value = ""); cont.appendChild(n); brancher(n); n.querySelector("select").focus(); };
+}
+function validerEtEnregistrer(sa, essai) {
+  const s = soc(); const err = [];
+  const today = auj();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sa.date)) err.push("Indiquez la date du traitement.");
+  else { if (sa.date > today) err.push("La date est dans le futur. Saisissez le traitement une fois réalisé."); if (+sa.date.slice(0, 4) < new Date().getFullYear() - 1) err.push("La date est antérieure à l'an dernier. Vérifiez l'année."); }
+  if (!sa.heure_debut) err.push("Indiquez l'heure de début.");
+  if (sa.heure_debut && sa.heure_fin && sa.heure_fin <= sa.heure_debut) err.push("L'heure de fin doit être après l'heure de début.");
+  [["stade", "le stade phénologique"], ["applicateur", "l'applicateur"], ["mode", "le mode d'application"], ["saisi_par", "qui fait la saisie"]].forEach(([k, l]) => { if (!sa[k]) err.push(`Indiquez ${l}.`); });
+  const parcelles = Object.entries(sa.parcelles).map(([id, v]) => { const p = S.parcelles.find(x => x.id === +id && x.societe_id === s.id); const surf = num(v);
+    if (p) { if (surf === null || surf <= 0) err.push(`${p.nom} : la surface traitée doit être supérieure à 0.`); else if (surf > p.surface_ares + 1e-9) err.push(`${p.nom} : ${nb(surf)} ares traités, plus que la parcelle (${nb(p.surface_ares)} ares).`); }
+    return [p, surf]; }).filter(([p]) => p);
+  if (!parcelles.length) err.push("Cochez au moins une parcelle.");
+  let rentree = null;
+  if (sa.rentree_delai) { const m = sa.rentree_delai.match(/^(\d{1,3})\s*(?:[:hH]\s*(\d{1,2})?)?$/);
+    if (!m || +(m[2] || 0) > 59) err.push("Rentrée anticipée : écrivez le délai en heures et minutes, par exemple 6:00 ou 6h30.");
+    else rentree = `${String(+m[1]).padStart(2, "0")}:${String(+(m[2] || 0)).padStart(2, "0")}`; }
+  if (!!sa.rentree_delai !== !!sa.rentree_motif) err.push("Rentrée anticipée : indiquez à la fois le délai et le motif avec les mesures de protection.");
+  const produits = sa.produits.filter(x => x.produit_id).map(x => { const p = prodParId(x.produit_id); const dose = num(x.dose);
+    if (dose === null || dose <= 0) err.push(`${p.nom} : indiquez la dose à l'hectare.`);
+    else if (p.dose_max_ha && dose > p.dose_max_ha) err.push(`${p.nom} : ${nb(dose)} ${p.unite}/ha dépasse la dose maximale homologuée (${nb(p.dose_max_ha)} ${p.unite}/ha).`);
+    if (!x.cible) err.push(`${p.nom} : indiquez la cible.`);
+    if (!p.unite) err.push(`${p.nom} : l'unité (kg ou L) n'est pas renseignée. Complétez la fiche du produit dans Référentiels › Produits.`);
+    return { p, dose, cible: x.cible.trim(), lot: x.lot.trim() || p.lot }; });
+  if (!produits.length) err.push("Ajoutez au moins un produit.");
+  if (new Set(produits.map(x => x.p.id)).size !== produits.length) err.push("Un même produit apparaît deux fois.");
+  if (err.length) return { err };
+  if (essai) return {};
+  const id = nouvelId(S.traitements);
+  const t = { id, societe_id: s.id, date: sa.date, heure_debut: sa.heure_debut || null, heure_fin: sa.heure_fin || null, stade: sa.stade, applicateur: sa.applicateur,
+    materiel: sa.materiel || null, mode: sa.mode, observation: sa.observation || null, rentree_delai: rentree, rentree_motif: sa.rentree_motif || null, saisi_par: sa.saisi_par, cree_le: maintenant(), statut: "actif",
+    annule_le: null, annule_par: null, motif: null, remplace_id: sa.remplace_id,
+    produits: produits.map(({ p, dose, cible, lot }) => ({ produit_id: p.id, produit_nom: p.nom, amm: p.amm, lot, dose, unite: p.unite, cible, dre_h: p.dre_h, cuivre_g_ha: Math.round(dose * (p.cuivre_g_par_unite || 0) * 10) / 10, dose_ref_ha: p.dose_ref_ha })),
+    parcelles: parcelles.map(([p, surf]) => ({ parcelle_id: p.id, parcelle_nom: p.nom, surface_ares: surf, surface_parcelle_ares: p.surface_ares, partie: (sa.parties || {})[p.id] || null, gps: p.gps, code_insee: p.code_insee, appellation: p.appellation, cepage: (sa.parties || {})[p.id] || p.cepage })) };
+  S.traitements.push(t); produits.forEach(x => ajouterListe("cible", x.cible));
+  journal(sa.saisi_par, "saisie traitement", "traitement " + id);
+  if (sa.remplace_id) { const a = S.traitements.find(x => x.id === sa.remplace_id && x.statut === "actif"); if (a) { Object.assign(a, { statut: "annule", annule_le: maintenant(), annule_par: sa.saisi_par, motif: `Corrigé : remplacé par le n° ${id}` }); journal(sa.saisi_par, "correction", "traitement " + a.id); } }
+  S.utilisateur = sa.saisi_par; sauver();
+  return { t, lignes: parcelles.length * produits.length };
+}
+
+/* ---------- Parcelles */
+function vParcelles(q) {
+  const s = soc(); const l = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => b.actif - a.actif || (a.appellation || "").localeCompare(b.appellation || "") || (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
+  const nbL = id => S.traitements.filter(t => t.statut === "actif" && t.parcelles.some(p => p.parcelle_id === id)).length;
+  const sel = l.find(p => p.id === +q.get("id")); const nouvelle = q.get("nouvelle");
+  const total = l.filter(p => p.actif).reduce((x, p) => x + p.surface_ares, 0);
+  const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${l.filter(p => p.actif).length} parcelles · ${ha(total)}</span><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
+  const p = sel || {};
+  const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th><th>Statut</th></tr></thead><tbody>
+    ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td><td>${x.actif ? '<span class="cf-statut cf-statut-ok">En place</span>' : '<span class="cf-statut cf-statut-neutre">Retirée</span>'}</td></tr>`; }).join("")
+      || `<tr><td colspan="8" class="vide">Aucune parcelle.</td></tr>`}</tbody></table></div>
+    ${sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(s.nom)}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
+      <form data-form="parcelle" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
+        <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
+        <div class="deux"><label class="cf-label">Surface (ares)<span class="cf-champ"><input name="surface_ares" inputmode="decimal" value="${p.surface_ares ? nb(p.surface_ares) : ""}"></span></label>
+          <label class="cf-label">Cépage<span class="cf-champ"><input name="cepage" value="${esc(p.cepage || "")}" list="cepages"></span></label></div>
+        <datalist id="cepages"><option value="Sauvignon"><option value="Pinot Noir"></datalist>
+        <fieldset class="parties"><legend>Parties de la parcelle</legend><p class="cf-aide">À remplir s'il y a plusieurs cépages ou plusieurs plantations. Le total doit faire la surface de la parcelle.</p>${[0, 1, 2].map(i => { const z = (p.parties || [])[i] || {}; return `<div class="trois"><span class="cf-champ"><input name="pc${i}" value="${esc(z.cepage || "")}" list="cepages" placeholder="Cépage" aria-label="Cépage de la partie ${i + 1}"></span><span class="cf-champ"><input name="ps${i}" inputmode="decimal" value="${z.surface_ares ? nb(z.surface_ares) : ""}" placeholder="Ares" aria-label="Surface de la partie ${i + 1}"></span><span class="cf-champ"><input name="pa${i}" inputmode="numeric" maxlength="4" value="${esc(z.plantation || "")}" placeholder="Planté en" aria-label="Année de plantation de la partie ${i + 1}"></span></div>`; }).join("")}</fieldset>
+        <label class="cf-label">Année de plantation<span class="cf-champ"><input name="plantation" inputmode="numeric" maxlength="4" value="${esc(p.plantation || "")}"></span></label>
+        <div class="deux"><label class="cf-label">Commune<span class="cf-champ"><input name="commune" value="${esc(p.commune || "")}"></span></label>
+          <label class="cf-label">Code INSEE<span class="cf-champ"><input name="code_insee" inputmode="numeric" value="${esc(p.code_insee || "")}"></span></label></div>
+        <label class="cf-label">Appellation<span class="cf-champ"><input name="appellation" value="${esc(p.appellation || "")}" list="appellations"></span></label>
+        <datalist id="appellations"><option value="SANCERRE"><option value="MENETOU-SALON"></datalist>
+        <label class="cf-label">Îlot<span class="cf-champ"><input name="ilot" value="${esc(p.ilot || "")}" list="ilots" placeholder="Ex. : Sarry"></span><span class="cf-aide">Groupe de parcelles voisines : se coche d'un clic à la saisie.</span></label>
+        <datalist id="ilots">${[...new Set(S.parcelles.filter(x => x.societe_id === s.id && x.ilot).map(x => x.ilot))].sort().map(i => `<option value="${esc(i)}">`).join("")}</datalist>
+        <label class="cf-label">Point GPS<span class="cf-champ"><input name="gps" value="${esc(p.gps || "")}" placeholder="47.35351, 2.80732"></span><span class="cf-aide">Un point dans la parcelle. Collez-le tel quel depuis Google Maps, Géoportail ou un GPS (degrés décimaux ou degrés-minutes-secondes) : il est converti au format du registre (WGS84, 5 décimales) et place la parcelle sur la carte.</span></label>
+        <div class="deux"><label class="cf-label">Référence PAC : n° d'îlot<span class="cf-champ"><input name="ilot_pac" inputmode="numeric" maxlength="4" value="${esc(p.ilot_pac || "")}"></span></label>
+          <label class="cf-label">Référence PAC : n° de parcelle<span class="cf-champ"><input name="parcelle_pac" inputmode="numeric" maxlength="3" value="${esc(p.parcelle_pac || "")}"></span></label></div>
+        <span class="cf-aide">Facultatif : numéros de la déclaration PAC (TelePAC). Repris dans le registre électronique avec le code INSEE.</span>
+        <div><button class="cf-btn cf-btn-principal">Enregistrer la parcelle</button></div>
+        ${p.id ? `<p class="cf-aide">Une modification ne change pas les traitements déjà saisis : le registre garde les valeurs du jour du traitement.</p>` : ""}</form>
+      ${p.id ? `<div><button class="cf-btn ${p.actif ? "cf-btn-danger" : ""}" data-act="basculer-parcelle" data-id="${p.id}">${p.actif ? "Retirer la parcelle (arrachée, vendue…)" : "Remettre en place"}</button></div><a class="cf-btn" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn cf-btn-lien" href="${lien("traitements", { parcelle: p.id })}">Voir ses traitements</a>` : ""}</section>` : ""}</div>`;
+  return { titre: "Parcelles", barre, contenu };
+}
+
+/* ---------- Carte du domaine */
+function anneesToutes() { const a = new Set(S.traitements.map(t => +t.date.slice(0, 4))); a.add(new Date().getFullYear()); return [...a].sort((x, y) => y - x); }
+function gpsLL(t) {
+  const v = String(t || "").replace(";", ",").split(",").slice(0, 2).map(x => parseFloat(x));
+  return v.length === 2 && !v.some(isNaN) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180 ? v : null;
+}
+function donneesCarte(annee) {
+  const today = auj(), fin = `${annee}-12-31`, ref = today < fin ? today : fin, maintenantMs = Date.now();
+  const jourMs = iso => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  const isoLocal = ms => { const d = new Date(ms), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const socs = S.societes.filter(s => s.actif).sort((a, b) => a.nom.localeCompare(b.nom));
+  const parcelles = [], sans_gps = [];
+  socs.forEach(s => {
+    const ts = S.traitements.filter(t => t.societe_id === s.id && t.statut === "actif" && t.date.startsWith(String(annee)))
+      .sort((a, b) => (b.date + (b.heure_debut || "")).localeCompare(a.date + (a.heure_debut || "")));
+    suivi(s.id, annee).forEach(r => {
+      const p = r.p; if (!p.actif) return;
+      const pos = gpsLL(p.gps); if (!pos) { sans_gps.push(p.nom); return; }
+      const liste = ts.filter(t => t.parcelles.some(x => x.parcelle_id === p.id));
+      let reentree = null;
+      liste.forEach(t => {
+        const dre = Math.max(0, ...t.produits.map(x => x.dre_h || 0)); if (!dre) return;
+        const [y, m, d] = t.date.split("-").map(Number); const [hh, mm] = (t.heure_fin || t.heure_debut || "23:59").split(":").map(Number);
+        const jusqua = new Date(y, m - 1, d, hh, mm).getTime() + dre * 36e5;
+        if (jusqua > maintenantMs && (reentree === null || jusqua > reentree)) reentree = jusqua;
+      });
+      parcelles.push({ id: p.id, nom: p.nom, societe_id: s.id, societe: s.nom, lat: pos[0], lon: pos[1], surface: p.surface_ares,
+        cepage: p.cepage, appellation: p.appellation, commune: p.commune, ilot: p.ilot, passages: r.jours,
+        cuivre_annee: r.cuAn, cuivre_7ans: r.cu7, ift: r.ift, ift_bio: r.iftBio, ift_incomplet: r.iftInc, dernier: r.dernier,
+        jours: r.dernier ? Math.round((jourMs(ref) - jourMs(r.dernier)) / 864e5) : null,
+        reentree: reentree === null ? null : isoLocal(reentree),
+        traitements: liste.map(t => ({ id: t.id, date: t.date, stade: stadeLib(t.stade), materiel: t.materiel, observation: t.observation,
+          produits: t.produits.map(x => `${x.produit_nom} ${String(x.dose).replace(".", ",")} ${x.unite || prodParId(x.produit_id)?.unite || ""}`.trim()).join(" + "),
+          cibles: [...new Set(t.produits.map(x => x.cible).filter(Boolean))].join(","),
+          surface: t.parcelles.find(x => x.parcelle_id === p.id).surface_ares })) });
+    });
+  });
+  return { annee, reference: ref, aujourdhui: today, repere_cuivre: S.reglages.repere, societes: socs.map(s => ({ id: s.id, nom: s.nom })), parcelles, sans_gps };
+}
+function vCarte(q) {
+  const ans = anneesToutes(); const annee = +q.get("annee") || ans[0];
+  const barre = `<div class="cf-barre"><h1>Carte du domaine</h1><span class="texte-3" id="carte-resume"></span></div>
+    <div class="filtres carte-filtres">
+      <label class="cf-label">Année<span class="cf-champ"><select data-filtre="annee">${ans.map(a => `<option ${a === annee ? "selected" : ""}>${a}</option>`).join("")}</select></span></label>
+      <label class="cf-label">Société<span class="cf-champ"><select id="f-societe"><option value="">Toutes</option></select></span></label>
+      <label class="cf-label">Couleur des parcelles<span class="cf-champ"><select id="f-indicateur">
+        <option value="dernier">Dernier traitement</option><option value="passages">Jours traités</option><option value="cuivre">Cuivre de l'année</option>
+        <option value="ift">IFT chimique</option><option value="cepage">Cépage</option><option value="societe">Société</option></select></span></label>
+      <label class="cf-label">Fond de carte<span class="cf-champ"><select id="f-fond">
+        <option value="schema">Schéma (sans Internet)</option><option value="plan">Plan IGN</option><option value="photo">Photo aérienne IGN</option></select></span></label>
+      <label class="cases"><input type="checkbox" id="f-cadastre"> Cadastre</label></div>`;
+  const contenu = `<div class="zone zone-carte"><div class="principal carte-principal">
+      <div id="carte" role="region" aria-label="Carte des parcelles"></div>
+      <div class="carte-legende" id="legende" aria-live="polite"></div>
+      <p class="carte-note" id="note-fond" hidden></p></div>
+    <section class="cf-detail carte-detail" id="panneau" aria-live="polite"></section></div>`;
+  return { titre: `Carte du domaine ${annee}`, barre, contenu, apres: () => lancerCarte(annee) };
+}
+function lancerCarte(annee) {
+  const go = () => {
+    const el = document.getElementById("carte"); if (!el || route().page !== "carte" || window.__carte) return;
+    if (!window.L) { document.getElementById("panneau").innerHTML = `<h2>Carte indisponible</h2><p class="cf-aide">La bibliothèque de carte (Leaflet) n'a pas pu être chargée : vérifiez la connexion Internet puis rechargez la page. Dans l'application installée, elle est fournie avec l'application et marche sans Internet.</p>`; return; }
+    initCarte(donneesCarte(annee));
+  };
+  if (window.L || document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+}
+/* Carte du domaine : parcelles colorées selon un indicateur, tableau de bord par parcelle et par îlot.
+   Fond IGN (Plan, photo aérienne, cadastre) quand Internet répond, sinon schéma dessiné. */
+function initCarte(D) {
+  const U = { suivi: lien("suivi"), parcelles: lien("parcelles") };
+
+  // ------------------------------------------------------------ outils
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n, d = 2) => (n === null || n === undefined) ? "—" : Number(n).toLocaleString("fr-FR", { maximumFractionDigits: d });
+  const ha = ares => fmt((ares || 0) / 100, 2) + " ha";
+  function dateCourte(iso, annee = true) {
+    if (!iso) return "";
+    const [a, m, j] = iso.slice(0, 10).split("-").map(Number);
+    return `${j} ${MOIS[m - 1]}${annee ? " " + a : ""}`;
+  }
+  function dateHeure(iso) {
+    return dateCourte(iso) + " à " + iso.slice(11, 13).replace(/^0/, "") + " h " + iso.slice(14, 16);
+  }
+  const memo = {
+    lire(k, d) { try { return localStorage.getItem("carte." + k) ?? d; } catch (e) { return d; } },
+    ecrire(k, v) { try { localStorage.setItem("carte." + k, v); } catch (e) { /* stockage indisponible */ } }
+  };
+
+  // ------------------------------------------------------------ couleurs (rampes ordinales ≥ 2:1 sur blanc)
+  const VERTS = ["#9DBA7E", "#7E9A5A", "#5A7A3A", "#3E5A27", "#26401A"];
+  const CUIVRES = ["#D4A574", "#B98149", "#94612F", "#6B431C"];
+  const CRITIQUE = "#DC3C3D";
+  const CATEGORIES = ["#257DE0", "#F47230", "#00B894"];
+  const VIDE = { fill: "#FFFFFF", trait: "#8F887C", tirets: "3 3" };
+  const INCOMPLET = { fill: "#C9C4BA", trait: "#8F887C" };
+  const repere = D.repere_cuivre || 4;
+  const passe = D.annee < new Date().getFullYear();
+
+  const INDICATEURS = {
+    dernier: {
+      titre: passe ? `Dernier traitement (au 31 déc. ${D.annee})` : "Dernier traitement",
+      classes: [
+        { lab: "7 jours ou moins", c: VERTS[4], t: p => p.jours !== null && p.jours <= 7 },
+        { lab: "8 à 14 jours", c: VERTS[3], t: p => p.jours !== null && p.jours <= 14 },
+        { lab: "15 à 30 jours", c: VERTS[2], t: p => p.jours !== null && p.jours <= 30 },
+        { lab: "31 à 90 jours", c: VERTS[1], t: p => p.jours !== null && p.jours <= 90 },
+        { lab: "plus de 90 jours", c: VERTS[0], t: p => p.jours !== null },
+        { lab: `aucun en ${D.annee}`, vide: true, t: () => true }],
+      valeur: p => p.dernier ? `${dateCourte(p.dernier)} (${p.jours} j)` : `aucun en ${D.annee}`
+    },
+    passages: {
+      titre: `Jours traités en ${D.annee}`,
+      classes: [
+        { lab: "10 ou plus", c: VERTS[3], t: p => p.passages >= 10 },
+        { lab: "7 à 9", c: VERTS[2], t: p => p.passages >= 7 },
+        { lab: "4 à 6", c: VERTS[1], t: p => p.passages >= 4 },
+        { lab: "1 à 3", c: VERTS[0], t: p => p.passages >= 1 },
+        { lab: "aucun", vide: true, t: () => true }],
+      valeur: p => `${p.passages} jour(s)`
+    },
+    cuivre: {
+      titre: `Cuivre ${D.annee} (repère ${fmt(repere)} kg/ha)`,
+      classes: [
+        { lab: `au-dessus du repère`, c: CRITIQUE, t: p => p.cuivre_annee > repere },
+        { lab: `3 à ${fmt(repere)} kg/ha`, c: CUIVRES[3], t: p => p.cuivre_annee >= 3 },
+        { lab: "2 à 3 kg/ha", c: CUIVRES[2], t: p => p.cuivre_annee >= 2 },
+        { lab: "1 à 2 kg/ha", c: CUIVRES[1], t: p => p.cuivre_annee >= 1 },
+        { lab: "moins de 1 kg/ha", c: CUIVRES[0], t: p => p.cuivre_annee > 0 },
+        { lab: "pas de cuivre", vide: true, t: () => true }],
+      valeur: p => `${fmt(p.cuivre_annee)} kg/ha`
+    },
+    ift: {
+      titre: `IFT chimique ${D.annee}`,
+      classes: [
+        { lab: "incomplet (dose de réf. manquante)", ...INCOMPLET, t: p => p.ift_incomplet },
+        { lab: "3 ou plus", c: VERTS[3], t: p => p.ift >= 3 },
+        { lab: "2 à 3", c: VERTS[2], t: p => p.ift >= 2 },
+        { lab: "1 à 2", c: VERTS[1], t: p => p.ift >= 1 },
+        { lab: "moins de 1", c: VERTS[0], t: p => p.ift > 0 },
+        { lab: "0", vide: true, t: () => true }],
+      valeur: p => p.ift_incomplet ? "incomplet" : fmt(p.ift)
+    },
+    cepage: {
+      titre: "Cépage",
+      classes: [
+        { lab: "Sauvignon et pinot noir", c: CATEGORIES[2], t: p => /sauvignon/i.test(p.cepage || "") && /pinot/i.test(p.cepage || "") },
+        { lab: "Sauvignon", c: CATEGORIES[0], t: p => /sauvignon/i.test(p.cepage || "") },
+        { lab: "Pinot noir", c: CATEGORIES[1], t: p => /pinot/i.test(p.cepage || "") },
+        { lab: "Autre", c: CATEGORIES[2], t: p => !!p.cepage },
+        { lab: "non renseigné", vide: true, t: () => true }],
+      valeur: p => p.cepage || "non renseigné"
+    },
+    societe: {
+      titre: "Société",
+      classes: D.societes.slice(0, 3).map((s, i) => ({ lab: s.nom, c: CATEGORIES[i], t: p => p.societe_id === s.id }))
+        .concat([{ lab: "autre", vide: true, t: () => true }]),
+      valeur: p => p.societe
+    }
+  };
+  function classe(p, ind) { return INDICATEURS[ind].classes.find(k => k.t(p)); }
+
+  // ------------------------------------------------------------ état
+  const etat = {
+    indicateur: memo.lire("indicateur", "dernier"),
+    societe: "",
+    fond: memo.lire("fond", navigator.onLine === false ? "schema" : "photo"),
+    cadastre: memo.lire("cadastre", "0") === "1",
+    selection: null
+  };
+  if (!INDICATEURS[etat.indicateur]) etat.indicateur = "dernier";
+  const visibles = () => D.parcelles.filter(p => !etat.societe || String(p.societe_id) === etat.societe);
+
+  // ------------------------------------------------------------ carte
+  const elCarte = document.getElementById("carte");
+  const map = L.map(elCarte, { zoomSnap: 0.5, minZoom: 8, maxZoom: 19, attributionControl: true });
+  window.__carte = map;
+  map.attributionControl.setPrefix(false);
+  L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
+  map.createPane("ilots").style.zIndex = 410;
+  map.createPane("parcelles").style.zIndex = 430;
+
+  const geopf = (couche, format, style = "normal") =>
+    "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=" + couche +
+    "&STYLE=" + encodeURIComponent(style) + "&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=" + format;
+  const ATTR = "© IGN – Géoplateforme";
+  const FONDS = {
+    plan: L.tileLayer(geopf("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR }),
+    photo: L.tileLayer(geopf("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR })
+  };
+  const CADASTRE = L.tileLayer(geopf("CADASTRALPARCELS.PARCELLAIRE_EXPRESS", "image/png", "PCI vecteur"),
+    { maxNativeZoom: 19, maxZoom: 19, minZoom: 13, opacity: 0.85, attribution: "© IGN – cadastre" });
+
+  const note = document.getElementById("note-fond");
+  function surveiller(couche, nom) {
+    let ok = 0, ko = 0;
+    couche.on("tileload", () => { ok++; });
+    couche.on("tileerror", () => { ko++; });
+    couche.on("load", () => {
+      if (ok === 0 && ko > 0 && map.hasLayer(couche)) setTimeout(() => basculer(couche, nom), 0);
+    });
+  }
+  function basculer(couche, nom) {
+    if (!map.hasLayer(couche)) return;
+    {
+        note.hidden = false;
+        note.textContent = `${nom} ne s'affiche pas (pas d'accès à Internet ?). Le schéma du domaine est affiché à la place.`;
+        if (couche === CADASTRE) { map.removeLayer(CADASTRE); document.getElementById("f-cadastre").checked = false; }
+        else choisirFond("schema", true);
+    }
+  }
+  surveiller(FONDS.plan, "Le plan IGN");
+  surveiller(FONDS.photo, "La photo aérienne IGN");
+  surveiller(CADASTRE, "Le cadastre");
+
+  // ------------------------------------------------------------ schéma dessiné (toujours présent)
+  const lat0 = D.parcelles.length ? D.parcelles.reduce((t, p) => t + p.lat, 0) / D.parcelles.length : 47;
+  const KX = 111320 * Math.cos(lat0 * Math.PI / 180), KY = 110574;
+  const versM = (lat, lon) => [lon * KX, lat * KY];
+  const versLL = (x, y) => [y / KY, x / KX];
+  const rayonM = p => Math.sqrt((p.surface || 1) * 100 / Math.PI);
+
+  function enveloppe(points) {     // enveloppe convexe (chaîne monotone)
+    const pts = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (pts.length < 3) return pts;
+    const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const bas = [], haut = [];
+    for (const p of pts) { while (bas.length >= 2 && x(bas[bas.length - 2], bas[bas.length - 1], p) <= 0) bas.pop(); bas.push(p); }
+    for (const p of pts.slice().reverse()) { while (haut.length >= 2 && x(haut[haut.length - 2], haut[haut.length - 1], p) <= 0) haut.pop(); haut.push(p); }
+    return bas.slice(0, -1).concat(haut.slice(0, -1));
+  }
+  function contourIlot(ps) {
+    const pts = [];
+    for (const p of ps) {
+      const [x, y] = versM(p.lat, p.lon), r = rayonM(p) + 90;
+      for (let k = 0; k < 20; k++) pts.push([x + r * Math.cos(k * Math.PI / 10), y + r * Math.sin(k * Math.PI / 10)]);
+    }
+    return enveloppe(pts).map(([x, y]) => versLL(x, y));
+  }
+  function grouper(liste, cle) {
+    const m = new Map();
+    for (const p of liste) { const k = cle(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); }
+    return m;
+  }
+  const centre = ps => [ps.reduce((t, p) => t + p.lat, 0) / ps.length, ps.reduce((t, p) => t + p.lon, 0) / ps.length];
+
+  const coucheSchema = L.layerGroup().addTo(map);
+  const coucheCommunes = L.layerGroup();
+  const ilots = new Map();
+  function dessinerSchema() {
+    coucheSchema.clearLayers(); coucheCommunes.clearLayers(); ilots.clear();
+    const ps = visibles();
+    for (const [nom, membres] of grouper(ps, p => p.ilot || "Sans îlot · " + (p.commune || "?"))) {
+      const contour = contourIlot(membres);
+      const poly = L.polygon(contour, { pane: "ilots", className: "ilot-forme", weight: 1.5, dashArray: "5 4", color: "#6B665D", fillColor: "#FFFFFF", fillOpacity: etat.fond === "schema" ? 0.75 : 0.08, interactive: true })
+        .on("click", e => { L.DomEvent.stopPropagation(e); zoomIlot(nom); });
+      const haut = contour.reduce((m, ll) => ll[0] > m[0] ? ll : m, contour[0]);
+      poly.addTo(coucheSchema);
+      L.tooltip({ permanent: true, direction: "top", className: "etiquette-ilot", offset: [0, -2], interactive: false })
+        .setLatLng([haut[0], centre(membres)[1]]).setContent(esc(nom.replace(/^Sans îlot · /, ""))).addTo(coucheSchema);
+      ilots.set(nom, { membres, poly });
+    }
+    for (const [commune, membres] of grouper(ps.filter(p => p.commune), p => p.commune)) {
+      const c = centre(membres), bas = Math.min(...membres.map(p => p.lat));
+      L.tooltip({ permanent: true, direction: "bottom", className: "etiquette-commune", interactive: false })
+        .setLatLng([bas - 0.0025, c[1]]).setContent(esc(commune)).addTo(coucheCommunes);
+    }
+    // Lien entre les deux secteurs (Sancerre / Menetou-Salon), utile en vue d'ensemble
+    const parApp = [...grouper(ps.filter(p => p.appellation), p => p.appellation).entries()];
+    if (parApp.length === 2) {
+      const a = centre(parApp[0][1]), b = centre(parApp[1][1]);
+      const km = map.distance(a, b) / 1000;
+      L.polyline([a, b], { pane: "ilots", color: "#8F887C", weight: 1.5, dashArray: "2 6", interactive: false, className: "lien-secteurs" }).addTo(coucheSchema);
+      L.tooltip({ permanent: true, direction: "center", className: "etiquette-distance", interactive: false })
+        .setLatLng([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).setContent(`≈ ${fmt(km, 0)} km`).addTo(coucheSchema);
+      for (const [app, membres] of parApp) {
+        const c = centre(membres), sud = Math.min(...membres.map(p => p.lat));
+        L.tooltip({ permanent: true, direction: "bottom", className: "etiquette-secteur", interactive: false })
+          .setLatLng([sud - 0.012, c[1]]).setContent(esc(app)).addTo(coucheSchema);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ parcelles
+  const coucheParcelles = L.layerGroup().addTo(map);
+  const marqueurs = new Map();
+  function rayonPx(p) {
+    const mpp = 156543.03392 * Math.cos(p.lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+    return Math.max(6, Math.min(70, rayonM(p) / mpp));
+  }
+  function style(p) {
+    const k = classe(p, etat.indicateur);
+    const sel = etat.selection === p.id;
+    const s = k.vide ? { fillColor: VIDE.fill, color: sel ? "#1E1E1E" : VIDE.trait, dashArray: sel ? null : VIDE.tirets }
+      : { fillColor: k.c || k.fill, color: sel ? "#1E1E1E" : (k.trait || "#FFFFFF"), dashArray: null };
+    return Object.assign(s, { radius: rayonPx(p), weight: sel ? 3 : 2, fillOpacity: 1, opacity: 1 });
+  }
+  function infobulle(p) {
+    const ind = INDICATEURS[etat.indicateur];
+    return `<strong>${esc(p.nom)}</strong><br>${esc(ind.titre.replace(/ \(.*\)$/, ""))} : ${esc(ind.valeur(p))}`;
+  }
+  function dessinerParcelles() {
+    coucheParcelles.clearLayers(); marqueurs.clear();
+    for (const p of visibles()) {
+      const m = L.circleMarker([p.lat, p.lon], Object.assign({ pane: "parcelles", bubblingMouseEvents: false }, style(p)))
+        .bindTooltip(() => infobulle(p), { direction: "top", offset: [0, -4], className: "infobulle" })
+        .on("click", () => choisirParcelle(p.id, false));
+      m.addTo(coucheParcelles);
+      const nom = L.tooltip({ permanent: true, direction: "right", className: "etiquette-parcelle", offset: [6, 0], interactive: false })
+        .setLatLng([p.lat, p.lon]).setContent(esc(p.nom));
+      nom.addTo(coucheParcelles);
+      let alerte = null;
+      if (p.reentree) {
+        alerte = L.circleMarker([p.lat, p.lon], { pane: "parcelles", radius: rayonPx(p) + 5, color: CRITIQUE, weight: 2, dashArray: "4 3", fill: false, interactive: false });
+        alerte.addTo(coucheParcelles);
+      }
+      marqueurs.set(p.id, { m, alerte, p });
+    }
+  }
+  function restyler() {
+    for (const { m, alerte, p } of marqueurs.values()) {
+      m.setStyle(style(p)); m.setRadius(rayonPx(p));
+      if (alerte) alerte.setRadius(rayonPx(p) + 5);
+    }
+  }
+  map.on("zoomend", () => {
+    restyler();
+    elCarte.classList.toggle("noms-visibles", map.getZoom() >= 16);
+    elCarte.classList.toggle("communes-visibles", map.getZoom() >= 12 && map.getZoom() < 14);
+    elCarte.classList.toggle("vue-large", map.getZoom() <= 11);
+    if (map.getZoom() >= 12) coucheCommunes.addTo(map); else map.removeLayer(coucheCommunes);
+  });
+  map.on("click", () => { if (etat.selection) { etat.selection = null; restyler(); panneau(); } });
+
+  // ------------------------------------------------------------ légende
+  function legende() {
+    const ind = INDICATEURS[etat.indicateur], ps = visibles();
+    const lignes = ind.classes.map(k => {
+      const n = ps.filter(p => classe(p, etat.indicateur) === k).length;
+      if (!n && k.vide) return "";
+      const pastille = k.vide ? `background:${VIDE.fill};border:2px dashed ${VIDE.trait}` : `background:${k.c || k.fill};border:2px solid ${k.trait || "#FFFFFF"};box-shadow:0 0 0 1px #E6E1D8`;
+      return `<li><span class="pastille" style="${pastille}"></span>${esc(k.lab)}<span class="n">${n}</span></li>`;
+    }).join("");
+    const dre = ps.some(p => p.reentree) ? `<li><span class="pastille" style="border:2px dashed ${CRITIQUE};background:transparent"></span>réentrée en cours</li>` : "";
+    document.getElementById("legende").innerHTML = `<div class="titre">${esc(ind.titre)}</div><ul>${lignes}${dre}</ul>
+      <div class="aide">Taille du rond : surface de la parcelle</div>`;
+  }
+
+  // ------------------------------------------------------------ panneau
+  const el = document.getElementById("panneau");
+  function moyenne(ps, f) {
+    const s = ps.reduce((t, p) => t + (p.surface || 0), 0);
+    return s ? ps.reduce((t, p) => t + f(p) * (p.surface || 0), 0) / s : 0;
+  }
+  function ouvrirTraitements(p, tid) {
+    S.societe_id = p.societe_id; sauver();
+    aller("traitements", { annee: D.annee, parcelle: p.id, id: tid || "" });
+  }
+  function vueEnsemble() {
+    const ps = visibles();
+    const traitees = ps.filter(p => p.passages);
+    const incomplet = ps.some(p => p.ift_incomplet);
+    const lignesIlots = [...ilots.entries()].map(([nom, { membres }]) => {
+      const dern = membres.map(p => p.dernier).filter(Boolean).sort().pop();
+      return { nom, membres, dern, surface: membres.reduce((t, p) => t + p.surface, 0), cu: moyenne(membres, p => p.cuivre_annee), app: membres[0].appellation || "" };
+    }).sort((a, b) => a.app.localeCompare(b.app) || a.nom.localeCompare(b.nom));
+    const ind = INDICATEURS[etat.indicateur];
+    el.innerHTML = `
+      <div><div class="cf-meta">${passe ? "Année " + D.annee : "Au " + dateCourte(D.aujourdhui)}${etat.societe ? " · " + esc(D.societes.find(s => String(s.id) === etat.societe).nom) : " · toutes les sociétés"}</div>
+        <h2>Vue d'ensemble</h2></div>
+      <div class="kpi">
+        <div><div class="v">${traitees.length} / ${ps.length}</div><div class="l">parcelles traitées</div></div>
+        <div><div class="v">${ha(ps.reduce((t, p) => t + p.surface, 0))}</div><div class="l">surface</div></div>
+        <div><div class="v">${fmt(moyenne(ps, p => p.cuivre_annee))} kg/ha</div><div class="l">cuivre moyen</div></div>
+        <div><div class="v">${incomplet ? "—" : fmt(moyenne(ps, p => p.ift))}</div><div class="l">IFT chimique${incomplet ? " (incomplet)" : ""}</div></div>
+      </div>
+      ${ps.some(p => p.reentree) ? `<p class="cf-alerte cf-alerte-erreur"><strong>Réentrée en cours :</strong> ${ps.filter(p => p.reentree).map(p => esc(p.nom)).join(", ")}</p>` : ""}
+      <div><h3>Îlots</h3>
+      <table class="tableau-ilots"><thead><tr><th>Îlot</th><th class="n">Surface</th><th>Dernier passage</th><th class="n">Cuivre</th></tr></thead><tbody>
+      ${lignesIlots.map(l => `<tr><td><button type="button" class="lien" data-ilot="${esc(l.nom)}">${esc(l.nom.replace(/^Sans îlot · /, ""))}</button>
+          <span class="texte-3">${l.membres.length} parc.</span></td><td class="n">${ha(l.surface)}</td>
+          <td>${l.dern ? dateCourte(l.dern, false) : '<span class="texte-3">aucun</span>'}</td><td class="n">${fmt(l.cu)} kg</td></tr>`).join("")}
+      </tbody></table></div>
+      <details><summary>Toutes les parcelles (${ps.length})</summary>
+        <table class="tableau-ilots"><thead><tr><th>Parcelle</th><th>${esc(ind.titre.replace(/ \(.*\)$/, ""))}</th></tr></thead><tbody>
+        ${ps.slice().sort((a, b) => a.nom.localeCompare(b.nom)).map(p => `<tr><td><button type="button" class="lien" data-parcelle="${p.id}">${esc(p.nom)}</button></td><td>${esc(ind.valeur(p))}</td></tr>`).join("")}
+        </tbody></table></details>
+      ${D.sans_gps.length ? `<p class="cf-aide">Sans point GPS, donc absentes de la carte : ${D.sans_gps.map(esc).join(", ")}.</p>` : ""}
+      <p class="cf-aide">Cliquez une parcelle ou un îlot sur la carte pour son tableau de bord. Détail chiffré : <a href="${lien("suivi", { annee: D.annee })}">Cuivre et IFT</a>.</p>`;
+    el.querySelectorAll("[data-ilot]").forEach(b => b.onclick = () => zoomIlot(b.dataset.ilot));
+    el.querySelectorAll("[data-parcelle]").forEach(b => b.onclick = () => choisirParcelle(Number(b.dataset.parcelle), true));
+  }
+  function ficheParcelle(p) {
+    const pct = repere ? Math.min(100, p.cuivre_annee / repere * 100) : 0;
+    const depasse = p.cuivre_annee > repere;
+    el.innerHTML = `
+      <div style="display:flex; gap:8px"><div><div class="cf-meta">${esc(p.societe)} · ${esc(p.appellation || "")}${p.ilot ? " · îlot " + esc(p.ilot) : ""}</div>
+        <h2>${esc(p.nom)}</h2></div>
+        <button type="button" class="fermer" aria-label="Fermer la fiche">×</button></div>
+      ${p.reentree ? `<p class="cf-alerte cf-alerte-erreur"><strong>Réentrée interdite</strong> jusqu'au ${dateHeure(p.reentree)}.</p>` : ""}
+      <dl>
+        <dt>Surface</dt><dd>${fmt(p.surface)} a</dd>
+        <dt>Cépage</dt><dd>${esc(p.cepage || "—")}</dd>
+        <dt>Commune</dt><dd>${esc(p.commune || "—")}</dd>
+        <dt>Dernier traitement</dt><dd>${p.dernier ? `${dateCourte(p.dernier)} <span class="texte-3">(${p.jours} j${passe ? " au 31 déc." : ""})</span>` : `<span class="cf-statut cf-statut-neutre">Aucun en ${D.annee}</span>`}</dd>
+        <dt>Jours traités</dt><dd>${p.passages}</dd>
+        <dt>Cuivre ${D.annee}</dt><dd><div class="barre-cu"><div class="cf-progression ${depasse ? "depasse" : ""}" role="img" aria-label="${fmt(pct, 0)} % du repère"><span style="width:${pct}%"></span></div>
+          <span class="${depasse ? "texte-rouge" : ""}">${fmt(p.cuivre_annee)} kg/ha</span></div></dd>
+        <dt>Cuivre sur 7 ans</dt><dd class="${p.cuivre_7ans > 28 ? "texte-rouge" : ""}">${fmt(p.cuivre_7ans)} kg/ha <span class="texte-3">/ 28</span></dd>
+        <dt>IFT chimique</dt><dd>${p.ift_incomplet ? '<span class="texte-3">— (dose de réf. manquante)</span>' : fmt(p.ift)}</dd>
+        <dt>IFT biocontrôle</dt><dd>${p.ift_incomplet ? '<span class="texte-3">—</span>' : fmt(p.ift_bio)}</dd>
+      </dl>
+      <div><h3>Traitements ${D.annee}</h3>
+      ${p.traitements.length ? `<table class="tableau-ilots"><tbody>${p.traitements.map(t => `<tr>
+          <td style="white-space:nowrap"><button type="button" class="lien" data-traitement="${t.id}">${dateCourte(t.date, false)}</button></td>
+          <td>${esc(t.produits || "")}<span class="texte-3">${[t.stade ? "stade " + esc(t.stade) : "", esc((t.cibles || "").replace(/,/g, ", ")),
+            t.surface < p.surface ? fmt(t.surface) + " a traités" : ""].filter(Boolean).join(" · ")}</span></td></tr>`).join("")}</tbody></table>`
+        : `<p class="texte-3">Aucun traitement enregistré.</p>`}</div>
+      <div class="actions-fiche">
+        <button type="button" class="cf-btn" data-ouvrir>Ouvrir dans Traitements</button>
+        ${p.ilot ? `<button type="button" class="cf-btn cf-btn-lien" data-voir-ilot>Voir l'îlot ${esc(p.ilot)}</button>` : ""}
+      </div>`;
+    el.querySelector(".fermer").onclick = () => { etat.selection = null; restyler(); panneau(); };
+    el.querySelector("[data-ouvrir]").onclick = () => ouvrirTraitements(p);
+    el.querySelectorAll("[data-traitement]").forEach(b => b.onclick = () => ouvrirTraitements(p, b.dataset.traitement));
+    const vi = el.querySelector("[data-voir-ilot]");
+    if (vi) vi.onclick = () => zoomIlot(p.ilot);
+  }
+  function panneau() {
+    const p = etat.selection && D.parcelles.find(x => x.id === etat.selection);
+    if (p) ficheParcelle(p); else vueEnsemble();
+    el.scrollTop = 0;
+  }
+  function choisirParcelle(id, centrer) {
+    etat.selection = id; restyler(); panneau();
+    const m = marqueurs.get(id);
+    if (m) { m.m.bringToFront(); if (centrer) map.setView(m.m.getLatLng(), Math.max(map.getZoom(), 15)); }
+  }
+  function zoomIlot(nom) {
+    const i = ilots.get(nom);
+    if (i) map.fitBounds(i.poly.getBounds(), { padding: [40, 40], maxZoom: 16 });
+  }
+
+  // La légende occupe le coin haut droit : on garde la place à droite (sauf sur téléphone)
+  const cadrage = () => window.innerWidth > 860
+    ? { paddingTopLeft: [40, 40], paddingBottomRight: [290, 40], animate: false }
+    : { padding: [30, 30], animate: false };
+
+  // ------------------------------------------------------------ fonds
+  function choisirFond(fond, auto) {
+    etat.fond = fond;
+    for (const [k, c] of Object.entries(FONDS)) { if (k === fond) c.addTo(map); else map.removeLayer(c); }
+    elCarte.classList.toggle("fond-schema", fond === "schema");
+    document.getElementById("f-fond").value = fond;
+    for (const { poly } of ilots.values()) poly.setStyle({ fillOpacity: fond === "schema" ? 0.75 : 0.08 });
+    if (!auto) { memo.ecrire("fond", fond); note.hidden = true; }
+  }
+
+  // ------------------------------------------------------------ filtres
+  const fSoc = document.getElementById("f-societe");
+  for (const s of D.societes) fSoc.insertAdjacentHTML("beforeend", `<option value="${s.id}">${esc(s.nom)}</option>`);
+  fSoc.onchange = () => { etat.societe = fSoc.value; etat.selection = null; tout(true); };
+  const fInd = document.getElementById("f-indicateur");
+  fInd.value = etat.indicateur;
+  fInd.onchange = () => { etat.indicateur = fInd.value; memo.ecrire("indicateur", fInd.value); restyler(); legende(); panneau(); };
+  document.getElementById("f-fond").onchange = e => choisirFond(e.target.value);
+  const fCad = document.getElementById("f-cadastre");
+  fCad.checked = etat.cadastre;
+  fCad.onchange = () => { memo.ecrire("cadastre", fCad.checked ? "1" : "0"); if (fCad.checked) { CADASTRE.addTo(map); note.hidden = true; } else map.removeLayer(CADASTRE); };
+
+  function tout(recadrer) {
+    dessinerSchema(); dessinerParcelles(); choisirFond(etat.fond, true); legende(); panneau();
+    const ps = visibles();
+    document.getElementById("carte-resume").textContent = `${ps.length} parcelles · ${ha(ps.reduce((t, p) => t + p.surface, 0))} · ${D.annee}`;
+    if (recadrer && ps.length) map.fitBounds(L.latLngBounds(ps.map(p => [p.lat, p.lon])), cadrage());
+  }
+  if (!D.parcelles.length) {
+    map.setView([47.28, 2.68], 10);
+    el.innerHTML = `<h2>Aucune parcelle à afficher</h2><p class="cf-aide">Renseignez le point GPS des parcelles dans <a href="${U.parcelles}">Parcelles</a>.</p>`;
+    return;
+  }
+  map.fitBounds(L.latLngBounds(D.parcelles.map(p => [p.lat, p.lon])), cadrage());
+  tout(false);
+  if (etat.cadastre) CADASTRE.addTo(map);
+  map.fire("zoomend");
+}
+
+/* ---------- Cuivre et IFT */
+/* ---------- HVE : indicateur « stratégie phytosanitaire », table Vigne (référentiel 2023) */
+const CLASSEMENTS_CMR = ["Non CMR", "CMR 2", "CMR 1"];
+const HVE_REF_DEFAUT = { hve_bassin: "Val de Loire", hve_h_pf: "1.09", hve_h_pc: "", hve_hh_pf: "11.66", hve_hh_pc: "" };
+const HVE_DECL_VIDE = { surveillance_outil: false, surveillance_collective: false, surveillance_bsv: false, alternatives_pct: null, equipements: 0, clones: null, couvert_pct: null, ift_triennal: false };
+const refsHve = () => ({ ...HVE_REF_DEFAUT, ...(S.reglages.hve || {}) });
+const declHve = (sid, a) => ({ ...HVE_DECL_VIDE, ...((S.hve || {})[`${sid}-${a}`] || {}) });
+const fnum = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(x) ? null : x; };
+const virg = (v, d) => v.toFixed(d).replace(".", ",");
+function pointsIft(ift, pc, pf) {
+  if (ift === null || pf === null) return null; if (ift > pf) return 0; if (pc === null) return null;
+  const x = (pf - pc) / 4;
+  for (const [pts, borne] of [[5, pc], [4, pc + x], [3, pc + 2 * x], [2, pc + 3 * x]]) if (ift <= borne + 1e-9) return pts;
+  return 1;
+}
+const pointsSauNt = p => p > 95 ? 10 : p <= 5 ? 0 : Math.min(9, Math.ceil((p - 5) / 10));
+const pointsPaliers = (p, paliers) => paliers.reduce((r, [s, v]) => (p !== null && p >= s - 1e-9 ? v : r), 0);
+function lignesHve(sid, annee, parcelles) {
+  const out = [];
+  S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && t.date.startsWith(String(annee))).forEach(t =>
+    t.parcelles.forEach(pa => { if (!(pa.parcelle_id in parcelles)) return; t.produits.forEach(pr => { const pd = prodParId(pr.produit_id);
+      out.push({ t, pa, pr, cat: pd?.categorie || "", cmr: pd?.cmr || "", ref: pr.dose_ref_ha ?? pd?.dose_ref_ha ?? null, k: part(pa.surface_ares, pa.surface_parcelle_ares) }); }); }));
+  return out;
+}
+function iftCampagneHve(sid, annee, parcelles, sau) {
+  let hh = 0, hb = 0; const manque = new Set();
+  lignesHve(sid, annee, parcelles).forEach(l => {
+    if (l.cat === "Biocontrôle" || l.cat === "Hors IFT" || !l.pr.dose) return;
+    if (!l.ref) { manque.add(l.pr.produit_nom); return; }
+    const v = l.pr.dose / l.ref * l.k * parcelles[l.pa.parcelle_id] / sau;
+    if (l.cat === "Herbicide") hb += v; else hh += v;
+  });
+  return { h: hb, hh, manque: [...manque].sort() };
+}
+function niveauCmr(liste) {
+  if (liste.some(([, c]) => c === "CMR 2")) return [0, liste.filter(([, c]) => c === "CMR 2").map(([n]) => n)];
+  const nc = [...new Set(liste.filter(([, c]) => !c).map(([n]) => n))].sort();
+  return nc.length ? [null, nc] : [1, []];
+}
+function evaluerHve(sid, annee) {
+  const ref = refsHve(), decl = declHve(sid, annee);
+  const [pcH, pfH, pcHH, pfHH] = ["hve_h_pc", "hve_h_pf", "hve_hh_pc", "hve_hh_pf"].map(k => fnum(ref[k]));
+  const actives = S.parcelles.filter(p => p.societe_id === sid && p.actif);
+  const parcelles = Object.fromEntries(actives.map(p => [p.id, p.surface_ares || 0]));
+  const sau = actives.reduce((x, p) => x + (p.surface_ares || 0), 0) || 1;
+  const phyto = lignesHve(sid, annee, parcelles).filter(l => l.cat !== "Hors IFT" && l.pr.dose);
+  const items = [], alertes = [];
+  const item = (cle, libelle, valeur, points, maxi, source, note = "") => items.push({ cle, libelle, valeur, points, maxi, source, note });
+  const uniq = a => [...new Map(a.map(x => [x.join("|"), x])).values()];
+  const cmr1 = [...new Set(phyto.filter(l => l.cmr === "CMR 1").map(l => l.pr.produit_nom))].sort();
+  const herbi = uniq(phyto.filter(l => l.cat === "Herbicide").map(l => [l.pr.produit_nom, l.cmr]));
+  const autres = uniq(phyto.filter(l => l.cat !== "Herbicide").map(l => [l.pr.produit_nom, l.cmr]));
+  const [pH, lH] = niveauCmr(herbi), [pHH, lHH] = niveauCmr(autres);
+  item("cmr_h", "Absence d'herbicides CMR 2", !herbi.length ? "Aucun herbicide utilisé" : pH === 0 ? "CMR 2 : " + lH.join(", ") : pH === null ? "Classement à vérifier : " + lH.join(", ") : "Aucun CMR 2", pH, 1, "registre");
+  item("cmr_hh", "Absence d'autres produits CMR 2", pHH === 0 ? "CMR 2 : " + lHH.join(", ") : pHH === null ? "Classement à vérifier : " + lHH.join(", ") : "Aucun CMR 2", pHH, 1, "registre");
+
+  const partMax = {};
+  phyto.forEach(l => { if (l.cat === "Biocontrôle" || (l.pr.cible || "").toLowerCase().includes("flavescence")) return; partMax[l.pa.parcelle_id] = Math.max(partMax[l.pa.parcelle_id] || 0, l.k); });
+  const nonTraitee = actives.reduce((x, p) => x + (p.surface_ares || 0) * (1 - (partMax[p.id] || 0)), 0); const pctNt = nonTraitee / sau * 100;
+  item("sau_nt", "Part de la surface non traitée", `${virg(pctNt, 1)} % (${virg(nonTraitee / 100, 2)} ha)`, pointsSauNt(pctNt), 10, "registre",
+    "Parcelles sans aucun produit hors biocontrôle ; une lutte obligatoire (flavescence dorée) ne compte pas.");
+
+  let { h, hh, manque } = iftCampagneHve(sid, annee, parcelles, sau); let libIft = `campagne ${annee}`;
+  if (decl.ift_triennal) {
+    const aDonnees = a => S.traitements.some(t => t.societe_id === sid && t.date.startsWith(String(a)));
+    if (aDonnees(annee - 2) && aDonnees(annee - 1)) {
+      const v = [annee - 2, annee - 1, annee].map(a => iftCampagneHve(sid, a, parcelles, sau));
+      h = v.reduce((x, r) => x + r.h, 0) / 3; hh = v.reduce((x, r) => x + r.hh, 0) / 3; manque = [...new Set(v.flatMap(r => r.manque))].sort(); libIft = `moyenne ${annee - 2}-${annee}`;
+    } else alertes.push(`Moyenne triennale impossible : il manque ${annee - 2} ou ${annee - 1} dans le registre. La campagne ${annee} est utilisée.`);
+  }
+  if (manque.length) alertes.push("IFT incomplet : dose de référence manquante pour " + manque.join(", ") + ".");
+  [["ift_h", "IFT herbicides", h, pcH, pfH], ["ift_hh", "IFT hors herbicides", hh, pcHH, pfHH]].forEach(([cle, lib, v, pc, pf]) => {
+    const k = cle.replace("ift", "hve");
+    item(cle, `${lib} (${libIft})`, manque.length ? "—" : virg(v, 2), manque.length ? null : pointsIft(v, pc, pf), 5, "registre",
+      `Référence du bassin : Pf ${ref[k + "_pf"] || "à renseigner"} · Pc ${ref[k + "_pc"] || "à renseigner"}`.replace(/\./g, ","));
+  });
+  if ((pcH === null || pcHH === null) && !manque.length) alertes.push("Renseignez les valeurs Pc du bassin (grille d'audit, onglet Scoring_Viticulture) : sans elles, seuls les IFT au-dessus de Pf (0 pt) sont notés.");
+
+  const surv = (decl.surveillance_outil ? 1 : 0) + (decl.surveillance_collective ? 1 : 0) + (decl.surveillance_bsv ? 2 : 0);
+  item("surveillance", "Surveillance active des parcelles", [["outil d'aide à la décision", decl.surveillance_outil], ["prospection collective", decl.surveillance_collective], ["réseau BSV", decl.surveillance_bsv]].filter(x => x[1]).map(x => x[0]).join(", ") || "Non renseigné", Math.min(3, surv), 3, "déclaré");
+
+  const bio = {}; phyto.filter(l => l.cat === "Biocontrôle").forEach(l => { bio[l.pa.parcelle_id] = Math.max(bio[l.pa.parcelle_id] || 0, l.k); });
+  const pctBio = Object.entries(bio).reduce((x, [p, k]) => x + parcelles[p] * k, 0) / sau * 100;
+  const alt = fnum(decl.alternatives_pct); const pctAlt = alt !== null ? alt : pctBio;
+  item("alternatives", "Méthodes alternatives à la lutte chimique", `${Math.round(pctAlt)} % de la surface` + (alt !== null ? " (déclaré)" : " (biocontrôle au registre)"),
+    pointsPaliers(pctAlt, [[25, 1], [37.5, 1.5], [50, 2], [62.5, 2.5], [75, 3]]), 3, alt !== null ? "déclaré" : "registre",
+    `Biocontrôle au registre : ${Math.round(pctBio)} % de la surface. La méthode doit avoir remplacé un traitement chimique ; un désherbage mécanique de l'inter-rang seul compte pour 2/3 de la parcelle.`);
+
+  const eq = Math.trunc(fnum(decl.equipements) || 0);
+  item("application", "Conditions d'application limitant les fuites", eq ? `${eq} équipement(s) de l'annexe 6` : "Non renseigné", Math.min(2, eq), 2, "déclaré",
+    "Ex. : buses antidérive, panneaux récupérateurs… Tous les pulvérisateurs de la famille doivent en être équipés.");
+
+  const cepages = new Set(actives.flatMap(p => p.parties && p.parties.length ? p.parties.map(z => z.cepage) : [p.cepage]).filter(Boolean)); const clones = Math.trunc(fnum(decl.clones) || 0);
+  if (cepages.size >= 3) item("diversite", "Diversité spécifique et variétale", `${cepages.size} cépages`, 2, 2, "registre");
+  else item("diversite", "Diversité spécifique et variétale", `${cepages.size} cépages · ` + (clones ? `${clones} clones` : "nombre de clones non renseigné"), clones >= 3 ? 2 : clones === 2 ? 1 : 0, 2, "déclaré");
+
+  const couv = fnum(decl.couvert_pct);
+  item("couvert", "Couvert végétal de l'inter-rang", couv === null ? "Non renseigné" : `${Math.round(couv)} % de l'inter-rang`, pointsPaliers(couv, [[50, 1], [75, 2], [100, 3]]), 3, "déclaré",
+    "Couvert présent toute la campagne, sans destruction chimique.");
+
+  let total = items.reduce((x, i) => x + (i.points || 0), 0);
+  if (cmr1.length) { alertes.unshift(`Produit CMR 1 utilisé (${cmr1.join(", ")}) : l'indicateur vaut 0, sauf dérogation.`); total = 0; }
+  return { items, total, valide: total >= 10 && !cmr1.length, a_verifier: items.filter(i => i.points === null).map(i => i.libelle), alertes, cmr1, references: ref, declaratif: decl, pctBio, annee };
+}
+function sectionHve(sid, annee) {
+  const e = evaluerHve(sid, annee), d = e.declaratif, r = e.references, coche = b => b ? "checked" : "";
+  const v = x => x === null || x === undefined ? "" : String(x).replace(".", ",");
+  const statut = e.cmr1.length ? '<span class="cf-statut cf-statut-erreur">CMR 1 utilisé</span>' : e.valide ? '<span class="cf-statut cf-statut-ok">Indicateur validé</span>'
+    : e.a_verifier.length ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : '<span class="cf-statut cf-statut-erreur">Moins de 10 points</span>';
+  return `<section class="hve" id="hve" aria-labelledby="hve-titre">
+    <div class="hve-entete"><div><div class="cf-meta">Certification environnementale niveau 3 · bassin ${esc(r.hve_bassin || "—")}</div><h2 id="hve-titre">HVE : stratégie phytosanitaire ${annee}</h2></div>
+      <div class="hve-score"><div><span class="valeur">${nb(e.total)}</span> <span class="texte-3">pt · 10 requis</span></div>${statut}</div></div>
+    ${e.alertes.map(a => `<p class="cf-alerte">${esc(a)}</p>`).join("")}
+    <table class="cf-tableau hve-tableau"><thead><tr><th>Critère</th><th>Situation</th><th class="cf-nombre">Points</th><th class="masquer-mobile">Source</th></tr></thead><tbody>
+    ${e.items.map(i => `<tr><td class="cf-principal">${esc(i.libelle)}${i.note ? `<div class="cf-aide">${esc(i.note)}</div>` : ""}</td><td>${esc(i.valeur)}</td>
+      <td class="cf-nombre">${i.points === null ? '<span class="cf-statut cf-statut-attention">À vérifier</span>' : `<strong>${nb(i.points)}</strong> <span class="texte-3">/ ${i.maxi}</span>`}</td>
+      <td class="masquer-mobile"><span class="cf-statut ${i.source === "registre" ? "cf-statut-info" : "cf-statut-neutre"}">${i.source === "registre" ? "Calculé" : "Déclaré"}</span></td></tr>`).join("")}
+    </tbody></table>
+    <p class="cf-aide hve-aide">Barème de l'indicateur « stratégie phytosanitaire » pour la vigne (référentiel HVE en vigueur depuis le 1er janvier 2023). Les items calculés viennent du registre ; les items déclarés se justifient à l'audit (factures, contrats, cahier d'observations). Ce bilan aide à préparer l'audit, il ne le remplace pas.</p>
+    <details class="hve-form" ${e.a_verifier.length ? "open" : ""}><summary>Compléter les éléments déclaratifs et les références du bassin</summary>
+      <form data-form="hve" class="form-detail"><input type="hidden" name="annee" value="${annee}">
+        <label class="cf-label">IFT retenu<span class="cf-champ"><select name="ift_mode"><option value="campagne">Campagne ${annee}</option><option value="triennal" ${d.ift_triennal ? "selected" : ""}>Moyenne ${annee - 2}-${annee}</option></select></span>
+          <span class="cf-aide">L'auditeur accepte la campagne évaluée ou la moyenne des 3 dernières campagnes.</span></label>
+        <fieldset class="hve-groupe"><legend>Surveillance active des parcelles</legend>
+          <label class="cases"><input type="checkbox" name="surveillance_outil" ${coche(d.surveillance_outil)}> Outil d'aide à la décision : pièges, modèle épidémiologique, kit de détection… (1 pt)</label>
+          <label class="cases"><input type="checkbox" name="surveillance_collective" ${coche(d.surveillance_collective)}> Participation à une prospection collective au-delà des obligations (1 pt)</label>
+          <label class="cases"><input type="checkbox" name="surveillance_bsv" ${coche(d.surveillance_bsv)}> Participation active au réseau d'épidémiosurveillance du BSV (2 pt)</label></fieldset>
+        <div class="deux"><label class="cf-label">Méthodes alternatives (% de la surface)<span class="cf-champ"><input name="alternatives_pct" inputmode="decimal" value="${v(d.alternatives_pct)}" placeholder="${Math.round(e.pctBio)} calculé"></span>
+            <span class="cf-aide">Biocontrôle, confusion sexuelle, désherbage mécanique… Vide : part en biocontrôle d'après le registre.</span></label>
+          <label class="cf-label">Équipements antidérive (annexe 6)<span class="cf-champ"><select name="equipements">${[0, 1, 2].map(n => `<option value="${n}" ${n === Math.trunc(fnum(d.equipements) || 0) ? "selected" : ""}>${n}${n === 2 ? " ou plus" : ""}</option>`).join("")}</select></span>
+            <span class="cf-aide">Buses antidérive, panneaux récupérateurs… sur tous les pulvérisateurs.</span></label></div>
+        <div class="deux"><label class="cf-label">Nombre de clones<span class="cf-champ"><input name="clones" type="number" min="0" value="${d.clones ?? ""}"></span>
+            <span class="cf-aide">Avec moins de 3 cépages, la diversité se compte en clones (ou sélections massales).</span></label>
+          <label class="cf-label">Inter-rang couvert (%)<span class="cf-champ"><input name="couvert_pct" inputmode="decimal" value="${v(d.couvert_pct)}"></span>
+            <span class="cf-aide">Couvert présent toute la campagne, sans destruction chimique.</span></label></div>
+        <fieldset class="hve-groupe"><legend>Références IFT du bassin (communes aux deux sociétés)</legend>
+          <label class="cf-label">Bassin viticole<span class="cf-champ"><input name="hve_bassin" value="${esc(r.hve_bassin)}"></span></label>
+          <div class="deux"><label class="cf-label">Herbicides : Pf (plafond)<span class="cf-champ"><input name="hve_h_pf" inputmode="decimal" value="${v(r.hve_h_pf)}"></span></label>
+            <label class="cf-label">Herbicides : Pc (plancher)<span class="cf-champ"><input name="hve_h_pc" inputmode="decimal" value="${v(r.hve_h_pc)}"></span></label>
+            <label class="cf-label">Hors herbicides : Pf<span class="cf-champ"><input name="hve_hh_pf" inputmode="decimal" value="${v(r.hve_hh_pf)}"></span></label>
+            <label class="cf-label">Hors herbicides : Pc<span class="cf-champ"><input name="hve_hh_pc" inputmode="decimal" value="${v(r.hve_hh_pc)}"></span></label></div>
+          <span class="cf-aide">Valeurs de la grille d'audit HVE, onglet « Scoring_Viticulture ». Au-dessus de Pf : 0 pt ; au plus Pc : 5 pt ; entre les deux, 4 paliers égaux.</span></fieldset>
+        <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form></details>
+  </section>`;
+}
+
+function vSuivi(q) {
+  const s = soc(); const ans = annees(s.id); const annee = +q.get("annee") || ans[0]; const tri = q.get("tri") || "cuivre";
+  const l = suivi(s.id, annee).filter(r => r.p.actif); const rep = S.reglages.repere;
+  const sau = l.reduce((x, r) => x + r.p.surface_ares, 0) || 1; const tr = l.filter(r => r.jours);
+  const ift = l.reduce((x, r) => x + r.ift * r.p.surface_ares, 0) / sau; const iftBio = l.reduce((x, r) => x + r.iftBio * r.p.surface_ares, 0) / sau; const cuMoy = l.reduce((x, r) => x + r.cuAn * r.p.surface_ares, 0) / sau;
+  const manque = manqueRef(s.id, annee);
+  l.sort({ cuivre: (a, b) => b.cuAn - a.cuAn, nom: (a, b) => a.p.nom.localeCompare(b.p.nom), ift: (a, b) => b.ift - a.ift, passages: (a, b) => b.jours - a.jours }[tri] || ((a, b) => b.cuAn - a.cuAn));
+  const barre = `<div class="cf-barre"><h1>Cuivre et IFT ${annee}</h1><div class="cf-actions"><label class="cf-label" style="flex-direction:row;align-items:center">Année <span class="cf-champ" style="padding:6px 10px"><select data-filtre="annee">${ans.map(a => `<option ${a === annee ? "selected" : ""}>${a}</option>`).join("")}</select></span></label></div></div>
+    <div class="chiffres"><div><div class="valeur">${tr.length} / ${l.length}</div><div class="libelle">parcelles traitées</div></div><div><div class="valeur">${ha(tr.reduce((x, r) => x + r.p.surface_ares, 0))}</div><div class="libelle">sur ${ha(sau)}</div></div>
+      <div><div class="valeur">${nb(cuMoy)} kg/ha</div><div class="libelle">cuivre moyen sur le domaine</div></div><div><div class="valeur">${manque.length ? "—" : nb(ift)}</div><div class="libelle">IFT chimique du domaine</div></div>
+      <div><div class="valeur">${manque.length ? "—" : nb(iftBio)}</div><div class="libelle">IFT biocontrôle</div></div></div>`;
+  const th = (k, lib, cls = "") => `<th class="${cls}"><a href="${lien("suivi", { annee, tri: k })}">${lib}</a></th>`;
+  const contenu = `<div class="messages"><p class="cf-alerte cf-alerte-info">Cuivre : ${nb(rep)} kg/ha par an en moyenne, soit 28 kg/ha sur 7 ans glissants. La colonne « 7 ans » additionne ${annee - 6} à ${annee}. Un traitement partiel compte au prorata de la surface traitée.</p>
+    ${manque.length ? `<p class="cf-alerte"><strong>IFT incomplet :</strong> dose de référence manquante pour ${esc(manque.join(", "))}. Renseignez-la dans <a href="${lien("referentiels", { onglet: "produits" })}">Référentiels › Produits</a> ; elle s'appliquera aussi aux traitements déjà saisis.</p>` : ""}</div>
+    <div class="principal" style="overflow:auto"><table class="cf-tableau" style="margin-top:12px"><thead><tr>${th("nom", "Parcelle")}<th class="masquer-mobile">Appellation</th><th class="cf-nombre">Surface</th>${th("passages", "Jours traités", "cf-nombre")}${th("cuivre", `Cuivre ${annee}`)}<th class="cf-nombre">7 ans</th>${th("ift", "IFT chimique", "cf-nombre")}<th class="cf-nombre">Biocontrôle</th></tr></thead><tbody>
+    ${l.map(r => { const pct = rep ? r.cuAn / rep * 100 : 0; return `<tr><td class="cf-principal"><a class="ligne" href="${lien("traitements", { annee, parcelle: r.p.id })}">${esc(r.p.nom)}</a></td><td class="masquer-mobile">${esc(r.p.appellation || "")}</td><td class="cf-nombre">${nb(r.p.surface_ares)} a</td>
+      <td class="cf-nombre">${r.jours || '<span class="cf-statut cf-statut-neutre">Aucun</span>'}</td>
+      <td><div class="barre-cu"><div class="cf-progression ${pct > 100 ? "depasse" : ""}" role="img" aria-label="${Math.round(pct)} % du repère"><span style="width:${Math.min(pct, 100)}%"></span></div><span class="${pct > 100 ? "texte-rouge" : ""}" style="min-width:76px;text-align:right">${nb(r.cuAn)} kg/ha</span></div></td>
+      <td class="cf-nombre ${r.cu7 > 28 ? "texte-rouge" : ""}">${nb(r.cu7)}</td><td class="cf-nombre">${r.iftInc ? '<span class="texte-3">—</span>' : nb(r.ift)}</td><td class="cf-nombre">${r.iftInc ? '<span class="texte-3">—</span>' : nb(r.iftBio)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  return { titre: `Cuivre et IFT ${annee}`, barre, contenu: contenu.replace(/<\/div>\s*$/, "") + sectionHve(s.id, annee) + "</div>",
+    apres: () => { if (q.get("hve")) setTimeout(() => document.getElementById("hve")?.scrollIntoView(), 0); } };
+}
+
+/* ---------- Registres */
+const COLS = [["Point GPS", l => normaliserGps(l.pa.gps) || l.pa.gps || ""], ["Nom de la parcelle", l => l.pa.parcelle_nom], ["Code commune INSEE", l => l.pa.code_insee], ["Culture", l => l.s.culture],
+  ["Label AB sur la culture (oui / non)", l => l.s.label_ab ? "oui" : "non"], ["Nom commercial complet du PPP", l => l.pr.produit_nom], ["N° lot du produit", l => l.pr.lot], ["N° AMM du produit", l => l.pr.amm && /^\d+$/.test(l.pr.amm) ? +l.pr.amm : l.pr.amm],
+  ["Date d'utilisation", l => { const [y, m, d] = l.t.date.split("-").map(Number); return new Date(y, m - 1, d); }], ["Dose utilisée à l'hectare", l => l.pr.dose], ["Unité de la dose", l => l.unite], ["Surface traitée (ares)", l => l.pa.surface_ares],
+  ["Système de culture", l => l.s.systeme], ["Mode d'application", l => l.t.mode], ["Heure de début (HH:MM)", l => l.t.heure_debut], ["Heure de fin (HH:MM)", l => l.t.heure_fin], ["Cible (bioagresseur)", l => l.pr.cible],
+  ["Délai de réentrée (h)", l => l.pr.dre_h], ["Stade phénologique (BBCH)", l => codesBbch()[l.t.stade] || ""], ["Nom de l'applicateur", l => l.t.applicateur], ["Matériel utilisé", l => l.t.materiel], ["Observation", l => l.t.observation], ["Dose de cuivre (g/ha)", l => l.pr.cuivre_g_ha], ["Appellation", l => l.pa.appellation]];
+const LARG = [24, 24, 12, 10, 12, 28, 14, 12, 12, 10, 9, 10, 13, 18, 10, 10, 14, 10, 10, 20, 12, 30, 10, 14];
+const nomFichier = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]/g, "").trim().replace(/\s+/g, "_") || "Societe";
+function telechargerRegistre(sid, annee) {
+  if (!window.XLSX) { flash("La bibliothèque Excel n'a pas pu être chargée (connexion Internet ?).", "erreur"); rendre(); return; }
+  const s = S.societes.find(x => x.id === sid); const l = lignesRegistre(sid, annee);
+  const aoa = [[`Registre des utilisations de produits phytopharmaceutiques — ${annee}`], [`Exploitation : ${s.nom}`, "", "", "", "", `N° SIRET : ${s.siret || "à renseigner"}`],
+    [`Généré le ${new Date().toLocaleDateString("fr-FR")} à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} — ${l.length} ligne(s) — démonstration`], [], COLS.map(c => c[0]), ...l.map(x => COLS.map(c => c[1](x) ?? ""))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true });
+  for (let r = 5; r < aoa.length; r++) { const c = ws[XLSX.utils.encode_cell({ r, c: 8 })]; if (c) c.z = "dd/mm/yyyy"; }
+  ws["!cols"] = LARG.map(w => ({ wch: w })); ws["!autofilter"] = { ref: `A5:${XLSX.utils.encode_col(COLS.length - 1)}${Math.max(aoa.length, 6)}` };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Registre");
+  XLSX.writeFile(wb, `Registre_${nomFichier(s.nom)}_${annee}.xlsx`);
+  journal(S.utilisateur, "registre téléchargé", `${s.nom} ${annee}`); sauver();
+}
+function exportComplet() {
+  if (!window.XLSX) { flash("La bibliothèque Excel n'a pas pu être chargée (connexion Internet ?).", "erreur"); rendre(); return; }
+  const ent = ["Société", "SIRET", "N° traitement", "Statut", "Motif annulation", "Date", "Année", "Heure début", "Heure fin", "Parcelle", "Îlot", "Appellation", "Cépage", "Code INSEE", "Surface parcelle (ares)", "Surface traitée (ares)", "Part traitée", "Produit", "AMM", "Lot", "Dose/ha", "Unité", "Cible", "Stade", "Stade BBCH", "Applicateur", "Matériel", "Mode", "Cuivre (g/ha)", "Cuivre réel (kg/ha parcelle)", "Dose de référence/ha", "Catégorie IFT", "IFT", "Observation", "Saisi par", "Saisi le"];
+  const rows = [ent];
+  S.societes.slice().sort((a, b) => a.nom.localeCompare(b.nom)).forEach(s => annees(s.id).slice().reverse().forEach(a => lignesRegistre(s.id, a, true).forEach(l => {
+    const k = part(l.pa.surface_ares, l.pa.surface_parcelle_ares); const [y, m, d] = l.t.date.split("-").map(Number);
+    const ift = l.dose_ref && l.categorie !== "Hors IFT" ? Math.round(l.pr.dose / l.dose_ref * k * 1e4) / 1e4 : "";
+    rows.push([s.nom, s.siret || "", l.t.id, l.t.statut, l.t.motif || "", new Date(y, m - 1, d), y, l.t.heure_debut || "", l.t.heure_fin || "", l.pa.parcelle_nom, l.ilot, l.pa.appellation, l.pa.cepage, l.pa.code_insee || "", l.pa.surface_parcelle_ares, l.pa.surface_ares, Math.round(k * 1e4) / 1e4,
+      l.pr.produit_nom, l.pr.amm, l.pr.lot, l.pr.dose, l.unite, l.pr.cible, l.t.stade, codesBbch()[l.t.stade] || "", l.t.applicateur, l.t.materiel, l.t.mode, l.pr.cuivre_g_ha, Math.round((l.pr.cuivre_g_ha || 0) * k / 1000 * 1e4) / 1e4, l.dose_ref ?? "", l.categorie, ift, l.t.observation || "", l.t.saisi_par, l.t.cree_le]);
+  })));
+  const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true }); for (let r = 1; r < rows.length; r++) { const c = ws[XLSX.utils.encode_cell({ r, c: 5 })]; if (c) c.z = "dd/mm/yyyy"; }
+  ws["!cols"] = ent.map(() => ({ wch: 14 })); ws["!autofilter"] = { ref: ws["!ref"] };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Traitements"); XLSX.writeFile(wb, `Export_traitements_${auj()}.xlsx`);
+}
+function vRegistres() {
+  const barre = `<div class="cf-barre"><h1>Documents et registres</h1><div class="cf-actions"><button class="cf-btn" data-act="export">Exporter toutes les données (stats)</button></div></div>`;
+  const rows = S.societes.flatMap(s => annees(s.id).map(a => ({ s, a, n: lignesRegistre(s.id, a).length })));
+  const contenu = `<div class="messages"><p class="cf-alerte cf-alerte-info">Dans la version installée, un registre par société et par année est réécrit automatiquement sur le serveur à chaque traitement enregistré, corrigé ou annulé. Il ne contient que des valeurs : on peut l'envoyer tel quel. Ici, dans la démo, on le télécharge.</p></div>
+    <div class="principal"><table class="cf-tableau" style="margin-top:12px"><thead><tr><th>Société</th><th>Année</th><th class="cf-nombre">Lignes</th><th>Fichier</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr ${r.s.id === soc().id ? 'aria-selected="true"' : ""}><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td class="cf-nombre">${r.n}</td><td><span class="chemin">Registre_${esc(nomFichier(r.s.nom))}_${r.a}.xlsx</span></td>
+      <td style="text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-registre" data-sid="${r.s.id}" data-annee="${r.a}">Télécharger</button></td></tr>`).join("")}</tbody></table>
+    <section class="section registre-elec" id="electronique"><h2>Registre électronique officiel</h2>
+      <p>Obligatoire pour les traitements faits à partir du 1<sup>er</sup> janvier 2027 (arrêté du 24 décembre 2025). Fichier « lisible par machine » aux champs et formats de la notice du ministère du 22 septembre 2026 : stade en BBCH, point GPS en WGS84 à 5 décimales, culture en code OEPP (VITVI), dates JJ/MM/AAAA. À fournir sur demande lors d'un contrôle ; pour 2027 à 2029, conversion au plus tard le 31 janvier de l'année suivante.</p>
+      <table class="cf-tableau"><thead><tr><th>Société</th><th>Année</th><th>Vérification</th><th></th></tr></thead><tbody>
+      ${rows.map(r => { const c = controlesElec(r.s.id, r.a); const err = c.filter(x => x[0] === "erreur").length, att = c.some(x => x[0] === "attention");
+        return `<tr><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td>${err ? `<span class="cf-statut cf-statut-erreur">${err} point(s) à corriger</span>` : att ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : '<span class="cf-statut cf-statut-ok">Complet</span>'}
+          ${c.length ? `<ul class="controles">${c.map(([n, t]) => `<li class="${n}">${esc(t)}</li>`).join("")}</ul>` : ""}</td>
+          <td style="white-space:nowrap; text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-elec" data-format="csv" data-sid="${r.s.id}" data-annee="${r.a}">CSV</button> <button class="cf-btn" data-act="dl-elec" data-format="json" data-sid="${r.s.id}" data-annee="${r.a}">JSON</button></td></tr>`; }).join("")}</tbody></table>
+      <p class="cf-aide">CSV : séparateur point-virgule, UTF-8, point décimal ; s'ouvre dans Excel (Données › À partir d'un fichier texte). JSON : mêmes données plus celles des enquêtes statistiques (campagne, PACAGE, surface et part traitée, destination raisin de cuve).</p></section>
+    <div class="section"><h2>Avant d'envoyer à l'administration</h2><p>Le registre Excel ci-dessus est la version lisible du registre : mêmes données, stade en BBCH, point GPS au format réglementaire, plus l'applicateur, le matériel et le cuivre. Le fichier CSV ou JSON est celui à remettre en cas de demande du format électronique.</p>
+    <p class="texte-3">L'export « toutes les données » contient toutes les sociétés, les traitements annulés, le cuivre et l'IFT calculés : c'est le fichier à brancher dans Power BI ou Excel pour les statistiques.</p></div></div>`;
+  return { titre: "Registres", barre, contenu };
+}
+
+/* ---------- Référentiels */
+const TYPES = { cible: "Cibles", stade: "Stades phénologiques", materiel: "Matériel", applicateur: "Applicateurs", mode: "Modes d'application" };
+function vReferentiels(q) {
+  const on = q.get("onglet") || "produits";
+  const ong = (k, l) => `<a href="${lien("referentiels", { onglet: k })}" ${on === k ? 'aria-current="page"' : ""}>${l}</a>`;
+  let bouton = on === "produits" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "produits", nouveau: 1 })}">Ajouter un produit</a>` : on === "societes" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "societes", nouvelle: 1 })}">Ajouter une société</a>` : "";
+  const barre = `<div class="cf-barre"><h1>Référentiels</h1><div class="cf-actions">${bouton}</div></div><nav class="cf-onglets" aria-label="Référentiels">${ong("produits", "Produits")}${Object.entries(TYPES).map(([k, l]) => ong(k, l)).join("")}${ong("travaux", "Travaux")}${ong("societes", "Sociétés")}${ong("import", "Importer un cahier Excel")}</nav>`;
+  let contenu = "";
+  if (on === "produits") {
+    const ps = S.produits.slice().sort((a, b) => b.actif - a.actif || a.nom.localeCompare(b.nom)); const sel = ps.find(p => p.id === +q.get("id")); const p = sel || {};
+    const nbU = id => S.traitements.filter(t => t.produits.some(x => x.produit_id === id)).length;
+    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Produit</th><th>AMM</th><th class="cf-nombre">Réentrée</th><th class="cf-nombre">Cuivre</th><th class="cf-nombre">Dose max</th><th class="cf-nombre">Dose de réf. (IFT)</th><th>IFT</th><th>CMR</th><th>Statut</th></tr></thead><tbody>
+      ${ps.map(x => { const h = lien("referentiels", { onglet: "produits", id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td class="cf-ref">${esc(x.amm || "—")}</td><td class="cf-nombre">${x.dre_h ?? "—"} h</td>
+        <td class="cf-nombre">${x.cuivre_g_par_unite ? `${nb(x.cuivre_g_par_unite)} g/${esc(x.unite || "?")}` : "—"}</td>
+        <td class="cf-nombre">${!x.unite ? '<span class="cf-statut cf-statut-attention">Unité ?</span> ' : ""}${x.dose_max_ha ? `${nb(x.dose_max_ha)} ${esc(x.unite)}/ha` : '<span class="texte-3">—</span>'}</td>
+        <td class="cf-nombre">${x.dose_ref_ha ? `${nb(x.dose_ref_ha)} ${esc(x.unite || "")}/ha` : x.categorie === "Hors IFT" ? '<span class="texte-3">—</span>' : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td>${esc(x.categorie || "")}</td>
+        <td>${x.cmr ? (x.cmr === "CMR 1" ? '<span class="cf-statut cf-statut-erreur">CMR 1</span>' : esc(x.cmr)) : x.categorie !== "Hors IFT" ? '<span class="texte-3">?</span>' : ""}</td>
+        <td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td></tr>`; }).join("")}</tbody></table></div>
+      ${sel || q.get("nouveau") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Référentiel commun aux sociétés${sel ? ` · utilisé ${nbU(p.id)} fois` : ""}</div><h2>${esc(p.nom || "Nouveau produit")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "produits" })}" aria-label="Fermer">×</a></div>
+        <form data-form="produit" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
+          <label class="cf-label">Nom commercial complet<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
+          <div class="deux"><label class="cf-label">N° AMM<span class="cf-champ"><input name="amm" value="${esc(p.amm || "")}"></span></label><label class="cf-label">Réentrée (heures)<span class="cf-champ"><input name="dre_h" type="number" min="0" value="${p.dre_h ?? ""}"></span></label></div>
+          <div class="deux"><label class="cf-label">Lot en cours<span class="cf-champ"><input name="lot" value="${esc(p.lot || "")}"></span><span class="cf-aide">Prérempli à la saisie.</span></label>
+            <label class="cf-label">Unité<span class="cf-champ"><select name="unite"><option value="">Choisir…</option>${["kg", "L"].map(u => `<option ${u === p.unite ? "selected" : ""}>${u}</option>`).join("")}</select></span></label></div>
+          <label class="cf-label">Cuivre métal par kg ou L (g)<span class="cf-champ"><input name="cuivre" inputmode="decimal" value="${p.cuivre_g_par_unite ? nb(p.cuivre_g_par_unite) : ""}"></span><span class="cf-aide">Ex. : bouillie bordelaise à 20 % → 200. Vide si le produit n'en contient pas.</span></label>
+          <div class="deux"><label class="cf-label">Dose max homologuée / ha<span class="cf-champ"><input name="dose_max" inputmode="decimal" value="${p.dose_max_ha ? nb(p.dose_max_ha) : ""}"></span><span class="cf-aide">Bloque une saisie au-dessus.</span></label>
+            <label class="cf-label">Dose de référence / ha<span class="cf-champ"><input name="dose_ref" inputmode="decimal" value="${p.dose_ref_ha ? nb(p.dose_ref_ha) : ""}"></span><span class="cf-aide">Pour le calcul de l'IFT.</span></label></div>
+          <label class="cf-label">Catégorie pour l'IFT<span class="cf-champ"><select name="categorie"><option value="">Non classé (compte en IFT chimique)</option>${CATEGORIES_IFT.map(c => `<option ${c === p.categorie ? "selected" : ""}>${c}</option>`).join("")}</select></span>
+            <span class="cf-aide">Le biocontrôle (soufre, phosphonates…) a son propre IFT. « Hors IFT » : adjuvants, engrais.</span></label>
+          <label class="cf-label">Classement CMR (HVE)<span class="cf-champ"><select name="cmr"><option value="">Non renseigné</option>${CLASSEMENTS_CMR.map(c => `<option ${c === p.cmr ? "selected" : ""}>${c}</option>`).join("")}</select></span>
+            <span class="cf-aide">D'après les mentions de danger sur e-phy ou l'étiquette : H340, H350, H360 = CMR 1 ; H341, H351, H361 = CMR 2.</span></label>
+          <div><button class="cf-btn cf-btn-principal">Enregistrer le produit</button></div></form>
+        ${p.id ? `<div><button class="cf-btn" data-act="basculer-produit" data-id="${p.id}">${p.actif ? "Ne plus le proposer" : "Le proposer à nouveau"}</button></div>` : ""}</section>` : ""}</div>`;
+  } else if (on === "travaux") { contenu = blocTravaux();
+  } else if (TYPES[on]) {
+    contenu = `<div class="section"><form class="ligne-form" data-form="liste" data-type="${on}"><label class="cf-label">Ajouter<span class="cf-champ"><input name="valeur"></span></label><button class="cf-btn cf-btn-principal">Ajouter</button></form>
+      <p class="cf-aide">Une valeur retirée n'est plus proposée à la saisie mais reste dans les traitements déjà enregistrés.</p></div>
+      ${on === "stade" ? `<p class="cf-alerte cf-alerte-info">Vous saisissez les stades sur l'échelle Eichhorn-Lorenz (E-L) ; le registre officiel exige le code BBCH à 2 chiffres. Chaque stade porte son code BBCH, affiché entre parenthèses à la saisie et seul repris dans le registre. Correspondances par défaut : E-L modifiée (Coombe, 1995) → BBCH vigne (Lorenz et al., 1995) ; corrigez-les si besoin.</p>` : ""}
+      <table class="cf-tableau"><thead><tr><th>${TYPES[on]}</th>${on === "stade" ? "<th>Code BBCH</th>" : ""}<th>Statut</th><th></th></tr></thead><tbody>${(S.listes[on] || []).map((x, i) => `<tr class="${x.actif ? "" : "annule"}"><td class="cf-principal">${esc(x.v)}</td>${on === "stade" ? `<td><form class="code-bbch" data-form="code-bbch" data-i="${i}"><span class="cf-champ"><input name="code" value="${esc(x.code || "")}" inputmode="numeric" maxlength="2" aria-label="Code BBCH du stade ${esc(x.v)}"></span><button class="cf-btn cf-btn-lien">Enregistrer</button>${x.code ? "" : ' <span class="cf-statut cf-statut-attention">À renseigner</span>'}</form></td>` : ""}<td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td>
+        <td style="text-align:right"><button class="cf-btn cf-btn-lien" data-act="basculer-liste" data-type="${on}" data-i="${i}">${x.actif ? "Retirer" : "Remettre"}</button></td></tr>`).join("") || `<tr><td colspan="3" class="vide">Liste vide.</td></tr>`}</tbody></table>`;
+  } else if (on === "societes") {
+    const sel = S.societes.find(x => x.id === +q.get("id")); const x = sel || {};
+    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Société</th><th>SIRET</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Traitements</th></tr></thead><tbody>
+      ${S.societes.map(s => { const h = lien("referentiels", { onglet: "societes", id: s.id }); return `<tr data-href="${h}" ${sel && sel.id === s.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(s.nom)}</a></td><td>${s.siret ? `<span class="cf-ref">${esc(s.siret)}</span>` : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td class="cf-nombre">${S.parcelles.filter(p => p.societe_id === s.id).length}</td><td class="cf-nombre">${S.traitements.filter(t => t.societe_id === s.id).length}</td></tr>`; }).join("")}</tbody></table>
+      <p class="cf-aide" style="padding:12px 28px">SIRET fictif dans la démo.</p></div>
+      ${sel || q.get("nouvelle") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Un registre par société (par SIRET)</div><h2>${esc(x.nom || "Nouvelle société")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "societes" })}" aria-label="Fermer">×</a></div>
+        <form data-form="societe" class="form-detail">${x.id ? `<input type="hidden" name="id" value="${x.id}">` : ""}
+          <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(x.nom || "")}"></span></label>
+          <label class="cf-label">N° SIRET<span class="cf-champ"><input name="siret" inputmode="numeric" value="${esc(x.siret || "")}"></span><span class="cf-aide">14 chiffres. Imprimé en tête du registre.</span></label>
+          <div class="deux"><label class="cf-label">Culture<span class="cf-champ"><input name="culture" value="${esc(x.culture || "Vigne")}"></span></label><label class="cf-label">Système de culture<span class="cf-champ"><input name="systeme" value="${esc(x.systeme || "Plein Champs")}"></span></label></div>
+          <label class="cf-label">N° PACAGE<span class="cf-champ"><input name="pacage" inputmode="numeric" maxlength="9" value="${esc(x.pacage || "")}"></span><span class="cf-aide">9 chiffres, facultatif. Demandé seulement pour les enquêtes statistiques.</span></label>
+          <label class="cases"><input type="checkbox" name="label_ab" ${x.label_ab ? "checked" : ""}> Culture sous label AB</label>
+          <div><button class="cf-btn cf-btn-principal">Enregistrer la société</button></div></form></section>` : ""}</div>`;
+  } else {
+    contenu = `<div class="section"><h2>Importer un cahier de traitement Excel</h2>
+      <p>Dans l'application installée, on importe ici chacun des cahiers .xlsm existants : la société est créée avec son SIRET, ses parcelles, les produits, les listes et tous les traitements. Les dates écrites en texte sont converties et les cibles harmonisées (« Oidïum », « oidium » → « Oïdium »).</p>
+      <p>Les données de cette démo sont celles chargées au premier lancement de l'application : le cahier Rossignole et les cahiers manuscrits 2025-2026, répartis entre deux sociétés (SCEV Cherrier Pierre et Fils pour Sancerre, Les Chezeaux pour Menetou-Salon). 51 parcelles en 9 îlots, 63 journées de traitement, 1 335 lignes de registre. Seuls les SIRET sont remplacés par des numéros fictifs.</p>
+      <p class="cf-alerte"><strong>Démo :</strong> l'import de fichier n'est disponible que dans l'application installée sur le serveur.</p></div>`;
+  }
+  return { titre: "Référentiels", barre, contenu };
+}
+
+/* ---------- Sauvegardes (simulées) */
+function vSauvegardes(q) {
+  const on = q.get("onglet") || "sauvegardes";
+  const ong = (k, l) => `<a href="${lien("sauvegardes", { onglet: k })}" ${on === k ? 'aria-current="page"' : ""}>${l}</a>`;
+  const barre = `<div class="cf-barre"><h1>Sauvegardes</h1>${on === "sauvegardes" ? `<div class="cf-actions"><button class="cf-btn" data-act="copie">Faire une copie sur le serveur</button></div>` : ""}</div><nav class="cf-onglets">${ong("sauvegardes", "Sauvegardes")}${ong("historique", "Historique des actions")}${ong("reglages", "Réglages")}</nav>`;
+  let contenu;
+  if (on === "historique") {
+    contenu = `<table class="cf-tableau"><thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Objet</th></tr></thead><tbody>${S.journal.slice(0, 300).map(j => `<tr><td style="white-space:nowrap">${dateC(j.quand)} ${heure(j.quand.slice(11, 16))}</td><td>${esc(j.qui)}</td><td class="cf-principal">${esc(j.action)}</td><td class="cf-ref">${esc(j.objet)}</td></tr>`).join("")}</tbody></table>`;
+  } else if (on === "reglages") {
+    contenu = `<form class="section form-detail" data-form="reglages" style="max-width:720px">
+      <div class="deux"><label class="cf-label">Repère cuivre (kg/ha/an)<span class="cf-champ"><input name="repere" inputmode="decimal" value="${nb(S.reglages.repere)}"></span></label>
+        <label class="cf-label">Rappel sauvegarde externe (jours)<span class="cf-champ"><input name="rappel" type="number" min="1" value="${S.reglages.rappel}"></span></label></div>
+      <p class="cf-aide">Dans l'application installée, on règle aussi ici les dossiers des registres et des copies sur le serveur.</p>
+      <div><button class="cf-btn cf-btn-principal">Enregistrer les réglages</button></div></form>`;
+  } else {
+    const jExt = S.derniere_ext ? Math.floor((Date.now() - new Date(S.derniere_ext.replace(" ", "T"))) / 864e5) : null;
+    contenu = `<div class="messages"><p class="cf-alerte"><strong>Démo :</strong> les sauvegardes sont simulées ici. Sur la tour, elles copient réellement la base et les registres.</p></div>
+      <div class="section"><h2>Disque dur externe</h2>
+        <p>${S.derniere_ext ? `<span class="cf-statut ${jExt >= S.reglages.rappel ? "cf-statut-attention" : "cf-statut-ok"}">Dernière sauvegarde externe : ${dateC(S.derniere_ext, true)} à ${heure(S.derniere_ext.slice(11, 16))}</span>` : '<span class="cf-statut cf-statut-attention">Aucune sauvegarde externe pour l\'instant</span>'}</p>
+        <p>Branchez le disque <strong>sur le serveur</strong>, puis choisissez-le. La base et tous les registres sont copiés dans le dossier <span class="chemin">Sauvegarde_CahierTraitement</span> du disque.</p>
+        <form data-form="externe" class="form-detail" style="max-width:620px"><label class="lecteur"><input type="radio" name="d" checked> <span><strong>E:\\</strong> SAUVEGARDE <span class="texte-3">· 412 Go libres · amovible</span></span></label>
+          <div><button class="cf-btn cf-btn-principal">Sauvegarder sur le disque externe</button></div></form></div>
+      <div class="section"><h2>Copies automatiques sur le serveur</h2><p>Une copie au démarrage de l'application, puis toutes les 2 heures. Tout est gardé 30 jours, puis une copie par mois. Elles protègent d'une erreur de saisie ou d'un fichier abîmé, <strong>pas d'une panne du serveur</strong> : c'est le rôle du disque externe.</p></div>
+      <table class="cf-tableau"><thead><tr><th>Copie</th><th>Faite le</th></tr></thead><tbody>${S.copies.map(c => `<tr><td class="cf-ref">${esc(c.nom)}</td><td>${dateC(c.quand, true)} à ${heure(c.quand.slice(11, 16))}</td></tr>`).join("") || `<tr><td colspan="2" class="vide">Aucune copie dans la démo. Cliquez sur « Faire une copie sur le serveur ».</td></tr>`}</tbody></table>`;
+  }
+  return { titre: "Sauvegardes", barre, contenu };
+}
+
+/* ------------------------------------------------------------- événements */
+document.addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-href]"); if (tr && !e.target.closest("a,button,input,select")) { location.hash = tr.dataset.href; return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act; const id = +b.dataset.id;
+  if (a === "dl-registre") telechargerRegistre(+b.dataset.sid || soc().id, +b.dataset.annee);
+  else if (a === "dl-elec") telechargerElec(+b.dataset.sid, +b.dataset.annee, b.dataset.format);
+  else if (a === "export") exportComplet();
+  else if (a === "basculer-parcelle") { const p = S.parcelles.find(x => x.id === id); p.actif = p.actif ? 0 : 1; journal(S.utilisateur, p.actif ? "parcelle remise" : "parcelle retirée", p.nom); sauver(); rendre(); }
+  else if (a === "basculer-produit") { const p = prodParId(id); p.actif = p.actif ? 0 : 1; sauver(); rendre(); }
+  else if (a === "basculer-liste") { const x = S.listes[b.dataset.type][+b.dataset.i]; x.actif = x.actif ? 0 : 1; sauver(); rendre(); }
+  else if (a === "copie") { const q = maintenant(); S.copies.unshift({ nom: `traitements_${q.slice(0, 10)}_${q.slice(11, 13)}h${q.slice(14, 16)}_${q.slice(17, 19)}.db`, quand: q }); journal("système", "sauvegarde", "manuelle"); sauver(); flash("Copie faite sur le serveur (simulation)."); rendre(); }
+  else if (a === "reinit") { if (confirm("Remettre la démo à zéro ? Les saisies faites dans ce navigateur seront effacées.")) { reinitialiser(); flash("Démo remise à zéro : historique 2025-2026 des deux sociétés."); F = null; aller("accueil"); } }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.ch === "societe") { S.societe_id = +el.value; sauver(); aller(route().page); }
+  else if (el.dataset.ch === "qui") { S.utilisateur = el.value.trim(); sauver(); }
+  else if (el.dataset.filtre) { const { page, q } = route(); q.set(el.dataset.filtre, el.value); q.delete("id"); location.hash = "#/" + page + "?" + q.toString(); }
+});
+document.addEventListener("submit", e => {
+  const f = e.target; const typ = f.dataset.form; if (!typ) return; e.preventDefault();
+  const d = Object.fromEntries(new FormData(f)); const g = k => (d[k] || "").toString().trim();
+  if (typ.startsWith("w-")) return;
+  if (typ === "annuler") {
+    const t = S.traitements.find(x => x.id === +f.dataset.id);
+    if (!g("motif") || !g("qui")) { flash("Pour annuler, indiquez le motif et votre nom.", "erreur"); rendre(); return; }
+    Object.assign(t, { statut: "annule", annule_le: maintenant(), annule_par: g("qui"), motif: g("motif") }); journal(g("qui"), "annulation", "traitement " + t.id); sauver();
+    flash(`Traitement n° ${t.id} annulé. Il reste visible dans l'onglet « Annulés » mais sort du registre.`); aller("traitements", { annee: t.date.slice(0, 4) });
+  } else if (typ === "parcelle") {
+    const s = soc(); const nom = g("nom").toUpperCase(); const surf = num(g("surface_ares"));
+    if (!nom || !surf || surf <= 0) { flash("Indiquez le nom et la surface (en ares) de la parcelle.", "erreur"); rendre(); return; }
+    if (S.parcelles.some(p => p.societe_id === s.id && p.nom === nom && p.id !== +g("id"))) { flash(`Une parcelle « ${nom} » existe déjà pour cette société.`, "erreur"); rendre(); return; }
+    const gps = g("gps") ? normaliserGps(g("gps")) : null; const ilotPac = g("ilot_pac").replace(/\D/g, ""); const parcPac = g("parcelle_pac").replace(/\D/g, "");
+    if (g("gps") && !gps) { flash(`Point GPS « ${g("gps")} » illisible. Exemples acceptés : 47.35351, 2.80732 · 47°21'12.6"N 2°48'26.4"E · N 47° 21.210' E 2° 48.440'.`, "erreur"); rendre(); return; }
+    if (ilotPac.length > 4 || parcPac.length > 3) { flash("Référence PAC : 4 chiffres au plus pour l'îlot, 3 pour la parcelle.", "erreur"); rendre(); return; }
+    if (g("code_insee") && !/^\d[\dAB]\d{3}$/.test(g("code_insee"))) { flash("Le code INSEE de la commune compte 5 caractères (ex. 18241).", "erreur"); rendre(); return; }
+    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, ilot_pac: ilotPac || null, parcelle_pac: parcPac || null, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
+    const parties = [0, 1, 2].map(i => ({ cepage: g("pc" + i), surface_ares: num(g("ps" + i)), plantation: g("pa" + i) || null })).filter(z => z.cepage || z.surface_ares);
+    if (parties.some(z => !z.cepage || !(z.surface_ares > 0))) { flash("Chaque partie a besoin d'un cépage et d'une surface.", "erreur"); rendre(); return; }
+    if (parties.length && Math.abs(parties.reduce((a, z) => a + z.surface_ares, 0) - surf) > .5) { flash(`Les parties font ${nb(parties.reduce((a, z) => a + z.surface_ares, 0))} ares, la parcelle ${nb(surf)}. Corrigez les surfaces.`, "erreur"); rendre(); return; }
+    champs.parties = parties.length > 1 ? parties : null; champs.plantation = g("plantation") || null; if (parties.length > 1) champs.cepage = [...new Set(parties.map(z => z.cepage))].join(" et ");
+    let p = S.parcelles.find(x => x.id === +g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.parcelles), societe_id: s.id, actif: 1, ...champs }; S.parcelles.push(p); }
+    journal(S.utilisateur, "parcelle enregistrée", nom); sauver(); flash(`Parcelle ${nom} enregistrée.`); aller("parcelles", { id: p.id });
+  } else if (typ === "produit") {
+    const nom = g("nom"); if (!nom) { flash("Indiquez le nom commercial du produit.", "erreur"); rendre(); return; }
+    if (S.produits.some(p => p.nom === nom && p.id !== +g("id"))) { flash(`Un produit « ${nom} » existe déjà.`, "erreur"); rendre(); return; }
+    const champs = { nom, amm: g("amm") || null, dre_h: g("dre_h") === "" ? null : +g("dre_h"), lot: g("lot") || null, unite: g("unite") || null, cuivre_g_par_unite: num(g("cuivre")) || 0, dose_max_ha: num(g("dose_max")), dose_ref_ha: num(g("dose_ref")), categorie: g("categorie") || null, cmr: CLASSEMENTS_CMR.includes(g("cmr")) ? g("cmr") : null };
+    let p = prodParId(g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.produits), actif: 1, ...champs }; S.produits.push(p); }
+    journal(S.utilisateur, "produit enregistré", nom); sauver(); flash(`Produit ${nom} enregistré. Il s'appliquera aux prochaines saisies.`); aller("referentiels", { onglet: "produits", id: p.id });
+  } else if (typ === "liste") { ajouterListe(f.dataset.type, g("valeur")); sauver(); rendre(); }
+  else if (typ === "code-bbch") {
+    const x = S.listes.stade[+f.dataset.i]; const code = g("code");
+    if (code && !/^\d{1,2}$/.test(code)) flash("Le code BBCH s'écrit avec 2 chiffres (ex. 65 pour la pleine floraison).", "erreur");
+    else { x.code = code ? code.padStart(2, "0") : null; journal(S.utilisateur, "code BBCH", `stade ${x.v}`); sauver(); flash(`Stade ${x.v} : code BBCH ${x.code || "retiré"}.`); }
+    rendre();
+  }
+  else if (typ === "societe") {
+    const nom = g("nom"); const siret = g("siret").replace(/\D/g, "");
+    if (!nom) { flash("Indiquez le nom de la société.", "erreur"); rendre(); return; }
+    if (siret && siret.length !== 14) { flash("Le n° SIRET doit compter 14 chiffres.", "erreur"); rendre(); return; }
+    const pacage = g("pacage").replace(/\D/g, ""); if (pacage && pacage.length !== 9) { flash("Le n° PACAGE compte 9 chiffres.", "erreur"); rendre(); return; }
+    const champs = { nom, siret: siret || null, culture: g("culture") || "Vigne", systeme: g("systeme") || "Plein Champs", label_ab: d.label_ab ? 1 : 0, pacage: pacage || null };
+    let s = S.societes.find(x => x.id === +g("id")); if (s) Object.assign(s, champs); else { s = { id: nouvelId(S.societes), actif: 1, ...champs }; S.societes.push(s); }
+    journal(S.utilisateur, "société enregistrée", nom); sauver(); flash(`Société ${nom} enregistrée.`); aller("referentiels", { onglet: "societes", id: s.id });
+  } else if (typ === "externe") {
+    S.derniere_ext = maintenant(); journal(S.utilisateur, "sauvegarde externe", "E:\\Sauvegarde_CahierTraitement"); sauver();
+    flash("Sauvegarde externe faite dans E:\\Sauvegarde_CahierTraitement (simulation) : base et registres. Vous pouvez débrancher le disque."); rendre();
+  } else if (typ === "hve") {
+    const s = soc(); const annee = +g("annee"); const pct = k => { const v = fnum(g(k)); return v === null ? null : Math.max(0, Math.min(100, v)); };
+    S.hve = S.hve || {};
+    S.hve[`${s.id}-${annee}`] = { surveillance_outil: !!d.surveillance_outil, surveillance_collective: !!d.surveillance_collective, surveillance_bsv: !!d.surveillance_bsv,
+      alternatives_pct: pct("alternatives_pct"), equipements: +g("equipements") || 0, clones: g("clones") === "" ? null : +g("clones"), couvert_pct: pct("couvert_pct"), ift_triennal: g("ift_mode") === "triennal" };
+    const refs = refsHve(); Object.keys(HVE_REF_DEFAUT).forEach(k => { const val = g(k).replace(",", "."); if (k === "hve_bassin" || val === "" || fnum(val) !== null) refs[k] = val; });
+    S.reglages.hve = refs; journal(S.utilisateur, "HVE : éléments déclaratifs", `${s.nom} ${annee}`); sauver();
+    flash("Éléments HVE enregistrés."); aller("suivi", { annee, hve: 1 });
+  } else if (typ === "reglages") {
+    S.reglages.repere = num(g("repere")) || 4; S.reglages.rappel = Math.max(1, +g("rappel") || 7); sauver(); flash("Réglages enregistrés."); rendre();
+  }
+});
+</script>
+<script src="vigne-travaux.js"></script>
+<script>
+window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
+harmoniser(); S.utilisateur = Domaine.utilisateur().nom;
+if (!S.societe_id) S.societe_id = S.societes[0]?.id;
+rendre();
+
+</script>
+<script>
+/* Retire l'écran d'accueil à la fin de l'animation, ou tout de suite au clic / à une touche. */
+(function () {
+  var el = document.getElementById("intro");
+  if (!el || !document.documentElement.classList.contains("avec-intro")) return;
+  try { sessionStorage.setItem("intro-vue", "1"); } catch (e) { /* navigation privée */ }
+  function fin(e) { if (!e || e.target === el) { el.remove(); document.documentElement.classList.remove("avec-intro"); } }
+  el.addEventListener("animationend", fin);
+  function passer() { el.classList.add("passer"); }
+  el.addEventListener("click", passer);
+  document.addEventListener("keydown", passer, { once: true });
+  setTimeout(fin, 4000);   // filet de sécurité
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* Barre commune aux logiciels du domaine */
+#suite { position: sticky; top: 0; z-index: 30; height: 46px; display: flex; align-items: center; gap: 22px; padding: 0 28px; background: #1E1E1E; color: #FFFFFF; font: 500 14px/20px Urbanist, "Segoe UI", Arial, sans-serif; }
+#suite a { color: #DAD3C9; text-decoration: none; white-space: nowrap; }
+#suite a:hover { color: #FFFFFF; }
+#suite .s-accueil { font-weight: 700; color: #D3A072; }
+#suite nav { display: flex; gap: 4px; height: 100%; }
+#suite nav a { display: flex; align-items: center; padding: 0 12px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+#suite nav a[aria-current] { color: #FFFFFF; font-weight: 600; }
+#suite .s-vigne[aria-current] { border-bottom-color: #7E9A5A; } #suite .s-atelier[aria-current] { border-bottom-color: #7C93A6; }
+#suite .s-cave[aria-current] { border-bottom-color: #C0687B; } #suite .s-commandes[aria-current] { border-bottom-color: #D3A072; }
+#suite .s-fin { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+#suite .s-zero { background: none; border: 0; color: #DAD3C9; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#suite .s-qui { display: flex; align-items: center; gap: 8px; color: #DAD3C9; font-size: 13px; }
+#suite select { font: inherit; font-weight: 600; color: #FFFFFF; background: #35322E; border: 1px solid #6B665D; border-radius: 4px; padding: 5px 8px; }
+#suite :focus-visible { outline: 2px solid #D3A072; outline-offset: 2px; }
+.s-refus { position: fixed; inset: 46px 0 0; z-index: 25; background: #FFFFFF; padding: 12vh 28px; text-align: center; font: 400 17px/26px Urbanist, "Segoe UI", Arial, sans-serif; color: #1E1E1E; }
+.s-refus h1 { font-size: 28px; line-height: 34px; font-weight: 600; margin: 0 0 12px; }
+@media (max-width: 760px) { #suite { padding: 0 8px; gap: 2px; font-size: 12.5px; } #suite nav { gap: 0; } #suite nav a { padding: 0 5px; font-size: 12.5px; } #suite .s-qui span, #suite .s-zero { display: none; } #suite select { padding: 5px 0; font-size: 12.5px; width: 82px; } }
+@media print { #suite { display: none; } }
