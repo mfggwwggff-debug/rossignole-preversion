@@ -115,3 +115,11 @@ const Domaine = (() => {
     remettreAZero() { try { Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
   };
 })();
+
+/* Application installée : ouverture sans réseau, et toujours la dernière version quand il y en a */
+(() => {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const appli = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; document.documentElement.classList.toggle("appli", appli); if (!appli) return;
+  /* Laissée ouverte plus d'une heure : on recharge, sauf si une saisie est en cours */
+  let cache = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { cache = Date.now(); return; } if (cache && Date.now() - cache > 36e5 && navigator.onLine && !document.querySelector("form.saisie, .recap, #modal.on, .m-panneau form")) location.reload(); });
+})();

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Logiciels du domaine — préversion</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app/icone-iphone.png"><link rel="icon" type="image/png" href="img/app/favicon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Domaine"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+
 <meta name="theme-color" content="#1E1E1E">
 <script>
   /* Les anciens liens des commandes (…/#pc, …/?salle=xxx#tab) continuent de fonctionner */
@@ -19,6 +22,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 34px 28px 60px; }
 .apps { border-top: 1px solid var(--trait); } .app { display: grid; grid-template-columns: 5px 170px minmax(0, 1fr) auto; gap: 0 24px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--trait); }
 .app i { align-self: stretch; border-radius: 3px; } .app h2 { font-size: 24px; line-height: 30px; font-weight: 600; margin: 0; } .app h2 a { color: inherit; text-decoration: none; } .app h2 a:hover { text-decoration: underline; } .app ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 26px; } .app li { color: var(--encre-2); } .app li b { color: #1E1E1E; font-size: 19px; font-weight: 600; } .app li a { color: inherit; text-decoration-color: #BDB5A8; text-underline-offset: 4px; }
 .btn { font: inherit; font-size: 15px; font-weight: 600; line-height: 20px; padding: 11px 18px; border-radius: 5px; border: 1px solid #1E1E1E; background: #1E1E1E; color: #FFFFFF; text-decoration: none; cursor: pointer; white-space: nowrap; } .btn:hover { background: #4A4740; } .btn.b2 { background: #FFFFFF; color: #1E1E1E; } :focus-visible { outline: 2px solid #1E1E1E; outline-offset: 2px; }
+.installer { display: flex; gap: 18px; align-items: flex-start; padding: 22px 0; border-bottom: 1px solid var(--trait); } .installer img { width: 64px; height: 64px; border-radius: 14px; flex: none; } .installer h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0 0 4px; } .installer p { margin: 0 0 12px; color: var(--encre-2); } .installer ol { margin: 0; padding-left: 20px; color: var(--encre-2); }
 .lot { margin-top: 38px; scroll-margin-top: 66px; } .lot h2, .bas h2 { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 4px; } .lot > p { margin: 0 0 14px; color: var(--encre-2); max-width: 680px; } .trace td a { white-space: nowrap; } .lot form { display: flex; gap: 10px; flex-wrap: wrap; } .lot input { font: inherit; font-size: 17px; padding: 9px 14px; border: 1px solid #8F887C; border-radius: 5px; width: min(320px, 100%); }
 .essais { font-size: 14px; color: var(--encre-3); margin: 10px 0 0; } .essais a, .trace a { color: inherit; text-underline-offset: 3px; }
 .trace { margin-top: 26px; border-top: 2px solid #1E1E1E; } .etape { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--trait); } .etape h3 { margin: 0; font-size: 16px; font-weight: 600; } .etape h3 small { display: block; font-weight: 400; color: var(--encre-3); font-size: 14px; } .etape p { margin: 0 0 6px; } .etape strong { font-weight: 600; } .defile { overflow-x: auto; }

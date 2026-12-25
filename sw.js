@@ -1,0 +1,16 @@
+/* Réseau d'abord : une mise à jour est vue dès l'ouverture. La copie locale ne sert que sans réseau.
+   Le site partage son adresse avec d'autres applis : on ne touche qu'aux copies « domaine- ». */
+const COPIE = "domaine-v2";
+const FICHIERS = ["./", "vigne.html", "atelier.html", "cave.html", "commandes.html", "commun.js", "commun.css", "mobile.js", "mobile.css", "accueil.js", "atelier.js", "atelier.css", "vigne-travaux.js", "vigne-pieds.js", "cave-mises.js", "commandes-lots.js", "commandes-habillages.js", "commandes-serie.js", "donnees-vigne.js", "donnees-cave.js", "manifest.webmanifest", "img/logo.png", "img/bouteille-blanc.png", "img/bouteille-rouge.png", "img/app/icone-192.png"];
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(COPIE).then(c => Promise.all(FICHIERS.map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {}))))); });
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith("domaine-") && k !== COPIE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url); if (e.request.method !== "GET" || !u.href.startsWith(self.registration.scope)) return;
+  e.respondWith((async () => {
+    const c = await caches.open(COPIE); const propre = u.origin + u.pathname.replace(/index\.html$/, "");
+    const reseau = fetch(propre + u.search, { cache: "no-cache", credentials: "same-origin" }).then(async r => { if (r.ok) await c.put(propre, r.clone()).catch(() => {}); return r; });
+    const local = await c.match(propre); if (!local) return reseau;
+    /* Réseau trop lent dans les vignes : au bout de 4 secondes, on ouvre la copie */
+    return Promise.race([reseau.catch(() => local), new Promise(ok => setTimeout(() => ok(local.clone()), 4000))]);
+  })());
+});

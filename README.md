@@ -23,4 +23,5 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Le choix de la personne est une simulation : il n'y a ni mot de passe ni protection dans la préversion.
 - Traçabilité : lot de commande → mise → cuves → parcelles → traitements.
 - Téléphone (`mobile.css`, `mobile.js`) : onglets en bas, panneaux à glisser, tableaux en fiches.
+- Application installable : `manifest.webmanifest`, `sw.js` (réseau d'abord, copie locale sans réseau), icônes dans `img/app/`.
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.
