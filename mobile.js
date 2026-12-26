@@ -3,7 +3,7 @@
 (() => {
   const APP = document.querySelector("#suite nav [aria-current]") ? [...document.querySelector("#suite nav [aria-current]").classList].find(c => c.startsWith("s-")).slice(2) : "";
   const mq = matchMedia("(max-width: 760px)"), esc = Domaine.esc, corps = document.body;
-  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces", outils: "Outils" }, cave: { cuverie: "Cuverie", saisie: "Saisir", vendanges: "Vendanges", mises: "Mises" }, commandes: { cmd: "Commandes", mails: "Mails", stock: "Stock", habs: "Habillages" } }[APP] || {};
+  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces", outils: "Outils" }, cave: { cuverie: "Cuverie", saisie: "Saisir", vendanges: "Vendanges", mises: "Mises" }, commandes: { cmd: "Liste", mails: "Mails", stock: "Stock", habs: "Habillages" } }[APP] || {};
   const cle = a => a.dataset.v || (a.getAttribute("href") || "").replace(/^#\/?/, "").split("?")[0];
   const liens = () => [...document.querySelectorAll(".cf-nav a")];
   document.addEventListener("touchstart", () => {}, { passive: true }); // sans écouteur, Safari n'applique pas :active
@@ -17,12 +17,19 @@
     const fin = () => { if (y0 === null) return; const v = dy / Math.max(1, performance.now() - t0); y0 = null; panneau.style.transition = "transform .22s ease"; if (dy > 110 || (v > .6 && dy > 30)) { panneau.style.transform = "translateY(100%)"; setTimeout(fermer, 190); } else panneau.style.transform = ""; };
     poignee.addEventListener("pointerup", fin); poignee.addEventListener("pointercancel", fin);
   }
+  /* Fermeture d'un panneau : il repart par où il est venu, plus vite qu'à l'ouverture */
+  const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  function sortir(el, suite) {
+    if (!el || !mq.matches || calme.matches || !el.animate) return suite(); let fait = false; const fin = () => { if (fait) return; fait = true; suite(); el.getAnimations().forEach(a => a.cancel()); };
+    const t = getComputedStyle(el).transform; el.animate([{ transform: t === "none" ? "translateY(0)" : t }, { transform: "translateY(100%)" }], { duration: 200, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "forwards" }).onfinish = fin; setTimeout(fin, 280);
+  }
+  window.sortirPanneau = sortir;
   /* Panneau de menu */
   let feuille = null;
-  function fermerFeuille() { if (feuille) { feuille.remove(); feuille = null; } }
+  function fermerFeuille() { const v = feuille; feuille = null; if (!v) return; v.style.pointerEvents = "none"; if (mq.matches && !calme.matches && v.animate) v.animate([{ background: "rgb(0 0 0 / .4)" }, { background: "rgb(0 0 0 / 0)" }], { duration: 200, fill: "forwards" }); sortir(v.firstChild, () => v.remove()); }
   function ouvrirFeuille(titre, lignes, extra) {
     fermerFeuille(); feuille = document.createElement("div"); feuille.className = "m-voile"; feuille.innerHTML = `<div class="m-feuille" role="dialog" aria-label="${esc(titre)}"><div class="m-grab" aria-hidden="true"></div><h2>${esc(titre)}</h2><div class="m-extra"></div><div class="m-liste"></div></div>`;
-    const l = feuille.querySelector(".m-liste"); lignes.forEach(x => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${x.ico || ""}<span>${esc(x.nom)}</span>${x.badge ? `<span class="m-badge">${esc(x.badge)}</span>` : ""}`; if (x.actif) b.setAttribute("aria-current", "page"); b.addEventListener("click", () => { fermerFeuille(); x.faire(); }); l.appendChild(b); });
+    const l = feuille.querySelector(".m-liste"); lignes.forEach(x => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${x.ico || ""}<span>${esc(x.nom)}</span>${x.badge ? `<span class="m-badge${x.urg ? " u" : ""}">${esc(x.badge)}</span>` : ""}`; if (x.actif) b.setAttribute("aria-current", "page"); b.addEventListener("click", () => { fermerFeuille(); x.faire(); }); l.appendChild(b); });
     if (extra) feuille.querySelector(".m-extra").appendChild(extra); feuille.addEventListener("click", e => { if (e.target === feuille) fermerFeuille(); }); corps.appendChild(feuille); glisser(feuille.querySelector(".m-grab"), feuille.firstChild, fermerFeuille); const b = l.querySelector("button"); if (b) b.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFeuille(); });
@@ -30,22 +37,22 @@
   /* Haut de l'écran : le nom du logiciel ouvre le choix des logiciels */
   if (APP) {
     const b = document.createElement("button"); b.type = "button"; b.className = "m-app"; b.innerHTML = `${esc(Domaine.APPS[APP].nom)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`; b.setAttribute("aria-label", "Changer de logiciel");
-    b.addEventListener("click", () => ouvrirFeuille("Logiciels", [{ nom: "Accueil du domaine", faire: () => { location.href = "./"; } }, ...[...document.querySelectorAll("#suite nav a")].map(a => ({ nom: a.textContent, actif: a.hasAttribute("aria-current"), faire: () => { location.href = a.href; } })), { nom: "Remettre à zéro", faire: () => document.querySelector("#suite .s-zero").click() }])); document.getElementById("suite").prepend(b);
+    b.addEventListener("click", () => ouvrirFeuille("Logiciels", [{ nom: "Accueil du domaine", faire: () => { location.href = "./"; } }, ...[...document.querySelectorAll("#suite nav a")].map(a => ({ nom: a.textContent, actif: a.hasAttribute("aria-current"), faire: () => { location.href = a.href; } })), { nom: "À propos de la préversion", faire: () => Domaine.preversion() }])); document.getElementById("suite").prepend(b);
   }
   /* Onglets du bas. Les boutons sont créés une seule fois : ensuite on ne change que leur état, sinon la barre saccade. */
   const barre = document.createElement("nav"); barre.className = "m-tab"; barre.setAttribute("aria-label", "Rubriques"); barre.innerHTML = `<span class="m-lentille sans" aria-hidden="true"></span><div class="m-boutons"></div>`; corps.appendChild(barre); const boutons = barre.lastChild, lentille = barre.firstChild; let structure = "", etat = "";
   const nomDe = a => [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
   const PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   function onglets() {
-    const L = liens().map(a => { const bg = a.querySelector(".cf-badge"); return { k: cle(a), a, badge: bg ? bg.textContent : "", actif: a.hasAttribute("aria-current") }; });
+    const L = liens().map(a => { const bg = a.querySelector(".cf-badge"); return { k: cle(a), a, badge: bg ? bg.textContent : "", urg: !!bg && bg.classList.contains("urgent"), actif: a.hasAttribute("aria-current") }; });
     const prin = Object.keys(ONGLETS).map(k => L.find(x => x.k === k)).filter(Boolean), reste = L.filter(x => !ONGLETS[x.k]); if (barre.hidden !== !L.length) barre.hidden = !L.length;
-    const T = prin.map(x => ({ k: x.k, actif: x.actif, badge: x.badge })); if (reste.length) T.push({ k: "+", actif: reste.some(x => x.actif), badge: reste.some(x => x.badge && x.badge !== "!") ? "•" : "" });
+    const T = prin.map(x => ({ k: x.k, actif: x.actif, badge: x.badge, urg: x.urg })); if (reste.length) T.push({ k: "+", actif: reste.some(x => x.actif), badge: String(reste.reduce((a, x) => a + (x.badge ? +x.badge || 1 : 0), 0) || ""), urg: reste.some(x => x.urg) });
     const e = JSON.stringify(T); if (e === etat) return; etat = e; const st = T.map(x => x.k).join();
     if (st !== structure) { structure = st; mesures = null; boutons.innerHTML = T.map(x => { const svg = x.k === "+" ? PLUS : ((L.find(y => y.k === x.k).a.querySelector("svg") || {}).outerHTML || ""); return `<button type="button" data-k="${x.k}">${svg}<span>${x.k === "+" ? "Plus" : esc(ONGLETS[x.k])}</span><i class="m-badge" hidden></i></button>`; }).join(""); }
-    T.forEach((x, i) => { const b = boutons.children[i], bg = b.lastChild; if (x.actif !== b.hasAttribute("aria-current")) { if (x.actif) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } if (bg.textContent !== x.badge) bg.textContent = x.badge; if (bg.hidden !== !x.badge) bg.hidden = !x.badge; });
+    T.forEach((x, i) => { const b = boutons.children[i], bg = b.lastChild; if (x.actif !== b.hasAttribute("aria-current")) { if (x.actif) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } if (bg.textContent !== x.badge) bg.textContent = x.badge; if (bg.hidden !== !x.badge) bg.hidden = !x.badge; bg.classList.toggle("u", x.urg); });
     placer();
   }
-  function autres() { ouvrirFeuille("Autres rubriques", liens().filter(a => !ONGLETS[cle(a)]).map(a => ({ nom: nomDe(a), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) }))); }
+  function autres() { ouvrirFeuille("Autres rubriques", liens().filter(a => !ONGLETS[cle(a)]).map(a => ({ nom: nomDe(a), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, urg: !!a.querySelector(".cf-badge.urgent"), actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) }))); }
   /* La bulle part tout de suite ; la page, plus lourde, se dessine juste après */
   let attente = 0;
   function go(k) {
@@ -54,7 +61,7 @@
     const n = ++attente; requestAnimationFrame(() => setTimeout(() => { if (n !== attente) return; const a = liens().find(x => cle(x) === k); if (a) { corps.classList.remove("m-det"); a.click(); window.scrollTo(0, 0); } }, 0));
   }
   /* La bulle de verre : une seule propriété animée (transform), sur des positions mesurées une fois */
-  let mesures = null, cibleX = null, anim = null, glisseA = 0; const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  let mesures = null, cibleX = null, anim = null, glisseA = 0; 
   function mesurer() { if (mesures) return mesures; const l = [...boutons.children]; if (!l.length || !barre.offsetWidth) return null; const w = l[0].offsetWidth; lentille.style.width = w + "px"; return mesures = { w, larg: barre.offsetWidth, x: l.map(b => b.offsetLeft) }; }
   const tr = (x, sx, sy) => `translate3d(${x.toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
   const ici = () => { const m = new DOMMatrixReadOnly(getComputedStyle(lentille).transform); return { x: m.m41, sx: m.m11 || 1, sy: m.m22 || 1 }; };
@@ -82,18 +89,43 @@
   });
   const fin = ok => e => { const o = doigt; if (!o || e.pointerId !== o.id) return; if (!o.bouge) { doigt = null; return; } cancelAnimationFrame(o.r); const b = o.vise; viser(null); doigt = null; barre.classList.remove("glisse"); cibleX = -1; glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); if (ok && b && b.dataset.k === "+") { placer(); autres(); } else if (ok && b && !b.hasAttribute("aria-current")) go(b.dataset.k); else placer(); };
   barre.addEventListener("pointerup", fin(true)); barre.addEventListener("pointercancel", fin(false)); barre.addEventListener("lostpointercapture", e => { if (e.target === barre) fin(false)(e); });
-  /* Tableaux : chaque ligne devient une fiche, avec le titre de colonne devant la valeur */
-  function etiqueter() { document.querySelectorAll("table.cf-tableau, table.tp").forEach(t => { const th = [...t.querySelectorAll("thead tr:last-child th")].map(x => x.textContent.trim()); if (!th.length) return; t.querySelectorAll("tbody tr").forEach(r => { let i = 0; [...r.children].forEach(c => { const l = th[i]; if (l && c.dataset.l !== l) c.dataset.l = l; i += c.colSpan || 1; }); }); }); }
+  /* Tableaux : nom à gauche, statut à droite, puis les détails. Une étiquette ne reste que si la valeur seule ne se comprend pas. */
+  const GARDER = /^(Réf|N°|AMM|Réentrée|Cuivre$|Dose|IFT|Biocontrôle|7 ans|Pour|Étiquette|Contre|Stock|Réserv|Disponible|Libre|Demandé|En stock|Derni|Commande$|Remplissage|Densité|T°|Remontage|Mode|Vitesse|Poids|Code|Heures|Coût|Volume (pris|reçu)|Capacité|Dans)/, CACHER = /^(Reçue|N°|Cible|CMR)$/;
+  function etiqueter() {
+    document.querySelectorAll("table.cf-tableau, table.tp").forEach(t => {
+      const th = [...t.querySelectorAll("thead tr:last-child th")].map(x => x.textContent.trim()); if (!th.length) return; const fiche = t.classList.contains("cf-tableau");
+      t.querySelectorAll("tbody tr").forEach(r => { let i = 0; const C = [...r.children]; const nom = C.find(c => c.classList.contains("cf-principal")) || C[0];
+        C.forEach(c => { const l = th[i] || ""; i += c.colSpan || 1; if (c.tagName !== "TD") return; if (l && c.dataset.l !== l) c.dataset.l = l; if (!fiche || c === nom) { if (fiche) c.classList.add("m-nom"); return; }
+          const x = c.textContent.replace(/\s+/g, " ").trim(), st = c.querySelector(":scope > .cf-statut"), champ = !!c.querySelector("input, select, button, a.cf-btn, .barre-cu, .remp, ul");
+          c.classList.toggle("m-champ", champ); c.classList.toggle("m-statut", !champ && !!st && st.textContent.trim() === x); c.classList.toggle("m-rien", !champ && (!x || x === "—" || CACHER.test(l)));
+          let av = "", ap = ""; if (l && !c.classList.contains("m-statut") && !/^(Année|Millésime)$/.test(l)) { const bas = l === "En cours" ? "commandes en cours" : l === "Réserve habituels" ? "réserve" : /^[A-ZÉ][a-zé]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l; if (GARDER.test(l) || (champ && !c.querySelector(".remp"))) av = bas + " "; else if (/^[\d\s\u202f\u00a0.,]+$/.test(x)) ap = " " + (parseFloat(x.replace(/\s/g, "").replace(",", ".")) < 2 ? bas.replace(/(^commande|^rang|^pied|^parcelle|^carton|^travau|^bouteille|^jour|repéré|traité|^palette|^ligne|^traitement)[sx]\b/g, (_, w) => w === "travau" ? "travail" : w) : bas); }
+          if ((c.dataset.av || "") !== av) c.dataset.av = av; if ((c.dataset.ap || "") !== ap) c.dataset.ap = ap; }); });
+    });
+  }
+  /* Haut de page : la société dans la ligne du titre, un bouton principal, les filtres et le reste rangés */
+  let filtresDe = ""; const ICO = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  function tete() {
+    const b = document.querySelector("#app .cf-barre"); if (!b) return; const nav = document.querySelector("#app .cf-nav"), soc = document.querySelector("#app label.societe"); const page = APP + location.hash.split("?")[0] + (APP === "commandes" ? "" : "");
+    if (!mq.matches) { if (soc && nav && !nav.contains(soc)) { soc.classList.remove("m-soc"); (nav.querySelector(".cf-app") || nav.firstElementChild).after(soc); } return; }
+    if (soc && nav && nav.contains(soc)) { const sel = soc.querySelector("select"), n = document.createElement("span"); n.className = "m-soc-n"; n.innerHTML = `${esc((sel.selectedOptions[0] || {}).textContent.split(",")[0])}${ICO("m7 10 5 5 5-5")}`; soc.classList.add("m-soc"); soc.prepend(n); b.firstElementChild.after(soc); }
+    const F = document.querySelector("#app div.filtres"); let ac = b.querySelector(".cf-actions"); const utile = F && F.querySelector("select, input"); if (filtresDe && filtresDe !== page) filtresDe = ""; corps.classList.toggle("m-filtres", !!filtresDe);
+    if (!ac && utile) { ac = document.createElement("div"); ac.className = "cf-actions"; b.appendChild(ac); } if (!ac || ac.dataset.m) return; ac.dataset.m = "1";
+    const B = [...ac.children].filter(x => x.matches("a, button")), prin = B.find(x => x.matches(".cf-btn-principal, .btn.p")) || (B.length > 1 ? B[B.length - 1] : null), autres2 = B.filter(x => x !== prin);
+    if (utile) { const n = [...F.querySelectorAll("select")].filter(x => x.options[0] && x.options[0].value === "" && x.value !== "").length; const f = document.createElement("button"); f.type = "button"; f.className = "cf-btn m-outil"; f.innerHTML = `${ICO("M4 7h16M7 12h10M10 17h4")}<span>Filtrer</span>${n ? `<i class="m-badge">${n}</i>` : ""}`; f.setAttribute("aria-expanded", !!filtresDe); f.addEventListener("click", () => { filtresDe = filtresDe ? "" : page; corps.classList.toggle("m-filtres", !!filtresDe); f.setAttribute("aria-expanded", !!filtresDe); }); ac.appendChild(f); }
+    if (autres2.length > (prin ? 0 : 1)) { autres2.forEach(x => x.classList.add("m-range")); const p = document.createElement("button"); p.type = "button"; p.className = "cf-btn m-outil m-points"; p.setAttribute("aria-label", "Autres actions"); p.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`; p.addEventListener("click", () => ouvrirFeuille("Autres actions", autres2.map(x => ({ nom: x.textContent.trim(), faire: () => x.click() })))); ac.appendChild(p); }
+    if (!ac.querySelector(":scope > :not(.m-range)")) ac.remove();
+  }
   /* Panneau de détail */
   let ouvert = "", defile = 0;
   function detail() {
     const d = document.querySelector(".cf-detail"); const f = d && d.querySelector(".fermer"); const cmd = APP === "commandes"; const oui = !!d && (cmd ? corps.classList.contains("m-det") : !!f);
     corps.classList.toggle("m-panneau", oui && mq.matches); if (!oui || !mq.matches) { ouvert = ""; return; }
-    const titre = (d.querySelector("h2") || {}).textContent || "x"; const fermer = () => { if (cmd) { corps.classList.remove("m-det"); detail(); } else { const x = document.querySelector(".cf-detail .fermer"); if (x) x.click(); } };
-    if (!d.querySelector(".m-grab")) { const g = document.createElement("div"); g.className = "m-grab"; d.prepend(g); glisser(g, d, fermer); if (cmd) { const b = document.createElement("button"); b.type = "button"; b.className = "m-fermer"; b.textContent = "Fermer"; b.addEventListener("click", fermer); d.prepend(b); } d.addEventListener("scroll", () => { defile = d.scrollTop; }, { passive: true }); }
+    const titre = (d.querySelector("h2") || {}).textContent || "x"; const quitter = () => { if (cmd) { corps.classList.remove("m-det"); detail(); } else { const x = document.querySelector(".cf-detail .fermer"); if (x) { x._net = true; x.click(); } } }, fermer = () => sortir(document.querySelector(".cf-detail"), quitter);
+    if (!d.querySelector(".m-grab")) { const g = document.createElement("div"); g.className = "m-grab"; d.prepend(g); glisser(g, d, () => { d.style.transform = ""; quitter(); }); if (cmd) { const b = document.createElement("button"); b.type = "button"; b.className = "m-fermer"; b.textContent = "Fermer"; b.addEventListener("click", fermer); d.prepend(b); } d.addEventListener("scroll", () => { defile = d.scrollTop; }, { passive: true }); }
     if (!ouvert) { d.classList.add("m-entre"); defile = 0; } else if (ouvert === titre) d.scrollTop = defile; ouvert = titre; d._fermer = fermer;
   }
   corps.addEventListener("click", e => { if (e.target === corps.querySelector(".m-fond")) { const d = document.querySelector(".cf-detail"); if (d && d._fermer) d._fermer(); } });
+  document.addEventListener("click", e => { const x = e.target.closest && e.target.closest(".cf-detail .fermer"); if (!x || !mq.matches || x._net || calme.matches) return; e.preventDefault(); e.stopPropagation(); sortir(x.closest(".cf-detail"), () => { x._net = true; x.click(); }); }, true);
   const fond = document.createElement("div"); fond.className = "m-fond"; corps.appendChild(fond);
   if (APP === "commandes") document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b || !mq.matches) return; const a = b.dataset.act;
@@ -107,7 +139,7 @@
     const n = document.querySelectorAll("[data-sel]:checked").length, l = document.querySelector(".tliste"); if (n && l && !l.querySelector(".m-choix")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-choix"; b.textContent = `Voir les bouteilles à sortir (${n} commande${n > 1 ? "s" : ""})`; b.addEventListener("click", () => { corps.classList.add("m-prep"); window.scrollTo(0, 0); }); l.appendChild(b); }
   }
   const champ = e => e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea");
-  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
+  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */

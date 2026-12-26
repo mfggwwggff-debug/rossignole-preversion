@@ -1,7 +1,7 @@
 /* Barre commune aux logiciels du domaine */
 #suite { position: sticky; top: 0; z-index: 30; height: 46px; display: flex; align-items: center; gap: 22px; padding: 0 28px; background: #1E1E1E; color: #FFFFFF; font: 500 14px/20px Urbanist, "Segoe UI", Arial, sans-serif; }
 #suite a { color: #DAD3C9; text-decoration: none; white-space: nowrap; }
-#suite a:hover { color: #FFFFFF; }
+@media (hover: hover) and (pointer: fine) { #suite a:hover { color: #FFFFFF; } }
 #suite .s-accueil { font-weight: 700; color: #D3A072; }
 #suite nav { display: flex; gap: 4px; height: 100%; }
 #suite nav a { display: flex; align-items: center; padding: 0 12px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
@@ -9,11 +9,48 @@
 #suite .s-vigne[aria-current] { border-bottom-color: #7E9A5A; } #suite .s-atelier[aria-current] { border-bottom-color: #7C93A6; }
 #suite .s-cave[aria-current] { border-bottom-color: #C0687B; } #suite .s-commandes[aria-current] { border-bottom-color: #D3A072; }
 #suite .s-fin { margin-left: auto; display: flex; align-items: center; gap: 16px; }
-#suite .s-zero { background: none; border: 0; color: #DAD3C9; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#suite .s-pre { background: none; border: 1px solid #6B665D; border-radius: 4px; color: #DAD3C9; font: inherit; font-size: 13px; padding: 4px 10px; cursor: pointer; }
 #suite .s-qui { display: flex; align-items: center; gap: 8px; color: #DAD3C9; font-size: 13px; }
 #suite select { font: inherit; font-weight: 600; color: #FFFFFF; background: #35322E; border: 1px solid #6B665D; border-radius: 4px; padding: 5px 8px; }
 #suite :focus-visible { outline: 2px solid #D3A072; outline-offset: 2px; }
 .s-refus { position: fixed; inset: 46px 0 0; z-index: 25; background: #FFFFFF; padding: 12vh 28px; text-align: center; font: 400 17px/26px Urbanist, "Segoe UI", Arial, sans-serif; color: #1E1E1E; }
 .s-refus h1 { font-size: 28px; line-height: 34px; font-weight: 600; margin: 0 0 12px; }
-@media (max-width: 760px) { #suite { padding: 0 8px; gap: 2px; font-size: 12.5px; } #suite nav { gap: 0; } #suite nav a { padding: 0 5px; font-size: 12.5px; } #suite .s-qui span, #suite .s-zero { display: none; } #suite select { padding: 5px 0; font-size: 12.5px; width: 82px; } }
+@media (max-width: 760px) { #suite { padding: 0 8px; gap: 2px; font-size: 12.5px; } #suite nav { gap: 0; } #suite nav a { padding: 0 5px; font-size: 12.5px; } #suite .s-qui span { display: none; } #suite select { padding: 5px 0; font-size: 12.5px; width: 82px; } }
 @media print { #suite { display: none; } }
+
+/* Alertes : la même couleur dans tous les logiciels. Orange pour prévenir, rouge pour ce qui bloque. */
+:root { --orange-texte: #8A4B00; --orange-point: #D98200; --orange-pale: #FCF1DF; }
+.cf-statut-attention, .cf-onglets .cf-compte-attention, .urgent { color: var(--orange-texte); } .cf-statut-attention::before { background: var(--orange-point); }
+.warn { color: var(--orange-texte) !important; }
+.cf-alerte:not(.cf-alerte-ok, .cf-alerte-erreur, .cf-alerte-info) { background: var(--orange-pale); } .cf-alerte:not(.cf-alerte-ok, .cf-alerte-erreur, .cf-alerte-info) > strong:first-child { color: var(--orange-texte); }
+.cf-nav .cf-badge.urgent { background: #B3261E; color: #FFFFFF; }
+small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-size: 13px; }
+/* Appui : réponse immédiate, partout */
+:is(.cf-btn, .btn, button, summary) { touch-action: manipulation; } :is(.cf-btn, .btn):not(:disabled) { transition: scale .14s cubic-bezier(.23, 1, .32, 1); } :is(.cf-btn, .btn):active:not(:disabled) { scale: .97; }
+@media (prefers-reduced-motion: reduce) { :is(.cf-btn, .btn) { transition: none !important; scale: none !important; } }
+::selection { background: #EBD3BC; color: #1E1E1E; }
+/* Repère « Préversion » */
+#s-notes { border: 0; padding: 0; border-radius: 8px; width: min(520px, calc(100vw - 32px)); color: #1E1E1E; box-shadow: 0 18px 50px rgb(0 0 0 / .28); } #s-notes::backdrop { background: rgb(0 0 0 / .4); }
+.s-boite { padding: 24px 26px 22px; font: 400 15px/23px Urbanist, "Segoe UI", Arial, sans-serif; } .s-boite h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 10px; } .s-boite ul { margin: 0; padding-left: 18px; } .s-boite li { margin-bottom: 6px; } .s-boite p { margin: 12px 0 0; color: #4A4740; }
+.s-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; } .s-actions button { font: 600 15px/20px Urbanist, "Segoe UI", Arial, sans-serif; padding: 11px 16px; border-radius: 4px; cursor: pointer; border: 1px solid #1E1E1E; background: #1E1E1E; color: #FFFFFF; } .s-actions .s-zero { background: #FFFFFF; color: #9B2C2C; border-color: #C9A5A2; } .s-actions button:focus-visible { outline: 2px solid #1E1E1E; outline-offset: 2px; }
+@media (max-width: 760px) { #s-notes { width: 100%; max-width: none; margin: auto 0 0; border-radius: 20px 20px 0 0; } .s-boite { padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); } #s-notes[open] { animation: s-monte .28s cubic-bezier(.32, .72, 0, 1); } }
+@keyframes s-monte { from { transform: translateY(100%); } } @media (prefers-reduced-motion: reduce) { #s-notes[open] { animation: none; } }
+@media print { #s-notes { display: none; } }
+
+/* Menu de gauche : rubriques groupées, tout tient sur un écran courant */
+.cf-nav .cf-app, .cf-nav .cf-utilisateur { display: none !important; } .cf-nav .cf-logo { width: 118px !important; margin: 0 0 14px 10px !important; } .cf-nav { padding: 16px 14px !important; gap: 2px !important; } .cf-nav a { padding: 7px 12px !important; line-height: 22px; font-size: 15px; }
+.cf-nav .grp { margin: 14px 12px 3px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--encre-3); } .cf-nav label.societe { margin: 0 0 10px !important; gap: 3px; }
+@media (max-height: 830px) and (min-width: 861px) { .cf-nav .cf-logo { width: 86px !important; margin-bottom: 8px !important; } .cf-nav { padding-top: 10px !important; gap: 0 !important; } .cf-nav a { padding: 5px 12px !important; } .cf-nav .grp { margin-top: 9px; margin-bottom: 1px; } }
+.m-seul, .m-bureau { display: none; }
+/* Commandes : le choix de l'écran tient dans un bouton */
+.s-vue { position: relative; } .s-vue > button { background: none; border: 1px solid #6B665D; border-radius: 4px; color: #DAD3C9; font: inherit; font-size: 13px; padding: 4px 10px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.s-vue #views { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; display: flex; flex-direction: column; min-width: 210px; gap: 0; height: auto; background: #FFFFFF; border-radius: 6px; padding: 6px; box-shadow: 0 12px 34px rgb(0 0 0 / .24); transform-origin: 90% 0; transition: opacity .15s ease, transform .18s cubic-bezier(.23, 1, .32, 1), visibility .15s; } .s-vue:not(.ouvert) #views { visibility: hidden; opacity: 0; transform: scale(.96); }
+#suite .s-vue #views button { font: 500 15px/22px Urbanist, "Segoe UI", Arial, sans-serif; color: #1E1E1E; text-align: left; padding: 9px 12px; border: 0; border-radius: 4px; background: none; cursor: pointer; } #suite .s-vue #views button.on { background: #F6EEE4; font-weight: 600; } @media (hover: hover) and (pointer: fine) { #suite .s-vue #views button:hover { background: #FAF8F5; } }
+#suite #sync { margin: 0; color: #DAD3C9; } #suite #sync.off { color: #F3B3AC; }
+@media (prefers-reduced-motion: reduce) { .s-vue #views { transition: none; } }
+
+@media (min-width: 901px) { :root { --largeur-barre-laterale: 260px; } .cf-nav { width: 260px; } } .cf-nav .societe .cf-champ { padding: 7px 6px 7px 10px; } .cf-nav .m-seul { display: none !important; }
+.cf-statut.cf-statut-attention { color: var(--orange-texte); } .cf-statut.cf-statut-attention::before { background: var(--orange-point); }
+.cf-alerte.cf-alerte-info { background: var(--fond-alt); border: 1px solid var(--trait); } .cf-alerte.cf-alerte-info strong { color: var(--encre); }
+@media (min-width: 761px) and (max-width: 1040px) { #suite #sync span, #suite .s-qui > span { display: none; } #suite .s-fin, #suite .s-fin button { white-space: nowrap; } }
+@media (min-width: 761px) and (max-width: 900px) { .cf-nav { width: auto !important; display: flex !important; flex-direction: row !important; align-items: center; overflow-x: auto; white-space: nowrap; } .cf-nav > * { flex: none; } .cf-nav .grp { display: none; } #suite { padding: 0 12px; } #suite nav a { padding: 0 9px; } #suite .s-fin { gap: 8px; } }

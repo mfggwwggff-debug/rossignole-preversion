@@ -27,17 +27,17 @@
 body { margin: 0; font-family: var(--font-texte); color: var(--encre); background: var(--fond); font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; }
 
 /* Boutons */
-.cf-btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 15px; border-radius: var(--angle-2); border: 1px solid var(--trait-champ); background: var(--fond); color: var(--encre); cursor: pointer; display: inline-flex; align-items: center; gap: var(--espace-2); }
-.cf-btn:hover { background: var(--fond-alt); }
+.cf-btn { font: inherit; font-size: 15px; font-weight: 600; line-height: 20px; padding: 9px 15px; border-radius: var(--angle-2); border: 1px solid var(--trait-champ); background: var(--fond); color: var(--encre); cursor: pointer; display: inline-flex; align-items: center; gap: var(--espace-2); }
+@media (hover: hover) and (pointer: fine) { .cf-btn:hover { background: var(--fond-alt); } }
 .cf-btn-principal { background: var(--encre); border-color: var(--encre); color: var(--fond); }
-.cf-btn-principal:hover { background: var(--encre-2); border-color: var(--encre-2); }
+@media (hover: hover) and (pointer: fine) { .cf-btn-principal:hover { background: var(--encre-2); border-color: var(--encre-2); } }
 .cf-btn-danger { color: var(--rouge-texte); border-color: var(--rouge-texte); }
 .cf-btn-lien { border-color: transparent; background: transparent; padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 3px; }
 .cf-btn:disabled { opacity: .45; cursor: not-allowed; }
 .cf-btn:focus-visible, .cf-champ:focus-within, .cf-nav a:focus-visible, .cf-onglets a:focus-visible { outline: 2px solid var(--accent-texte); outline-offset: 2px; }
 
 /* Champs */
-.cf-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.cf-label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
 .cf-champ { display: flex; align-items: center; gap: var(--espace-2); border: 1px solid var(--trait-champ); border-radius: var(--angle-2); padding: 8px 12px; background: var(--fond); font-weight: 400; }
 .cf-champ input, .cf-champ select { font: inherit; font-size: 15px; border: 0; outline: none; background: transparent; color: var(--encre); width: 100%; }
 .cf-aide { font-size: 13px; font-weight: 400; color: var(--encre-3); }
@@ -55,7 +55,7 @@ body { margin: 0; font-family: var(--font-texte); color: var(--encre); backgroun
 .cf-statut-erreur { color: var(--rouge-texte); } .cf-statut-erreur::before { background: var(--rouge-point); }
 
 /* Onglets */
-.cf-onglets { display: flex; flex-wrap: wrap; gap: 24px; padding: 0 var(--espace-7); border-bottom: 1px solid var(--trait); font-size: 14px; }
+.cf-onglets { display: flex; flex-wrap: wrap; gap: 24px; padding: 0 var(--espace-7); border-bottom: 1px solid var(--trait); font-size: 15px; }
 .cf-onglets a { padding: 14px 0 12px; color: var(--encre-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .cf-onglets a[aria-current="page"] { color: var(--encre); font-weight: 600; border-bottom-color: var(--encre); }
 .cf-onglets .cf-compte { color: var(--encre-3); margin-left: 4px; }
@@ -67,11 +67,11 @@ body { margin: 0; font-family: var(--font-texte); color: var(--encre); backgroun
 .cf-nav .cf-app { font-size: 13px; font-weight: 600; color: var(--encre-3); margin: -12px 0 12px 12px; }
 .cf-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--angle-2); color: var(--encre-2); text-decoration: none; font-weight: 500; }
 .cf-nav a svg { stroke: currentColor; flex: none; }
-.cf-nav a:hover { background: var(--fond); }
+@media (hover: hover) and (pointer: fine) { .cf-nav a:hover { background: var(--fond); } }
 .cf-nav a[aria-current="page"] { background: var(--accent-select); color: var(--encre); font-weight: 600; }
 .cf-nav a[aria-current="page"] svg { stroke: var(--accent-texte); }
 .cf-nav .cf-badge { margin-left: auto; font-size: 13px; font-weight: 600; background: var(--encre); color: var(--fond); border-radius: 10px; padding: 0 8px; }
-.cf-nav .cf-utilisateur { margin-top: auto; border-top: 1px solid var(--trait); padding: 14px 12px 0; font-size: 14px; color: var(--encre-2); }
+.cf-nav .cf-utilisateur { margin-top: auto; border-top: 1px solid var(--trait); padding: 14px 12px 0; font-size: 15px; color: var(--encre-2); }
 
 /* Barre du haut */
 .cf-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-4); padding: 18px var(--espace-7); border-bottom: 1px solid var(--trait); }
@@ -87,11 +87,11 @@ body { margin: 0; font-family: var(--font-texte); color: var(--encre); backgroun
 .cf-tableau .cf-nombre { text-align: right; }
 .cf-tableau .cf-ref { color: var(--encre-3); }
 .cf-tableau .cf-principal { font-weight: 600; }
-.cf-tableau tbody tr:hover { background: var(--fond-alt); }
+@media (hover: hover) and (pointer: fine) { .cf-tableau tbody tr:hover { background: var(--fond-alt); } }
 .cf-tableau tr[aria-selected="true"] { background: var(--accent-pale); box-shadow: inset 3px 0 0 var(--accent-texte); }
 
 /* Encadré d'alerte */
-.cf-alerte { margin: 0; font-size: 14px; line-height: 21px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 12px 14px; }
+.cf-alerte { margin: 0; font-size: 15px; line-height: 21px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 12px 14px; }
 .cf-alerte strong { color: var(--accent-texte); }
 .cf-alerte-erreur { background: var(--rouge-pale); } .cf-alerte-erreur strong { color: var(--rouge-texte); }
 .cf-alerte-ok { background: var(--vert-pale); } .cf-alerte-ok strong { color: var(--vert-texte); }
@@ -103,7 +103,7 @@ body { margin: 0; font-family: var(--font-texte); color: var(--encre); backgroun
 /* Panneau de détail */
 .cf-detail { width: var(--largeur-detail); box-sizing: border-box; border-left: 1px solid var(--trait); padding: var(--espace-6) var(--espace-7); display: flex; flex-direction: column; gap: 18px; }
 .cf-detail .cf-meta { font-size: 13px; color: var(--encre-3); }
-.cf-detail h2 { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+.cf-detail h2 { margin: 4px 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 
 /* Aperçus */
 .cf-demo { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -129,12 +129,12 @@ main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .zone { display: flex; flex: 1; min-height: 0; align-items: stretch; }
 .zone > .principal { flex: 1; min-width: 0; overflow: auto; }
 .cf-detail { flex: none; background: var(--fond); }
-.cf-detail .fermer { margin-left: auto; color: var(--encre-3); text-decoration: none; font-size: 20px; line-height: 1; }
-.cf-detail dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+.cf-detail .fermer { margin-left: auto; color: var(--encre-3); text-decoration: none; font-size: 18px; line-height: 1; }
+.cf-detail dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0; font-size: 15px; }
 .cf-detail dt { color: var(--encre-3); }
 .cf-detail dd { margin: 0; }
-.cf-detail h3 { font-size: 14px; margin: 0 0 6px; color: var(--encre-3); font-weight: 600; }
-.cf-detail table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cf-detail h3 { font-size: 15px; margin: 0 0 6px; color: var(--encre-3); font-weight: 600; }
+.cf-detail table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .cf-detail table td { padding: 6px 0; border-bottom: 1px solid var(--trait); }
 .cf-detail table td.n { text-align: right; }
 .messages { padding: 12px var(--espace-7) 0; display: flex; flex-direction: column; gap: 8px; }
@@ -150,7 +150,7 @@ main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .vide { padding: 40px var(--espace-7); color: var(--encre-3); }
 .chiffres { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--trait); }
 .chiffres > div { padding: 16px var(--espace-7); border-right: 1px solid var(--trait); min-width: 170px; }
-.chiffres .valeur { font-size: 26px; line-height: 32px; font-weight: 600; }
+.chiffres .valeur { font-size: 24px; line-height: 32px; font-weight: 600; }
 .chiffres .libelle { font-size: 13px; color: var(--encre-3); }
 .barre-cu { display: flex; align-items: center; gap: 10px; min-width: 180px; }
 .barre-cu .cf-progression { flex: 1; }
@@ -170,24 +170,24 @@ legend .cf-aide { margin-left: 8px; }
 .appellation .titre .cf-btn { padding: 4px 10px; font-size: 13px; }
 .parcelles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 16px; }
 .parcelle { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--angle-2); }
-.parcelle:hover { background: var(--fond-alt); }
+@media (hover: hover) and (pointer: fine) { .parcelle:hover { background: var(--fond-alt); } }
 .parcelle.coche { background: var(--accent-pale); }
 .parcelle input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent-texte); flex: none; }
-.parcelle label { flex: 1; cursor: pointer; font-size: 14px; line-height: 18px; }
-.parcelle label small { display: block; color: var(--encre-3); font-size: 12px; }
-.parcelle .surf { width: 74px; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); text-align: right; }
+.parcelle label { flex: 1; cursor: pointer; font-size: 15px; line-height: 18px; }
+.parcelle label small { display: block; color: var(--encre-3); font-size: 13px; }
+.parcelle .surf { width: 74px; font: inherit; font-size: 15px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); text-align: right; }
 .parcelle .surf:disabled { border-color: var(--trait); color: var(--encre-3); background: transparent; }
 .produits-lignes { display: flex; flex-direction: column; gap: 10px; }
 .ligne-produit { display: grid; grid-template-columns: 2.2fr 1fr 1.3fr 1.1fr auto; gap: 12px; align-items: end; padding-bottom: 10px; border-bottom: 1px solid var(--trait); }
 .ligne-produit .infos { grid-column: 1 / -1; font-size: 13px; color: var(--encre-3); margin-top: -4px; }
 .ligne-produit .retirer { margin-bottom: 4px; }
 .recap { position: fixed; bottom: 0; left: var(--largeur-barre-laterale); right: 0; background: var(--fond); border-top: 1px solid var(--trait); padding: 14px var(--espace-7); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; z-index: 5; }
-.recap .resume { font-size: 14px; color: var(--encre-2); }
+.recap .resume { font-size: 15px; color: var(--encre-2); }
 .recap .resume strong { color: var(--encre); }
 .recap .cf-actions { margin-left: auto; display: flex; gap: 8px; }
 .form-detail { display: flex; flex-direction: column; gap: 14px; }
 .form-detail .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cases { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.cases { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .chemin { font-family: Consolas, "Courier New", monospace; font-size: 13px; background: var(--fond-alt); padding: 2px 6px; border-radius: var(--angle-1); word-break: break-all; }
 .section { padding: var(--espace-6) var(--espace-7); border-bottom: 1px solid var(--trait); display: flex; flex-direction: column; gap: 12px; }
 .section h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
@@ -223,14 +223,14 @@ legend .cf-aide { margin-left: 8px; }
 /* ---------- Barre de démo ---------- */
 :root { --haut-demo: 46px; }
 body { margin: 0; }
-#demo { position: sticky; top: 0; z-index: 20; height: var(--haut-demo); display: flex; align-items: center; gap: 20px; padding: 0 var(--espace-7); background: var(--fond); border-bottom: 1px solid var(--trait); font-size: 14px; }
+#demo { position: sticky; top: 0; z-index: 20; height: var(--haut-demo); display: flex; align-items: center; gap: 20px; padding: 0 var(--espace-7); background: var(--fond); border-bottom: 1px solid var(--trait); font-size: 15px; }
 #demo a.retour { color: var(--encre-2); text-decoration: none; font-weight: 600; white-space: nowrap; }
-#demo a.retour:hover { color: var(--encre); }
+@media (hover: hover) and (pointer: fine) { #demo a.retour:hover { color: var(--encre); } }
 #demo .titre { font-weight: 600; white-space: nowrap; }
 #demo .note { color: var(--encre-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #demo .cf-btn { margin-left: auto; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
 .cf-nav .cf-logo { width: 150px; margin: 0 0 20px 8px; mix-blend-mode: multiply; }
-.cf-nav .qui { width: 100%; font: inherit; font-size: 14px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); padding: 6px 8px; margin: 4px 0 6px; background: var(--fond); }
+.cf-nav .qui { width: 100%; font: inherit; font-size: 15px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); padding: 6px 8px; margin: 4px 0 6px; background: var(--fond); }
 .cf-nav label.societe { margin-bottom: 14px; }
 .cf-nav label.societe select { width: 100%; }
 @media (max-width: 860px) {
@@ -243,9 +243,9 @@ body { margin: 0; }
 .hve { margin: 28px 0 32px; padding-top: 20px; border-top: 1px solid var(--trait); display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
 .hve-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .hve-entete .cf-meta { font-size: 13px; color: var(--encre-3); }
-.hve-entete h2 { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+.hve-entete h2 { margin: 4px 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .hve-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.hve-score .valeur { font-size: 26px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hve-score .valeur { font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hve-tableau td { vertical-align: top; }
 .hve-tableau .cf-aide { font-weight: 400; margin-top: 2px; }
 .hve-aide { max-width: 760px; }
@@ -253,7 +253,7 @@ body { margin: 0; }
 .hve-form[open] { padding-bottom: 16px; }
 .hve-form summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
 .hve-groupe { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.hve-groupe legend { font-weight: 600; font-size: 14px; padding: 0 0 6px; }
+.hve-groupe legend { font-weight: 600; font-size: 15px; padding: 0 0 6px; }
 @media (max-width: 760px) { .hve-score { align-items: flex-start; } }
 
 /* ---------- Registre électronique, rentrée anticipée, codes BBCH ---------- */
@@ -271,10 +271,10 @@ body { margin: 0; }
 /* ---------- Îlots (saisie) ---------- */
 .ilots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
 .ilots .cf-btn { padding: 4px 10px; font-size: 13px; font-weight: 500; }
-.ilots .cf-btn .texte-3 { font-size: 12px; }
+.ilots .cf-btn .texte-3 { font-size: 13px; }
 .ilots .cf-btn[aria-pressed="true"] { background: var(--accent-select); border-color: var(--accent-texte); color: var(--encre); font-weight: 600; }
 .ilots .cf-btn.partiel { border-style: dashed; border-color: var(--accent-texte); }
-.sous-titre-ilot { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--encre-3); text-transform: uppercase; letter-spacing: .4px; margin: 8px 0 0; }
+.sous-titre-ilot { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--encre-3); text-transform: uppercase; letter-spacing: .4px; margin: 8px 0 0; }
 
 /* ---------- Carte du domaine ---------- */
 .carte-filtres .cases { padding-bottom: 8px; }
@@ -285,19 +285,19 @@ body { margin: 0; }
 .leaflet-container { font-family: var(--font-texte); }
 .carte-detail { overflow-y: auto; max-height: calc(100vh - 196px); }
 .carte-detail > * { flex-shrink: 0; }
-.carte-detail .fermer { background: none; border: 0; cursor: pointer; font: inherit; font-size: 22px; }
+.carte-detail .fermer { background: none; border: 0; cursor: pointer; font: inherit; font-size: 24px; }
 .carte-detail .kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--trait); border: 1px solid var(--trait); border-radius: var(--angle-2); overflow: hidden; }
 .carte-detail .kpi > div { background: var(--fond); padding: 10px 12px; }
 .carte-detail .kpi .v { font-size: 18px; font-weight: 600; line-height: 24px; }
-.carte-detail .kpi .l { font-size: 12px; color: var(--encre-3); }
+.carte-detail .kpi .l { font-size: 13px; color: var(--encre-3); }
 .carte-detail dl { grid-template-columns: 120px 1fr; }
-.carte-detail details summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--encre-2); margin-bottom: 6px; }
+.carte-detail details summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--encre-2); margin-bottom: 6px; }
 .carte-detail .actions-fiche { display: flex; flex-wrap: wrap; gap: 8px; }
-.tableau-ilots { width: 100%; border-collapse: collapse; font-size: 14px; }
-.cf-detail .tableau-ilots th, .tableau-ilots th { text-align: left; font-size: 12px; font-weight: 600; color: var(--encre-3); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--trait); vertical-align: bottom; }
+.tableau-ilots { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cf-detail .tableau-ilots th, .tableau-ilots th { text-align: left; font-size: 13px; font-weight: 600; color: var(--encre-3); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--trait); vertical-align: bottom; }
 .cf-detail .tableau-ilots td, .tableau-ilots td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--trait); vertical-align: top; }
 .cf-detail .tableau-ilots th:last-child, .cf-detail .tableau-ilots td:last-child { padding-right: 0; }
-.tableau-ilots td .texte-3 { display: block; font-size: 12px; }
+.tableau-ilots td .texte-3 { display: block; font-size: 13px; }
 .tableau-ilots .n { text-align: right; white-space: nowrap; }
 button.lien { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent-texte); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .carte-legende { position: absolute; right: 12px; top: 12px; z-index: 500; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--angle-2); padding: 10px 12px; font-size: 13px; max-width: 270px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -306,18 +306,18 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .carte-legende li { display: flex; align-items: center; gap: 8px; color: var(--encre-2); }
 .carte-legende .pastille { width: 14px; height: 14px; border-radius: 50%; flex: none; box-sizing: border-box; }
 .carte-legende .n { margin-left: auto; padding-left: 10px; color: var(--encre-3); }
-.carte-legende .aide { margin-top: 6px; font-size: 12px; color: var(--encre-3); }
-.carte-note { position: absolute; bottom: 30px; left: 12px; right: 12px; z-index: 500; margin: 0; font-size: 14px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 10px 12px; }
+.carte-legende .aide { margin-top: 6px; font-size: 13px; color: var(--encre-3); }
+.carte-note { position: absolute; bottom: 30px; left: 12px; right: 12px; z-index: 500; margin: 0; font-size: 15px; color: var(--encre-2); background: var(--accent-pale); border-radius: var(--angle-2); padding: 10px 12px; }
 .leaflet-tooltip.etiquette-ilot, .leaflet-tooltip.etiquette-commune, .leaflet-tooltip.etiquette-parcelle,
 .leaflet-tooltip.etiquette-distance, .leaflet-tooltip.etiquette-secteur { background: transparent; border: 0; box-shadow: none; padding: 0; }
 .leaflet-tooltip.etiquette-ilot::before, .leaflet-tooltip.etiquette-commune::before, .leaflet-tooltip.etiquette-parcelle::before,
 .leaflet-tooltip.etiquette-distance::before, .leaflet-tooltip.etiquette-secteur::before { display: none; }
 .etiquette-ilot { font-size: 12px; font-weight: 700; color: var(--encre-2) !important; text-transform: uppercase; letter-spacing: .5px;
   text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
-.etiquette-commune { font-size: 11px; font-style: italic; color: var(--encre-3) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
-.etiquette-secteur { font-size: 14px; font-weight: 700; color: var(--encre) !important; letter-spacing: 1px; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
-.etiquette-distance { font-size: 12px; color: var(--encre-3) !important; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
-.etiquette-parcelle { font-size: 11px; font-weight: 600; color: var(--encre) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; display: none; }
+.etiquette-commune { font-size: 13px; font-style: italic; color: var(--encre-3) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+.etiquette-secteur { font-size: 15px; font-weight: 700; color: var(--encre) !important; letter-spacing: 1px; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+.etiquette-distance { font-size: 13px; color: var(--encre-3) !important; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+.etiquette-parcelle { font-size: 13px; font-weight: 600; color: var(--encre) !important; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; display: none; }
 #carte.noms-visibles .etiquette-parcelle { display: block; }
 #carte:not(.communes-visibles) .etiquette-commune { display: none; }
 #carte:not(.vue-large) .etiquette-secteur, #carte:not(.vue-large) .etiquette-distance, #carte:not(.vue-large) .lien-secteurs { display: none; }
@@ -333,39 +333,39 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .pt { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 1; color: #FFFFFF; background: #6B665D; flex: none; vertical-align: middle; }
 .pt.f-hiver { background: #7A5A3A; } .pt.f-vert { background: #4E7A34; } .pt.f-sol { background: #8E6A12; } .pt.f-phyto { background: #35558F; } .pt.f-recolte { background: #7B2C40; }
 .sb { fill: #A9BE6A; background: #A9BE6A; } .pn { fill: #7B2C40; background: #7B2C40; }
-.acc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr); flex: 1; }
+.acc { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.15fr) minmax(0, .95fr); flex: 1; } .acc .trv .fil strong { font-size: 18px; line-height: 24px; } .acc .trv .fil li { padding: 14px 0; } .acc .trv .fil small { font-size: 15px; line-height: 22px; } .acc .trv .pt { margin-top: 2px; }
 .acc > section { padding: 22px var(--espace-7) 40px; border-right: 1px solid var(--trait); min-width: 0; } .acc > section:last-child { border-right: 0; }
-.acc h2, .s3 h2 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0 0 12px; } .acc section > h2:not(:first-child) { margin-top: 30px; }
+.acc h2, .s3 h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 12px; } .acc section > :is(h2, .tete):not(:first-child) { margin-top: 30px; }
 .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .enc { list-style: none; margin: 0; padding: 0; } .enc li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; } .enc .b { grid-column: 1 / -1; height: 14px; background: var(--fond-alt); } .enc .b span { display: block; height: 100%; }
-.mini { width: 100%; border-collapse: collapse; font-size: 14px; } .mini td { padding: 7px 0; border-bottom: 1px solid var(--trait); } .mini .n { text-align: right; white-space: nowrap; }
-.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1; } .plan g { cursor: pointer; } .plan .sel circle { stroke: #1E1E1E; stroke-width: 3; } .plan a:hover circle { stroke: #1E1E1E; }
+.mini { width: 100%; border-collapse: collapse; font-size: 15px; } .mini td { padding: 7px 0; border-bottom: 1px solid var(--trait); } .mini .n { text-align: right; white-space: nowrap; padding-left: 12px; }
+.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1; } .plan g { cursor: pointer; } .plan .sel circle { stroke: #1E1E1E; stroke-width: 3; } @media (hover: hover) and (pointer: fine) { .plan a:hover circle { stroke: #1E1E1E; } }
 .plan-aide { margin: 8px 0 0; } .plan-aide i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 2px 0 8px; } .plan-aide i:first-child { margin-left: 0; }
 .cf-onglets.petits { padding: 0; gap: 18px; margin-bottom: 6px; } .cf-onglets.petits a { padding: 6px 0 8px; }
-.fil { list-style: none; margin: 0; padding: 0; } .fil li { border-bottom: 1px solid var(--trait); padding: 12px 0; } .fil a { display: flex; gap: 12px; color: inherit; text-decoration: none; } .fil a > span:last-child { flex: 1; min-width: 0; } .fil small { display: block; color: var(--encre-3); font-size: 13px; } .fil a:hover strong { text-decoration: underline; } .fil .cf-progression { display: block; margin: 7px 0 3px; }
+.fil { list-style: none; margin: 0; padding: 0; } .fil li { border-bottom: 1px solid var(--trait); padding: 12px 0; } .fil a { display: flex; gap: 12px; color: inherit; text-decoration: none; } .fil a > span:last-child { flex: 1; min-width: 0; } .fil small { display: block; color: var(--encre-3); font-size: 13px; } @media (hover: hover) and (pointer: fine) { .fil a:hover strong { text-decoration: underline; } } .fil .cf-progression { display: block; margin: 7px 0 3px; }
 .note-ex { margin: 0 0 6px; max-width: 360px; }
 .s3 { display: grid; grid-template-columns: 350px minmax(0, 1fr); flex: 1; align-items: start; padding-bottom: 76px; }
 .s3-g { padding: 20px var(--espace-6) 30px var(--espace-7); display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--trait); align-self: stretch; background: var(--fond-alt); }
 .ins { white-space: nowrap; }
-.s3-g legend { font-size: 14px; margin-bottom: 6px; } .s3-c { padding: 20px var(--espace-6); min-width: 0; } .s3-d { padding: 20px var(--espace-6) 20px 0; position: sticky; top: 46px; } .s3-d h2 { margin-bottom: 0; }
+.s3-g legend { font-size: 15px; margin-bottom: 6px; } .s3-c { padding: 20px var(--espace-6); min-width: 0; } .s3-d { padding: 20px var(--espace-6) 20px 0; position: sticky; top: 46px; } .s3-d h2 { margin-bottom: 0; }
 .s3 .ligne-produit { grid-template-columns: 1fr 1fr; } .s3 .ligne-produit label:first-child { grid-column: 1 / -1; } .s3 #ajouter-produit { margin-top: 10px; }
-.s3-type { margin: 0; font-size: 17px; }
+.s3-type { margin: 0; font-size: 18px; }
 .bascule { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--trait-champ); border-radius: 4px; overflow: hidden; } .bascule button { font: inherit; font-weight: 600; border: 0; background: var(--fond); padding: 10px; cursor: pointer; } .bascule [aria-pressed="true"] { background: var(--encre); color: var(--fond); }
 .jour { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; } .jour > .cf-champ { flex: 1 1 150px; } .heures { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 100%; }
 .qui-ops { display: flex; flex-wrap: wrap; gap: 6px 16px; } .qui-ops label { display: flex; gap: 7px; align-items: center; min-height: 32px; } .s3 input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent-texte); flex: none; margin: 0; }
-.defile { overflow-x: auto; } .tp { width: 100%; border-collapse: collapse; font-size: 14px; } .tp th { text-align: left; font-size: 13px; color: var(--encre-3); padding: 6px 8px; border-bottom: 1px solid var(--trait); white-space: nowrap; } .tp th small { font-weight: 400; } .tp td { padding: 6px 8px; border-bottom: 1px solid var(--trait); } .tp .n { text-align: right; white-space: nowrap; }
-.s3-act { display: flex; gap: 8px; } .s3-plan { max-width: 560px; margin-bottom: 14px; } .ilt { display: flex; align-items: center; gap: 4px; } .ilt > label { padding: 8px 6px 8px 0; } .ilt button { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; padding: 8px 4px; cursor: pointer; color: inherit; } .ilt small { font-size: 14px; margin-left: 10px; } .ilt i { font-style: normal; font-size: 22px; line-height: 22px; color: var(--encre-3); width: 24px; text-align: center; }
+.defile { overflow-x: auto; } .tp { width: 100%; border-collapse: collapse; font-size: 15px; } .tp th { text-align: left; font-size: 13px; color: var(--encre-3); padding: 6px 8px; border-bottom: 1px solid var(--trait); white-space: nowrap; } .tp th small { font-weight: 400; } .tp td { padding: 6px 8px; border-bottom: 1px solid var(--trait); } .tp .n { text-align: right; white-space: nowrap; }
+.s3-act { display: flex; gap: 8px; } .s3-plan { max-width: 560px; margin-bottom: 14px; } .ilt { display: flex; align-items: center; gap: 4px; } .ilt > label { padding: 8px 6px 8px 0; } .ilt button { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 8px 4px; cursor: pointer; color: inherit; } .ilt small { font-size: 15px; margin-left: 10px; } .ilt i { font-style: normal; font-size: 24px; line-height: 22px; color: var(--encre-3); width: 24px; text-align: center; }
 .tp .il td { background: var(--fond-alt); font-weight: 600; } .tp .il label, .tp .nom { display: flex; align-items: center; gap: 9px; cursor: pointer; } .tp .il small, .tp .nom small { font-weight: 400; color: var(--encre-3); } .tp .nom small { display: block; font-size: 13px; line-height: 17px; } .tp .coche { background: var(--accent-pale); }
 .tp .surf { width: 66px; font: inherit; padding: 6px; border: 1px solid var(--trait-champ); border-radius: 4px; text-align: right; background: var(--fond); } .tp .partie { margin: 6px 0 2px 27px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--trait-champ); border-radius: 4px; background: var(--fond); max-width: 210px; }
-.lettres .pt { margin-right: 3px; } .lettres sub { font-size: 11px; color: var(--encre-3); margin: 0 4px 0 -2px; }
-.trois { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 6px; margin-top: 6px; } .trois .cf-champ { padding: 7px 8px; } .parties legend { font-size: 14px; margin-bottom: 2px; }
-.frise { padding: 18px var(--espace-7) 40px; } .fr-int { min-width: 860px; } .frise { overflow-x: auto; } .fr-l { display: grid; grid-template-columns: 210px 1fr; border-bottom: 1px solid var(--trait); } .fr-n { padding: 6px 10px 6px 0; font-size: 14px; font-weight: 600; color: inherit; text-decoration: none; position: sticky; left: 0; background: var(--fond); z-index: 1; } .fr-n small { font-weight: 400; color: var(--encre-3); margin-left: 6px; white-space: nowrap; }
-.fr-p { position: relative; } .fr-p i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--trait); } .fr-p a { position: absolute; z-index: 1; line-height: 0; } .fr-p a:hover { outline: 2px solid var(--encre); outline-offset: 1px; border-radius: 3px; } .fr-h .fr-p { height: 32px; } .fr-h .fr-p span { position: absolute; top: 6px; padding-left: 6px; font-size: 13px; color: var(--encre-3); } .fr-h .fr-n { color: var(--encre-3); font-size: 13px; }
-.fr-leg { font-size: 14px; line-height: 30px; margin: 16px 0 4px; } .puces-l { display: flex; flex-wrap: wrap; gap: 8px 20px; } .puces-l .annule { color: var(--encre-3); text-decoration: line-through; } button.cf-btn-lien { background: none; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; color: var(--accent-texte); }
-@media (max-width: 1240px) { .s3 { grid-template-columns: 310px minmax(0, 1fr); } .s3-d { display: none; } .acc { grid-template-columns: 1fr 1fr; } .acc > section:last-child { grid-column: 1 / -1; border-top: 1px solid var(--trait); } }
-@media (max-width: 860px) { .acc, .s3 { grid-template-columns: minmax(0, 1fr); } .acc > section, .s3-g { border-right: 0; border-bottom: 1px solid var(--trait); padding-left: 14px; padding-right: 14px; } .s3-c { padding: 18px 14px; } .cf-nav .cf-app { display: none; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; padding: 8px 10px !important; } .cf-nav a { font-size: 14px; white-space: nowrap; flex: none; } .cf-nav a svg { display: none; } .cf-nav label.societe { flex: 0 0 170px !important; } .cf-nav label.societe > .cf-aide { display: none; } .filtres .cf-label { flex: 1 1 130px; } .filtres .cf-champ { min-width: 0; } }
+.lettres .pt { margin-right: 3px; } .lettres sub { font-size: 13px; color: var(--encre-3); margin: 0 4px 0 -2px; }
+.trois { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 6px; margin-top: 6px; } .trois .cf-champ { padding: 7px 8px; } .parties legend { font-size: 15px; margin-bottom: 2px; }
+.frise { padding: 18px var(--espace-7) 40px; } .fr-int { min-width: 860px; } .frise { overflow-x: auto; } .fr-l { display: grid; grid-template-columns: 210px 1fr; border-bottom: 1px solid var(--trait); } .fr-n { padding: 6px 10px 6px 0; font-size: 15px; font-weight: 600; color: inherit; text-decoration: none; position: sticky; left: 0; background: var(--fond); z-index: 1; } .fr-n small { font-weight: 400; color: var(--encre-3); margin-left: 6px; white-space: nowrap; }
+.fr-p { position: relative; } .fr-p i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--trait); } .fr-p a { position: absolute; z-index: 1; line-height: 0; } @media (hover: hover) and (pointer: fine) { .fr-p a:hover { outline: 2px solid var(--encre); outline-offset: 1px; border-radius: 3px; } } .fr-h .fr-p { height: 32px; } .fr-h .fr-p span { position: absolute; top: 6px; padding-left: 6px; font-size: 13px; color: var(--encre-3); } .fr-h .fr-n { color: var(--encre-3); font-size: 13px; }
+.fr-leg { font-size: 15px; line-height: 30px; margin: 16px 0 4px; } .puces-l { display: flex; flex-wrap: wrap; gap: 8px 20px; } .puces-l .annule { color: var(--encre-3); text-decoration: line-through; } button.cf-btn-lien { background: none; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; color: var(--accent-texte); }
+@media (max-width: 1240px) { .s3 { grid-template-columns: 310px minmax(0, 1fr); } .s3-d { display: none; } .acc { grid-template-columns: 1.2fr 1fr; } .acc > section:last-child { grid-column: 1 / -1; border-top: 1px solid var(--trait); } }
+@media (max-width: 860px) { .acc, .s3 { grid-template-columns: minmax(0, 1fr); } .acc > section, .s3-g { border-right: 0; border-bottom: 1px solid var(--trait); padding-left: 14px; padding-right: 14px; } .s3-c { padding: 18px 14px; } .cf-nav .cf-app { display: none; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; padding: 8px 10px !important; } .cf-nav a { font-size: 15px; white-space: nowrap; flex: none; } .cf-nav a svg { display: none; } .cf-nav label.societe { flex: 0 0 170px !important; } .cf-nav label.societe > .cf-aide { display: none; } .filtres .cf-label { flex: 1 1 130px; } .filtres .cf-champ { min-width: 0; } }
 
-.prest { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); flex: 1; } .pd { border-left: 1px solid var(--trait); padding: 20px 0 40px; min-width: 0; } .pd .tete { padding: 0 var(--espace-7) 12px; align-items: center; } .pd h2 { font-size: 20px; margin: 0; } .pd .cf-aide { padding: 0 var(--espace-7); }
+.prest { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); flex: 1; } .pd { border-left: 1px solid var(--trait); padding: 20px 0 40px; min-width: 0; } .pd .tete { padding: 0 var(--espace-7) 12px; align-items: center; } .pd h2 { font-size: 18px; margin: 0; } .pd .cf-aide { padding: 0 var(--espace-7); }
 @media (max-width: 1000px) { .prest { grid-template-columns: minmax(0, 1fr); } .pd { border-left: 0; } }
 .pm { padding: 20px var(--espace-7) 50px; } .pm-resume { font-size: 18px; margin: 20px 0 2px; } .pm-rangs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 36px; margin-top: 14px; } .pm-r { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-bottom: 1px solid var(--trait); } .pm-r > span { flex: 1; } .pm-r input { width: 58px; font: inherit; font-size: 17px; font-weight: 600; text-align: center; padding: 8px 4px; border: 1px solid var(--trait-champ); border-radius: 4px; background: var(--fond); } .pm-r .cf-btn { width: 42px; min-height: 40px; padding: 0; justify-content: center; font-size: 18px; } .pm-r .zero { font-size: 16px; margin-left: 4px; } .pm-r.a { background: var(--accent-pale); } .pm-r.z > span { color: var(--encre-3); } .pm-r .faux { border-color: var(--rouge-point); } .pm-fiche { display: none; }
 @media print { body:has(.pm) .cf-nav, body:has(.pm) .cf-barre, body:has(.pm) .messages, .pm > *:not(.pm-fiche), .m-tab { display: none !important; } .pm { padding: 0; } .pm-fiche { display: block; } .pm-fiche h1 { font-size: 22pt; margin: 0; } .pm-fiche p { font-size: 11pt; margin: 4pt 0; } .pm-col { columns: 3; column-gap: 24pt; margin-top: 10pt; font-size: 12pt; } .pm-col div { display: flex; justify-content: space-between; border-bottom: 1px solid #999; padding: 3pt 2pt; break-inside: avoid; } .pm-col .a { font-weight: 700; } .pm-col div:not(.a) { color: #666; } }
@@ -623,10 +623,11 @@ function nav(page) {
     <img class="cf-logo" src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">
     <div class="cf-app">Vigne</div>
     <label class="cf-label societe"><span class="cf-aide">Société</span><span class="cf-champ"><select data-ch="societe" aria-label="Société">
-      ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></span></label>
-    ${a("accueil", "Accueil")}${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("frise", "Frise du millésime")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}${a("traitements", "Traitements phyto")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
-    <div class="sep"></div>
-    ${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">!</span>' : "")}
+      ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(Domaine.societe(x.nom))}</option>`).join("")}</select></span></label>
+    ${a("accueil", "Accueil")}
+    <p class="grp">Au quotidien</p>${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("traitements", "Traitements phyto")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}
+    <p class="grp">Suivi</p>${a("frise", "Frise du millésime")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
+    <p class="grp">Réglages</p>${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">1</span>' : "")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
       <span style="font-size:13px">${esc(s.nom)}</span></div>
   </nav>`;
@@ -640,13 +641,15 @@ function messages(page) {
     ${rappel ? `<p class="cf-alerte"><strong>Sauvegarde externe :</strong> ${jExt === null ? "aucune n'a encore été faite." : `la dernière date de ${jExt} jours.`} <a href="${lien("sauvegardes")}">Brancher le disque et sauvegarder</a></p>` : ""}</div>`;
 }
 let saisieEnCours = null;
+/* À l'écran seulement : « Garennes Cabane » au lieu de « GARENNES CABANE » */
+const joli = html => Domaine.lisible(html, S.parcelles.flatMap(p => [p.nom, p.commune, p.appellation]));
 function rendre() {
   const { page, q } = route();
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
   const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
-  document.getElementById("app").innerHTML = nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`;
+  document.getElementById("app").innerHTML = joli(nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
   if (v.apres) v.apres();
   document.title = (v.titre || "Vigne") + " — Domaine, préversion";
 }
@@ -683,11 +686,10 @@ function vTraitements(q) {
     return `<tr data-href="${h}" class="${t.statut === "annule" ? "annule" : ""}" ${sel && sel.id === t.id ? 'aria-selected="true"' : ""}>
       <td class="cf-ref"><a class="ligne" href="${h}">${t.id}</a></td>
       <td style="white-space:nowrap">${dateC(t.date, true)}${t.heure_debut ? `<br><span class="texte-3" style="font-size:13px">${heure(t.heure_debut)}${t.heure_fin ? " – " + heure(t.heure_fin) : ""}</span>` : ""}</td>
-      <td class="cf-principal">${esc(t.produits.map(p => p.produit_nom).join(" + "))}</td><td class="masquer-mobile">${esc(cibles)}</td>
-      <td class="cf-nombre">${t.parcelles.length}</td><td class="cf-nombre">${ha(surf)}</td><td class="masquer-mobile">${esc(t.applicateur || "—")}</td>
-      <td>${t.statut === "annule" ? '<span class="cf-statut cf-statut-neutre">Annulé</span>' : '<span class="cf-statut cf-statut-ok">Au registre</span>'}</td></tr>`;
+      <td class="cf-principal"><a class="ligne" href="${h}">${esc(t.produits.map(p => p.produit_nom).join(" + "))}</a>${t.statut === "annule" ? RETIRE("Annulé") : ""}</td><td class="masquer-mobile">${esc(cibles)}</td>
+      <td class="cf-nombre">${t.parcelles.length}</td><td class="cf-nombre">${ha(surf)}</td><td class="masquer-mobile">${esc(t.applicateur || "—")}</td></tr>`;
   }).join("");
-  const contenu = `<div class="zone"><div class="principal">${l.length ? `<table class="cf-tableau"><thead><tr><th>N°</th><th>Date</th><th>Produits</th><th class="masquer-mobile">Cible</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Surface</th><th class="masquer-mobile">Applicateur</th><th>Statut</th></tr></thead><tbody>${lignes}</tbody></table>`
+  const contenu = `<div class="zone"><div class="principal">${l.length ? `<table class="cf-tableau"><thead><tr><th>N°</th><th>Date</th><th>Produits</th><th class="masquer-mobile">Cible</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Surface</th><th class="masquer-mobile">Applicateur</th></tr></thead><tbody>${lignes}</tbody></table>`
     : `<p class="vide">Aucun traitement pour ces filtres. <a href="${lien("saisie", { type: "Traitements" })}">Saisir un traitement</a></p>`}</div>
     ${sel ? detailTraitement(sel, lien("traitements", { ...base, statut })) : ""}</div>`;
   return { titre: `Traitements ${annee}`, barre, contenu };
@@ -794,10 +796,10 @@ function vParcelles(q) {
   const total = l.filter(p => p.actif).reduce((x, p) => x + p.surface_ares, 0);
   const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${l.filter(p => p.actif).length} parcelles · ${ha(total)}</span><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
   const p = sel || {};
-  const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th><th>Statut</th></tr></thead><tbody>
-    ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td><td>${x.actif ? '<span class="cf-statut cf-statut-ok">En place</span>' : '<span class="cf-statut cf-statut-neutre">Retirée</span>'}</td></tr>`; }).join("")
-      || `<tr><td colspan="8" class="vide">Aucune parcelle.</td></tr>`}</tbody></table></div>
-    ${sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(s.nom)}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
+  const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th></tr></thead><tbody>
+    ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retirée")}</td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td></tr>`; }).join("")
+      || `<tr><td colspan="7" class="vide">Aucune parcelle.</td></tr>`}</tbody></table></div>
+    ${sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(Domaine.societe(s.nom))}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
       <form data-form="parcelle" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
         <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
         <div class="deux"><label class="cf-label">Surface (ares)<span class="cf-champ"><input name="surface_ares" inputmode="decimal" value="${p.surface_ares ? nb(p.surface_ares) : ""}"></span></label>
@@ -847,7 +849,7 @@ function donneesCarte(annee) {
         const jusqua = new Date(y, m - 1, d, hh, mm).getTime() + dre * 36e5;
         if (jusqua > maintenantMs && (reentree === null || jusqua > reentree)) reentree = jusqua;
       });
-      parcelles.push({ id: p.id, nom: p.nom, societe_id: s.id, societe: s.nom, lat: pos[0], lon: pos[1], surface: p.surface_ares,
+      parcelles.push({ id: p.id, nom: Domaine.titre(p.nom), societe_id: s.id, societe: Domaine.societe(s.nom), lat: pos[0], lon: pos[1], surface: p.surface_ares,
         cepage: p.cepage, appellation: p.appellation, commune: p.commune, ilot: p.ilot, passages: r.jours,
         cuivre_annee: r.cuAn, cuivre_7ans: r.cu7, ift: r.ift, ift_bio: r.iftBio, ift_incomplet: r.iftInc, dernier: r.dernier,
         jours: r.dernier ? Math.round((jourMs(ref) - jourMs(r.dernier)) / 864e5) : null,
@@ -858,7 +860,7 @@ function donneesCarte(annee) {
           surface: t.parcelles.find(x => x.parcelle_id === p.id).surface_ares })) });
     });
   });
-  return { annee, reference: ref, aujourdhui: today, repere_cuivre: S.reglages.repere, societes: socs.map(s => ({ id: s.id, nom: s.nom })), parcelles, sans_gps };
+  return { annee, reference: ref, aujourdhui: today, repere_cuivre: S.reglages.repere, societes: socs.map(s => ({ id: s.id, nom: Domaine.societe(s.nom) })), parcelles, sans_gps };
 }
 function vCarte(q) {
   const ans = anneesToutes(); const annee = +q.get("annee") || ans[0];
@@ -1281,7 +1283,7 @@ function initCarte(D) {
 
   // ------------------------------------------------------------ filtres
   const fSoc = document.getElementById("f-societe");
-  for (const s of D.societes) fSoc.insertAdjacentHTML("beforeend", `<option value="${s.id}">${esc(s.nom)}</option>`);
+  for (const s of D.societes) fSoc.insertAdjacentHTML("beforeend", `<option value="${s.id}">${esc(Domaine.societe(s.nom))}</option>`);
   fSoc.onchange = () => { etat.societe = fSoc.value; etat.selection = null; tout(true); };
   const fInd = document.getElementById("f-indicateur");
   fInd.value = etat.indicateur;
@@ -1514,17 +1516,17 @@ function exportComplet() {
 function vRegistres() {
   const barre = `<div class="cf-barre"><h1>Documents et registres</h1><div class="cf-actions"><button class="cf-btn" data-act="export">Exporter toutes les données (stats)</button></div></div>`;
   const rows = S.societes.flatMap(s => annees(s.id).map(a => ({ s, a, n: lignesRegistre(s.id, a).length })));
-  const contenu = `<div class="messages"><p class="cf-alerte cf-alerte-info">Dans la version installée, un registre par société et par année est réécrit automatiquement sur le serveur à chaque traitement enregistré, corrigé ou annulé. Il ne contient que des valeurs : on peut l'envoyer tel quel. Ici, dans la démo, on le télécharge.</p></div>
+  const contenu = `
     <div class="principal"><table class="cf-tableau" style="margin-top:12px"><thead><tr><th>Société</th><th>Année</th><th class="cf-nombre">Lignes</th><th>Fichier</th><th></th></tr></thead><tbody>
     ${rows.map(r => `<tr ${r.s.id === soc().id ? 'aria-selected="true"' : ""}><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td class="cf-nombre">${r.n}</td><td><span class="chemin">Registre_${esc(nomFichier(r.s.nom))}_${r.a}.xlsx</span></td>
-      <td style="text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-registre" data-sid="${r.s.id}" data-annee="${r.a}">Télécharger</button></td></tr>`).join("")}</tbody></table>
+      <td style="text-align:right"><button class="cf-btn" data-act="dl-registre" data-sid="${r.s.id}" data-annee="${r.a}">Télécharger</button></td></tr>`).join("")}</tbody></table>
     <section class="section registre-elec" id="electronique"><h2>Registre électronique officiel</h2>
       <p>Obligatoire pour les traitements faits à partir du 1<sup>er</sup> janvier 2027 (arrêté du 24 décembre 2025). Fichier « lisible par machine » aux champs et formats de la notice du ministère du 22 septembre 2026 : stade en BBCH, point GPS en WGS84 à 5 décimales, culture en code OEPP (VITVI), dates JJ/MM/AAAA. À fournir sur demande lors d'un contrôle ; pour 2027 à 2029, conversion au plus tard le 31 janvier de l'année suivante.</p>
       <table class="cf-tableau"><thead><tr><th>Société</th><th>Année</th><th>Vérification</th><th></th></tr></thead><tbody>
       ${rows.map(r => { const c = controlesElec(r.s.id, r.a); const err = c.filter(x => x[0] === "erreur").length, att = c.some(x => x[0] === "attention");
         return `<tr><td class="cf-principal">${esc(r.s.nom)}</td><td>${r.a}</td><td>${err ? `<span class="cf-statut cf-statut-erreur">${err} point(s) à corriger</span>` : att ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : '<span class="cf-statut cf-statut-ok">Complet</span>'}
           ${c.length ? `<ul class="controles">${c.map(([n, t]) => `<li class="${n}">${esc(t)}</li>`).join("")}</ul>` : ""}</td>
-          <td style="white-space:nowrap; text-align:right"><button class="cf-btn cf-btn-principal" data-act="dl-elec" data-format="csv" data-sid="${r.s.id}" data-annee="${r.a}">CSV</button> <button class="cf-btn" data-act="dl-elec" data-format="json" data-sid="${r.s.id}" data-annee="${r.a}">JSON</button></td></tr>`; }).join("")}</tbody></table>
+          <td style="white-space:nowrap; text-align:right"><button class="cf-btn" data-act="dl-elec" data-format="csv" data-sid="${r.s.id}" data-annee="${r.a}">CSV</button> <button class="cf-btn" data-act="dl-elec" data-format="json" data-sid="${r.s.id}" data-annee="${r.a}">JSON</button></td></tr>`; }).join("")}</tbody></table>
       <p class="cf-aide">CSV : séparateur point-virgule, UTF-8, point décimal ; s'ouvre dans Excel (Données › À partir d'un fichier texte). JSON : mêmes données plus celles des enquêtes statistiques (campagne, PACAGE, surface et part traitée, destination raisin de cuve).</p></section>
     <div class="section"><h2>Avant d'envoyer à l'administration</h2><p>Le registre Excel ci-dessus est la version lisible du registre : mêmes données, stade en BBCH, point GPS au format réglementaire, plus l'applicateur, le matériel et le cuivre. Le fichier CSV ou JSON est celui à remettre en cas de demande du format électronique.</p>
     <p class="texte-3">L'export « toutes les données » contient toutes les sociétés, les traitements annulés, le cuivre et l'IFT calculés : c'est le fichier à brancher dans Power BI ou Excel pour les statistiques.</p></div></div>`;
@@ -1532,6 +1534,7 @@ function vRegistres() {
 }
 
 /* ---------- Référentiels */
+const RETIRE = l => `<span class="cf-statut cf-statut-neutre">${l}</span>`;
 const TYPES = { cible: "Cibles", stade: "Stades phénologiques", materiel: "Matériel", applicateur: "Applicateurs", mode: "Modes d'application" };
 function vReferentiels(q) {
   const on = q.get("onglet") || "produits";
@@ -1542,13 +1545,12 @@ function vReferentiels(q) {
   if (on === "produits") {
     const ps = S.produits.slice().sort((a, b) => b.actif - a.actif || a.nom.localeCompare(b.nom)); const sel = ps.find(p => p.id === +q.get("id")); const p = sel || {};
     const nbU = id => S.traitements.filter(t => t.produits.some(x => x.produit_id === id)).length;
-    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Produit</th><th>AMM</th><th class="cf-nombre">Réentrée</th><th class="cf-nombre">Cuivre</th><th class="cf-nombre">Dose max</th><th class="cf-nombre">Dose de réf. (IFT)</th><th>IFT</th><th>CMR</th><th>Statut</th></tr></thead><tbody>
-      ${ps.map(x => { const h = lien("referentiels", { onglet: "produits", id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td class="cf-ref">${esc(x.amm || "—")}</td><td class="cf-nombre">${x.dre_h ?? "—"} h</td>
+    contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Produit</th><th>AMM</th><th class="cf-nombre">Réentrée</th><th class="cf-nombre">Cuivre</th><th class="cf-nombre">Dose max</th><th class="cf-nombre">Dose de réf. (IFT)</th><th>IFT</th><th>CMR</th></tr></thead><tbody>
+      ${ps.map(x => { const h = lien("referentiels", { onglet: "produits", id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retiré")}</td><td class="cf-ref">${esc(x.amm || "—")}</td><td class="cf-nombre">${x.dre_h ?? "—"} h</td>
         <td class="cf-nombre">${x.cuivre_g_par_unite ? `${nb(x.cuivre_g_par_unite)} g/${esc(x.unite || "?")}` : "—"}</td>
         <td class="cf-nombre">${!x.unite ? '<span class="cf-statut cf-statut-attention">Unité ?</span> ' : ""}${x.dose_max_ha ? `${nb(x.dose_max_ha)} ${esc(x.unite)}/ha` : '<span class="texte-3">—</span>'}</td>
         <td class="cf-nombre">${x.dose_ref_ha ? `${nb(x.dose_ref_ha)} ${esc(x.unite || "")}/ha` : x.categorie === "Hors IFT" ? '<span class="texte-3">—</span>' : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td>${esc(x.categorie || "")}</td>
-        <td>${x.cmr ? (x.cmr === "CMR 1" ? '<span class="cf-statut cf-statut-erreur">CMR 1</span>' : esc(x.cmr)) : x.categorie !== "Hors IFT" ? '<span class="texte-3">?</span>' : ""}</td>
-        <td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td></tr>`; }).join("")}</tbody></table></div>
+        <td>${x.cmr ? (x.cmr === "CMR 1" ? '<span class="cf-statut cf-statut-erreur">CMR 1</span>' : esc(x.cmr)) : x.categorie !== "Hors IFT" ? '<span class="texte-3">?</span>' : ""}</td></tr>`; }).join("")}</tbody></table></div>
       ${sel || q.get("nouveau") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Référentiel commun aux sociétés${sel ? ` · utilisé ${nbU(p.id)} fois` : ""}</div><h2>${esc(p.nom || "Nouveau produit")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "produits" })}" aria-label="Fermer">×</a></div>
         <form data-form="produit" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
           <label class="cf-label">Nom commercial complet<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
@@ -1569,13 +1571,13 @@ function vReferentiels(q) {
     contenu = `<div class="section"><form class="ligne-form" data-form="liste" data-type="${on}"><label class="cf-label">Ajouter<span class="cf-champ"><input name="valeur"></span></label><button class="cf-btn cf-btn-principal">Ajouter</button></form>
       <p class="cf-aide">Une valeur retirée n'est plus proposée à la saisie mais reste dans les traitements déjà enregistrés.</p></div>
       ${on === "stade" ? `<p class="cf-alerte cf-alerte-info">Vous saisissez les stades sur l'échelle Eichhorn-Lorenz (E-L) ; le registre officiel exige le code BBCH à 2 chiffres. Chaque stade porte son code BBCH, affiché entre parenthèses à la saisie et seul repris dans le registre. Correspondances par défaut : E-L modifiée (Coombe, 1995) → BBCH vigne (Lorenz et al., 1995) ; corrigez-les si besoin.</p>` : ""}
-      <table class="cf-tableau"><thead><tr><th>${TYPES[on]}</th>${on === "stade" ? "<th>Code BBCH</th>" : ""}<th>Statut</th><th></th></tr></thead><tbody>${(S.listes[on] || []).map((x, i) => `<tr class="${x.actif ? "" : "annule"}"><td class="cf-principal">${esc(x.v)}</td>${on === "stade" ? `<td><form class="code-bbch" data-form="code-bbch" data-i="${i}"><span class="cf-champ"><input name="code" value="${esc(x.code || "")}" inputmode="numeric" maxlength="2" aria-label="Code BBCH du stade ${esc(x.v)}"></span><button class="cf-btn cf-btn-lien">Enregistrer</button>${x.code ? "" : ' <span class="cf-statut cf-statut-attention">À renseigner</span>'}</form></td>` : ""}<td>${x.actif ? '<span class="cf-statut cf-statut-ok">Proposé</span>' : '<span class="cf-statut cf-statut-neutre">Retiré</span>'}</td>
+      <table class="cf-tableau"><thead><tr><th>${TYPES[on]}</th>${on === "stade" ? "<th>Code BBCH</th>" : ""}<th></th></tr></thead><tbody>${(S.listes[on] || []).map((x, i) => `<tr class="${x.actif ? "" : "annule"}"><td class="cf-principal">${esc(x.v)}${x.actif ? "" : RETIRE("Retiré")}</td>${on === "stade" ? `<td><form class="code-bbch" data-form="code-bbch" data-i="${i}"><span class="cf-champ"><input name="code" value="${esc(x.code || "")}" inputmode="numeric" maxlength="2" aria-label="Code BBCH du stade ${esc(x.v)}"></span><button class="cf-btn cf-btn-lien">Enregistrer</button>${x.code ? "" : ' <span class="cf-statut cf-statut-attention">À renseigner</span>'}</form></td>` : ""}
         <td style="text-align:right"><button class="cf-btn cf-btn-lien" data-act="basculer-liste" data-type="${on}" data-i="${i}">${x.actif ? "Retirer" : "Remettre"}</button></td></tr>`).join("") || `<tr><td colspan="3" class="vide">Liste vide.</td></tr>`}</tbody></table>`;
   } else if (on === "societes") {
     const sel = S.societes.find(x => x.id === +q.get("id")); const x = sel || {};
     contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Société</th><th>SIRET</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Traitements</th></tr></thead><tbody>
       ${S.societes.map(s => { const h = lien("referentiels", { onglet: "societes", id: s.id }); return `<tr data-href="${h}" ${sel && sel.id === s.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(s.nom)}</a></td><td>${s.siret ? `<span class="cf-ref">${esc(s.siret)}</span>` : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td class="cf-nombre">${S.parcelles.filter(p => p.societe_id === s.id).length}</td><td class="cf-nombre">${S.traitements.filter(t => t.societe_id === s.id).length}</td></tr>`; }).join("")}</tbody></table>
-      <p class="cf-aide" style="padding:12px 28px">SIRET fictif dans la démo.</p></div>
+      </div>
       ${sel || q.get("nouvelle") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Un registre par société (par SIRET)</div><h2>${esc(x.nom || "Nouvelle société")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "societes" })}" aria-label="Fermer">×</a></div>
         <form data-form="societe" class="form-detail">${x.id ? `<input type="hidden" name="id" value="${x.id}">` : ""}
           <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(x.nom || "")}"></span></label>
@@ -1587,8 +1589,7 @@ function vReferentiels(q) {
   } else {
     contenu = `<div class="section"><h2>Importer un cahier de traitement Excel</h2>
       <p>Dans l'application installée, on importe ici chacun des cahiers .xlsm existants : la société est créée avec son SIRET, ses parcelles, les produits, les listes et tous les traitements. Les dates écrites en texte sont converties et les cibles harmonisées (« Oidïum », « oidium » → « Oïdium »).</p>
-      <p>Les données de cette démo sont celles chargées au premier lancement de l'application : le cahier Rossignole et les cahiers manuscrits 2025-2026, répartis entre deux sociétés (SCEV Cherrier Pierre et Fils pour Sancerre, Les Chezeaux pour Menetou-Salon). 51 parcelles en 9 îlots, 63 journées de traitement, 1 335 lignes de registre. Seuls les SIRET sont remplacés par des numéros fictifs.</p>
-      <p class="cf-alerte"><strong>Démo :</strong> l'import de fichier n'est disponible que dans l'application installée sur le serveur.</p></div>`;
+      <p class="cf-alerte cf-alerte-info">L'import se fait depuis l'application installée au domaine.</p></div>`;
   }
   return { titre: "Référentiels", barre, contenu };
 }
@@ -1609,14 +1610,14 @@ function vSauvegardes(q) {
       <div><button class="cf-btn cf-btn-principal">Enregistrer les réglages</button></div></form>`;
   } else {
     const jExt = S.derniere_ext ? Math.floor((Date.now() - new Date(S.derniere_ext.replace(" ", "T"))) / 864e5) : null;
-    contenu = `<div class="messages"><p class="cf-alerte"><strong>Démo :</strong> les sauvegardes sont simulées ici. Sur la tour, elles copient réellement la base et les registres.</p></div>
+    contenu = `
       <div class="section"><h2>Disque dur externe</h2>
         <p>${S.derniere_ext ? `<span class="cf-statut ${jExt >= S.reglages.rappel ? "cf-statut-attention" : "cf-statut-ok"}">Dernière sauvegarde externe : ${dateC(S.derniere_ext, true)} à ${heure(S.derniere_ext.slice(11, 16))}</span>` : '<span class="cf-statut cf-statut-attention">Aucune sauvegarde externe pour l\'instant</span>'}</p>
         <p>Branchez le disque <strong>sur le serveur</strong>, puis choisissez-le. La base et tous les registres sont copiés dans le dossier <span class="chemin">Sauvegarde_CahierTraitement</span> du disque.</p>
         <form data-form="externe" class="form-detail" style="max-width:620px"><label class="lecteur"><input type="radio" name="d" checked> <span><strong>E:\\</strong> SAUVEGARDE <span class="texte-3">· 412 Go libres · amovible</span></span></label>
           <div><button class="cf-btn cf-btn-principal">Sauvegarder sur le disque externe</button></div></form></div>
       <div class="section"><h2>Copies automatiques sur le serveur</h2><p>Une copie au démarrage de l'application, puis toutes les 2 heures. Tout est gardé 30 jours, puis une copie par mois. Elles protègent d'une erreur de saisie ou d'un fichier abîmé, <strong>pas d'une panne du serveur</strong> : c'est le rôle du disque externe.</p></div>
-      <table class="cf-tableau"><thead><tr><th>Copie</th><th>Faite le</th></tr></thead><tbody>${S.copies.map(c => `<tr><td class="cf-ref">${esc(c.nom)}</td><td>${dateC(c.quand, true)} à ${heure(c.quand.slice(11, 16))}</td></tr>`).join("") || `<tr><td colspan="2" class="vide">Aucune copie dans la démo. Cliquez sur « Faire une copie sur le serveur ».</td></tr>`}</tbody></table>`;
+      <table class="cf-tableau"><thead><tr><th>Copie</th><th>Faite le</th></tr></thead><tbody>${S.copies.map(c => `<tr><td class="cf-ref">${esc(c.nom)}</td><td>${dateC(c.quand, true)} à ${heure(c.quand.slice(11, 16))}</td></tr>`).join("") || `<tr><td colspan="2" class="vide">Aucune copie pour l'instant. Cliquez sur « Faire une copie sur le serveur ».</td></tr>`}</tbody></table>`;
   }
   return { titre: "Sauvegardes", barre, contenu };
 }
@@ -1633,7 +1634,7 @@ document.addEventListener("click", e => {
   else if (a === "basculer-produit") { const p = prodParId(id); p.actif = p.actif ? 0 : 1; sauver(); rendre(); }
   else if (a === "basculer-liste") { const x = S.listes[b.dataset.type][+b.dataset.i]; x.actif = x.actif ? 0 : 1; sauver(); rendre(); }
   else if (a === "copie") { const q = maintenant(); S.copies.unshift({ nom: `traitements_${q.slice(0, 10)}_${q.slice(11, 13)}h${q.slice(14, 16)}_${q.slice(17, 19)}.db`, quand: q }); journal("système", "sauvegarde", "manuelle"); sauver(); flash("Copie faite sur le serveur (simulation)."); rendre(); }
-  else if (a === "reinit") { if (confirm("Remettre la démo à zéro ? Les saisies faites dans ce navigateur seront effacées.")) { reinitialiser(); flash("Démo remise à zéro : historique 2025-2026 des deux sociétés."); F = null; aller("accueil"); } }
+  else if (a === "reinit") { if (confirm("Remettre Vigne à zéro ? Les saisies faites dans ce navigateur seront effacées.")) { reinitialiser(); flash("Vigne est remise à zéro."); F = null; aller("accueil"); } }
 });
 document.addEventListener("change", e => {
   const el = e.target;

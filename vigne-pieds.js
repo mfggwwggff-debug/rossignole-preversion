@@ -15,7 +15,7 @@ function vPieds(q) {
   const s = soc(), courant = campagneDe(auj()), camp = +q.get("campagne") || courant; const p = parc(q.get("p")); if (p && p.societe_id === s.id) return vPiedsParcelle(p, camp);
   const ps = S.parcelles.filter(x => x.societe_id === s.id && x.actif).sort((a, b) => (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom)); const ans = [...new Set([courant, camp, ...S.pieds.map(f => f.campagne)])].sort((a, b) => b - a); const tot = ps.reduce((a, x) => a + bilanPM(x, camp).pieds, 0);
   return { titre: "Pieds morts", barre: `<div class="cf-barre"><div><h1>Pieds morts</h1><span class="texte-3">${tot} pied${tot > 1 ? "s" : ""} à arracher, ${hiver(camp)}</span></div></div><div class="filtres"><label class="cf-label">Repérage<span class="cf-champ"><select data-filtre="campagne">${ans.map(c => `<option value="${c}" ${c === camp ? "selected" : ""}>Hiver ${c - 1}-${c}</option>`).join("")}</select></span></label></div>`,
-    contenu: `<table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="cf-nombre">Rangs repérés</th><th class="cf-nombre">Pieds à arracher</th><th>État</th></tr></thead><tbody>${ps.map(x => { const b = bilanPM(x, camp), h = lien("pieds", { p: x.id, campagne: camp }); return `<tr data-href="${h}"><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td>${esc(x.ilot || "—")}</td><td class="cf-nombre">${b.vus}${x.nb_rangs ? " / " + x.nb_rangs : ""}</td><td class="cf-nombre">${b.vus ? b.pieds : "—"}</td><td>${puceS(etatPM(x, b))}</td></tr>`; }).join("")}</tbody></table><p class="cf-aide" style="padding:14px var(--espace-7)">Les repérages de Rossignole et de Breuzard sont inventés pour l'exemple.</p>` };
+    contenu: `<table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="cf-nombre">Rangs repérés</th><th class="cf-nombre">Pieds à arracher</th><th>État</th></tr></thead><tbody>${ps.map(x => { const b = bilanPM(x, camp), h = lien("pieds", { p: x.id, campagne: camp }); return `<tr data-href="${h}"><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td>${esc(x.ilot || "—")}</td><td class="cf-nombre">${b.vus}${x.nb_rangs ? " / " + x.nb_rangs : ""}</td><td class="cf-nombre">${b.vus ? b.pieds : "—"}</td><td>${puceS(etatPM(x, b))}</td></tr>`; }).join("")}</tbody></table>` };
 }
 function vPiedsParcelle(p, camp) {
   const b = bilanPM(p, camp), n = p.nb_rangs || 0, r = b.f ? b.f.rangs : {}; const plus = Array.from({ length: n }, (_, i) => i + 1);
@@ -29,12 +29,12 @@ function ficheHtml(p, camp) {
 }
 function texteFiche(p, camp) {
   const b = bilanPM(p, camp), l = Object.entries(b.f.rangs).map(([r, n]) => [+r, n]).filter(x => x[0] <= p.nb_rangs).sort((a, c) => a[0] - c[0]); const zero = l.filter(x => !x[1]).map(x => x[0]); const vides = Array.from({ length: p.nb_rangs }, (_, i) => i + 1).filter(i => b.f.rangs[i] === undefined);
-  return `Pieds morts, ${p.nom} (${hiver(camp)})\n${b.pieds} pieds à arracher\n\n${l.filter(x => x[1]).map(([r, n]) => `Rang ${r} : ${n}`).join("\n")}\n\nNe pas passer (0) : ${zero.join(", ") || "aucun"}${vides.length ? `\nPas encore repérés : ${vides.join(", ")}` : ""}`;
+  return `Pieds morts, ${Domaine.titre(p.nom)} (${hiver(camp)})\n${b.pieds} pieds à arracher\n\n${l.filter(x => x[1]).map(([r, n]) => `Rang ${r} : ${n}`).join("\n")}\n\nNe pas passer (0) : ${zero.join(", ") || "aucun"}${vides.length ? `\nPas encore repérés : ${vides.join(", ")}` : ""}`;
 }
 function noterRang(el, val) {
   const z = el.closest(".pm"), d = el.closest(".pm-r"), p = parc(z.dataset.p), camp = +z.dataset.camp, r = d.dataset.r; let f = feuillePM(p.id, camp); if (!f) { f = { id: nouvelId(S.pieds), parcelle_id: p.id, campagne: camp, rangs: {} }; S.pieds.push(f); }
   if (val === null) delete f.rangs[r]; else f.rangs[r] = val; f.qui = Domaine.utilisateur().nom; f.maj = auj(); delete f.exemple; sauver();
-  d.className = "pm-r " + (val > 0 ? "a" : val === 0 ? "z" : ""); z.querySelector(".pm-resume").innerHTML = resumePM(p, bilanPM(p, camp)); z.querySelector(".pm-fiche").innerHTML = ficheHtml(p, camp);
+  d.className = "pm-r " + (val > 0 ? "a" : val === 0 ? "z" : ""); z.querySelector(".pm-resume").innerHTML = resumePM(p, bilanPM(p, camp)); z.querySelector(".pm-fiche").innerHTML = joli(ficheHtml(p, camp));
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-pas]"); if (b) { const i = b.parentElement.querySelector("input"), v = +b.dataset.pas, a = num(i.value); const n = v === 0 ? 0 : Math.max(0, (a || 0) + v); i.value = n; i.classList.remove("faux"); noterRang(b, n); return; }

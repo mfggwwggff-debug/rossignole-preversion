@@ -84,8 +84,8 @@ const Domaine = (() => {
   const liens = app => utilisateur().apps.map(k => `<a href="${utilisateur().tablette ? "commandes.html#tab" : APPS[k].url}" class="s-${k}" ${k === app ? 'aria-current="page"' : ""}>${APPS[k].nom}</a>`).join("");
   const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${UTILISATEURS.map(u => `<option value="${u.id}" ${u.id === D.utilisateur ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
   function barre(app) {
-    const el = document.getElementById("suite"); if (!el) return;
-    el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin">${app ? `<button type="button" class="s-zero" data-act="reinit">Remettre à zéro</button>` : ""}${choixUtilisateur()}</span>`;
+    const el = document.getElementById("suite"); if (!el) return; appCourante = app;
+    el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin"><button type="button" class="s-pre" aria-haspopup="dialog">Préversion</button>${choixUtilisateur()}</span>`;
     if (app && !utilisateur().apps.includes(app)) {
       document.documentElement.classList.remove("avec-intro");
       const v = document.createElement("div"); v.className = "s-refus"; v.setAttribute("role", "alert");
@@ -94,6 +94,33 @@ const Domaine = (() => {
     }
   }
   document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.domaine === "utilisateur") { D = charger(); D.utilisateur = e.target.value; sauver(); location.reload(); } });
+
+  /* Un seul repère « Préversion » : ce qui est vrai, ce qui est inventé, et la remise à zéro */
+  const NOTES = {
+    accueil: ["<strong>Vrais :</strong> parcelles, traitements des cahiers 2025 et 2026, cuves, prénoms.", "<strong>Inventés :</strong> autres travaux, entretiens, pièces, contenu des cuves, mises, clients, commandes, stocks."],
+    vigne: ["<strong>Vrais :</strong> parcelles et traitements phyto, repris de vos cahiers 2025 et 2026.", "<strong>Inventés :</strong> les autres travaux, les prestataires et les pieds morts.", "Les SIRET sont remplacés par des numéros fictifs.", "Les sauvegardes et l'import Excel sont simulés. Dans la version installée, les registres s'enregistrent seuls sur le serveur."],
+    atelier: ["<strong>Vrais :</strong> les noms G4 et GS4, repris de vos cahiers.", "<strong>Inventés :</strong> les autres engins, les heures, les entretiens et les pièces.", "Les photos ajoutées restent sur cet appareil."],
+    cave: ["<strong>Vraies :</strong> les cuves, leurs capacités et leurs emplacements.", "<strong>Inventés :</strong> leur contenu, les opérations, les mises et les numéros de lot. Le format des numéros sera le vôtre."],
+    commandes: ["<strong>Inventés :</strong> mails, clients, commandes, stocks, lots et dimensions des cartons.", "Les essais sont partagés en direct entre les appareils par un service public. N'entrez pas de vraies données de clients."],
+  };
+  let appCourante = null;
+  function preversion() {
+    let d = document.getElementById("s-notes"); if (!d) { d = document.createElement("dialog"); d.id = "s-notes"; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d || e.target.closest(".s-ok, .s-zero")) d.close(); }); }
+    d.innerHTML = `<div class="s-boite"><h2>Vous êtes sur la préversion</h2><ul>${NOTES[appCourante || "accueil"].map(x => `<li>${x}</li>`).join("")}</ul><p>${appCourante === "commandes" ? "Cette page est publique." : "Vos essais restent dans ce navigateur. Cette page est publique : pas de vraies données de clients."}</p><div class="s-actions">${appCourante ? `<button type="button" class="s-zero" data-act="reinit">Remettre ${APPS[appCourante].nom} à zéro</button>` : `<button type="button" class="s-zero" id="zero">Tout remettre à zéro</button>`}<button type="button" class="s-ok" autofocus>Fermer</button></div></div>`;
+    d.showModal();
+  }
+  document.addEventListener("click", e => { if (e.target.closest(".s-pre")) preversion(); });
+
+  /* Noms de vignes et de communes : lisibles à l'écran, inchangés dans les registres */
+  const ACCENTS = { derriere: "derrière", pre: "pré", huitriere: "huîtrière", cornee: "cornée", legere: "légère", carriere: "carrière", chandeliere: "chandelière" }, PETITS = ["le", "la", "les", "de", "du", "des", "aux", "et", "au"];
+  const titre = s => String(s || "").toLowerCase().split(/([\s-]+)/).map((m, i) => { const x = ACCENTS[m] || m; return i && PETITS.includes(x) ? x : x.charAt(0).toUpperCase() + x.slice(1); }).join("");
+  const societe = n => /CHERRIER PIERRE/i.test(n) ? "Sancerre, SCEV Cherrier" : /CHEZEAUX/i.test(n) ? "Menetou-Salon, Les Chezeaux" : n === String(n).toUpperCase() ? titre(n) : n;
+  /* Remplace, dans le texte affiché seulement, chaque nom connu écrit en majuscules */
+  function lisible(html, noms) {
+    const l = [...new Set(noms)].filter(n => n && n.length > 2 && n === n.toUpperCase() && /[A-Z]/.test(n)).sort((a, b) => b.length - a.length); if (!l.length) return html;
+    const re = new RegExp("(?<![\\p{L}_-])(" + l.map(n => esc(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\p{L}_-])", "gu");
+    return html.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(re, titre) + "<");
+  }
 
   /* Recherche d'un numéro de lot, dans les deux sens */
   const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -106,7 +133,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur,
+    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,

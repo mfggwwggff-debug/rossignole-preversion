@@ -30,16 +30,16 @@
 html,body{height:100%}
 body{margin:0;font-family:var(--font-texte);color:var(--encre);background:var(--fond);font-size:15px;line-height:22px;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
-.cf-btn,.btn{font:inherit;font-size:14px;font-weight:600;line-height:20px;padding:9px 15px;border-radius:var(--angle-2);border:1px solid var(--trait-champ);background:var(--fond);color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;gap:var(--espace-2);text-decoration:none;white-space:nowrap}
-.cf-btn:hover,.btn:hover{background:var(--fond-alt)}
+.cf-btn,.btn{font:inherit;font-size:15px;font-weight:600;line-height:20px;padding:9px 15px;border-radius:var(--angle-2);border:1px solid var(--trait-champ);background:var(--fond);color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;gap:var(--espace-2);text-decoration:none;white-space:nowrap}
+@media (hover: hover) and (pointer: fine) { .cf-btn:hover,.btn:hover {background:var(--fond-alt)} }
 .cf-btn-principal,.btn.p,.btn.g{background:var(--encre);border-color:var(--encre);color:var(--fond)}
-.cf-btn-principal:hover,.btn.p:hover,.btn.g:hover{background:var(--encre-2);border-color:var(--encre-2)}
+@media (hover: hover) and (pointer: fine) { .cf-btn-principal:hover,.btn.p:hover,.btn.g:hover {background:var(--encre-2);border-color:var(--encre-2)} }
 .cf-btn-danger{color:var(--rouge-texte);border-color:var(--rouge-texte)}
 .cf-btn-lien{border-color:transparent;background:transparent;padding-left:4px;padding-right:4px;text-decoration:underline;text-underline-offset:3px}
 .cf-btn:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.s{padding:6px 11px;font-size:13px}
 .cf-btn:focus-visible,.btn:focus-visible,.cf-champ:focus-within,.cf-nav a:focus-visible,.cf-onglets a:focus-visible{outline:2px solid var(--accent-texte);outline-offset:2px}
-.cf-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.cf-label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}
 .cf-aide{font-size:13px;font-weight:400;color:var(--encre-3)}
 input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{border:1px solid var(--trait-champ);border-radius:var(--angle-2);padding:8px 12px;background:var(--fond);font-size:15px;min-width:0}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-texte);outline-offset:1px}
@@ -53,7 +53,7 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-statut-info{color:var(--bleu-texte)}.cf-statut-info::before{background:var(--bleu-point)}
 .cf-statut-erreur{color:var(--rouge-texte)}.cf-statut-erreur::before{background:var(--rouge-point)}
 .cf-statut-gris{color:var(--encre-3)}
-.cf-onglets{display:flex;flex-wrap:wrap;gap:24px;padding:0 var(--espace-7);border-bottom:1px solid var(--trait);font-size:14px}
+.cf-onglets{display:flex;flex-wrap:wrap;gap:24px;padding:0 var(--espace-7);border-bottom:1px solid var(--trait);font-size:15px}
 .cf-onglets a{padding:14px 0 12px;color:var(--encre-2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
 .cf-onglets a[aria-current="page"]{color:var(--encre);font-weight:600;border-bottom-color:var(--encre)}
 .cf-onglets .cf-compte{color:var(--encre-3);margin-left:4px}
@@ -63,11 +63,11 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-nav .cf-app{font-size:13px;font-weight:600;color:var(--encre-3);margin:-12px 0 12px 12px}
 .cf-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--angle-2);color:var(--encre-2);text-decoration:none;font-weight:500}
 .cf-nav a svg{stroke:currentColor;flex:none}
-.cf-nav a:hover{background:var(--fond)}
+@media (hover: hover) and (pointer: fine) { .cf-nav a:hover {background:var(--fond)} }
 .cf-nav a[aria-current="page"]{background:var(--accent-select);color:var(--encre);font-weight:600}
 .cf-nav a[aria-current="page"] svg{stroke:var(--accent-texte)}
 .cf-nav .cf-badge{margin-left:auto;font-size:13px;font-weight:600;background:var(--encre);color:var(--fond);border-radius:10px;padding:0 8px}
-.cf-nav .cf-utilisateur{margin-top:auto;border-top:1px solid var(--trait);padding:14px 12px 0;font-size:14px;color:var(--encre-2)}
+.cf-nav .cf-utilisateur{margin-top:auto;border-top:1px solid var(--trait);padding:14px 12px 0;font-size:15px;color:var(--encre-2)}
 .cf-barre{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espace-4);padding:18px var(--espace-7);border-bottom:1px solid var(--trait)}
 .cf-barre h1{margin:0;font-size:24px;line-height:30px;font-weight:600}
 .cf-barre .cf-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:var(--espace-2);align-items:center}
@@ -79,10 +79,10 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-tableau .cf-nombre{text-align:right}
 .cf-tableau .cf-ref{color:var(--encre-3)}
 .cf-tableau .cf-principal{font-weight:600}
-.cf-tableau tbody tr:hover{background:var(--fond-alt)}
+@media (hover: hover) and (pointer: fine) { .cf-tableau tbody tr:hover {background:var(--fond-alt)} }
 .cf-tableau tr[data-act]{cursor:pointer}
-.cf-tableau tr[aria-selected="true"],.cf-tableau tr[aria-selected="true"]:hover{background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)}
-.cf-alerte{margin:0;font-size:14px;line-height:21px;color:var(--encre-2);background:var(--accent-pale);border-radius:var(--angle-2);padding:12px 14px}
+@media (hover: hover) and (pointer: fine) { .cf-tableau tr[aria-selected="true"],.cf-tableau tr[aria-selected="true"]:hover {background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)} }
+.cf-alerte{margin:0;font-size:15px;line-height:21px;color:var(--encre-2);background:var(--accent-pale);border-radius:var(--angle-2);padding:12px 14px}
 .cf-alerte strong{color:var(--accent-texte)}
 .cf-alerte-erreur{background:var(--rouge-pale)}.cf-alerte-erreur strong{color:var(--rouge-texte)}
 .cf-alerte-ok{background:var(--vert-pale)}.cf-alerte-ok strong{color:var(--vert-texte)}
@@ -90,9 +90,10 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-progression>span{display:block;height:100%;background:var(--accent)}
 .cf-detail{width:var(--largeur-detail);flex:none;border-left:1px solid var(--trait);padding:var(--espace-6) var(--espace-7);display:flex;flex-direction:column;gap:18px}
 .cf-detail .cf-meta{font-size:13px;color:var(--encre-3)}
-.cf-detail h2{margin:4px 0 0;font-size:20px;line-height:26px;font-weight:600}
+.cf-detail h2{margin:4px 0 0;font-size:18px;line-height:26px;font-weight:600}
 
 /* ===== Utilitaires propres à la préversion ===== */
+.un-vin{display:block}.cf-tableau td.lu{font-weight:500!important}
 .meta{font-size:13px;line-height:18px;color:var(--encre-3)}
 .muted{color:var(--encre-2)}
 .row{display:flex;gap:var(--espace-2);align-items:center;flex-wrap:wrap}
@@ -103,27 +104,19 @@ textarea{width:100%;resize:vertical;line-height:21px}
 @keyframes flash{0%{background:var(--accent-select)}100%{background:transparent}}
 
 /* Barre de la préversion (sélecteur de vue) */
-#top{position:sticky;top:0;z-index:20;height:var(--haut-demo);display:flex;align-items:center;gap:var(--espace-6);padding:0 var(--espace-7);background:var(--fond);border-bottom:1px solid var(--trait);font-size:14px}
-#top .brand{font-size:13px;font-weight:600;color:var(--encre-3);white-space:nowrap}
-#top .retour{font-size:14px;font-weight:600;color:var(--encre-2);text-decoration:none;white-space:nowrap}#top .retour:hover{color:var(--encre)}
-#views{display:flex;gap:24px;align-self:stretch}
-#views button{border:0;background:none;padding:0;color:var(--encre-2);border-bottom:2px solid transparent;cursor:pointer;font-size:14px}
-#views button.on{color:var(--encre);font-weight:600;border-bottom-color:var(--encre)}
-#sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--encre-3);white-space:nowrap}
+#sync{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--encre-3);white-space:nowrap}
 #sync i{width:8px;height:8px;border-radius:4px;background:var(--encre-3);display:inline-block}
 #sync.ok{color:var(--vert-texte)} #sync.ok i{background:var(--vert-point)}
 #sync.wait i{background:var(--accent)}
 #sync.off{color:var(--rouge-texte)} #sync.off i{background:var(--rouge-point)}
-body.tvmode #top{position:fixed;left:0;right:0;transform:translateY(-100%);transition:transform .25s}
-body.tvmode.showtop #top{transform:none}
-@media (max-width:760px){#top{gap:14px;padding:0 14px}#top .brand{display:none}#views{gap:16px}#sync span{display:none}}
+@media (max-width:760px){#sync span{display:none}}
 
 /* ===== Présentation ===== */
 .pres{max-width:1120px;margin:0 auto;padding:0 var(--espace-7) 64px}
 .pres section{padding:40px 0;border-bottom:1px solid var(--trait)}
 .pres section:last-child{border-bottom:0}
 .pres h1{margin:8px 0 12px;font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.01em}
-.pres h2{margin:0 0 6px;font-size:20px;line-height:26px;font-weight:600}
+.pres h2{margin:0 0 6px;font-size:18px;line-height:26px;font-weight:600}
 .pres p{margin:0 0 12px;color:var(--encre-2);max-width:640px}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
 .vitrine{background:var(--fond-alt);border:1px solid var(--trait);display:flex;align-items:flex-end;gap:12px;padding:20px 24px 0;overflow:hidden}
@@ -136,8 +129,8 @@ body.tvmode.showtop #top{transform:none}
 .ecrans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);margin-top:16px}
 .ecrans>div{padding:20px 24px 22px;border-left:1px solid var(--trait);display:flex;flex-direction:column;gap:10px}
 .ecrans>div:first-child{border-left:0;padding-left:0}
-.ecrans h3{margin:0;font-size:17px;font-weight:600}
-.ecrans ul{margin:0;padding-left:18px;color:var(--encre-2);font-size:14px;line-height:21px;flex:1}
+.ecrans h3{margin:0;font-size:18px;font-weight:600}
+.ecrans ul{margin:0;padding-left:18px;color:var(--encre-2);font-size:15px;line-height:21px;flex:1}
 .essai{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;margin-top:12px}
 .essai ol{margin:0;padding-left:20px;line-height:24px}
 .essai ol li{margin:4px 0}
@@ -155,14 +148,14 @@ body.tvmode.showtop #top{transform:none}
 .liste{flex:1;min-width:0;overflow-x:auto}
 .liste .cf-tableau td{white-space:nowrap}
 .liste .cf-tableau td.wrap{white-space:normal}
-.cf-detail .lignes{width:100%;border-collapse:collapse;font-size:14px}
+.cf-detail .lignes{width:100%;border-collapse:collapse;font-size:15px}
 .cf-detail .lignes th{text-align:left;font-size:13px;font-weight:600;color:var(--encre-3);padding:6px 0;border-bottom:1px solid var(--trait)}
 .cf-detail .lignes td{padding:9px 0;border-bottom:1px solid var(--trait);vertical-align:top}
 .cf-detail .lignes .n{text-align:right;padding-left:10px;white-space:nowrap}
 .cf-detail .lignes input{width:78px;padding:4px 8px;text-align:right}
 .sous{color:var(--encre-3);font-size:13px}
 .ajout{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2)}
-.ajout select,.ajout input{width:100%;font-size:14px;padding:6px 8px}
+.ajout select,.ajout input{width:100%;font-size:15px;padding:6px 8px}
 .ajout .plein{grid-column:1/-1}
 .actions{display:flex;gap:var(--espace-2);flex-wrap:wrap;align-items:center}
 .cf-detail .actions{margin-top:auto;padding-top:6px}
@@ -170,7 +163,7 @@ body.tvmode.showtop #top{transform:none}
 .hist{font-size:13px;color:var(--encre-3);margin:6px 0 0;padding-left:16px}
 details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-3)}
 .stock input{width:90px;padding:5px 8px;text-align:right}
-.titre-sec{margin:0;padding:22px var(--espace-7) 10px;font-size:17px;font-weight:600}
+.titre-sec{margin:0;padding:22px var(--espace-7) 10px;font-size:18px;font-weight:600}
 @media (max-width:1180px){.corps{flex-direction:column}.cf-detail{width:auto;border-left:0;border-top:1px solid var(--trait)}}
 @media (max-width:820px){.cf-onglets{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:0 16px}.cf-barre{padding:16px}.app{flex-direction:column}.app .cf-nav{position:static;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.cf-nav .cf-logo{width:96px;margin:0 8px 0 0}.cf-nav .cf-app,.cf-nav .cf-utilisateur{display:none}}
 
@@ -181,7 +174,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .tliste .tete img{width:120px;height:auto;mix-blend-mode:multiply;display:block;margin-bottom:6px}
 .tliste h3{margin:0;padding:16px 20px 8px;font-size:13px;font-weight:600;color:var(--encre-3)}
 .tcmd{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);background:transparent;padding:16px 20px;cursor:pointer;min-height:76px}
-.tcmd:hover{background:var(--fond)}
+@media (hover: hover) and (pointer: fine) { .tcmd:hover {background:var(--fond)} }
 .tcmd[aria-selected="true"]{background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)}
 .tcmd .l1{display:flex;align-items:center;gap:10px}
 .tcmd .cl{font-size:18px;font-weight:600}
@@ -195,8 +188,8 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .tligne.fini{background:var(--vert-pale)}
 .tligne .haut{display:flex;gap:18px;align-items:center}
 .tligne .btl{height:84px;width:auto;flex:none}
-.tligne .nm{font-size:22px;line-height:28px;font-weight:600}
-.tligne .hb{font-size:17px;color:var(--encre-2);margin-top:2px}
+.tligne .nm{font-size:24px;line-height:28px;font-weight:600}
+.tligne .hb{font-size:18px;color:var(--encre-2);margin-top:2px}
 .tligne .q{margin-left:auto;text-align:right;white-space:nowrap}
 .tligne .q b{display:block;font-size:34px;line-height:38px;font-weight:600}
 .tligne .q span{font-size:15px;color:var(--encre-3)}
@@ -210,7 +203,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .cpt b{min-width:84px;text-align:center;font-size:22px;font-weight:600}
 .tpied{display:flex;gap:12px;flex-wrap:wrap;padding:20px var(--espace-7) 28px;align-items:center}
 .tpied .btn{min-height:60px;font-size:17px;padding:12px 24px}
-.btn.grand{min-height:60px;font-size:17px;padding:12px 24px}
+.btn.grand{min-height:60px;font-size:18px;padding:12px 24px}
 @media (max-width:900px){.tab{flex-direction:column}.tliste{width:auto;border-right:0;border-bottom:1px solid var(--trait)}.tliste .tete{display:none}}
 
 /* ===== TV (atelier) — version classique, fond clair ===== */
@@ -224,6 +217,8 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .tvc .k{font-size:1.56vw;font-weight:600;color:var(--accent-texte);text-transform:uppercase;letter-spacing:.02em}
 .tvc .titre{font-size:4.17vw;line-height:1.05;font-weight:600;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvc .det{font-size:2.3vw;color:var(--encre-2);margin-top:.3vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvc .cons{display:flex;align-items:flex-start;gap:1vw;margin-top:1vw;padding:.8vw 1.2vw;background:var(--orange-pale);color:var(--orange-texte);font-size:2.1vw;line-height:1.25;font-weight:600;border-radius:.4vw}.tvc .cons svg{width:2.5vw;height:2.5vw;flex:none}
+.tvc .ets{display:flex;gap:2.6vw;margin-top:.8vw;font-size:1.7vw;font-weight:600;color:var(--encre-2)}.tvc .ets span::before{content:"";display:inline-block;width:.95vw;height:.95vw;border-radius:50%;border:.2vw solid var(--encre-3);margin-right:.7vw;vertical-align:-.05vw;box-sizing:border-box}.tvc .ets .f{color:var(--vert-texte)}.tvc .ets .f::before{background:var(--vert-point);border-color:var(--vert-point)}
 .tvc .pr{display:flex;align-items:center;gap:1.25vw;margin-top:1.45vw}
 .tvc .pr .cf-progression{flex:1;height:1.25vw;background:#EFE9E0}
 .tvc .pr b{font-size:1.9vw;font-weight:600;white-space:nowrap}
@@ -247,24 +242,24 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 #modal{position:fixed;inset:0;background:rgba(30,30,30,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 #modal.on{display:flex}
 #modal .mbox{background:var(--fond);border:1px solid var(--trait);border-radius:var(--angle-2);max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px 28px}
-#modal h3{margin:0 0 12px;font-size:20px;line-height:26px;font-weight:600}
-#modal label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+#modal h3{margin:0 0 12px;font-size:18px;line-height:26px;font-weight:600}
+#modal label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
 #modal input,#modal select{width:100%}
 #modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 #modal .actions{margin-top:18px;padding-top:16px;border-top:1px solid var(--trait)}
 #modal p{color:var(--encre-2)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:var(--angle-2);opacity:0;transition:.2s;z-index:60;font-size:14px;font-weight:600;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:var(--angle-2);opacity:0;transition:.2s;z-index:60;font-size:15px;font-weight:600;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Barre commune, lots, palettes */
 .hatt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tchoix{display:flex;align-items:stretch;border-bottom:1px solid var(--trait)}.tchoix>label{display:flex;align-items:center;justify-content:center;width:58px;flex:none;cursor:pointer}.tchoix input{width:26px;height:26px;accent-color:var(--accent-texte)}.tchoix .tcmd{border-bottom:0;padding-left:4px;flex:1;min-width:0}.tcmd.tot .cl{font-weight:600}
 .besoins{padding:22px var(--espace-7) 40px;overflow-x:auto}.besoins table{width:100%;border-collapse:collapse;font-size:17px;line-height:24px}.besoins th{text-align:left;font-size:14px;font-weight:600;color:var(--encre-3);padding:0 12px 8px 0;border-bottom:1px solid var(--trait)}.besoins td{padding:10px 12px 10px 0;border-bottom:1px solid var(--trait);vertical-align:top}.besoins .n{text-align:right;white-space:nowrap}.besoins .vin td{font-size:21px;line-height:28px;font-weight:600;padding-top:18px;border-bottom-color:var(--encre-3)}.besoins .vin .btl{height:44px;width:auto;margin:-8px 12px -6px 0;vertical-align:middle}.besoins .hb td:first-child{padding-left:28px}.besoins small{display:block;font-size:14px;color:var(--encre-3)}.besoins tfoot td{font-size:19px;font-weight:600;border-bottom:0;padding-top:16px}.cartons{font-size:17px;margin:14px 0 0}
 @media (max-width:760px){.besoins{padding:16px 14px}.besoins .hb td:first-child{padding-left:0}.besoins table{font-size:15px}.besoins .vin td{font-size:17px}}
-.chab{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}.chab select{font-size:13px;padding:4px 6px;max-width:190px}.cond{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.cond label{display:flex;flex-direction:column;gap:5px;font-size:14px}.cond select,.cond input[type=text]{width:100%}.cond .cx{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.cond-l{margin:0}.cond-v{font-size:14px;display:flex;flex-direction:column;gap:3px}.cond-v b{font-size:16px}.cond-v small{color:var(--encre-3)}.melanges{margin:0;padding-left:18px;font-size:14px}
+.chab{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}.chab select{font-size:13px;padding:4px 6px;max-width:190px}.cond{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.cond label{display:flex;flex-direction:column;gap:5px;font-size:15px}.cond select,.cond input[type=text]{width:100%}.cond .cx{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.cond-l{margin:0}.cond-v{font-size:15px;display:flex;flex-direction:column;gap:3px}.cond-v b{font-size:15px}.cond-v small{color:var(--encre-3)}.melanges{margin:0;padding-left:18px;font-size:15px}
 .fhab{display:flex;flex-direction:column;gap:14px}.fhab input,.fhab select{width:100%;font-weight:400}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
 .thab{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;padding:12px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}.thab span{display:block;font-size:14px;color:var(--encre-3)}.thab b{font-size:18px;font-weight:600}
-:root{--haut-demo:88px} #top{top:46px;height:42px} body.tvmode #suite{display:none} body.tvmode:not(.showtop) #top{transform:translateY(-120px)} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0} body.tvmode.showtop #top{top:46px}
+:root{--haut-demo:46px} body.tvmode #suite{display:none} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0}
 .blot{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:12px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.blot>*{width:100%}.blot>.btn{width:auto}.blot .num{font-size:18px}
-.cherche{display:flex;gap:10px;align-items:flex-end;padding:20px var(--espace-7);flex-wrap:wrap}.cherche label{font-size:14px;display:flex;flex-direction:column;gap:6px;width:min(320px,100%)}
+.cherche{display:flex;gap:10px;align-items:flex-end;padding:20px var(--espace-7);flex-wrap:wrap}.cherche label{font-size:15px;display:flex;flex-direction:column;gap:6px;width:min(320px,100%)}
 .choix-mises{border:0;border-top:1px solid var(--trait);padding:10px 0;margin:0}.choix-mises legend{font-weight:600;padding:0}.choix-mises label{display:flex;gap:8px;align-items:center;min-height:36px;margin:0}
 #mbox.large{max-width:900px;width:94vw}.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;margin:14px 0}.pal1 h4{margin:0;font-size:17px}.pal1 p{margin:2px 0 8px;font-size:14px;color:var(--encre-2)}.pal1 small{display:block;font-size:13px;color:var(--encre-3);margin:10px 0 4px}.pal1 svg{width:100%;height:auto;display:block}.pal1 rect{stroke:#fff;stroke-width:1}
 .pal-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.pal-leg i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px}.dims input{width:86px}
@@ -275,20 +270,23 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 </head>
 <body>
 <header id="suite"></header>
-<header id="top">
+<div class="s-vue" id="svue" hidden>
+  <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="views"><span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <nav id="views" aria-label="Choisir l'écran">
         <button data-view="pc">Ordinateur</button>
     <button data-view="tab">Tablette</button>
     <button data-view="tv">TV</button>
     <button data-view="pres">Mode d'emploi</button>
   </nav>
+</div>
   <div id="sync" class="wait" title="Synchronisation entre appareils"><i></i><span>Connexion…</span></div>
-</header>
 <main id="app"></main>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="toast"></div>
 
-<script src="commun.js"></script><script>Domaine.barre("commandes");</script>
+<script src="commun.js"></script><script>Domaine.barre("commandes");
+(() => { const f = document.querySelector("#suite .s-fin"), v = document.getElementById("svue"), b = v.firstElementChild; f.prepend(document.getElementById("sync"), v); v.hidden = false;
+  const ouvrir = o => { v.classList.toggle("ouvert", o); b.setAttribute("aria-expanded", o); }; b.addEventListener("click", () => ouvrir(!v.classList.contains("ouvert"))); document.addEventListener("click", e => { if (!b.contains(e.target)) ouvrir(false); }); document.addEventListener("keydown", e => { if (e.key === "Escape" && v.classList.contains("ouvert")) { ouvrir(false); b.focus(); } }); })();</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -562,7 +560,8 @@ const ui = {
 };
 if (!["pres", "pc", "tab", "tv"].includes(ui.view)) ui.view = "pc";
 const TABLETTE = !!Domaine.utilisateur().tablette;
-const vuePermise = v => TABLETTE && !["tab", "tv"].includes(v) ? "tab" : v;
+/* L'écran TV ne se lit pas sur un téléphone */
+const vuePermise = v => { if (v === "tv" && matchMedia("(max-width: 760px)").matches) v = TABLETTE ? "tab" : "pc"; return TABLETTE && !["tab", "tv"].includes(v) ? "tab" : v; };
 ui.view = vuePermise(ui.view); if (TABLETTE) document.querySelectorAll('#views [data-view="pc"], #views [data-view="pres"]').forEach(b => b.remove());
 
 function setView(v) { v = vuePermise(v); ui.view = v; lsSet("rossi2-view", v); history.replaceState(null, "", location.pathname + location.search + "#" + v); render(true); window.scrollTo(0, 0); }
@@ -576,7 +575,7 @@ function render(force) {
   if (editing && !force) { pendingRender = true; return; }
   const key = editing ? a.dataset.k : null;
   pendingRender = false;
-  document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.view === ui.view));
+  document.querySelectorAll("#views button").forEach(b => { b.classList.toggle("on", b.dataset.view === ui.view); if (b.dataset.view === ui.view) $("#svue > button span").textContent = "Affichage : " + b.textContent.toLowerCase(); });
   document.body.classList.toggle("tvmode", ui.view === "tv");
   const v = ui.view;
   $("#app").innerHTML = v === "pres" ? vPres() : v === "pc" ? vPC() : v === "tab" ? vTab() : vTV();
@@ -710,7 +709,7 @@ function vPC() {
   const nm = S.mails.filter(m => !m.traite).length;
   const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
-  const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge">${n}</span>` : ""}</a>`;
+  const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge${id === "cmd" ? " urgent" : ""}">${n}</span>` : ""}</a>`;
   const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : pcCmd();
   return `<div class="app">
     <aside class="cf-nav">
@@ -721,6 +720,7 @@ function vPC() {
       ${lien("habs", "Habillages", "hab", 0)}
       ${lien("lots", "Lots et traçabilité", "lot", 0)}
       ${lien("enl", "Enlèvements", "enl", ne)}
+      ${TABLETTE ? "" : `<a href="#" class="m-seul" data-act="view" data-v="tab">${ico("cmd")}Préparation (atelier)</a><a href="#" class="m-seul" data-act="view" data-v="pres">${ico("lot")}Mode d'emploi</a>`}
       <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong></div>
     </aside>
     <div class="zone">${corps}</div>
@@ -731,11 +731,11 @@ function pcMails() {
   const mails = S.mails.slice().sort((a, b) => b.recu - a.recu);
   if (!ui.mail || !mails.find(m => m.id === ui.mail)) ui.mail = (mails.find(m => !m.traite) || mails[0] || {}).id;
   const m = mails.find(x => x.id === ui.mail);
-  return `<div class="cf-barre"><h1>Boîte mail</h1><span class="meta">Mails inventés pour l'essai</span><div class="cf-actions"><button class="btn p" data-act="simmail">Simuler un mail</button></div></div>
+  return `<div class="cf-barre"><h1>Boîte mail</h1><div class="cf-actions"><button class="btn p" data-act="simmail">Simuler un mail</button></div></div>
   <div class="corps">
     <div class="liste"><table class="cf-tableau"><thead><tr><th>Reçu</th><th>De</th><th>Objet</th><th>État</th></tr></thead><tbody>
     ${mails.map(x => { const c = cli(x.client); return `<tr data-act="mail" data-id="${x.id}" ${x.id === ui.mail ? 'aria-selected="true"' : ""}>
-      <td class="cf-ref">${fmtDT(x.recu)}</td><td class="${x.lu ? "" : "cf-principal"}">${esc(c.nom)}</td><td class="wrap ${x.lu ? "muted" : "cf-principal"}">${esc(x.sujet)}</td>
+      <td class="cf-ref">${fmtDT(x.recu)}</td><td class="cf-principal ${x.lu ? "lu" : ""}">${esc(c.nom)}</td><td class="wrap ${x.lu ? "muted" : "cf-principal"}">${esc(x.sujet)}</td>
       <td>${x.traite ? `<span class="cf-statut cf-statut-ok">Commande créée</span>` : x.lu ? `<span class="cf-statut cf-statut-neutre">À traiter</span>` : `<span class="cf-statut cf-statut-info">Nouveau</span>`}</td></tr>`; }).join("")}
     </tbody></table>${mails.length ? "" : `<div class="empty">Aucun mail.</div>`}</div>
     <section class="cf-detail">${m ? mailPane(m) : `<div class="meta">Sélectionnez un mail.</div>`}</section>
@@ -744,7 +744,7 @@ function pcMails() {
 function mailPane(m) {
   const c = cli(m.client);
   const o = m.order ? ord(m.order) : null;
-  return `<div><div class="cf-meta">Reçu ${quand(m.recu)} · ${esc(c.email)}</div><h2>${esc(m.sujet)}</h2><div class="muted" style="font-size:14px;margin-top:2px">${esc(c.nom)} — ${esc(c.ville)} · ${c.hab ? "client habituel" : "client occasionnel"}</div></div>
+  return `<div><div class="cf-meta">Reçu ${quand(m.recu)} · ${esc(c.email)}</div><h2>${esc(m.sujet)}</h2><div class="muted" style="font-size:15px;margin-top:2px">${esc(c.nom)} — ${esc(c.ville)} · ${c.hab ? "client habituel" : "client occasionnel"}</div></div>
   <pre class="mailtxt">${esc(m.corps)}</pre>
   ${o ? `<p class="cf-alerte cf-alerte-ok"><strong>Commande ${o.num} créée.</strong> ${stat(o)}</p><div class="actions"><button class="btn" data-act="goorder" data-id="${o.id}">Voir la commande</button></div>` : `
   <div><div style="font-weight:600;margin-bottom:4px">Lignes repérées dans le mail</div>
@@ -795,20 +795,20 @@ function orderPane(o) {
   switch (o.statut) {
     case "nouvelle": act = `<button class="btn p" data-act="reply" data-id="${o.id}">Répondre au client</button><button class="btn" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Confirmée sans attendre (client habituel) — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
     case "attente": act = `<button class="btn p" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Le client a confirmé — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn" data-act="reply" data-id="${o.id}">Revoir la réponse</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
-    case "etiquetage": case "encours": act = `<div style="width:100%"><div class="row" style="font-size:14px;margin-bottom:6px"><span class="muted">Au poste d'étiquetage</span><span class="sp"></span><b>${Math.round(progress(o) * 100)} %</b></div><div class="cf-progression"><span style="width:${progress(o) * 100}%"></span></div></div><button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Reprise au bureau">Reprendre au bureau</button>`; break;
+    case "etiquetage": case "encours": act = `<div style="width:100%"><div class="row" style="font-size:15px;margin-bottom:6px"><span class="muted">Au poste d'étiquetage</span><span class="sp"></span><b>${Math.round(progress(o) * 100)} %</b></div><div class="cf-progression"><span style="width:${progress(o) * 100}%"></span></div></div><button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Reprise au bureau">Reprendre au bureau</button>`; break;
     case "prete": act = `<button class="btn p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button><span class="meta">${o.colis || totCartons(o)} colis · ${nbPal(o)} palette(s) · ${poids(o)} kg environ</span>`; break;
-    case "enlevement": act = `<div class="muted" style="width:100%;font-size:14px">${esc(o.enl?.tr || "")}, ${fmtD(o.enl?.date)}${o.enl?.ref ? ` · réf. ${esc(o.enl.ref)}` : ""}</div><button class="btn p" data-act="ship" data-id="${o.id}">Prévenir le client</button><button class="btn" data-act="enl" data-id="${o.id}">Modifier l'enlèvement</button>`; break;
+    case "enlevement": act = `<div class="muted" style="width:100%;font-size:15px">${esc(o.enl?.tr || "")}, ${fmtD(o.enl?.date)}${o.enl?.ref ? ` · réf. ${esc(o.enl.ref)}` : ""}</div><button class="btn p" data-act="ship" data-id="${o.id}">Prévenir le client</button><button class="btn" data-act="enl" data-id="${o.id}">Modifier l'enlèvement</button>`; break;
     case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
     case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="nouvelle" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
   return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(c.ville)}</h2>
-    <div class="muted" style="font-size:14px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· livraison souhaitée avant le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:14px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
+    <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· livraison souhaitée avant le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
   <table class="lignes"><tr><th>Cuvée · habillage</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
   ${ajout}${arb}
   <label class="cf-label">Consignes pour l'étiquetage<textarea rows="2" data-k="nt-${o.id}" data-ch="notes" data-id="${o.id}" placeholder="Variantes de dernière minute, cartons à part, palette filmée…" style="font-weight:400">${esc(o.notes)}</textarea></label>
   ${o.lignes.length ? blocCond(o) : ""}
-  ${blocLot(o)}${o.statut === "annulee" || !o.lignes.length ? "" : `<div class="row" style="font-size:14px"><span>${totCartons(o)} cartons, ${nbPal(o) ? `${nbPal(o)} palette(s)` : "sans palette"}, environ ${poids(o)} kg</span><span class="sp"></span>${nbPal(o) ? `<button class="btn s" data-act="plan" data-id="${o.id}">Plan de palette</button>` : ""}</div>`}
+  ${blocLot(o)}${o.statut === "annulee" || !o.lignes.length ? "" : `<div class="row" style="font-size:15px"><span>${totCartons(o)} cartons, ${nbPal(o) ? `${nbPal(o)} palette(s)` : "sans palette"}, environ ${poids(o)} kg</span><span class="sp"></span>${nbPal(o) ? `<button class="btn s" data-act="plan" data-id="${o.id}">Plan de palette</button>` : ""}</div>`}
   <div class="actions">${act}</div>
   <details><summary>Historique (${o.hist.length})</summary><ul class="hist">${o.hist.slice().reverse().map(h => `<li>${fmtDT(h.t)} — ${esc(h.txt)}</li>`).join("")}</ul></details>`;
 }
@@ -824,7 +824,7 @@ function pcStock() {
       <td class="cf-nombre"><input type="number" min="0" value="${c.res}" data-k="rs-${c.id}" data-ch="stock" data-id="${c.id}" data-f="res"></td>
       <td class="cf-nombre ${lib < 0 ? "ko" : lib < pn ? "warn" : ""}">${lib}</td><td class="cf-nombre muted">${pn || "—"}</td></tr>`; }).join("")}
   </tbody></table>
-  <div style="padding:18px var(--espace-7)"><p class="cf-alerte" style="max-width:820px"><strong>Comment lire ce tableau.</strong> « Réservé » compte les bouteilles promises dans les commandes en attente du client ou en préparation. La « réserve habituels » est gardée pour les clients réguliers : un nouveau client ne peut prendre que le « libre », ce qui simplifie l'arbitrage quand le stock est juste. Le stock nu baisse quand une commande est enlevée.</p></div></div>`;
+  <div style="padding:18px var(--espace-7)"><p class="cf-alerte cf-alerte-info" style="max-width:820px"><strong>Comment lire ce tableau.</strong> « Réservé » compte les bouteilles promises dans les commandes en attente du client ou en préparation. La « réserve habituels » est gardée pour les clients réguliers : un nouveau client ne peut prendre que le « libre », ce qui simplifie l'arbitrage quand le stock est juste. Le stock nu baisse quand une commande est enlevée.</p></div></div>`;
 }
 
 function pcEnl() {
@@ -850,19 +850,19 @@ function tabDetail(o) {
   return `<div class="cf-barre"><h1>${esc(c.nom)}</h1>${stat(o)}<div class="cf-actions">${o.statut === "etiquetage" ? `<button class="btn p grand" data-act="tstart" data-id="${o.id}">Commencer la préparation</button>` : ""}</div></div>
   <div class="info"><span>Réf. <b>${o.num}</b></span><span>${esc(c.ville)}</span><span>Pour le <b>${fmtD(o.souhaitee)}</b></span><span><b>${totBt(o)}</b> bouteilles · <b>${totCartons(o)}</b> cartons</span>${o.lot ? `<span>Lot <b>${esc(o.lot.num)}</b></span>` : ""}<span><b>${enPalette(o) ? "Palette" : "Vrac"}</b></span>${o.via ? `<span>À livrer chez <b>${esc(o.via)}</b></span>` : ""}</div>
   ${o.mix && melanges(o).length ? `<div class="bloc tmel"><strong>Cartons mélangés</strong>${texteMelanges(o)}</div>` : ""}
-  ${o.notes ? `<div class="bloc"><p class="cf-alerte" style="font-size:17px;line-height:25px"><strong>Consignes du bureau :</strong> ${esc(o.notes)}</p></div>` : ""}
-  ${o.pb ? `<div class="bloc"><p class="cf-alerte cf-alerte-erreur" style="font-size:17px;line-height:25px"><strong>Problème signalé :</strong> ${esc(o.pb.txt)}. En attente du bureau.</p></div>` : ""}
+  ${o.notes ? `<div class="bloc"><p class="cf-alerte" style="font-size:18px;line-height:25px"><strong>Consignes du bureau :</strong> ${esc(o.notes)}</p></div>` : ""}
+  ${o.pb ? `<div class="bloc"><p class="cf-alerte cf-alerte-erreur" style="font-size:18px;line-height:25px"><strong>Problème signalé :</strong> ${esc(o.pb.txt)}. En attente du bureau.</p></div>` : ""}
   ${o.lignes.map((l, i) => { const n = nbCartons(l); const fini = l.ce && l.et && l.ca;
     return `<div class="tligne ${fini ? "fini" : ""}">
       <div class="haut">${btl(l.cuvee)}<div style="min-width:0"><div class="nm">${cuvLib(l.cuvee)}</div>${(l.mises || []).length ? `<div class="hb">Mise ${esc(l.mises.join(", "))}</div>` : ""}</div>
         <div class="q"><b>${n} × ${l.carton}</b><span>${alloc(l)} bouteilles</span></div></div>
       ${detailHab(l)}
       <div class="etapes">${etape(l, i, "ce", "Contre-étiquettes")}${etape(l, i, "et", "Étiquetées")}${etape(l, i, "ca", "En cartons")}</div>
-      <div class="etapes"><span class="muted" style="font-size:16px">Cartons faits</span><div class="cpt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Un carton de moins">−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""} aria-label="Un carton de plus">+</button></div></div>
+      <div class="etapes"><span class="muted" style="font-size:15px">Cartons faits</span><div class="cpt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Un carton de moins">−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""} aria-label="Un carton de plus">+</button></div></div>
     </div>`; }).join("")}
-  <div class="tligne"><div class="etapes" style="margin-top:0">${enPalette(o) ? `<span style="font-size:18px;font-weight:600">Palettes</span><div class="cpt"><button data-act="tpal" data-id="${o.id}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Une palette de moins">−</button><b>${nbPal(o)}</b><button data-act="tpal" data-id="${o.id}" data-v="1" ${ro ? "disabled" : ""} aria-label="Une palette de plus">+</button></div><button class="btn" data-act="plan" data-id="${o.id}">Voir le plan de palette</button>` : `<span style="font-size:18px;font-weight:600">Vrac, sans palette</span>`}<span class="sp"></span><span class="muted" style="font-size:16px">Poids estimé : ${poids(o)} kg</span></div></div>
+  <div class="tligne"><div class="etapes" style="margin-top:0">${enPalette(o) ? `<span style="font-size:18px;font-weight:600">Palettes</span><div class="cpt"><button data-act="tpal" data-id="${o.id}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Une palette de moins">−</button><b>${nbPal(o)}</b><button data-act="tpal" data-id="${o.id}" data-v="1" ${ro ? "disabled" : ""} aria-label="Une palette de plus">+</button></div><button class="btn" data-act="plan" data-id="${o.id}">Voir le plan de palette</button>` : `<span style="font-size:18px;font-weight:600">Vrac, sans palette</span>`}<span class="sp"></span><span class="muted" style="font-size:15px">Poids estimé : ${poids(o)} kg</span></div></div>
   <div class="tpied">
-    ${ro ? `<p class="cf-alerte cf-alerte-ok" style="flex:1;font-size:17px"><strong>Commande prête.</strong> Le bureau s'occupe de l'enlèvement.</p><button class="btn" data-act="treopen" data-id="${o.id}">Rouvrir la commande</button>` : `
+    ${ro ? `<p class="cf-alerte cf-alerte-ok" style="flex:1;font-size:18px"><strong>Commande prête.</strong> Le bureau s'occupe de l'enlèvement.</p><button class="btn" data-act="treopen" data-id="${o.id}">Rouvrir la commande</button>` : `
     <button class="btn cf-btn-danger" data-act="tpb" data-id="${o.id}">Signaler un problème</button><span class="sp"></span>
     <button class="btn p" data-act="tready" data-id="${o.id}" ${done ? "" : "disabled"}>Marquer comme prête</button>`}
   </div>`;
@@ -881,19 +881,21 @@ function vTV() {
   const ensuite = [];
   if (cur) cur.lignes.forEach((x, i) => { if (i !== li && !(x.ce && x.et && x.ca)) ensuite.push({ o: cur, l: x }); });
   enc.slice(1).concat(todo).forEach(o => o.lignes.forEach(x => ensuite.push({ o, l: x })));
-  const urg = o => o.souhaitee <= TODAY();
+  const urg = o => o.souhaitee <= TODAY(); const place = cur && cur.notes ? 3 : 4;
   return `<div class="tv">
     <header class="tvh"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div class="t">Étiquetage — ${jour}</div><div class="h" id="tvclock">${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></header>
     ${cur ? `<section class="tvc ${flashIds.has(cur.id) ? "flash" : ""}"><div class="g">
         <div class="k">En cours · réf. ${cur.num}${cur.lot ? " · lot " + esc(cur.lot.num) : ""} · ${esc(cli(cur.client).nom)} · ${cur.enl ? "enlèvement " + fmtD(cur.enl.date) : "pour le " + fmtD(cur.souhaitee)}</div>
         <div class="titre">${esc(cuv(l.cuvee).nom)}</div>
-        <div class="det">Habillage ${esc(hab(l.hab).nom)}${cur.notes ? " · " + esc(cur.notes) : ""}</div>
+        <div class="det">Habillage ${esc(hab(l.hab).nom)}</div>
+        ${cur.notes ? `<div class="cons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z M12 10v4.5 M12 17.4v.1"/></svg><span>${esc(cur.notes)}</span></div>` : ""}
         <div class="pr"><div class="cf-progression"><span style="width:${Math.min(100, l.faits / nbCartons(l) * 100)}%"></span></div><b>${l.faits} / ${nbCartons(l)} cartons</b></div>
+        <div class="ets"><span class="${l.et ? "f" : ""}">${l.et ? "Étiquettes posées" : "Étiquettes à poser"}</span><span class="${l.faits >= nbCartons(l) ? "f" : ""}">${l.faits >= nbCartons(l) ? "Cartons faits" : `Reste ${nbCartons(l) - l.faits} carton${nbCartons(l) - l.faits > 1 ? "s" : ""}`}</span></div>
       </div><div class="d"><span>Cartons de ${l.carton}</span><b>${nbCartons(l)}</b></div></section>`
       : `<section class="tvc"><div class="g"><div class="k">En cours</div><div class="titre" style="color:var(--encre-3)">Aucune préparation en cours</div><div class="det">${todo.length ? "Prochaine : " + esc(cli(todo[0].client).nom) : "Rien à préparer pour le moment"}</div></div></section>`}
     <table class="tvt"><thead><tr><th>Ensuite</th><th>Client</th><th>Habillage</th><th>Cartons</th></tr></thead><tbody>
-      ${ensuite.slice(0, 4).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
-      ${prets.slice(0, Math.max(0, 5 - Math.min(4, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
+      ${ensuite.slice(0, place).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
+      ${prets.slice(0, Math.max(0, place + 1 - Math.min(place, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
     </tbody></table>
     ${!ensuite.length && !prets.length ? `<div class="tvvide">Rien d'autre à préparer.</div>` : ""}
   </div>`;
@@ -902,8 +904,9 @@ setInterval(() => { const el = $("#tvclock"); if (el) el.textContent = new Date(
 let topTimer; document.addEventListener("mousemove", e => { if (ui.view !== "tv") return; if (e.clientY < 90) { document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 2500); } });
 document.addEventListener("touchstart", e => { if (ui.view !== "tv") return; document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 4000); }, { passive: true });
 /* ===== Modale, toast, copie ===== */
-function modal(html) { $("#mbox").innerHTML = html; $("#modal").classList.add("on"); }
-function closeModal() { $("#modal").classList.remove("on"); $("#mbox").classList.remove("large"); }
+let modalN = 0;
+function modal(html) { modalN++; $("#mbox").getAnimations().forEach(a => a.cancel()); $("#mbox").innerHTML = html; $("#modal").classList.add("on"); }
+function closeModal() { const n = ++modalN; const fin = () => { if (n !== modalN) return; $("#modal").classList.remove("on"); $("#mbox").classList.remove("large"); }; if (window.sortirPanneau && $("#modal").classList.contains("on")) sortirPanneau($("#mbox"), fin); else fin(); }
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 let toastT; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); }
 function copy(t) {
@@ -917,7 +920,7 @@ function mailModal(title, to, subject, body, confirmLabel, onConfirm) {
     <label>À</label><input type="text" value="${esc(to)}" readonly style="width:100%">
     <label>Objet</label><input type="text" id="mSubj" value="${esc(subject)}" style="width:100%">
     <label>Message</label><textarea id="mBody" rows="12">${esc(body)}</textarea>
-    <p class="muted" style="font-size:12.5px">Dans la version installée, le message s'ouvrira directement dans Outlook. Ici, vous pouvez le copier ou l'ouvrir dans votre messagerie.</p>
+    <p class="muted" style="font-size:13px">Dans la version installée, le message s'ouvrira directement dans Outlook. Ici, vous pouvez le copier ou l'ouvrir dans votre messagerie.</p>
     <div class="actions"><button class="btn" data-act="mcopy">Copier le texte</button><a class="btn" id="mMailto" href="#" target="_blank" rel="noopener">Ouvrir dans la messagerie</a><span class="sp"></span><button class="btn" data-act="mclose">Fermer</button><button class="btn p" data-act="mok">${esc(confirmLabel)}</button></div>`);
   const upd = () => { $("#mMailto").href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent($("#mSubj").value) + "&body=" + encodeURIComponent($("#mBody").value); };
   upd(); $("#mSubj").oninput = upd; $("#mBody").oninput = upd;
@@ -1026,7 +1029,7 @@ function enlModal(o) {
       <div><label>Colis · palettes · poids</label><input type="text" value="${colis} colis · ${nbPal(o)} pal. · ~${poids(o)} kg" readonly></div>
     </div>
     <label>Message de confirmation pour le transporteur</label><textarea id="tBody" rows="9">${esc(txt())}</textarea>
-    <p class="muted" style="font-size:12.5px">La réservation se fait chez DSV. Notez ici la référence obtenue pour garder la trace.</p>
+    <p class="muted" style="font-size:13px">La réservation se fait chez DSV. Notez ici la référence obtenue pour garder la trace.</p>
     <div class="actions"><button class="btn" data-act="tcopy">Copier le message</button><span class="sp"></span><button class="btn" data-act="mclose">Fermer</button><button class="btn p" data-act="mok">Enregistrer l'enlèvement</button></div>`);
   $("#eDate").onchange = () => { $("#tBody").value = txt(); };
   modalOk = () => { const enl = { tr: $("#eTr").value, date: $("#eDate").value, ref: $("#eRef").value.trim() };

@@ -19,7 +19,7 @@ function lotModal(o) {
 function pcLots() {
   const l = S.orders.filter(o => o.lot).sort((a, b) => b.lot.num.localeCompare(a.lot.num));
   return `<div class="cf-barre"><h1>Lots et traçabilité</h1></div><div class="liste"><form class="cherche" data-cherche><label>Numéro de lot, de commande ou de mise<input type="text" id="qLot" placeholder="Ex. : L26-022 ou M26-01" autocomplete="off"></label><button class="btn p">Retrouver l'origine</button></form>
-    <table class="cf-tableau"><thead><tr><th>Lot</th><th>Client</th><th>Commande</th><th>Vins et mises</th><th>Statut</th></tr></thead><tbody>${l.map(o => `<tr><td class="cf-principal">${lienLot(o.lot.num)}</td><td>${esc(cli(o.client).nom)}</td><td class="cf-ref">${o.num}</td><td class="wrap">${o.lignes.map(x => `${cuvLib(x.cuvee)} : ${(x.mises || []).map(lienLot).join(", ") || "à indiquer"}`).join("<br>")}</td><td>${stat(o)}</td></tr>`).join("")}</tbody></table>
+    <table class="cf-tableau"><thead><tr><th>Lot</th><th>Client</th><th>Commande</th><th>Vins et mises</th><th>Statut</th></tr></thead><tbody>${l.map(o => `<tr><td class="cf-principal">${lienLot(o.lot.num)}</td><td>${esc(cli(o.client).nom)}</td><td class="cf-ref">${o.num}</td><td class="wrap">${o.lignes.map(x => `<span class="un-vin">${cuvLib(x.cuvee)} : ${(x.mises || []).map(lienLot).join(", ") || "à indiquer"}</span>`).join("")}</td><td>${stat(o)}</td></tr>`).join("")}</tbody></table>
     <form class="cherche" data-seuil><label>Donner un lot à partir de (bouteilles)<input type="number" min="1" id="seuilLot" value="${S.reglages.lotMin}"></label><button class="btn">Enregistrer</button></form></div>`;
 }
 /* ---------- Mises enregistrées dans Cave sur cet ordinateur : elles entrent au stock */
