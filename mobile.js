@@ -32,27 +32,56 @@
     const b = document.createElement("button"); b.type = "button"; b.className = "m-app"; b.innerHTML = `${esc(Domaine.APPS[APP].nom)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`; b.setAttribute("aria-label", "Changer de logiciel");
     b.addEventListener("click", () => ouvrirFeuille("Logiciels", [{ nom: "Accueil du domaine", faire: () => { location.href = "./"; } }, ...[...document.querySelectorAll("#suite nav a")].map(a => ({ nom: a.textContent, actif: a.hasAttribute("aria-current"), faire: () => { location.href = a.href; } })), { nom: "Remettre à zéro", faire: () => document.querySelector("#suite .s-zero").click() }])); document.getElementById("suite").prepend(b);
   }
-  /* Onglets du bas */
-  const barre = document.createElement("nav"); barre.className = "m-tab"; barre.setAttribute("aria-label", "Rubriques"); barre.innerHTML = `<span class="m-lentille sans" aria-hidden="true"></span><div class="m-boutons"></div>`; corps.appendChild(barre); const boutons = barre.lastChild, lentille = barre.firstChild; let empreinte = "";
+  /* Onglets du bas. Les boutons sont créés une seule fois : ensuite on ne change que leur état, sinon la barre saccade. */
+  const barre = document.createElement("nav"); barre.className = "m-tab"; barre.setAttribute("aria-label", "Rubriques"); barre.innerHTML = `<span class="m-lentille sans" aria-hidden="true"></span><div class="m-boutons"></div>`; corps.appendChild(barre); const boutons = barre.lastChild, lentille = barre.firstChild; let structure = "", etat = "";
+  const nomDe = a => [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
+  const PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   function onglets() {
-    const L = liens().map(a => { const s = a.querySelector("svg"), bg = a.querySelector(".cf-badge"); return { k: cle(a), a, svg: s ? s.outerHTML : "", badge: bg ? bg.textContent : "", actif: a.hasAttribute("aria-current"), nom: [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() }; });
-    const prin = Object.keys(ONGLETS).map(k => L.find(x => x.k === k)).filter(Boolean), reste = L.filter(x => !ONGLETS[x.k]); const e = JSON.stringify([prin.map(x => [x.k, x.actif, x.badge]), reste.map(x => [x.k, x.actif, x.badge])]); barre.hidden = !L.length; if (e === empreinte) return; empreinte = e;
-    const go = k => { const a = liens().find(x => cle(x) === k); if (a) { corps.classList.remove("m-det"); a.click(); window.scrollTo(0, 0); tic(); } };
-    const bt = x => `<button type="button" data-k="${x.k}" ${x.actif ? 'aria-current="page"' : ""}>${x.svg}<span>${esc(ONGLETS[x.k])}</span>${x.badge ? `<i class="m-badge">${esc(x.badge)}</i>` : ""}</button>`;
-    boutons.innerHTML = prin.map(bt).join("") + (reste.length ? `<button type="button" data-k="+" ${reste.some(x => x.actif) ? 'aria-current="page"' : ""}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Plus</span>${reste.some(x => x.badge && x.badge !== "!") ? '<i class="m-badge">•</i>' : ""}</button>` : "");
-    placer(); barre.onclick = ev => { if (glisseA) { glisseA = 0; return; } const b = ev.target.closest("button"); if (!b) return; if (b.dataset.k !== "+") return go(b.dataset.k); tic(); const l = liens().filter(a => !ONGLETS[cle(a)]); ouvrirFeuille("Autres rubriques", l.map(a => ({ nom: [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim(), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) }))); };
+    const L = liens().map(a => { const bg = a.querySelector(".cf-badge"); return { k: cle(a), a, badge: bg ? bg.textContent : "", actif: a.hasAttribute("aria-current") }; });
+    const prin = Object.keys(ONGLETS).map(k => L.find(x => x.k === k)).filter(Boolean), reste = L.filter(x => !ONGLETS[x.k]); if (barre.hidden !== !L.length) barre.hidden = !L.length;
+    const T = prin.map(x => ({ k: x.k, actif: x.actif, badge: x.badge })); if (reste.length) T.push({ k: "+", actif: reste.some(x => x.actif), badge: reste.some(x => x.badge && x.badge !== "!") ? "•" : "" });
+    const e = JSON.stringify(T); if (e === etat) return; etat = e; const st = T.map(x => x.k).join();
+    if (st !== structure) { structure = st; mesures = null; boutons.innerHTML = T.map(x => { const svg = x.k === "+" ? PLUS : ((L.find(y => y.k === x.k).a.querySelector("svg") || {}).outerHTML || ""); return `<button type="button" data-k="${x.k}">${svg}<span>${x.k === "+" ? "Plus" : esc(ONGLETS[x.k])}</span><i class="m-badge" hidden></i></button>`; }).join(""); }
+    T.forEach((x, i) => { const b = boutons.children[i], bg = b.lastChild; if (x.actif !== b.hasAttribute("aria-current")) { if (x.actif) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } if (bg.textContent !== x.badge) bg.textContent = x.badge; if (bg.hidden !== !x.badge) bg.hidden = !x.badge; });
+    placer();
   }
-  /* La bulle de verre va sous l'onglet choisi ; on peut aussi la faire glisser du doigt */
-  let glisseA = 0;
-  function placer() { const b = boutons.querySelector("[aria-current]"); lentille.classList.toggle("sans", !b); if (!b || !b.offsetWidth) return; lentille.style.setProperty("--l", b.offsetWidth + "px"); lentille.style.setProperty("--x", b.offsetLeft + "px"); }
-  addEventListener("resize", placer);
-  (() => {
-    let x0 = null, bouge = false, vise = null; const sous = x => { const l = [...boutons.children]; return l.reduce((m, b) => { const r = b.getBoundingClientRect(), d = Math.abs(x - r.left - r.width / 2); return !m || d < m.d ? { b, d } : m; }, null).b; }; const marquer = b => { if (b === vise) return; if (vise) vise.classList.remove("vise"); vise = b; if (b) { b.classList.add("vise"); tic(); } };
-    barre.addEventListener("pointerdown", e => { x0 = e.clientX; bouge = false; glisseA = 0; });
-    barre.addEventListener("pointermove", e => { if (x0 === null || !boutons.children.length) return; if (!bouge) { if (Math.abs(e.clientX - x0) < 9) return; bouge = true; barre.classList.add("glisse"); lentille.classList.remove("sans"); try { barre.setPointerCapture(e.pointerId); } catch (x) { /* sans effet */ } } const r = barre.getBoundingClientRect(), l = lentille.offsetWidth; lentille.style.setProperty("--x", Math.max(5, Math.min(r.width - l - 5, e.clientX - r.left - l / 2)) + "px"); marquer(sous(e.clientX)); });
-    const fin = ok => () => { if (x0 === null) return; x0 = null; if (!bouge) return; bouge = false; const b = vise; marquer(null); barre.classList.remove("glisse"); placer(); if (ok && b && !b.hasAttribute("aria-current")) b.click(); glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); };
-    barre.addEventListener("pointerup", fin(true)); barre.addEventListener("pointercancel", fin(false));
-  })();
+  function autres() { ouvrirFeuille("Autres rubriques", liens().filter(a => !ONGLETS[cle(a)]).map(a => ({ nom: nomDe(a), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) }))); }
+  /* La bulle part tout de suite ; la page, plus lourde, se dessine juste après */
+  let attente = 0;
+  function go(k) {
+    tic(); const b = [...boutons.children].find(x => x.dataset.k === k) || boutons.querySelector('[data-k="+"]');
+    if (b) { [...boutons.children].forEach(x => { if (x === b) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); etat = ""; placer(); }
+    const n = ++attente; requestAnimationFrame(() => setTimeout(() => { if (n !== attente) return; const a = liens().find(x => cle(x) === k); if (a) { corps.classList.remove("m-det"); a.click(); window.scrollTo(0, 0); } }, 0));
+  }
+  /* La bulle de verre : une seule propriété animée (transform), sur des positions mesurées une fois */
+  let mesures = null, cibleX = null, anim = null, glisseA = 0; const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  function mesurer() { if (mesures) return mesures; const l = [...boutons.children]; if (!l.length || !barre.offsetWidth) return null; const w = l[0].offsetWidth; lentille.style.width = w + "px"; return mesures = { w, larg: barre.offsetWidth, x: l.map(b => b.offsetLeft) }; }
+  const tr = (x, sx, sy) => `translate3d(${x.toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  const ici = () => { const m = new DOMMatrixReadOnly(getComputedStyle(lentille).transform); return { x: m.m41, sx: m.m11 || 1, sy: m.m22 || 1 }; };
+  function placer() {
+    if (doigt && doigt.bouge) return; const i = [...boutons.children].findIndex(b => b.hasAttribute("aria-current")), m = i < 0 ? null : mesurer(); lentille.classList.toggle("sans", i < 0); if (!m) return;
+    const x = m.x[i]; if (x === cibleX) return; const premier = cibleX === null; cibleX = x; const d = ici(); if (anim) { anim.cancel(); anim = null; } lentille.style.transform = tr(x, 1, 1); if (premier || calme.matches) return;
+    /* Ressort calculé d'avance : la bulle s'étire en partant et se repose sans à-coup, même si la page travaille */
+    const dx = x - d.x, etire = Math.min(.2, Math.abs(dx) / 900), K = []; for (let n = 0; n <= 24; n++) { const t = n / 24, r = Math.exp(-6.2 * t) * Math.cos(5.2 * t), v = Math.sin(Math.PI * Math.min(1, t * 1.9)), q = Math.exp(-7 * t); K.push({ transform: tr(x - dx * (n === 24 ? 0 : r), 1 + (d.sx - 1) * q + etire * v, 1 + (d.sy - 1) * q - etire * .45 * v) }); }
+    anim = lentille.animate(K, { duration: 460, easing: "linear" }); anim.onfinish = () => { anim = null; };
+  }
+  addEventListener("resize", () => { mesures = null; cibleX = null; placer(); });
+  barre.addEventListener("click", ev => { if (glisseA) { glisseA = 0; return; } const b = ev.target.closest("button"); if (!b) return; if (b.dataset.k === "+") { tic(); autres(); } else go(b.dataset.k); });
+  /* Glisser du doigt : la bulle suit image par image, avec un peu d'inertie, et s'étire selon la vitesse */
+  let doigt = null;
+  const viser = b => { if (b === doigt.vise) return; if (doigt.vise) doigt.vise.classList.remove("vise"); doigt.vise = b; if (b) { b.classList.add("vise"); tic(); } };
+  function suivre(t) {
+    const o = doigt; if (!o || !o.bouge) return; const m = o.m, dt = Math.min(40, t - (o.t || t - 16)); o.t = t; const min = m.x[0], max = m.x[m.x.length - 1]; let but = o.px - o.gauche - m.w / 2; if (but < min) but = min - (min - but) * .12; if (but > max) but = max + (but - max) * .12;
+    const av = o.x, f = 1 - Math.exp(-dt / 38); o.x += (but - o.x) * f; const v = dt ? Math.abs(o.x - av) / dt : 0; o.e += (Math.min(.22, v * .16) - o.e) * .3; o.g += (1 - o.g) * .22; lentille.style.transform = tr(o.x, 1 + .07 * o.g + o.e, 1 + .13 * o.g - o.e * .5);
+    let k = 0; m.x.forEach((x, i) => { if (Math.abs(x - but) < Math.abs(m.x[k] - but)) k = i; }); viser(boutons.children[k]); o.r = requestAnimationFrame(suivre);
+  }
+  barre.addEventListener("pointerdown", e => { if (doigt) return; glisseA = 0; doigt = { id: e.pointerId, x0: e.clientX, px: e.clientX, bouge: false }; });
+  barre.addEventListener("pointermove", e => {
+    const o = doigt; if (!o || e.pointerId !== o.id) return; o.px = e.clientX; if (o.bouge || Math.abs(e.clientX - o.x0) < 8) return; const m = mesurer(); if (!m) return;
+    const d = ici(); if (anim) { anim.cancel(); anim = null; } Object.assign(o, { bouge: true, m, gauche: barre.getBoundingClientRect().left, x: lentille.classList.contains("sans") ? e.clientX - barre.getBoundingClientRect().left - m.w / 2 : d.x, e: 0, g: 0, vise: null }); lentille.style.transform = tr(o.x, d.sx, d.sy); barre.classList.add("glisse"); lentille.classList.remove("sans"); try { barre.setPointerCapture(e.pointerId); } catch (x) { /* sans effet */ } o.r = requestAnimationFrame(suivre);
+  });
+  const fin = ok => e => { const o = doigt; if (!o || e.pointerId !== o.id) return; if (!o.bouge) { doigt = null; return; } cancelAnimationFrame(o.r); const b = o.vise; viser(null); doigt = null; barre.classList.remove("glisse"); cibleX = -1; glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); if (ok && b && b.dataset.k === "+") { placer(); autres(); } else if (ok && b && !b.hasAttribute("aria-current")) go(b.dataset.k); else placer(); };
+  barre.addEventListener("pointerup", fin(true)); barre.addEventListener("pointercancel", fin(false)); barre.addEventListener("lostpointercapture", e => { if (e.target === barre) fin(false)(e); });
   /* Tableaux : chaque ligne devient une fiche, avec le titre de colonne devant la valeur */
   function etiqueter() { document.querySelectorAll("table.cf-tableau, table.tp").forEach(t => { const th = [...t.querySelectorAll("thead tr:last-child th")].map(x => x.textContent.trim()); if (!th.length) return; t.querySelectorAll("tbody tr").forEach(r => { let i = 0; [...r.children].forEach(c => { const l = th[i]; if (l && c.dataset.l !== l) c.dataset.l = l; i += c.colSpan || 1; }); }); }); }
   /* Panneau de détail */
@@ -78,7 +107,7 @@
     const n = document.querySelectorAll("[data-sel]:checked").length, l = document.querySelector(".tliste"); if (n && l && !l.querySelector(".m-choix")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-choix"; b.textContent = `Voir les bouteilles à sortir (${n} commande${n > 1 ? "s" : ""})`; b.addEventListener("click", () => { corps.classList.add("m-prep"); window.scrollTo(0, 0); }); l.appendChild(b); }
   }
   const champ = e => e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea");
-  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); placer(); }
+  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */
