@@ -1,6 +1,6 @@
 /* Réseau d'abord : une mise à jour est vue dès l'ouverture. La copie locale ne sert que sans réseau.
    Le site partage son adresse avec d'autres applis : on ne touche qu'aux copies « domaine- ». */
-const COPIE = "domaine-v4";
+const COPIE = "domaine-v5";
 const FICHIERS = ["./", "vigne.html", "atelier.html", "cave.html", "commandes.html", "commun.js", "commun.css", "mobile.js", "mobile.css", "accueil.js", "atelier.js", "atelier.css", "vigne-travaux.js", "vigne-pieds.js", "cave-mises.js", "commandes-lots.js", "commandes-habillages.js", "commandes-serie.js", "donnees-vigne.js", "donnees-cave.js", "manifest.webmanifest", "img/logo.png", "img/bouteille-blanc.png", "img/bouteille-rouge.png", "img/app/icone-192.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(COPIE).then(c => Promise.all(FICHIERS.map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {}))))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith("domaine-") && k !== COPIE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

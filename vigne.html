@@ -1268,7 +1268,7 @@ function initCarte(D) {
 
   // La légende occupe le coin haut droit : on garde la place à droite (sauf sur téléphone)
   const cadrage = () => window.innerWidth > 860
-    ? { paddingTopLeft: [40, 40], paddingBottomRight: [290, 40], animate: false }
+    ? elCarte.clientWidth > 700 ? { paddingTopLeft: [40, 40], paddingBottomRight: [270, 40], animate: false } : { paddingTopLeft: [40, 240], paddingBottomRight: [40, 50], animate: false }
     : { padding: [30, 30], animate: false };
 
   // ------------------------------------------------------------ fonds
