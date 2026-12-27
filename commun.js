@@ -16,12 +16,14 @@ const Domaine = (() => {
     { id: "francois", nom: "François", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
   ];
   const DEPART = {
-    version: 1, utilisateur: "matthias",
+    version: 1, vehicules: 1, utilisateur: "matthias",
     tracteurs: [
       { id: "t1", nom: "G4", type: "vendangeuse", couleur: "#E9AE12", marque: "", modele: "G4", annee: null, serie: "", immat: "", heures: 3120, heures_le: "2026-11-20", immobilise: "", photo: "" },
       { id: "t2", nom: "GS4", type: "enjambeur", couleur: "#E9AE12", marque: "", modele: "GS4", annee: null, serie: "", immat: "", heures: 4480, heures_le: "2026-10-12", immobilise: "Fuite hydraulique, pièce attendue (exemple)", photo: "" },
       { id: "t3", nom: "Tracteur vigneron", type: "vigneron", couleur: "#1F5FA8", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 2265, heures_le: "2026-12-04", immobilise: "", photo: "" },
       { id: "t4", nom: "Chariot élévateur", type: "chariot", couleur: "#C8451B", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 890, heures_le: "2026-06-18", immobilise: "", photo: "" },
+      { id: "t5", nom: "Peugeot Expert", type: "fourgon", couleur: "#565C64", marque: "Peugeot", modele: "Expert", annee: "2018", serie: "", immat: "", heures: null, heures_le: "", immobilise: "", photo: "" },
+      { id: "t6", nom: "Citroën Berlingo", type: "ludospace", couleur: "#A81214", marque: "Citroën", modele: "Berlingo", annee: "2012", serie: "", immat: "", heures: null, heures_le: "", immobilise: "", photo: "" },
     ],
     outils: [
       { id: "o1", nom: "Interceps et griffes" }, { id: "o2", nom: "Broyeur" }, { id: "o3", nom: "Rogneuse" },
@@ -75,12 +77,13 @@ const Domaine = (() => {
     journal: [],
   };
   /* Engins : une image par type, teintée à la couleur choisie dans Atelier › Paramètres */
-  const ENGINS = { vendangeuse: { nom: "Machine à vendanger", couleur: "#E9AE12" }, enjambeur: { nom: "Enjambeur", couleur: "#E9AE12" }, vigneron: { nom: "Tracteur vigneron", couleur: "#1F5FA8" }, chariot: { nom: "Chariot élévateur", couleur: "#C8451B" }, fourgon: { nom: "Fourgon", couleur: "#565C64" }, ludospace: { nom: "Petit utilitaire", couleur: "#A81214" }, quad: { nom: "Quad", couleur: "#2C6B3F" } };
+  const compteur = t => (["fourgon", "ludospace"].includes((t || {}).type) ? "km" : "h"); const ENGINS = { vendangeuse: { nom: "Machine à vendanger", couleur: "#E9AE12" }, enjambeur: { nom: "Enjambeur", couleur: "#E9AE12" }, vigneron: { nom: "Tracteur vigneron", couleur: "#1F5FA8" }, chariot: { nom: "Chariot élévateur", couleur: "#C8451B" }, fourgon: { nom: "Fourgon", couleur: "#565C64" }, ludospace: { nom: "Petit utilitaire", couleur: "#A81214" }, quad: { nom: "Quad", couleur: "#2C6B3F" } };
   const COULEURS = { "#E9AE12": "Jaune", "#D9661A": "Orange", "#C8451B": "Rouge orangé", "#A81214": "Rouge", "#2C6B3F": "Vert", "#1F5FA8": "Bleu", "#FFFFFF": "Blanc", "#B9BDC1": "Gris clair", "#565C64": "Gris foncé", "#26282B": "Noir" };
   const engin = t => { const k = ENGINS[t.type] ? t.type : "vigneron", c = /^#[0-9a-f]{6}$/i.test(t.couleur || "") ? t.couleur : ENGINS[k].couleur; return `<span class="engin" style="--teinte:${c};--forme:url(img/engins/${k}-peinture.webp)"><img src="img/engins/${k}.webp" alt="" width="640" height="459" decoding="async"><i></i><img class="eclat" src="img/engins/${k}-reflet.webp" alt="" decoding="async"></span>`; };
   const copie = o => JSON.parse(JSON.stringify(o));
   function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) { d.outils.forEach(o => { if (o.nom === "Machine à vendanger") o.nom = "Tête de récolte"; }); d.apports.forEach(x => { if (x.kg && !x.hl) { x.hl = Math.round(x.kg / 134); delete x.kg; } });
     d.tracteurs.forEach(t => { if (t.couleur) return; if (t.id === "t1" && t.type === "enjambeur") t.type = "vendangeuse"; t.couleur = (DEPART.tracteurs.find(x => x.id === t.id) || {}).couleur || ENGINS[t.type] && ENGINS[t.type].couleur || "#8A9096"; });
+    if (!d.vehicules) { d.vehicules = 1; DEPART.tracteurs.filter(t => ["t5", "t6"].includes(t.id) && !d.tracteurs.some(x => x.id === t.id || new RegExp(t.modele, "i").test(x.nom + " " + (x.modele || "")))).forEach(t => d.tracteurs.push(copie(t))); }
     if (!d.operateurs) { d.operateurs = copie(DEPART.operateurs); d.alias = {}; } return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
   let D = charger();
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(D)); return true; } catch (e) { return false; } }
@@ -109,7 +112,7 @@ const Domaine = (() => {
   const NOTES = {
     accueil: ["<strong>Vrais :</strong> parcelles, traitements des cahiers 2025 et 2026, cuves, prénoms.", "<strong>Inventés :</strong> autres travaux, entretiens, pièces, contenu des cuves, mises, clients, commandes, stocks."],
     vigne: ["<strong>Vrais :</strong> parcelles et traitements phyto, repris de vos cahiers 2025 et 2026.", "<strong>Inventés :</strong> les autres travaux, les prestataires et les pieds morts.", "Les SIRET sont remplacés par des numéros fictifs.", "Les sauvegardes et l'import Excel sont simulés. Dans la version installée, les registres s'enregistrent seuls sur le serveur."],
-    atelier: ["<strong>Vrais :</strong> les noms G4 et GS4, repris de vos cahiers.", "<strong>Inventés :</strong> les autres engins, les heures, les entretiens et les pièces.", "Les photos ajoutées restent sur cet appareil."],
+    atelier: ["<strong>Vrais :</strong> les noms G4 et GS4, repris de vos cahiers, l'Expert et le Berlingo.", "<strong>Inventés :</strong> les autres engins, les heures, les entretiens et les pièces.", "Les photos ajoutées restent sur cet appareil."],
     cave: ["<strong>Vraies :</strong> les cuves, leurs capacités et leurs emplacements.", "<strong>Inventés :</strong> leur contenu, les opérations, les mises et les numéros de lot. Le format des numéros sera le vôtre."],
     commandes: ["<strong>Inventés :</strong> mails, clients, commandes, stocks, lots et dimensions des cartons.", "Les essais sont partagés en direct entre les appareils par un service public. N'entrez pas de vraies données de clients."],
   };
@@ -143,7 +146,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, ENGINS, COULEURS, engin, alias, operateurs, ouvrirChoix: null,
+    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,

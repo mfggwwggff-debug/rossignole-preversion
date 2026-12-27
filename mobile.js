@@ -117,7 +117,7 @@
   const fin = ok => e => { const o = doigt; if (!o || e.pointerId !== o.id) return; if (!o.bouge) { doigt = null; return; } cancelAnimationFrame(o.r); const b = o.vise; viser(null); doigt = null; barre.classList.remove("glisse"); cibleX = -1; glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); if (ok && b && (b.dataset.k === "+" || (b.dataset.k === "saisie" && window.CHOIX))) { placer(); agir(b.dataset.k); } else if (ok && b && !b.hasAttribute("aria-current")) agir(b.dataset.k); else placer(); };
   barre.addEventListener("pointerup", fin(true)); barre.addEventListener("pointercancel", fin(false)); barre.addEventListener("lostpointercapture", e => { if (e.target === barre) fin(false)(e); });
   /* Tableaux : nom à gauche, statut à droite, puis les détails. Une étiquette ne reste que si la valeur seule ne se comprend pas. */
-  const GARDER = /^(Réf|N°|AMM|Réentrée|Cuivre$|Dose|IFT|Biocontrôle|7 ans|Pour|Étiquette|Contre|Stock|Réserv|Disponible|Libre|Demandé|En stock|Derni|Commande$|Remplissage|Densité|T°|Remontage|Mode|Vitesse|Poids|Code|Heures|Coût|Volume (pris|reçu)|Capacité|Dans)/, CACHER = /^(Reçue|N°|Cible|CMR)$/;
+  const GARDER = /^(Réf|N°|AMM|Réentrée|Cuivre$|Dose|IFT|Biocontrôle|7 ans|Pour|Étiquette|Contre|Stock|Réserv|Disponible|Libre|Demandé|En stock|Derni|Commande$|Remplissage|Densité|T°|Remontage|Mode|Vitesse|Poids|Code|Heures|Km$|Coût|Volume (pris|reçu)|Capacité|Dans)/, CACHER = /^(Reçue|N°|Cible|CMR)$/;
   function etiqueter() {
     document.querySelectorAll("table.cf-tableau, table.tp").forEach(t => {
       const th = [...t.querySelectorAll("thead tr:last-child th")].map(x => x.textContent.trim()); if (!th.length) return; const fiche = t.classList.contains("cf-tableau");
@@ -165,8 +165,18 @@
     const t = document.querySelector(".tdet"); if (!t) { corps.classList.remove("m-prep"); return; } if (!t.querySelector(".m-retour")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-retour"; b.textContent = "‹ Retour à la liste"; b.addEventListener("click", () => { corps.classList.remove("m-prep"); window.scrollTo(0, 0); }); t.prepend(b); }
     const n = document.querySelectorAll("[data-sel]:checked").length, l = document.querySelector(".tliste"); if (n && l && !l.querySelector(".m-choix")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-choix"; b.textContent = `Voir les bouteilles à sortir (${n} commande${n > 1 ? "s" : ""})`; b.addEventListener("click", () => { corps.classList.add("m-prep"); window.scrollTo(0, 0); }); l.appendChild(b); }
   }
+  /* Bandeaux d'onglets : ils gardent leur place d'un écran à l'autre, puis glissent pour centrer l'onglet choisi */
+  const BANDES = {};
+  function bandes() {
+    if (!mq.matches) return; document.querySelectorAll("#app .cf-onglets").forEach(n => {
+      if (n.dataset.m) return; n.dataset.m = "1"; const a = n.querySelector('[aria-current="page"]'), k = APP + (n.getAttribute("aria-label") || "") + n.children.length, v = BANDES[k], max = n.scrollWidth - n.clientWidth; if (max <= 0) return;
+      const nom = a ? a.firstChild.textContent : "", but = a ? Math.max(0, Math.min(max, a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2)) : 0, o = BANDES[k] = { nom, x: v ? v.x : but, fin: v && v.nom === nom ? v.fin : 0 };
+      n.scrollLeft = o.x; if (v && (v.nom !== nom || performance.now() < v.fin)) { o.fin = performance.now() + 500; n.scrollTo({ left: but, behavior: calme.matches ? "auto" : "smooth" }); }
+      n.addEventListener("scroll", () => { if (n.isConnected) o.x = n.scrollLeft; }, { passive: true });
+    });
+  }
   const champ = e => e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea");
-  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
+  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); bandes(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */

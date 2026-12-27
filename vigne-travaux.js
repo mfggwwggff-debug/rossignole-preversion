@@ -236,7 +236,7 @@ function vFrise(q) {
 let bulleF = null; const fermerBulleF = () => { if (!bulleF) return; bulleF.a.classList.remove("vu"); bulleF.el.remove(); bulleF = null; };
 function montrerBulleF(a, touche) {
   if (bulleF && bulleF.a === a) return; fermerBulleF(); const el = document.createElement("div"); el.className = "fr-bulle" + (touche ? " touche" : ""); if (!touche) el.setAttribute("role", "tooltip"); const d = a.dataset;
-  el.innerHTML = joli(`<strong>${esc(d.n)}</strong>${d.t ? `<span>${esc(d.t)}</span>` : ""}<span class="q">${esc(d.q)}</span>${touche ? `<a class="cf-btn" href="${esc(a.getAttribute("href"))}">Voir le travail</a>` : ""}`); document.body.appendChild(el); const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, bas = touche ? 92 : 8, x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)), haut = r.bottom + 8 + h > innerHeight - bas;
+  el.innerHTML = joli(`<strong>${esc(d.n)}</strong>${d.t ? `<span>${esc(d.t)}</span>` : ""}<span class="q">${esc(d.q)}</span>${touche ? `<a class="cf-btn" href="${esc(a.getAttribute("href"))}">Voir le travail</a>` : ""}`); document.body.appendChild(el); const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, bas = touche ? 104 : 8, x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)), haut = r.bottom + 8 + h > innerHeight - bas;
   el.style.left = x + "px"; el.style.top = (haut ? r.top - h - 8 : r.bottom + 8) + "px"; el.style.transformOrigin = `${r.left + r.width / 2 - x}px ${haut ? "100%" : "0"}`; a.classList.add("vu"); bulleF = { a, el, touche };
 }
 const pastille = e => e.target.closest && e.target.closest(".fr-p a"); let doigtF = false;
