@@ -180,5 +180,6 @@
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */
-  document.addEventListener("focusin", e => { if (champ(e.target)) corps.classList.add("m-clavier"); }); document.addEventListener("focusout", () => corps.classList.remove("m-clavier"));
+  /* Petit délai en sortant : sinon les boutons du bas bougent sous le doigt pendant l'appui */
+  let sortie = 0; document.addEventListener("focusin", e => { if (champ(e.target)) { clearTimeout(sortie); corps.classList.add("m-clavier"); } }); document.addEventListener("focusout", () => { clearTimeout(sortie); sortie = setTimeout(() => corps.classList.remove("m-clavier"), 300); });
 })();

@@ -1719,7 +1719,7 @@ document.addEventListener("submit", e => {
 <script src="vigne-pieds.js"></script>
 <script>
 window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
-harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); amorcerPieds(); S.utilisateur = Domaine.utilisateur().nom;
+harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); amorcerPieds(); S.travaux.forEach(t => { if (t.type === "Vendange" && !t.exemple && t.hl && !Domaine.d.apports.some(a => a.travail === t.id)) versCave(t); }); S.utilisateur = Domaine.utilisateur().nom;
 if (!S.societe_id) S.societe_id = S.societes[0]?.id;
 rendre();
 
