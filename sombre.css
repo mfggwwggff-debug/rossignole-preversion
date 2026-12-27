@@ -1,0 +1,41 @@
+/* Mode sombre. Chargé en dernier. À l'écran seulement : ce qui s'imprime reste noir sur blanc. */
+:root { --releve: #FFFFFF; --creux: #F1EDE6; }
+/* Le choix : trois boutons, sur l'accueil, dans le menu du téléphone et dans la barre de l'ordinateur */
+.s-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--creux); } .s-mode button { font: 600 15px/20px Urbanist, "Segoe UI", Arial, sans-serif; min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--encre-2, #4A4740); cursor: pointer; } .s-mode [aria-pressed="true"] { background: var(--releve); color: var(--encre, #1E1E1E); box-shadow: 0 1px 3px rgb(0 0 0 / .18); } .s-mode button:focus-visible { outline: 2px solid var(--accent-texte, currentColor); outline-offset: 1px; }
+.affichage { display: none; } .affichage h2 { font-size: 24px; line-height: 28px; font-weight: 600; margin: 0 0 12px; } .m-mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 12px; font-weight: 600; }
+.s-lune { position: relative; display: inline-flex; } #suite .s-lune > button { display: inline-flex; padding: 6px; border: 0; border-radius: 4px; background: none; color: #DAD3C9; cursor: pointer; } #suite .s-lune .s-mode { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; background: var(--releve); padding: 6px; box-shadow: 0 12px 34px rgb(0 0 0 / .24); visibility: hidden; opacity: 0; transform: scale(.96); transform-origin: 90% 0; transition: opacity .15s ease, transform .18s cubic-bezier(.23, 1, .32, 1), visibility .15s; } #suite .s-lune.ouvert .s-mode { visibility: visible; opacity: 1; transform: none; } #suite .s-lune .s-mode [aria-pressed="true"] { background: var(--creux); box-shadow: none; } @media (hover: hover) and (pointer: fine) { #suite .s-lune > button:hover { color: #FFFFFF; } } @media (prefers-reduced-motion: reduce) { #suite .s-lune .s-mode { transition: none; } }
+@media (max-width: 760px) { .s-lune { display: none; } .affichage { display: block; margin-top: 34px; } .affichage .s-mode { display: flex; } .affichage .s-mode button { flex: 1; } .m-mode .s-mode button { padding: 0 11px; } } @media print { .affichage { display: none; } }
+
+@media screen {
+  html.sombre { color-scheme: dark; background: #171614;
+    --fond: #171614; --fond-alt: #1F1D1B; --releve: #24221F; --creux: #302D29; --trait: #35322D; --trait-champ: #7D766A; --alt: #1F1D1B;
+    --encre: #F1EEE8; --encre-2: #CFC9BE; --encre-3: #A8A194;
+    --vert-texte: #A9D283; --vert-point: #7DB84C; --vert-pale: #202C18; --bleu-texte: #B3BFF7; --bleu-point: #8091EC; --rouge-texte: #F4A39D; --rouge-point: #E4645F; --rouge-pale: #3B2120; --orange-texte: #F2B968; --orange-point: #E59C2D; --orange-pale: #35281A;
+    --verre: #35322D; --verre-vide: #1F1D1B; --dessin: #B3AB9D; --dessin-vide: #7D766A; --fut-vide: #3A3631; }
+  html.sombre[data-theme="vigne"] { --accent: #8FAE68; --accent-texte: #BAD495; --accent-pale: #222A1A; --accent-select: #2F3B23; }
+  html.sombre[data-theme="ardoise"] { --accent: #8CA5B9; --accent-texte: #B6D0E3; --accent-pale: #1D262D; --accent-select: #293842; }
+  html.sombre[data-theme="lie"] { --accent: #B26073; --accent-texte: #EDACBA; --accent-pale: #321F24; --accent-select: #47282F; }
+  html.sombre[data-theme="cuivre"] { --accent: #D3A072; --accent-texte: #EABD93; --accent-pale: #2C231B; --accent-select: #3D2F23; }
+  html.sombre body { background: var(--fond); color: var(--encre); }
+  html.sombre #suite { box-shadow: inset 0 -1px 0 #35322D; }
+  html.sombre img[src$="img/logo.png"] { content: url(img/logo-sombre.png); mix-blend-mode: normal !important; } html.sombre .intro :is(.appellations, .cherrier, .freres) { filter: invert(1); }
+  html.sombre ::selection { background: #6B4A2C; color: #FFFFFF; }
+  html.sombre :is(select, option) { background-color: var(--releve); color: var(--encre); } html.sombre .cf-champ select { background-color: transparent; } html.sombre #suite select { background: #35322E; color: #FFFFFF; }
+  /* Ce qui passe devant la page est un peu plus clair qu'elle */
+  html.sombre :is(#modal .mbox, .mbox, #s-notes, .m-feuille, .s-menu) { background: var(--releve); color: var(--encre); } html.sombre .s-actions .s-zero { background: transparent; color: var(--rouge-texte); border-color: var(--rouge-point); } html.sombre .err { background: var(--rouge-pale); color: var(--rouge-texte); }
+  html.sombre .s-mode [aria-pressed="true"] { background: #57524A; box-shadow: none; } html.sombre #suite .s-lune .s-mode [aria-pressed="true"] { background: #48443D; }
+  html.sombre :is(#modal, .m-voile, .m-fond) { background-color: rgb(0 0 0 / .6); } html.sombre #s-notes::backdrop { background: rgb(0 0 0 / .6); }
+  /* Cartes et fiches à imprimer : fond de carte et papier restent clairs, leurs textes aussi */
+  html.sombre :is(#carte, .leaflet-container, .feuille, #impression) { color-scheme: light; --fond: #FFFFFF; --fond-alt: #FAF8F5; --releve: #FFFFFF; --creux: #F1EDE6; --trait: #E6E1D8; --trait-champ: #8F887C; --encre: #1E1E1E; --encre-2: #4A4740; --encre-3: #6B665D; color: #1E1E1E; }
+  html.sombre[data-theme="vigne"] :is(#carte, .leaflet-container) { --accent-texte: #3E5A27; --accent-pale: #EEF2E6; --accent-select: #E2EAD6; }
+  html.sombre .lot input { background: transparent; color: var(--encre); } html.sombre .tvc .pr .cf-progression { background: var(--trait); }
+  /* Atelier */
+  html.sombre .hangar { background: #1D262D; } html.sombre .travees { background: #46586A; } html.sombre .travee { background: #24221F; border-top-color: #38495A; } html.sombre .sol { background: #38495A; } html.sombre .engin { background: linear-gradient(#45413B, #2A2724); }
+  html.sombre .teintes label:has(:checked) { outline-color: var(--encre); }
+  /* Verre du téléphone */
+  html.sombre :is(.m-tab, .m-choix) { background: linear-gradient(180deg, rgb(62 58 53 / .84), rgb(42 39 35 / .78) 55%, rgb(52 48 44 / .82)); box-shadow: 0 10px 30px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3), inset 0 0 0 .5px rgb(255 255 255 / .16), inset 0 0 9px 1px rgb(255 255 255 / .05); }
+  html.sombre :is(.m-tab, .m-choix)::before { background: linear-gradient(135deg, rgb(255 255 255 / .42) 4%, rgb(255 255 255 / .08) 28%, rgb(255 255 255 / .04) 52%, rgb(255 255 255 / .1) 74%, rgb(255 255 255 / .34) 97%); }
+  html.sombre .m-tab button { color: var(--encre); }
+  html.sombre .m-lentille { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 46%, transparent), color-mix(in srgb, var(--accent) 28%, transparent)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .2), inset 0 0 0 .5px rgb(255 255 255 / .12), 0 1px 5px rgb(0 0 0 / .25); } html.sombre .m-lentille::after { background: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(255 255 255 / .1)); box-shadow: inset 0 1px 2px rgb(255 255 255 / .4), inset 0 0 0 .5px rgb(255 255 255 / .3), 0 6px 18px rgb(0 0 0 / .4); }
+  html.sombre .m-bulles button { background: rgb(48 45 41 / .97); box-shadow: 0 6px 18px rgb(0 0 0 / .45), inset 0 0 0 .5px rgb(255 255 255 / .12); } html.sombre .m-bulles [aria-current] { background: var(--accent-select, #48443D); } html.sombre .m-grab::after { background: #6B665D; }
+}

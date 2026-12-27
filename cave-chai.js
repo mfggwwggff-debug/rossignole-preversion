@@ -18,7 +18,7 @@ function dessinFut(c, e, t = 78) {
   const [haut, bas] = amph ? [24, 69] : [10, 68], y = n >= .999 ? haut - 1 : Math.max(haut + 9, bas - n * (bas - haut));
   const dedans = amph ? '<path d="M29 24C18 29 16 40 23 52C26 59 30 65 32 69H46C48 65 52 59 55 52C62 40 60 29 49 24Z"/>' : '<circle cx="39" cy="39" r="29"/>';
   const corps = amph ? `<path d="M37 4h4v10h-4Z" fill="#FFFFFF" stroke="#5B554B" stroke-width="1.5"/><path d="M25 18C10 24 8 40 16 54C20 62 25 70 28 75H50C53 70 58 62 62 54C70 40 68 24 53 18Z" fill="#C98A5E" stroke="#5B554B" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 13h34v5H22Z" fill="#B5754A" stroke="#5B554B" stroke-width="2" stroke-linejoin="round"/>` : `<circle cx="39" cy="39" r="36" fill="#C89B66" stroke="#5B554B" stroke-width="3"/>`;
-  return `<svg width="${t}" height="${t}" viewBox="0 0 78 78" aria-hidden="true"><clipPath id="${id}">${dedans}</clipPath>${corps}<g fill="#F4EEE4">${dedans}</g>${plein ? `<rect clip-path="url(#${id})" x="8" y="${y.toFixed(1)}" width="62" height="70" fill="${vin}"/>` : ""}<g fill="none" stroke="#8A6A45" stroke-width="1.5">${dedans}</g>${amph ? "" : '<circle cx="39" cy="13" r="3" fill="#5B554B"/>'}</svg>`;
+  return `<svg width="${t}" height="${t}" viewBox="0 0 78 78" aria-hidden="true"><clipPath id="${id}">${dedans}</clipPath>${corps}<g fill="var(--fut-vide, #F4EEE4)">${dedans}</g>${plein ? `<rect clip-path="url(#${id})" x="8" y="${y.toFixed(1)}" width="62" height="70" fill="${vin}"/>` : ""}<g fill="none" stroke="#8A6A45" stroke-width="1.5">${dedans}</g>${amph ? "" : '<circle cx="39" cy="13" r="3" fill="#5B554B"/>'}</svg>`;
 }
 
 function vChai(q) {

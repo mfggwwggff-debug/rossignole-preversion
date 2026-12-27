@@ -98,7 +98,7 @@ const Domaine = (() => {
   const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${UTILISATEURS.map(u => `<option value="${u.id}" ${u.id === D.utilisateur ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
   function barre(app) {
     const el = document.getElementById("suite"); if (!el) return; appCourante = app;
-    el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin"><button type="button" class="s-pre" aria-haspopup="dialog">Préversion</button>${choixUtilisateur()}</span>`;
+    el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin">${Mode.bouton()}<button type="button" class="s-pre" aria-haspopup="dialog">Préversion</button>${choixUtilisateur()}</span>`;
     if (app && !utilisateur().apps.includes(app)) {
       document.documentElement.classList.remove("avec-intro");
       const v = document.createElement("div"); v.className = "s-refus"; v.setAttribute("role", "alert");
