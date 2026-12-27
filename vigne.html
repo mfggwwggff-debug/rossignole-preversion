@@ -506,6 +506,8 @@ const normaliserGps = t => { const p = lireGps(t); return p ? `${p[0].toFixed(5)
 function harmoniser() {
   /* Surfaces corrigées par le domaine le 27/12/2026 ; une surface déjà changée à la main n'est pas touchée */
   [["CANADA", 13, 80], ["GRAND PRE", 117, 153]].forEach(([n, a, b]) => S.parcelles.forEach(p => { if (p.nom === n && p.surface_ares === a) p.surface_ares = b; }));
+  /* Et les traitements d'avant cette date, traités en entier (accord du domaine le 27/12/2026) */
+  [["CANADA", 13, 80], ["GRAND PRE", 117, 153]].forEach(([n, a, b]) => S.traitements.forEach(t => { if (t.date <= "2026-12-27") t.parcelles.forEach(p => { if (p.parcelle_nom === n && p.surface_ares === a && p.surface_parcelle_ares === a) p.surface_ares = p.surface_parcelle_ares = b; }); }));
   S.parcelles.forEach(p => { const g = p.gps && normaliserGps(p.gps); if (g) p.gps = g; });
   const l = S.listes.stade = S.listes.stade || [];
   new Set(S.traitements.map(t => t.stade).filter(Boolean)).forEach(v => { if (!l.some(x => x.v === v)) l.push({ v, actif: 0 }); });
