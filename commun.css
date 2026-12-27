@@ -69,3 +69,6 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 .par-v { width: 84px; } .par-v .engin { border-radius: 6px; width: 72px; } tr.retire .engin { opacity: .5; } .nu { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 24px; } .nu li + li { margin-top: 2px; } .nu .vide-l { color: var(--encre-3); } .nu .note { color: var(--encre-2); margin-top: 8px; }
 @media (max-width: 760px) { .par-aide { padding: 12px 16px; } table.cf-tableau tbody td.par-v { order: 0; flex: none; width: 78px !important; align-self: center; } table.cf-tableau tbody td.par-v + td.m-nom { flex: 1 1 40%; } }
 .cf-onglets { row-gap: 0 !important; }
+/* Ordinateur : la fiche reste sous les yeux pendant que la liste défile */
+@media (min-width: 861px) { .zone > .cf-detail:not(.carte-detail) { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - 46px); overflow-y: auto; margin-left: -1px; } .zone:has(> .cf-detail:not(.carte-detail)) > .principal { border-right: 1px solid var(--trait); } }
+@media (min-width: 1181px) { .corps > .cf-detail { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - 46px); overflow-y: auto; margin-left: -1px; } .corps:has(> .cf-detail) > .liste { border-right: 1px solid var(--trait); } }

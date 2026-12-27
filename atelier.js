@@ -167,5 +167,5 @@ document.addEventListener("submit", e => {
     case "entretien": enregistrerInter(f, g); break;
   }
 });
-window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
+Domaine.naviguer(() => rendre());
 rendre();

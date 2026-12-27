@@ -135,6 +135,18 @@ const Domaine = (() => {
     return html.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(re, titre) + "<");
   }
 
+  /* Changement d'adresse : une autre page s'ouvre en haut ; une fiche ouverte ou fermée dans la même page laisse la liste en place, centrée sur l'élément choisi */
+  function naviguer(dessiner) {
+    let page = location.hash.split("?")[0], choisi = ""; const calme = matchMedia("(prefers-reduced-motion: reduce)"), tel = matchMedia("(max-width: 860px)"), adresse = e => e.dataset.href || e.getAttribute("href") || "";
+    const actuel = () => document.querySelector(".cf-detail") && [...document.querySelectorAll('main tr[aria-selected="true"], main a.cv[aria-current="true"]')][0];
+    const noter = () => { const e = actuel(); choisi = e ? adresse(e) : ""; }; setTimeout(noter, 0);
+    addEventListener("hashchange", () => {
+      const y = scrollY, avant = choisi, meme = page === location.hash.split("?")[0]; page = location.hash.split("?")[0]; dessiner(); noter();
+      const e = !meme || document.querySelector("main .messages") ? null : actuel() || (avant && [...document.querySelectorAll("main tr[data-href], main a.cv")].find(x => adresse(x) === avant));
+      if (!e) { scrollTo(0, 0); return; } scrollTo(0, y); if (!tel.matches) e.scrollIntoView({ block: "center", inline: "nearest", behavior: calme.matches ? "auto" : "smooth" });
+    });
+  }
+
   /* Recherche d'un numéro de lot, dans les deux sens */
   const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   function chercherLot(q) {
@@ -146,7 +158,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
+    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,

@@ -244,7 +244,7 @@ body { margin: 0; }
 .cuverie { padding: 16px var(--espace-7) 48px; } .cuverie section { padding: 22px 0 6px; border-top: 1px solid var(--trait); } .cuverie section:first-of-type { border-top: 0; padding-top: 8px; } .cuverie h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 12px; }
 .cv-leg { margin: 0 0 8px; font-size: 13px; color: var(--encre-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .cv-leg { column-gap: 16px !important; } .cv-leg span { display: inline-flex; align-items: center; gap: 6px; } .cv-leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; box-sizing: border-box; } .cv-leg .fl { border: 1.6px dashed #6B665D; }
 .cvg { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 18px 10px; align-items: end; } .cv { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--encre); text-decoration: none; font-size: 13px; line-height: 18px; border-radius: 6px; padding: 8px 4px; align-self: end; } .cv strong { font-size: 15px; line-height: 21px; margin-top: 4px; } .cv span:not(.cf-statut) { color: var(--encre-2); } .cv .cf-statut { white-space: normal; display: block; line-height: 17px; font-weight: 600; color: var(--encre) !important; } .cv .cf-statut::before { display: inline-block; margin-right: 5px; vertical-align: 1px; } .cv .lot { max-width: 100%; overflow-wrap: anywhere; } .cv.v strong { font-weight: 500; }
-.cv[aria-current] { background: var(--accent-pale); } .cv:focus-visible { outline: 2px solid var(--accent-texte); } .cv:active svg { transform: scale(.97); } .cv svg { transition: transform .14s cubic-bezier(.23, 1, .32, 1); } @media (hover: hover) and (pointer: fine) { .cv:hover { background: var(--fond-alt); } }
+.cv[aria-current] { background: var(--accent-pale); } .cv:focus-visible { outline: 2px solid var(--accent-texte); } .cv:active svg { transform: scale(.97); } .cv svg { transition: transform .14s cubic-bezier(.23, 1, .32, 1); } @media (hover: hover) and (pointer: fine) { .cv:not([aria-current]):hover { background: var(--fond-alt); } }
 .cvs { margin-top: 12px; } .cvs summary { cursor: pointer; font-size: 15px; color: var(--encre-2); padding: 8px 0; } .cvs[open] summary { margin-bottom: 4px; } .cvs .cvg { align-items: end; }
 .suite { margin: 0; padding: 18px var(--espace-7) 34px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tableau-mois tr.groupe th { background: var(--fond); color: var(--encre); font-size: 15px; padding-top: 20px; }
 @media (max-width: 760px) { .cuverie { padding: 12px 16px 30px; } .cvg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; } .suite { padding: 16px 16px 26px; } }
@@ -1355,7 +1355,7 @@ document.addEventListener("submit", ev => {
   } else if (typ === "liste") { const l = f.dataset.l || g("l"), err = noterMotif(l, f.dataset.avant, g("v")); if (err) { flash(esc(err), "erreur"); rendre(); return; } sauver(); flash("Enregistré."); aller("referentiels", { o: l === "op" ? "operateurs" : "listes" }); }
   else if (typ === "reglages") { S.campagne = +g("campagne") || S.campagne; S.reglages.sucre_par_degre = num(g("spd")) || 16.83; S.reglages.pas = +g("pas") || 1; S.reglages.echantillon_cl = num(g("ech")) || 20; sauver(); flash("Réglages enregistrés."); rendre(); }
 });
-window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0, 0); });
+Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
 <script>
