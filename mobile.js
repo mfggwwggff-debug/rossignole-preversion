@@ -176,10 +176,12 @@
     });
   }
   const champ = e => e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea");
-  function passer() { if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); onglets(); bandes(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
+  /* On attend un instant : sinon la barre remonte sous le doigt et l'appui sur « Enregistrer » est perdu */
+  let sortie = 0; const finClavier = () => { if (!sortie) sortie = setTimeout(() => { sortie = 0; if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); }, 300); };
+  function passer() { if (corps.classList.contains("m-clavier") && !champ(document.activeElement || corps)) finClavier(); onglets(); bandes(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */
   /* Petit délai en sortant : sinon les boutons du bas bougent sous le doigt pendant l'appui */
-  let sortie = 0; document.addEventListener("focusin", e => { if (champ(e.target)) { clearTimeout(sortie); corps.classList.add("m-clavier"); } }); document.addEventListener("focusout", () => { clearTimeout(sortie); sortie = setTimeout(() => corps.classList.remove("m-clavier"), 300); });
+  document.addEventListener("focusin", e => { if (champ(e.target)) { clearTimeout(sortie); sortie = 0; corps.classList.add("m-clavier"); } }); document.addEventListener("focusout", () => { finClavier(); });
 })();

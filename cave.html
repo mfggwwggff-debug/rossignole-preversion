@@ -291,6 +291,7 @@ body { margin: 0; }
 .matrice th:first-child, .matrice td:first-child, .apres th:first-child, .apres td:first-child { padding-left: 12px; }
 .apres { width: auto; min-width: 420px; margin-top: 14px; }
 .essai-tab { max-width: 720px; }
+.nu.apres-t { margin: 16px 0 0; } .apres-t:empty { display: none; } .texte-orange { color: var(--orange-texte); } .manque-m { margin: 0 0 16px; max-width: 760px; }
 .essai-tab tr.total td { border-top: 2px solid var(--encre); }
 .resultat-calc { margin: 0; font-size: 18px; line-height: 26px; }
 .outils .section { max-width: 1000px; }
@@ -417,6 +418,25 @@ function repartir(sources, cibles, pas) {
   return { sources: src.map(s => ({ cuve: s.cuve, vol: r2(s.u * pas) })), cibles: dst.map(c => ({ cuve: c.cuve, vol: r2(c.u * pas) })), matrice: m, totCol, total: r2(totS * pas) };
 }
 
+/* Règle du domaine : une cuve est toujours pleine (oxydation), sauf plafond mobile et fermentation alcoolique.
+   Renvoie ce qui manque, en HL (0 si tout va bien). */
+const FERMENTE = ["Moût", "En fermentation"];
+const manqueCuve = (c, e) => c && c.cap && !c.flexible && e && e.vol > 0.005 && !FERMENTE.includes(e.etat) && c.cap - e.vol > 0.05 ? r2(c.cap - e.vol) : 0;
+/* Cuves qu'une opération laisserait incomplètes (celles qui l'étaient déjà et qui se remplissent ne comptent pas). */
+function incompletesApres(o) {
+  const essai = { ...o, app: o.app || S.app, id: 1e9, statut: "actif" }, avant = ETAT.E, r = calculerEtat([...S.operations, essai]); ETAT = calculerEtat();
+  if (r.anomalies.some(a => a.op.id === 1e9)) return [];
+  return cuvesOp(essai).map(id => ({ c: cuveParId(id), m: manqueCuve(cuveParId(id), r.E[id]), fin: r.E[id] })).filter(x => x.m > 0 && !(manqueCuve(x.c, avant[x.c.id]) > 0 && x.fin.vol >= avant[x.c.id].vol && x.fin.etat === avant[x.c.id].etat));
+}
+const texteManque = l => l.map(x => `${esc(x.c.nom)} (il manque ${hl(x.m)})`).join(", ");
+/* Avant d'enregistrer : prévient une fois, sans vider le formulaire ; un second appui enregistre quand même. */
+function cuvesPleinesOk(f, o) {
+  const l = [].concat(o).flatMap(incompletesApres), cle = l.map(x => x.c.id + x.m).join("|"); if (!l.length || f.dataset.passe === cle) return true;
+  f.dataset.passe = cle; let z = f.querySelector(".manque-m"); const bt = f.querySelector("button.cf-btn-principal:not([type=button])"), pied = bt.closest(".recap") || bt;
+  if (!z) { z = document.createElement("p"); z.className = "cf-alerte manque-m"; z.setAttribute("role", "alert"); pied.before(z); }
+  z.innerHTML = `<strong>${l.length > 1 ? "Ces cuves ne seront pas pleines" : "Cette cuve ne sera pas pleine"} :</strong> ${texteManque(l)}.`; bt.textContent = "Enregistrer quand même"; z.scrollIntoView({ block: "center" }); return false;
+}
+
 /* Volume que peut recevoir une cuve de destination (proposé par défaut). */
 function placeCible(e, cuve, estSource) {
   if (cuve.flexible || !cuve.cap) return null;
@@ -488,6 +508,9 @@ function resoudreAssemblage(o, E) {
   const sources = o.sources.map(s => ({ cuve: s.cuve, vol: s.vol === null || s.vol === undefined || s.vol === "" ? (E[s.cuve] || {}).vol || 0 : +s.vol }));
   const cibles = o.cibles.map(c => { const cu = cuveParId(c.cuve) || {}; const e = E[c.cuve] || etatVide();
     return { cuve: c.cuve, vol: c.vol === null || c.vol === undefined || c.vol === "" ? placeCible(e, cu, ids.has(c.cuve)) || 0 : +c.vol }; });
+  /* Les cuves fixes se remplissent d'abord ; une cuve à plafond mobile sans volume prend le reste. */
+  let reste = r2(sources.reduce((a, x) => a + (+x.vol || 0), 0) - cibles.reduce((a, x) => a + (+x.vol || 0), 0));
+  cibles.forEach((x, i) => { const cu = cuveParId(x.cuve) || {}, v = o.cibles[i].vol; if (!cu.flexible || !(v === null || v === undefined || v === "") || reste <= 0) return; const p = cu.cap ? Math.max(0, r2(cu.cap - (ids.has(x.cuve) ? 0 : (E[x.cuve] || {}).vol || 0))) : Infinity; x.vol = Math.min(reste, p); reste = r2(reste - x.vol); });
   return repartir(sources, cibles, o.pas || S.reglages.pas || 1);
 }
 
@@ -516,7 +539,7 @@ const ui = { flash: [] };
 let ETAT = null; // { E, anomalies } de l'affichage en cours
 
 function charger() {
-  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version) return d; } } catch (e) {}
+  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version || (d.version === 10 && d.operations.length > 451)) return d; } } catch (e) {}
   return JSON.parse(JSON.stringify(DONNEES_CAVE));
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
@@ -653,7 +676,7 @@ function courbe(mesures, l, h, opt = {}) {
     <text x="${g}" y="${h - 4}" class="ax">${dateC(new Date(t0).toISOString())}</text><text x="${l - gd}" y="${h - 4}" class="ax" text-anchor="end">${dateC(new Date(t1).toISOString())}</text>${axeT}
   </svg><div class="legende-graphe"><span><i style="background:var(--accent-texte)"></i>Densité</span>${tl ? '<span><i class="tirets"></i>Température</span>' : ""}</div>`;
 }
-const barreRemp = (vol, cap) => cap ? `<div class="remp"><div class="cf-progression"><span style="width:${Math.min(100, vol / cap * 100).toFixed(1)}%"></span></div><span class="n">${nb(vol)} / ${nb(cap)} HL</span></div>` : `<div class="remp"><span class="n">${vol > 0 ? hl(vol) : "—"}</span><span class="texte-3" style="font-size:13px">flexible</span></div>`;
+const barreRemp = (vol, cap) => cap ? `<div class="remp"><div class="cf-progression"><span style="width:${Math.min(100, vol / cap * 100).toFixed(1)}%"></span></div><span class="n">${nb(vol)} / ${nb(cap)} HL</span></div>` : `<div class="remp"><span class="n">${vol > 0 ? hl(vol) : "—"}</span><span class="texte-3" style="font-size:13px">plafond mobile</span></div>`;
 
 /* ---------- Cuverie */
 function vCuverie(q) {
@@ -662,7 +685,9 @@ function vCuverie(q) {
   const locs = [...new Set(cuves.map(c => c.loc).filter(Boolean))];
   const occ = cuves.filter(c => E[c.id].vol > 0);
   const ferm = cuves.filter(c => E[c.id].vol > 0 && ["Moût", "En fermentation"].includes(E[c.id].etat));
+  const aCompleter = cuves.filter(c => manqueCuve(c, E[c.id]) > 0);
   let l = cuves.filter(c => !loc || c.loc === loc);
+  if (filtre === "completer") l = l.filter(c => aCompleter.includes(c));
   if (filtre === "occupees") l = l.filter(c => E[c.id].vol > 0);
   if (filtre === "vides") l = l.filter(c => !(E[c.id].vol > 0));
   if (filtre === "fermentation") l = l.filter(c => ferm.includes(c));
@@ -677,11 +702,11 @@ function vCuverie(q) {
     <div class="chiffres">
       <div><div class="valeur">${hl(vol)}</div><div class="libelle">en cave · ${Object.entries(parCouleur).map(([k, v]) => `${esc(k.toLowerCase())} ${nb(v, 0)}`).join(" · ")}</div></div>
       <div><div class="valeur">${occ.length} / ${cuves.length}</div><div class="libelle">cuves occupées</div></div>
-      <div><div class="valeur">${hl(libre)}</div><div class="libelle">place libre${cuves.some(c => !c.cap) ? " (hors cuves flexibles)" : ""}</div></div>
+      <div><div class="valeur">${hl(libre)}</div><div class="libelle">place libre${cuves.some(c => !c.cap) ? " (hors plafonds mobiles)" : ""}</div></div>
       <div><div class="valeur">${ferm.length}</div><div class="libelle">en fermentation alcoolique</div></div>
     </div>
     <nav class="cf-onglets" aria-label="Filtre">
-      ${[["toutes", "Toutes", cuves.length], ["occupees", "Occupées", occ.length], ["vides", "Vides", cuves.length - occ.length], ["fermentation", "En fermentation", ferm.length]]
+      ${[["toutes", "Toutes", cuves.length], ["occupees", "Occupées", occ.length], ["vides", "Vides", cuves.length - occ.length], ["fermentation", "En fermentation", ferm.length], ...(aCompleter.length || filtre === "completer" ? [["completer", "À compléter", aCompleter.length]] : [])]
         .map(([k, lib, n]) => `<a href="${lien("cuverie", { ...base, f: k })}" ${filtre === k ? 'aria-current="page"' : ""}>${lib}<span class="cf-compte">${n}</span></a>`).join("")}</nav>
     <div class="filtres"><label class="cf-label">Emplacement<span class="cf-champ"><select data-filtre="loc">${opts(locs, loc, "Tous")}</select></span></label></div>`;
   if (vue === "dessin") return { titre: "Cuverie", barre, contenu: `<div class="zone"><div class="principal">${dessinCuverie(l, sel, base)}</div>${sel ? detailCuve(sel, lien("cuverie", base)) : ""}</div>` };
@@ -693,7 +718,7 @@ function vCuverie(q) {
     return `<tr data-href="${h}" ${sel && sel.id === c.id ? 'aria-selected="true"' : ""} class="${e.vol > 0 ? "" : "vide-l"}">
       <td class="cf-principal"><a class="ligne" href="${h}">${esc(c.nom)}</a><span class="texte-3 type">${esc(c.type || "")}</span></td>
       <td>${e.vol > 0 ? `<strong>${esc(e.lot)}</strong><br><span class="texte-3" style="font-size:13px">${esc([e.couleur, e.mill].filter(Boolean).join(" · "))}</span>` : '<span class="texte-3">—</span>'}</td>
-      <td>${statutEtat(e.etat, e.vol)}</td>
+      <td>${statutEtat(e.etat, e.vol)}${manqueCuve(c, e) ? ' <span class="cf-statut cf-statut-attention">À compléter</span>' : ""}</td>
       <td>${barreRemp(e.vol, c.cap)}</td>
       <td class="masquer-mobile">${e.vol > 0 && m ? `${nb(m.densite, 1)}${m.temp ? ` · ${nb(m.temp, 1)} °C` : ""}<br><span class="texte-3" style="font-size:13px">${dateC(m.date)}</span>` : '<span class="texte-3">—</span>'}</td>
       <td class="masquer-mobile">${der ? `${TYPES[der.type]}<br><span class="texte-3" style="font-size:13px">${dateC(der.date)}</span>` : '<span class="texte-3">—</span>'}</td></tr>`;
@@ -713,7 +738,7 @@ function dessinCuve(c, e) {
 }
 function dessinCuverie(l, sel, base) {
   const E = ETAT.E, pleine = c => E[c.id].vol > 0; if (!l.length) return '<p class="vide">Aucune cuve pour ce filtre.</p>';
-  const carte = c => { const e = E[c.id], p = pleine(c), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "flexible"}</span>${p ? `<span class="lot">${esc(e.lot)}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}</a>`; };
+  const carte = c => { const e = E[c.id], p = pleine(c), mq = manqueCuve(c, e), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "plafond mobile"}</span>${p ? `<span class="lot">${esc(e.lot)}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}${mq ? `<span class="cf-statut cf-statut-attention">À compléter</span>` : ""}</a>`; };
   const L2 = [...new Set(l.map(c => c.loc || ""))].map(n => { const g = l.filter(c => (c.loc || "") === n); return { n, p: g.filter(pleine), v: g.filter(c => !pleine(c)) }; }).sort((a, b) => b.p.length - a.p.length); const tel = matchMedia("(max-width: 760px)").matches;
   const vides = (g, seul) => { const cap = g.reduce((a, c) => a + (c.cap || 0), 0); return `<details class="cvs" ${seul || !tel ? "open" : ""}><summary>${g.length} cuve${g.length > 1 ? "s" : ""} vide${g.length > 1 ? "s" : ""}${cap ? `, ${hl(cap)} de place` : ""}</summary><div class="cvg">${g.map(carte).join("")}</div></details>`; };
   return `<div class="cuverie"><p class="cv-leg">${Object.entries(VINS).map(([n, [f]]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}<span><i class="fl"></i>Cuve à plafond mobile${l.some(c => !c.cap) ? ", niveau indicatif" : ""}</span></p>${L2.map(({ n, p, v }) => `<section><h2>${esc(n || "Sans emplacement")}</h2>${p.length ? `<div class="cvg">${p.map(carte).join("")}</div>` : ""}${v.length ? vides(v, base.f === "vides") : ""}</section>`).join("")}</div>`;
@@ -729,6 +754,7 @@ function detailCuve(c, fermer) {
       <a class="fermer" href="${fermer}" aria-label="Fermer">×</a></div>
     <div>${statutEtat(e.etat, e.vol)}</div>
     ${barreRemp(e.vol, c.cap)}
+    ${manqueCuve(c, e) ? `<p class="cf-alerte"><strong>Il manque ${hl(manqueCuve(c, e))}.</strong> <a href="${lien("saisie", { type: "transfert", vers: c.id })}">Compléter la cuve</a></p>` : ""}
     <ul class="nu">${e.vol > 0 ? `<li><strong>${esc(e.lot)}</strong></li>${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
     <div class="actions-fiche">${e.vol > 0 ? act("transfert", "Soutirer, transférer", true) + act("mesure", "Mesure") + act("apport", "Apport") + `<a class="cf-btn" href="${lien("mises", { nouvelle: 1, cuve: c.id })}">Mettre en bouteille</a>` + act("sortie", "Sortie") + act("etat", "État") : act("entree", "Entrée de vendange", true) + act("transfert", "Recevoir un transfert")}</div>
     ${compo.length ? `<div><h3>Composition (traçabilité)</h3><table>${compo.slice(0, 8).map(([o, v]) => `<tr><td>${esc(o)}</td><td class="n">${nb(v, 1)} HL</td><td class="n">${nb(v / tot * 100, 0)} %</td></tr>`).join("")}${compo.length > 8 ? `<tr><td class="texte-3">${compo.length - 8} autres origines</td><td></td><td></td></tr>` : ""}</table></div>` : ""}
@@ -768,13 +794,14 @@ function vSaisie(q) {
       <p class="cf-aide" style="margin-top:10px">Dans une cuve déjà occupée, le volume s'ajoute au lot en place et la parcelle entre dans sa composition.</p></fieldset>`;
   } else if (type === "transfert") {
     const ligne = i => `<div class="ligne-transfert">${champ(i ? "" : "De la cuve", `<select name="de">${opts(pleins, i === 0 ? cuve : "", "—")}</select>`)}
-      ${champ(i ? "" : "Vers la cuve", `<select name="vers">${opts(tous, "", "—")}</select>`)}
+      ${champ(i ? "" : "Vers la cuve", `<select name="vers">${opts(tous, i === 0 ? q.get("vers") || "" : "", "—")}</select>`)}
       ${champ(i ? "" : "Volume (HL)", `<input name="vol" inputmode="decimal">`)}
       <button type="button" class="cf-btn cf-btn-lien" data-act="tout">Tout</button></div>`;
     corps = `<fieldset><legend>Quand, pourquoi</legend><div class="grille">${quand}${champ("Motif", `<select name="motif">${opts(liste("motif_transfert"), "Soutirage")}</select>`)}${qui}${note}</div></fieldset>
-      <fieldset><legend>Mouvements <span class="cf-aide">une ligne par cuve de départ et d'arrivée ; « Tout » reprend le volume de la cuve de départ</span></legend>
+      <fieldset><legend>Mouvements <span class="cf-aide">une ligne par cuve de départ et d'arrivée ; le volume proposé remplit la cuve d'arrivée</span></legend>
       <div class="lignes-transfert">${[0, 1, 2, 3].map(ligne).join("")}</div>
       <button type="button" class="cf-btn" data-act="ligne-transfert" style="margin-top:10px">Ajouter une ligne</button>
+      <ul class="nu apres-t" id="apres-transfert" aria-live="polite"></ul>
       <p class="cf-aide" style="margin-top:10px">Une cuve vide qui reçoit du vin prend le lot, la couleur et l'état de la cuve de départ. Pour mélanger plusieurs cuves dans plusieurs autres, utilisez la <a href="${lien("assemblage")}">répartition d'assemblage</a>.</p></fieldset>`;
   } else if (type === "apport") {
     const prods = S.produits.filter(p => p.actif); const p = prodParNom(q.get("produit")) || prods[0];
@@ -810,7 +837,18 @@ function vSaisie(q) {
   const barre = `<div class="cf-barre"><h1>${esc(choisi[1])}</h1><span class="texte-3 nom-soc">${esc(APP[S.app])}</span></div>`;
   const contenu = `<form class="saisie" data-form="op" data-type="${type}" autocomplete="off">${corps}
     <div class="recap"><div class="cf-actions"><a class="cf-btn" href="${lien("cuverie", { cuve })}">Annuler</a><button class="cf-btn cf-btn-principal">Enregistrer</button></div></div></form>`;
-  return { titre: choisi[1], barre, contenu, apres: () => { if (type === "apport") majApport(); } };
+  return { titre: choisi[1], barre, contenu, apres: () => { if (type === "apport") majApport(); if (type === "transfert") majTransfert(); } };
+}
+/* Transfert : propose le volume qui remplit la cuve d'arrivée, et montre l'état des cuves après l'opération. */
+const lignesTransfert = f => [...f.querySelectorAll(".ligne-transfert")].map(l => ({ l, de: l.querySelector('[name="de"]').value, vers: l.querySelector('[name="vers"]').value, i: l.querySelector('[name="vol"]') }));
+function majTransfert(el) {
+  const f = document.querySelector('form[data-form="op"][data-type="transfert"]'); if (!f) return; const L = lignesTransfert(f), V = {};
+  if (el && el.name === "vol") el.dataset.main = el.value.trim() ? "1" : "";
+  const v = id => (id in V ? V[id] : V[id] = ETAT.E[id].vol);
+  L.forEach(x => { if (!x.de || !x.vers || x.de === x.vers) return; const c = cuveParId(x.vers); if (!x.i.dataset.main) { const p = Math.max(0, r2(Math.min(v(x.de), c.cap ? c.cap - v(x.vers) : Infinity))); x.i.value = p ? String(p).replace(".", ",") : ""; } const q = num(x.i.value) || 0; V[x.de] = r2(v(x.de) - q); V[x.vers] = r2(v(x.vers) + q); });
+  const et = id => ETAT.E[id].vol > 0 ? ETAT.E[id].etat : (ETAT.E[(L.find(x => x.vers === id) || {}).de] || {}).etat;
+  document.getElementById("apres-transfert").innerHTML = Object.entries(V).filter(([id]) => L.some(x => (x.de === id || x.vers === id) && x.de && x.vers)).map(([id, n]) => { const c = cuveParId(id), m = manqueCuve(c, { vol: n, etat: et(id) }), trop = n < -.005 || (c.cap && n > c.cap + .005);
+    return `<li><strong>${esc(c.nom)}</strong> après : ${n < -.005 ? `<span class="texte-rouge">il manque ${hl(-n)} au départ</span>` : trop ? `<span class="texte-rouge">${hl(r2(n - c.cap))} de trop</span>` : n <= .005 ? "vide" : m ? `<span class="texte-orange">${nb(n)} / ${nb(c.cap)} HL, il manque ${hl(m)}</span>` : c.cap && !c.flexible && c.cap - n <= .05 ? "pleine" : c.cap ? `${nb(n)} / ${nb(c.cap)} HL` : hl(n)}</li>`; }).join("");
 }
 function majApport() {
   const f = document.querySelector('form[data-form="op"]'); if (!f) return;
@@ -890,7 +928,8 @@ function analyseRepartition(b, E) {
     if (!ids.has(c.cuve) && e.vol > 0) notes.push(["attention", `${cu.nom} contient déjà ${hl(e.vol)} de « ${esc(e.lot)} », qui sera mélangé à l'assemblage.`]);
     if (cu.cap && fin > cu.cap + 0.005) notes.push(["erreur", `${cu.nom} : ${hl(fin)} après assemblage pour ${hl(cu.cap)} de capacité.`]);
     return { cuve: c.cuve, recu: r.totCol[j], fin, cap: cu.cap }; });
-  b.cibles.forEach(c => { const cu = cuveParId(c.cuve); if (cu && cu.flexible && num(c.vol) === null) notes.push(["erreur", `${cu.nom} est une cuve flexible : indiquez le volume qu'elle doit recevoir.`]); });
+  const pasPleines = r.cibles.map((c, j) => { const cu = cuveParId(c.cuve), etats = r.sources.map(s => E[s.cuve].etat); return { c: cu, m: manqueCuve(cu, { vol: apres[j].fin, etat: etats.includes("En fermentation") ? "En fermentation" : etats[0] }) }; }).filter(x => x.m > 0);
+  if (pasPleines.length) notes.push(["attention", `<strong>${pasPleines.length > 1 ? "Ces cuves ne seront pas pleines" : "Cette cuve ne sera pas pleine"} :</strong> ${texteManque(pasPleines)}. Choisissez des cuves plus petites, ou ajoutez une cuve à plafond mobile : elle prendra le reste.`]);
   const restes = r.sources.map(s => ({ cuve: s.cuve, reste: r2(E[s.cuve].vol - s.vol) })).filter(x => x.reste > 0.005 && !r.cibles.some(c => c.cuve === x.cuve));
   if (restes.length) notes.push(["info", `Il restera ${restes.map(x => `${hl(x.reste)} en ${nomCuve(x.cuve)}`).join(", ")}.`]);
   return { ...r, apres, notes };
@@ -912,7 +951,7 @@ function vAssemblage(q) {
       <td class="cf-nombre">${e ? hl(e.vol) : ""}</td><td><span class="cf-champ"><input name="s-vol" inputmode="decimal" value="${esc(s.vol ?? "")}" placeholder="${e ? nb(e.vol) : ""}" aria-label="Volume pris ${i + 1}"></span></td></tr>`; };
   const lC = i => { const c = b.cibles[i] || {}; const cu = c.cuve ? cuveParId(c.cuve) : null; const e = cu ? E[c.cuve] : null; const place = cu ? placeCible(e, cu, ids.has(c.cuve)) : null;
     return `<tr><td><span class="cf-champ"><select name="c-cuve" aria-label="Cuve de destination ${i + 1}">${opts(tous, c.cuve, "—")}</select></span></td>
-      <td class="cf-nombre">${cu ? (cu.cap ? hl(cu.cap) : "flexible") : ""}</td><td><span class="cf-champ"><input name="c-vol" inputmode="decimal" value="${esc(c.vol ?? "")}" placeholder="${place !== null && cu ? nb(place) : cu ? "à saisir" : ""}" aria-label="Volume reçu ${i + 1}"></span></td></tr>`; };
+      <td class="cf-nombre">${cu ? (cu.cap ? hl(cu.cap) : "plafond mobile") : ""}</td><td><span class="cf-champ"><input name="c-vol" inputmode="decimal" value="${esc(c.vol ?? "")}" placeholder="${place !== null && cu ? nb(place) : cu ? "le reste" : ""}" aria-label="Volume reçu ${i + 1}"></span></td></tr>`; };
   const r = b.sources.length || b.cibles.length ? analyseRepartition(b, E) : null;
   const bloquant = !r || r.erreur || r.notes.some(n => n[0] === "erreur");
   const barre = `<div class="cf-barre"><h1>Répartition d'assemblage</h1><div class="cf-actions">
@@ -920,7 +959,7 @@ function vAssemblage(q) {
       <button class="cf-btn" data-act="archiver-repartition" ${!r || r.erreur ? "disabled" : ""}>Archiver sans toucher à la cuverie</button>
       <button class="cf-btn" data-act="imprimer-repartition" ${!r || r.erreur ? "disabled" : ""}>Imprimer</button></div></div>`;
   const contenu = `<form data-form="repartition" class="repartition" autocomplete="off">
-    <p class="cf-aide intro-outil">Choisissez les cuves d'origine et de destination : la répartition se calcule à chaque changement. Chaque cuve d'origine est partagée entre les destinations au prorata de leur place, pour que toutes reçoivent le même mélange (même calcul que la macro « Assembler »). Volume vide à l'origine = toute la cuve ; à la destination = la place libre.</p>
+    <p class="cf-aide intro-outil">Choisissez les cuves d'origine et de destination : la répartition se calcule à chaque changement. Chaque cuve d'origine est partagée entre les destinations au prorata de leur place, pour que toutes reçoivent le même mélange (même calcul que la macro « Assembler »). Volume vide à l'origine = toute la cuve ; à la destination = la place libre, ou le reste pour une cuve à plafond mobile.</p>
     <div class="deux-colonnes">
       <div><h2>Origine</h2><table class="cf-tableau saisie-tab"><thead><tr><th>Cuve</th><th class="cf-nombre">Dans la cuve</th><th>Volume pris (HL)</th></tr></thead><tbody>${Array.from({ length: nS }, (_, i) => lS(i)).join("")}</tbody></table></div>
       <div><h2>Destination</h2><table class="cf-tableau saisie-tab"><thead><tr><th>Cuve</th><th class="cf-nombre">Capacité</th><th>Volume reçu (HL)</th></tr></thead><tbody>${Array.from({ length: nC }, (_, i) => lC(i)).join("")}</tbody></table>
@@ -1229,9 +1268,9 @@ document.addEventListener("click", ev => {
   if (!b) { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("a,button,input,select,label")) location.hash = tr.dataset.href; return; }
   const a = b.dataset.act; const { page, q } = route();
   if (a === "reinit") { if (confirm("Remettre la cave à zéro ? Vos saisies dans ce navigateur seront effacées.")) { reinitialiser(); Domaine.modifier(d => { Object.assign(d, Domaine.departCave()); }); flash("Cave remise à zéro."); aller("cuverie"); } }
-  else if (a === "tout") { const l = b.closest(".ligne-transfert"); const de = l.querySelector('[name="de"]').value; if (de) l.querySelector('[name="vol"]').value = String(ETAT.E[de].vol).replace(".", ","); }
+  else if (a === "tout") { const l = b.closest(".ligne-transfert"); const de = l.querySelector('[name="de"]').value; if (de) l.querySelector('[name="vol"]').value = String(ETAT.E[de].vol).replace(".", ","); l.querySelector('[name="vol"]').dataset.main = "1"; majTransfert(); }
   else if (a === "tout-sortie") { const f = b.closest("form"); const c = f.cuve.value; if (c) f.vol.value = String(ETAT.E[c].vol).replace(".", ","); }
-  else if (a === "ligne-transfert") { const c = document.querySelector(".lignes-transfert"); const n = c.lastElementChild.cloneNode(true); n.querySelectorAll("input").forEach(i => { i.value = ""; }); n.querySelectorAll("select").forEach(s => { s.selectedIndex = 0; }); c.appendChild(n); }
+  else if (a === "ligne-transfert") { const c = document.querySelector(".lignes-transfert"); const n = c.lastElementChild.cloneNode(true); n.querySelectorAll("input").forEach(i => { i.value = ""; delete i.dataset.main; }); n.querySelectorAll("select").forEach(s => { s.selectedIndex = 0; }); c.appendChild(n); }
   else if (a === "vider-repartition") { if (confirm("Vider la répartition en cours (cuves d'origine, de destination et résultat) ?")) { S.brouillon[S.app] = {}; sauver(); rendre(); } }
   else if (a === "archiver-repartition" || a === "imprimer-repartition") {
     const bb = brouillon(); const r = analyseRepartition(bb, ETAT.E); if (r.erreur) return;
@@ -1273,6 +1312,7 @@ document.addEventListener("change", ev => {
   if (t.dataset.filtre) { const p = Object.fromEntries(q.entries()); delete p.id; delete p.k; delete p.cuve; p[t.dataset.filtre] = t.value; aller(page, p); return; }
   if (t.closest('form[data-form="repartition"]')) { lireRepartition(t.form); rendre(); return; }
   if (t.closest('form[data-form="op"][data-type="apport"]')) majApport();
+  if (t.closest('form[data-form="op"][data-type="transfert"]')) majTransfert(t);
   if (t.closest('form[data-form="essai"]')) majEssai();
   if (t.matches("[data-calc]")) majOutils();
 });
@@ -1280,6 +1320,7 @@ document.addEventListener("input", ev => {
   const t = ev.target;
   if (t.closest('form[data-form="essai"]')) majEssai();
   else if (t.closest('form[data-form="op"][data-type="apport"]')) majApport();
+  else if (t.name === "vol" && t.closest('form[data-form="op"][data-type="transfert"]')) majTransfert(t);
   else if (t.matches("[data-calc]")) majOutils();
 });
 document.addEventListener("submit", ev => {
@@ -1308,6 +1349,7 @@ document.addEventListener("submit", ev => {
       o = { type: t, ...commun, cuve: g("cuve"), vol: v, motif: g("motif") }; }
     else if (t === "etat") { if (!g("cuve")) { flash("Choisissez la cuve.", "erreur"); rendre(); return; } o = { type: t, ...commun, cuve: g("cuve"), etat: g("etat") }; }
     const c = o.cuve || (o.lignes ? o.lignes[0].vers : o.cuves ? o.cuves[0] : "");
+    if (["entree", "transfert", "sortie", "etat"].includes(t) && !cuvesPleinesOk(f, o)) return;
     if (!enregistrerOp(o, ["cuverie", { cuve: c }])) rendre();
   } else if (typ === "densites") {
     let n = 0; const base = { date: g("date") || auj(), heure: g("heure"), qui: g("qui") || S.utilisateur, app: S.app };
@@ -1324,6 +1366,7 @@ document.addEventListener("submit", ev => {
     if (r.erreur || r.notes.some(x => x[0] === "erreur")) { flash("La répartition contient une erreur : corrigez-la avant de valider.", "erreur"); rendre(); return; }
     b.nom = g("nom"); b.lot = g("lot");
     const o = { type: "assemblage", date: g("date") || auj(), heure: heureAct(), qui: S.utilisateur, nom: g("nom"), lot: g("lot") || g("nom"), pas: b.pas, sources: r.sources, cibles: r.cibles };
+    if (!cuvesPleinesOk(f, o)) return;
     if (enregistrerOp(o)) { S.brouillon[S.app] = {}; sauver(); aller("cuverie", { f: "occupees" }); } else rendre();
   } else if (typ === "essai") {
     const lignes = lignesEssai(f).map(x => ({ cuve: x.cuve, vol: x.vol })); if (!g("nom") || !lignes.length) { flash("Donnez un nom à l'essai et choisissez au moins une cuve.", "erreur"); rendre(); return; }

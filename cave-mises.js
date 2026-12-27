@@ -66,6 +66,7 @@ document.addEventListener("submit", ev => {
     if (!n || Domaine.chercherLot(n)) return stop(`Le numéro ${esc(n)} existe déjà. Choisissez-en un autre.`); if (!(bt > 0) || bt > Math.floor(vol * 100 / .75 + 1e-6)) return stop(`Le nombre de bouteilles ne va pas avec ${hl(vol)}.`);
     const compo = {}; l.forEach(x => { const e = ETAT.E[x.cuve]; Object.entries(e.compo).forEach(([p, v]) => { compo[p] = (compo[p] || 0) + v / e.vol * x.vol; }); });
     const n0 = S.operations.length; const cu = CUVEES.find(c => c[0] === f.cuvee.value);
+    if (!cuvesPleinesOk(f, l.map(x => ({ type: "sortie", date, heure: heureAct(), cuve: x.cuve, vol: x.vol })))) return;
     for (const x of l) if (!enregistrerOp({ type: "sortie", date, heure: heureAct(), qui: Domaine.utilisateur().nom, cuve: x.cuve, vol: x.vol, motif: "Mise en bouteille", note: "Lot " + n })) { S.operations.length = n0; sauver(); const m = (ui.flash.pop() || {}).txt || "La mise n'a pas pu être enregistrée."; ui.flash.length = 0; return stop(m); }
     ui.flash.length = 0; Domaine.modifier(d => d.mises.push({ num: n, date, cuvee: cu[0], lib: `${cu[1]} ${f.mill.value.trim()}`, cuves: l.map(x => x.cuve), vol, bouteilles: bt, app: S.app, op: S.operations[n0].id, compo: Object.entries(compo).sort((a, b) => b[1] - a[1]).map(([p, v]) => [p, r2(v)]), nouvelle: true }));
     flash(`Mise ${esc(n)} enregistrée : ${nb(bt, 0)} bouteilles au stock.`); aller("mises", { num: n });
