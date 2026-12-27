@@ -17,7 +17,7 @@ function faits() {
   return {
     vigne: ["#7E9A5A", li(enCours, "travail en cours", "travaux en cours", "vigne.html#/travaux?o=encours") + li(prevus, "prévu", "prévus", "vigne.html#/travaux?o=prevu") + li(V.parcelles.filter(p => p.actif).length, "parcelle", "parcelles", "vigne.html#/parcelles")],
     atelier: ["#7C93A6", li(D.tracteurs.length, "engin", "engins", "atelier.html#/garage") + li(imm, "immobilisé", "immobilisés", "atelier.html#/garage") + li(pieces, "pièce à commander", "pièces à commander", "atelier.html#/pieces")],
-    cave: ["#A35464", li(vend, "vendange à encuver", "vendanges à encuver", "cave.html#/vendanges") + li(mises, "mise cette année", "mises cette année", "cave.html#/mises") + li(C.cuves.filter(c => c.actif).length, "cuve", "cuves", "cave.html#/cuverie")],
+    cave: ["#A35464", li(vend, "vendange à encuver", "vendanges à encuver", "cave.html#/vendanges") + li(mises, "mise cette année", "mises cette année", "cave.html#/mises") + li(C.cuves.filter(c => c.actif && !c.genre).length, "cuve", "cuves", "cave.html#/cuverie")],
     commandes: ["#D3A072", u.tablette ? li(r.etiquetage, "commande à préparer", "commandes à préparer", "commandes.html#tab") : li(r.mails, "mail à traiter", "mails à traiter", "commandes.html#pc") + li(r.etiquetage, "à l'étiquetage", "à l'étiquetage", "commandes.html#pc") + li(r.pretes, "prête à enlever", "prêtes à enlever", "commandes.html#pc")],
   };
 }

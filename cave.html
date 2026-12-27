@@ -291,7 +291,11 @@ body { margin: 0; }
 .matrice th:first-child, .matrice td:first-child, .apres th:first-child, .apres td:first-child { padding-left: 12px; }
 .apres { width: auto; min-width: 420px; margin-top: 14px; }
 .essai-tab { max-width: 720px; }
-.nu.apres-t { margin: 16px 0 0; } .apres-t:empty { display: none; } .texte-orange { color: var(--orange-texte); } .manque-m { margin: 0 0 16px; max-width: 760px; }
+.nu.apres-t { margin: 16px 0 0; } .apres-t:empty { display: none; }
+.cf-nav label.muet { visibility: hidden; } @media (max-width: 860px) { label.muet, .m-app:has(.muet), .m-soc:has(.muet) { display: none !important; } } .chai .cvg { align-items: start; } .chai h2 small { font-size: 15px; font-weight: 400; color: var(--encre-3); } .cv.fut svg { margin-bottom: 4px; } .source-ch { grid-column: span 2; } .total-ch { margin: 18px 0 0; line-height: 24px; } .total-ch:empty, .err-ch:empty { display: none; } .total-ch strong { font-size: 18px; } .err-ch { margin: 0; } .que-fut[hidden], .grille[hidden] { display: none; } .grille + .si-cuve, .choix-ch + .grille, .si-cuve + .si-plein { margin-top: 16px; }
+.tfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; max-width: 860px; } .tf { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 72px; padding: 8px 10px; box-sizing: border-box; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); cursor: pointer; text-align: center; } .tf small { font-size: 13px; line-height: 18px; color: var(--encre-3); } .tf small.texte-orange { color: var(--orange-texte); } .tf strong { font-weight: 600; }
+.tf > input, .choix-ch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .tf:has(> input:checked), .choix-ch label:has(input:checked) { background: var(--accent-select); border-color: var(--accent-texte); } .tf:not(.ouil):has(:focus-visible), .choix-ch label:has(:focus-visible) { outline: 2px solid var(--accent-texte); outline-offset: 2px; } .tf.ouil { flex-direction: row; justify-content: space-between; gap: 10px; text-align: left; cursor: text; } .tf.ouil span:first-child { display: flex; flex-direction: column; } .tf.ouil .cf-champ { width: 68px; box-sizing: border-box; } .tfs:has(.ouil) { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } form.saisie fieldset { min-width: 0; } .chai .cvg { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); } @media (max-width: 760px) { .chai .cvg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; } .cv.fut svg { width: 62px; height: 62px; } .cv.fut { padding-left: 0; padding-right: 0; } .tfs:not(:has(.ouil)) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+.choix-ch { display: flex; flex-wrap: wrap; gap: 8px; } .choix-ch label { position: relative; font-weight: 600; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--trait-champ); border-radius: var(--angle-2); } .texte-orange { color: var(--orange-texte); } .manque-m { margin: 0 0 16px; max-width: 760px; }
 .essai-tab tr.total td { border-top: 2px solid var(--encre); }
 .resultat-calc { margin: 0; font-size: 18px; line-height: 26px; }
 .outils .section { max-width: 1000px; }
@@ -375,25 +379,25 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
 /* ---------------------------------------------------------- moteur : état de la cuverie, répartition */
 const r2 = v => Math.round((+v || 0) * 100) / 100;
 const cuveParId = id => S.cuves.find(c => c.id === id);
-const nomCuve = id => { const c = cuveParId(id); return c ? c.nom : String(id || "").replace(/^[SM]:/, ""); };
+const nomCuve = id => { const c = cuveParId(id); return c ? c.genre ? nomFut(c) : c.nom : String(id || "").replace(/^[SM]:/, ""); };
 const APP = { S: "Sancerre", M: "Menetou-Salon" };
 const ordreOps = (a, b) => (a.date + (a.heure || "") + String(a.id).padStart(7)).localeCompare(b.date + (b.heure || "") + String(b.id).padStart(7));
 
-function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", compo: {}, mesures: [], ops: [], depuis: null, inst: null }; }
+function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", compo: {}, mesures: [], ops: [], vins: [], depuis: null, inst: null }; }
 
 /* Retire v HL d'une cuve ; renvoie la composition retirée (au prorata). */
 function retirer(e, v) {
   const out = {}; const k = e.vol > 0 ? Math.min(1, v / e.vol) : 0;
   Object.entries(e.compo).forEach(([o, x]) => { const q = x * k; out[o] = q; e.compo[o] = x - q; if (e.compo[o] < 1e-6) delete e.compo[o]; });
   e.vol = r2(e.vol - v);
-  if (e.vol <= 0.005) { const m = e.mesures; Object.assign(e, etatVide(), { mesures: m, ops: e.ops }); e.vol = 0; e.compo = {}; }
+  if (e.vol <= 0.005) { const m = e.mesures; Object.assign(e, etatVide(), { mesures: m, ops: e.ops, vins: e.vins }); e.vol = 0; e.compo = {}; }
   return out;
 }
 function ajouter(e, v, compo, infos) {
   const vide = e.vol <= 0.005;
   e.vol = r2(e.vol + v);
   Object.entries(compo).forEach(([o, x]) => { e.compo[o] = (e.compo[o] || 0) + x; });
-  if (vide) { Object.assign(e, { lot: infos.lot || "", couleur: infos.couleur || "", mill: infos.mill || "", etat: infos.etat || "", depuis: infos.date, inst: infos.inst || null }); e.mesures = []; }
+  if (vide) { Object.assign(e, { lot: infos.lot || "", couleur: infos.couleur || "", mill: infos.mill || "", etat: infos.etat || "", depuis: infos.date, inst: infos.inst || null }); e.mesures = []; e.vins.push({ vin: infos.lot || "", an: infos.mill || "" }); }
 }
 
 /* Répartition d'un assemblage : reprise fidèle de la macro CalculerRepartitionCuves
@@ -421,14 +425,14 @@ function repartir(sources, cibles, pas) {
 /* Règle du domaine : une cuve est toujours pleine (oxydation), sauf plafond mobile et fermentation alcoolique.
    Renvoie ce qui manque, en HL (0 si tout va bien). */
 const FERMENTE = ["Moût", "En fermentation"];
-const manqueCuve = (c, e) => c && c.cap && !c.flexible && e && e.vol > 0.005 && !FERMENTE.includes(e.etat) && c.cap - e.vol > 0.05 ? r2(c.cap - e.vol) : 0;
+const manqueCuve = (c, e) => c && c.cap && !c.flexible && e && e.vol > 0.005 && !FERMENTE.includes(e.etat) && c.cap - e.vol > (c.genre ? 0.004 : 0.05) ? r2(c.cap - e.vol) : 0;
 /* Cuves qu'une opération laisserait incomplètes (celles qui l'étaient déjà et qui se remplissent ne comptent pas). */
 function incompletesApres(o) {
   const essai = { ...o, app: o.app || S.app, id: 1e9, statut: "actif" }, avant = ETAT.E, r = calculerEtat([...S.operations, essai]); ETAT = calculerEtat();
   if (r.anomalies.some(a => a.op.id === 1e9)) return [];
   return cuvesOp(essai).map(id => ({ c: cuveParId(id), m: manqueCuve(cuveParId(id), r.E[id]), fin: r.E[id] })).filter(x => x.m > 0 && !(manqueCuve(x.c, avant[x.c.id]) > 0 && x.fin.vol >= avant[x.c.id].vol && x.fin.etat === avant[x.c.id].etat));
 }
-const texteManque = l => l.map(x => `${esc(x.c.nom)} (il manque ${hl(x.m)})`).join(", ");
+const texteManque = l => l.map(x => `${esc(nomCuve(x.c.id))} (il manque ${x.c.genre ? enL(x.m) : hl(x.m)})`).join(", ");
 /* Avant d'enregistrer : prévient une fois, sans vider le formulaire ; un second appui enregistre quand même. */
 function cuvesPleinesOk(f, o) {
   const l = [].concat(o).flatMap(incompletesApres), cle = l.map(x => x.c.id + x.m).join("|"); if (!l.length || f.dataset.passe === cle) return true;
@@ -538,8 +542,13 @@ let S = charger();
 const ui = { flash: [] };
 let ETAT = null; // { E, anomalies } de l'affichage en cours
 
+/* Essais commencés avant l'arrivée du chai : on y ajoute les fûts d'exemple, sans toucher au reste */
+function avecChai(d) {
+  if (d.cuves.some(c => c.genre)) return d; const futs = DONNEES_CAVE.cuves.filter(c => c.genre); d.cuves.push(...JSON.parse(JSON.stringify(futs))); let n = d.operations.reduce((m, o) => Math.max(m, o.id), 0);
+  DONNEES_CAVE.operations.filter(o => o.type === "entree" && futs.some(c => c.id === o.cuve)).forEach(o => d.operations.push({ ...o, id: ++n })); return d;
+}
 function charger() {
-  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version || (d.version === 10 && d.operations.length > 451)) return d; } } catch (e) {}
+  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version || (d.version === 10 && d.operations.length > 451) || (d.version === 11 && d.operations.length > 457)) return avecChai(d); } } catch (e) {}
   return JSON.parse(JSON.stringify(DONNEES_CAVE));
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
@@ -569,7 +578,7 @@ function nb(v, d = 2) {
 const hl = v => nb(v, 2) + " HL";
 const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".").trim()); return isNaN(n) ? null : n; };
 const nouvelId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-const cuvesApp = (app, tout) => S.cuves.filter(c => c.app === (app || S.app) && (tout || c.actif));
+const cuvesApp = (app, tout) => S.cuves.filter(c => !c.genre && c.app === (app || S.app) && (tout || c.actif));
 const liste = t => S.listes[t] || [];
 const prodParNom = n => S.produits.find(p => p.nom === n);
 function flash(txt, cat = "ok") { ui.flash.push({ txt, cat }); }
@@ -579,7 +588,7 @@ function annees() { const a = new Set(S.operations.map(o => +o.date.slice(0, 4))
 const TYPES = { entree: "Entrée", transfert: "Transfert", assemblage: "Assemblage", apport: "Apport", mesure: "Mesure", sortie: "Sortie", etat: "Changement d'état" };
 const STATUT_ETAT = { "": "neutre", "Moût": "info", "En fermentation": "encours", "Fermentation malolactique": "encours", "Vin – élevage": "ok", "Prêt à la mise": "ok" };
 const statutEtat = (etat, vol) => vol > 0 ? `<span class="cf-statut cf-statut-${STATUT_ETAT[etat] || "neutre"}">${esc(etat || "Occupée")}</span>` : '<span class="cf-statut cf-statut-neutre">Vide</span>';
-const optCuve = (c, e) => [c.id, `${c.nom}${e && e.vol > 0 ? ` — ${e.lot || "?"} (${nb(e.vol)} HL)` : ` — vide (${c.cap ? c.cap + " HL" : "plafond mobile"})`}`];
+const optCuve = (c, e) => [c.id, `${nomCuve(c.id)}${e && e.vol > 0 ? ` — ${e.lot || "?"} (${nb(e.vol)} HL)` : ` — vide (${c.cap ? c.cap + " HL" : "plafond mobile"})`}`];
 
 /* Résumé d'une opération pour les listes */
 function resumeOp(o) {
@@ -609,6 +618,7 @@ const ICONES = {
   mises: '<path d="M10 2h4v5l2 4v10H8V11l2-4z M8 14h8"/>',
   cuverie: '<path d="M6 3h12v4a6 6 0 0 1 0 0v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7z M6 9h12"/>',
   saisie: '<path d="M12 5v14M5 12h14"/>',
+  chai: '<circle cx="12" cy="12" r="9"/><path d="M8.5 4v16M15.5 4v16M3 12h5.5M15.5 12H21"/><circle cx="12" cy="12" r="1.2"/>',
   fermentations: '<path d="M3 17l5-6 4 3 5-8 4 5"/>',
   assemblage: '<path d="M4 5h5l6 14h5 M4 19h5l2-5 M15 5h5"/>',
   essais: '<path d="M9 3v6l-5 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3 M8 3h8 M6 15h12"/>',
@@ -624,8 +634,8 @@ function nav(page) {
   return `<nav class="cf-nav" aria-label="Rubriques">
     <img class="cf-logo" src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">
     <div class="cf-app">Cave ${esc(S.campagne)}</div>
-    <label class="cf-label societe"><span class="cf-aide">Appellation</span><span class="cf-champ"><select data-ch="app" aria-label="Appellation">${opts([["S", "Sancerre"], ["M", "Menetou-Salon"]], S.app)}</select></span></label>
-    ${a("cuverie", "Cuverie")}
+    <label class="cf-label societe ${page === "chai" ? "muet" : ""}"><span class="cf-aide">Appellation</span><span class="cf-champ"><select data-ch="app" aria-label="Appellation">${opts([["S", "Sancerre"], ["M", "Menetou-Salon"]], S.app)}</select></span></label>
+    ${a("cuverie", "Cuverie")}${a("chai", "Chai")}
     <p class="grp">Au quotidien</p>${a("saisie", "Saisir une opération")}${a("vendanges", "Vendanges à encuver", apportsEnAttente(S.app).length ? `<span class="cf-badge urgent">${apportsEnAttente(S.app).length}</span>` : "")}${a("fermentations", "Fermentations", enFerm ? `<span class="cf-badge" title="Cuves en fermentation">${enFerm}</span>` : "")}${a("mises", "Mises en bouteille")}${a("journal", "Journal de cave")}
     <p class="grp">Assemblages et calculs</p>${a("essais", "Essais d'assemblage")}${a("assemblage", "Répartition d'assemblage")}${a("outils", "Outils de calcul")}
     <p class="grp">Documents et réglages</p>${a("imprimables", "Fiches à imprimer")}${a("archives", "Archives")}${a("referentiels", "Paramètres")}
@@ -642,7 +652,7 @@ function messages() {
 function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande;
   Domaine.relire(); S.operations.forEach(o => { if (o.qui) o.qui = Domaine.alias(o.qui); }); ETAT = calculerEtat();
-  const vues = { cuverie: vCuverie, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
+  const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
   document.getElementById("app").innerHTML = nav(p) + `<main class="contenu">${v.barre || ""}${messages()}${v.contenu}</main>`;
@@ -693,7 +703,7 @@ function vCuverie(q) {
   if (filtre === "fermentation") l = l.filter(c => ferm.includes(c));
   const vol = occ.reduce((x, c) => x + E[c.id].vol, 0);
   const libre = cuves.filter(c => c.cap).reduce((x, c) => x + Math.max(0, c.cap - E[c.id].vol), 0);
-  const sel = cuveParId(q.get("cuve"));
+  const sel = cuveParId(q.get("cuve")); if (sel && sel.genre) setTimeout(() => location.replace(lien("chai", { f: sel.id })), 0);
   const vue = q.get("vue") || ui.vueCuves || "dessin"; ui.vueCuves = vue; const vides = q.get("vides") === "1"; const base = { f: filtre, loc, ...(vides ? { vides: 1 } : {}) };
   const parCouleur = {}; occ.forEach(c => { const k = E[c.id].couleur || "?"; parCouleur[k] = (parCouleur[k] || 0) + E[c.id].vol; });
   const barre = `<div class="cf-barre"><h1>Cuverie</h1><div class="cf-actions">
@@ -770,7 +780,8 @@ window.CHOIX = () => TYPES_SAISIE.map(([k, nom, d]) => ({ nom, d, href: lien("sa
 const vQuelleOp = q => ({ titre: "Quelle opération ?", barre: `<div class="cf-barre"><h1>Quelle opération ?</h1></div>`, contenu: `<ul class="quoi">${TYPES_SAISIE.map(([k, nom, d]) => `<li><a href="${lien("saisie", { type: k, cuve: q.get("cuve") })}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${esc(nom)}</a></li>`).join("")}</ul>` });
 function vSaisie(q) {
   const type = q.get("type"), choisi = TYPES_SAISIE.find(x => x[0] === type); if (!choisi) return vQuelleOp(q); const cuve = q.get("cuve") || ""; const E = ETAT.E;
-  const cuves = cuvesApp(); const occ = cuves.filter(c => E[c.id].vol > 0);
+  const cu0 = cuveParId(cuve); if (cu0 && cu0.app !== S.app) S.app = cu0.app;
+  const cuves = [...cuvesApp(), ...(["mesure", "apport", "sortie", "etat"].includes(type) ? chaiApp(S.app) : [])]; const occ = cuves.filter(c => E[c.id].vol > 0);
   const tous = cuves.map(c => optCuve(c, E[c.id])); const pleins = occ.map(c => optCuve(c, E[c.id]));
   const champ = (lib, html, cls) => `<label class="cf-label ${cls || ""}">${lib}<span class="cf-champ">${html}</span></label>`;
   const qui = `<label class="cf-label">Par<span class="cf-champ"><input name="qui" list="dl-operateurs" value="${esc(S.utilisateur || "")}" required></span></label>`;
@@ -810,7 +821,7 @@ function vSaisie(q) {
       ${champ(`<span>Dose (<span id="u-dose">${esc(p.unite)}</span>)</span>`, `<input name="dose" inputmode="decimal" value="${nb(p.dose)}" required>`)}
       ${qui}${note}</div>${p.note ? `<p class="cf-aide" style="margin-top:8px">${esc(p.note)}</p>` : ""}</fieldset>
       <fieldset><legend>Cuves <span class="cf-aide">quantités calculées sur le volume de chaque cuve</span></legend>
-      <div class="cases-cuves">${occ.map(c => `<label class="parcelle ${c.id === cuve ? "coche" : ""}"><input type="checkbox" name="cuves" value="${c.id}" ${c.id === cuve ? "checked" : ""}><span><strong>${esc(c.nom)}</strong> <small>${esc(E[c.id].lot)} · ${hl(E[c.id].vol)}</small></span><span class="q" data-vol="${E[c.id].vol}"></span></label>`).join("") || '<p class="texte-3">Aucune cuve occupée.</p>'}</div>
+      <div class="cases-cuves">${occ.map(c => `<label class="parcelle ${c.id === cuve ? "coche" : ""}"><input type="checkbox" name="cuves" value="${c.id}" ${c.id === cuve ? "checked" : ""}><span><strong>${esc(nomCuve(c.id))}</strong> <small>${esc(E[c.id].lot)} · ${hl(E[c.id].vol)}</small></span><span class="q" data-vol="${E[c.id].vol}"></span></label>`).join("") || '<p class="texte-3">Aucune cuve occupée.</p>'}</div>
       <p class="total-apport" id="total-apport"></p></fieldset>`;
   } else if (type === "mesure") {
     const e = E[cuve] || {}; const rouge = e.couleur === "Rouge";
@@ -1051,7 +1062,7 @@ function vJournal(q) {
     <nav class="cf-onglets" aria-label="Type">${[["", "Tout", total], ...Object.keys(TYPES).map(k => [k, TYPES[k].replace("Changement d'état", "États"), comptes[k] || 0])].map(([k, lib, n]) => `<a href="${lien("journal", { ...base, type: k })}" ${type === k ? 'aria-current="page"' : ""}>${lib}<span class="cf-compte">${n}</span></a>`).join("")}</nav>
     <div class="filtres">
       <label class="cf-label">Année<span class="cf-champ"><select data-filtre="annee">${opts(ans, annee)}</select></span></label>
-      <label class="cf-label">Cuve<span class="cf-champ"><select data-filtre="cuve">${opts(cuvesApp(null, true).map(c => [c.id, c.nom]), cuve, "Toutes")}</select></span></label>
+      <label class="cf-label">Cuve<span class="cf-champ"><select data-filtre="cuve">${opts([...cuvesApp(null, true), ...chaiTous(true).filter(c => c.app === S.app)].map(c => [c.id, nomCuve(c.id)]), cuve, "Toutes")}</select></span></label>
       <label class="cf-label">Statut<span class="cf-champ"><select data-filtre="statut">${opts([["actif", "Enregistrées"], ["annule", "Annulées"], ["tous", "Toutes"]], statut)}</select></span></label></div>`;
   let mc = ""; const lignes = montre.map(o => { const h = lien("journal", { ...base, id: o.id }); const mo = o.date.slice(0, 7), tete = mo !== mc ? `<tr class="groupe"><th colspan="5">${nomMois(mo)}</th></tr>` : ""; mc = mo;
     return `${tete}<tr data-href="${h}" class="${o.statut === "annule" ? "annule" : ""}" ${idSel === o.id ? 'aria-selected="true"' : ""}><td class="cf-ref"><a class="ligne" href="${h}">${o.id}</a></td>
@@ -1200,7 +1211,7 @@ function noterMotif(l, avant, v) {
 }
 function vReferentiels(q) {
   const onglet = q.get("o") || "cuves";
-  const barre = `<div class="cf-barre"><h1>Paramètres</h1></div><nav class="cf-onglets" aria-label="Paramètres">${[["cuves", "Cuves et emplacements"], ["listes", "Motifs et états"], ["produits", "Produits de cave"], ["operateurs", "Opérateurs"], ["reglages", "Réglages"]].map(([k, lib]) => `<a href="${lien("referentiels", { o: k })}" ${onglet === k ? 'aria-current="page"' : ""}>${lib}</a>`).join("")}</nav>`;
+  const barre = `<div class="cf-barre"><h1>Paramètres</h1></div><nav class="cf-onglets" aria-label="Paramètres">${[["cuves", "Cuves et emplacements"], ["lieux", "Lieux du chai"], ["listes", "Motifs et états"], ["produits", "Produits de cave"], ["operateurs", "Opérateurs"], ["reglages", "Réglages"]].map(([k, lib]) => `<a href="${lien("referentiels", { o: k })}" ${onglet === k ? 'aria-current="page"' : ""}>${lib}</a>`).join("")}</nav>`;
   let contenu = "";
   if (onglet === "cuves") {
     const l = cuvesApp(null, true); const id = q.get("id"); const sel = id === "nouveau" ? { id: "", nom: "", cap: null, type: "Inox", loc: "", actif: 1 } : cuveParId(id);
@@ -1214,10 +1225,11 @@ function vReferentiels(q) {
           <label class="cf-label">Contenu maximum (HL)<span class="cf-champ"><input name="cap" inputmode="decimal" value="${sel.cap ?? ""}"></span></label><label class="cases"><input type="checkbox" name="flexible" ${sel.flexible ? "checked" : ""}> Plafond mobile (cuve flexible)</label>
           <div class="deux"><label class="cf-label">Type<span class="cf-champ"><input name="type" list="dl-types" value="${esc(sel.type)}"></span></label>
           <label class="cf-label">Emplacement<span class="cf-champ"><input name="loc" list="dl-locs" value="${esc(sel.loc)}"></span></label></div>
-          <datalist id="dl-types">${[...new Set(S.cuves.map(c => c.type).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("")}</datalist><datalist id="dl-locs">${[...new Set(S.cuves.map(c => c.loc).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+          <datalist id="dl-types">${[...new Set(cuvesApp(null, true).map(c => c.type).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("")}</datalist><datalist id="dl-locs">${[...new Set(cuvesApp(null, true).map(c => c.loc).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("")}</datalist>
           <label class="cases"><input type="checkbox" name="actif" ${sel.actif ? "checked" : ""}> En service (proposée dans les listes)</label>
           ${sel.id && ETAT.E[sel.id] && ETAT.E[sel.id].vol > 0 ? `<p class="cf-aide">Contient actuellement ${hl(ETAT.E[sel.id].vol)} : elle ne peut pas être mise hors service.</p>` : ""}
           <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form></section>` : ""}</div>`;
+  } else if (onglet === "lieux") { contenu = parLieux(q);
   } else if (onglet === "produits") {
     const id = q.get("id"); const sel = id === "nouveau" ? { id: 0, nom: "", categorie: "", unite: "g/hL", dose: null, solution: null, actif: 1 } : S.produits.find(p => p.id === +id);
     contenu = `<div class="zone"><div class="principal"><div class="ligne-form" style="padding:14px var(--espace-7)"><a class="cf-btn cf-btn-principal" href="${lien("referentiels", { o: onglet, id: "nouveau" })}">Ajouter un produit</a></div>
@@ -1293,7 +1305,7 @@ document.addEventListener("click", ev => {
   else if (a === "suppr-liste") { const { l, v } = b.dataset; if (l === "op") Domaine.opBascule(v); else { S.listes[l].splice(S.listes[l].indexOf(v), 1); sauver(); flash(`${esc(v)} n'est plus proposé. Le journal ne change pas.`); aller("referentiels", { o: "listes" }); return; } rendre(); }
   else if (a === "xlsx-cuverie") {
     const rows = S.cuves.map(c => { const e = ETAT.E[c.id]; const t = Object.values(e.compo).reduce((x, y) => x + y, 0) || 1;
-      return { Appellation: APP[c.app], Cuve: c.nom, "Capacité (HL)": c.cap ?? "flexible", Type: c.type, Emplacement: c.loc, "Volume (HL)": e.vol, Lot: e.lot, Couleur: e.couleur, Millésime: e.mill, État: e.vol > 0 ? e.etat : "Vide", Depuis: e.depuis || "",
+      return { Appellation: APP[c.app], Cuve: nomCuve(c.id), "Capacité (HL)": c.cap ?? "flexible", Type: c.type, Emplacement: c.loc, "Volume (HL)": e.vol, Lot: e.lot, Couleur: e.couleur, Millésime: e.mill, État: e.vol > 0 ? e.etat : "Vide", Depuis: e.depuis || "",
         Composition: Object.entries(e.compo).sort((x, y) => y[1] - x[1]).map(([o, v]) => `${o} ${Math.round(v / t * 100)} %`).join(" ; ") }; });
     xlsx(`Etat_cuverie_${auj()}.xlsx`, { Cuverie: rows });
   } else if (a === "xlsx-journal") {
@@ -1324,7 +1336,7 @@ document.addEventListener("input", ev => {
   else if (t.matches("[data-calc]")) majOutils();
 });
 document.addEventListener("submit", ev => {
-  const f = ev.target; if (!f.dataset.form || ["mise", "encuver"].includes(f.dataset.form)) return; ev.preventDefault();
+  const f = ev.target; if (!f.dataset.form || ["mise", "encuver"].includes(f.dataset.form) || f.dataset.form.startsWith("chai-")) return; ev.preventDefault();
   const typ = f.dataset.form; const d = Object.fromEntries(new FormData(f)); const g = k => (d[k] ?? "").toString().trim();
   if (g("qui")) S.utilisateur = g("qui");
   const commun = { date: g("date") || auj(), heure: g("heure"), qui: g("qui") || S.utilisateur, note: g("note") || undefined };
@@ -1381,7 +1393,7 @@ document.addEventListener("submit", ev => {
   } else if (typ === "cuve") {
     const nom = g("nom"); const cap = num(g("cap")); const id = f.dataset.id;
     if (!nom) { flash("Indiquez le numéro de la cuve.", "erreur"); rendre(); return; }
-    if (S.cuves.some(c => c.app === S.app && c.nom === nom && c.id !== id)) { flash(`La cuve ${esc(nom)} existe déjà.`, "erreur"); rendre(); return; }
+    if (S.cuves.some(c => !c.genre && c.app === S.app && c.nom === nom && c.id !== id)) { flash(`La cuve ${esc(nom)} existe déjà.`, "erreur"); rendre(); return; }
     const c = cuveParId(id); const actif = d.actif ? 1 : 0;
     if (c && !actif && ETAT.E[c.id].vol > 0) { flash("Une cuve pleine ne peut pas être mise hors service.", "erreur"); rendre(); return; }
     if (!(cap > 0) && !d.flexible) { flash("Indiquez le contenu maximum de la cuve.", "erreur"); rendre(); return; }
@@ -1401,6 +1413,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
+<script src="cave-chai.js"></script>
 <script>
 init(); rendre();
 
