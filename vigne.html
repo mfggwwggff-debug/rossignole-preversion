@@ -280,6 +280,11 @@ body { margin: 0; }
 .carte-filtres .cases { padding-bottom: 8px; }
 .zone-carte { min-height: 0; }
 .carte-principal { position: relative; display: flex; flex-direction: column; overflow: hidden !important; }
+.ct { display: flex; flex-direction: column; height: calc(100dvh - 150px); min-height: 420px; } .ct-haut, .ct-bas { padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .ct-haut p { margin: 0; } #ct-pieces { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #ct-carte { flex: 1; min-height: 260px; background: #4B5440; z-index: 0; }
+.ct-piece { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--trait-champ); border-radius: 20px; background: var(--releve); color: var(--encre); font: 600 15px var(--font-texte); cursor: pointer; } .ct-piece[aria-pressed="true"] { border-color: var(--accent-texte); background: var(--accent-select); } .ct-piece i { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.ct-bas { justify-content: space-between; } .ct-outils { display: flex; flex-wrap: wrap; gap: 8px; } .ct-pt::after, .ct-mi::after { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); } .ct-pt::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1E1E1E; box-sizing: content-box; } .ct-pt.sel::after { background: #E8772E; width: 18px; height: 18px; } .ct-pt.fin::after { background: #D6EE8E; width: 18px; height: 18px; } .ct-mi::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.85); border: 1px solid #1E1E1E; }
+.ct-fichier { position: relative; overflow: hidden; cursor: pointer; } .ct-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; } .ct-fichier:focus-within { outline: 2px solid var(--accent-texte); outline-offset: 2px; } .ct-valider { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+@media (max-width: 860px) { .ct { height: auto; } #ct-carte { flex: none; height: max(300px, calc(100dvh - 460px)); } .ct-haut, .ct-bas { padding: 8px 16px; } #ct-pieces { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; max-width: calc(100% + 32px); } #ct-pieces > * { flex: none; } .ct-outils { flex-wrap: nowrap; width: 100%; } .ct-outils .cf-btn { flex: 1 1 auto; padding: 0 8px; } }
 #carte { flex: 1; min-height: 480px; height: calc(100vh - 196px); background: #FFFFFF; font-family: var(--font-texte); }
 #carte.fond-schema { background: #F4F1EA; }
 .leaflet-container { font-family: var(--font-texte); }
@@ -339,7 +344,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .enc { list-style: none; margin: 0; padding: 0; } .enc li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; } .enc .b { grid-column: 1 / -1; height: 14px; background: var(--fond-alt); } .enc .b span { display: block; height: 100%; }
 .mini { width: 100%; border-collapse: collapse; font-size: 15px; } .mini td { padding: 7px 0; border-bottom: 1px solid var(--trait); } .mini .n { text-align: right; white-space: nowrap; padding-left: 12px; }
-.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1.6; } .plan-f { pointer-events: none; } .plan g { cursor: pointer; } .plan .sel circle { stroke: var(--encre, #1E1E1E); stroke-width: 3; } @media (hover: hover) and (pointer: fine) { .plan a:hover circle { stroke: var(--encre, #1E1E1E); } }
+.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1.6; } .plan-f { pointer-events: none; } .plan g { cursor: pointer; } .plan .sel :is(circle, .trace) { stroke: var(--encre, #1E1E1E); stroke-width: 3; } @media (hover: hover) and (pointer: fine) { .plan a:hover :is(circle, .trace) { stroke: var(--encre, #1E1E1E); } }
 .fr-bulle { position: fixed; z-index: 1380; box-sizing: border-box; max-width: 320px; background: var(--releve, #FFFFFF); color: var(--encre, #1E1E1E); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 26px rgb(0 0 0 / .2), 0 1px 5px rgb(0 0 0 / .14); font-size: 15px; line-height: 21px; pointer-events: none; } .fr-bulle > * { display: block; } .fr-bulle .q { color: var(--encre-2, #4A4740); } .fr-bulle.touche { width: 236px; border-radius: 16px; padding: 14px 16px; pointer-events: auto; animation: fr-b 160ms cubic-bezier(.23, 1, .32, 1); } @keyframes fr-b { from { opacity: 0; transform: scale(.95); } } .fr-bulle.touche strong { font-size: 18px; line-height: 24px; } .fr-bulle .cf-btn { display: flex; justify-content: center; min-height: 44px; margin-top: 10px; } .fr-p a.vu { outline: 2px solid var(--encre, #1E1E1E); outline-offset: 2px; border-radius: 3px; } @media (pointer: coarse) { .fr-p a::after { content: ""; position: absolute; inset: -3px; } } @media (prefers-reduced-motion: reduce) { .fr-bulle { animation: none !important; } }
 .plan-aide { margin: 8px 0 0; } .plan-aide i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 2px 0 8px; } .plan-aide i:first-child { margin-left: 0; }
 .cf-onglets.petits { padding: 0; gap: 18px; margin-bottom: 6px; } .cf-onglets.petits a { padding: 6px 0 8px; }
@@ -416,6 +421,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 <script>addEventListener("load", () => setTimeout(() => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; document.body.appendChild(s); }, 1500)); /* export Excel : lourd, chargé en dernier pour ne pas retarder la carte */</script>
 <script src="commun.js"></script><script>Domaine.barre("vigne");</script>
 <script src="donnees-vigne.js"></script>
+<script src="contours-vigne.js"></script>
 <script>
 /* Démo navigateur du Cahier de traitement — Cherrier Frères
    Mêmes écrans et mêmes règles que l'application installée sur le serveur,
@@ -649,10 +655,10 @@ const joli = html => Domaine.lisible(html, S.parcelles.flatMap(p => [p.nom, p.co
 function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande; S.travaux.forEach(t => { t.operateurs = t.operateurs.map(Domaine.alias); });
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
-  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
+  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, contour: vContour, contours: vContours, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
-  document.getElementById("app").innerHTML = joli(nav(vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
+  document.getElementById("app").innerHTML = joli(nav(/^contour/.test(page) ? "parcelles" : vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
   if (v.apres) v.apres();
   document.title = (v.titre || "Vigne") + " — Domaine, préversion";
 }
@@ -799,14 +805,14 @@ function fichePar(p, s) {
   return `<section class="cf-detail"><div style="display:flex"><div><h2>${esc(p.nom)}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
       <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}</ul>
       <div><h3>Derniers travaux</h3>${ev.length ? `<ul class="fil">${ev.map(e => `<li><a href="${e.lien}">${puceType(e.type)}<span><strong>${esc(e.nom)}</strong><small>${dateC(e.date, true)} · ${nb(e.s)} a${e.det ? " · " + esc(e.det) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="cf-aide">Aucun travail noté.</p>`}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn" href="${lien("parcelles", { id: p.id, mod: 1 })}">Modifier</a></div></section>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn" href="${lien("parcelles", { id: p.id, mod: 1 })}">Modifier</a><a class="cf-btn" href="${lien("contour", { id: p.id })}">${contourDe(p.id) ? "Corriger le contour" : "Dessiner le contour"}</a></div></section>`;
 }
 function vParcelles(q) {
   const s = soc(); const l = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => b.actif - a.actif || (a.appellation || "").localeCompare(b.appellation || "") || (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
   const nbL = id => S.traitements.filter(t => t.statut === "actif" && t.parcelles.some(p => p.parcelle_id === id)).length;
   const sel = l.find(p => p.id === +q.get("id")); const nouvelle = q.get("nouvelle");
   const total = l.filter(p => p.actif).reduce((x, p) => x + p.surface_ares, 0);
-  const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${l.filter(p => p.actif).length} parcelles · ${ha(total)}</span><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
+  const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${l.filter(p => p.actif).length} parcelles · ${ha(total)}</span><a class="cf-btn" href="${lien("contours")}">Contours</a><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
   const p = sel || {};
   const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th></tr></thead><tbody>
     ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retirée")}</td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td></tr>`; }).join("")
@@ -861,7 +867,7 @@ function donneesCarte(annee) {
         const jusqua = new Date(y, m - 1, d, hh, mm).getTime() + dre * 36e5;
         if (jusqua > maintenantMs && (reentree === null || jusqua > reentree)) reentree = jusqua;
       });
-      parcelles.push({ id: p.id, nom: Domaine.titre(p.nom), societe_id: s.id, societe: Domaine.societe(s.nom), lat: pos[0], lon: pos[1], surface: p.surface_ares,
+      parcelles.push({ id: p.id, contour: contourDe(p.id), nom: Domaine.titre(p.nom), societe_id: s.id, societe: Domaine.societe(s.nom), lat: pos[0], lon: pos[1], surface: p.surface_ares,
         cepage: p.cepage, appellation: p.appellation, commune: p.commune, ilot: p.ilot, passages: r.jours,
         cuivre_annee: r.cuAn, cuivre_7ans: r.cu7, ift: r.ift, ift_bio: r.iftBio, ift_incomplet: r.iftInc, dernier: r.dernier,
         jours: r.dernier ? Math.round((jourMs(ref) - jourMs(r.dernier)) / 864e5) : null,
@@ -1071,6 +1077,7 @@ function initCarte(D) {
   function contourIlot(ps) {
     const pts = [];
     for (const p of ps) {
+      if (p.contour) { p.contour.forEach(([, c]) => c.forEach(([la, lo]) => { const [x, y] = versM(la, lo); for (let k = 0; k < 8; k++) pts.push([x + 45 * Math.cos(k * Math.PI / 4), y + 45 * Math.sin(k * Math.PI / 4)]); })); continue; }
       const [x, y] = versM(p.lat, p.lon), r = rayonM(p) + 90;
       for (let k = 0; k < 20; k++) pts.push([x + r * Math.cos(k * Math.PI / 10), y + r * Math.sin(k * Math.PI / 10)]);
     }
@@ -1134,30 +1141,41 @@ function initCarte(D) {
       : { fillColor: k.c || k.fill, color: sel ? "#1E1E1E" : (k.trait || "#FFFFFF"), dashArray: null };
     return Object.assign(s, { radius: rayonPx(p), weight: sel ? 3 : 2, fillOpacity: 1, opacity: 1 });
   }
+  /* De loin, un rond : le tracé ferait quelques points. De près, le vrai contour, assez clair pour voir la photo dessous. */
+  const detaille = () => map.getZoom() >= 15;
+  function styleContour(p, cepage) {
+    const s = style(cepage ? { ...p, cepage } : p), sel = etat.selection === p.id; delete s.radius;
+    return Object.assign(s, { weight: sel ? 4 : 2, fillOpacity: s.dashArray ? .25 : sel ? .75 : .55 });
+  }
+  const forme = p => Object.assign(L.featureGroup(p.contour.map(([c, r]) => Object.assign(L.polygon(r, Object.assign({ pane: "parcelles", bubblingMouseEvents: false, lineJoin: "round" }, styleContour(p, c))), { cepage: c }))), { trace: true });
+  const bornes = p => p.contour ? L.latLngBounds(p.contour.flatMap(x => x[1])) : L.latLng(p.lat, p.lon).toBounds(rayonM(p) * 2);
+  let enDetail = null;
   function infobulle(p) {
     const ind = INDICATEURS[etat.indicateur];
     return `<strong>${esc(p.nom)}</strong><br>${esc(ind.titre.replace(/ \(.*\)$/, ""))} : ${esc(ind.valeur(p))}`;
   }
   function dessinerParcelles() {
-    coucheParcelles.clearLayers(); marqueurs.clear();
+    coucheParcelles.clearLayers(); marqueurs.clear(); enDetail = detaille();
     for (const p of visibles()) {
-      const m = L.circleMarker([p.lat, p.lon], Object.assign({ pane: "parcelles", bubblingMouseEvents: false }, style(p)))
+      const m = (p.contour && enDetail ? forme(p) : L.circleMarker([p.lat, p.lon], Object.assign({ pane: "parcelles", bubblingMouseEvents: false }, style(p))))
         .bindTooltip(() => infobulle(p), { direction: "top", offset: [0, -4], className: "infobulle" })
         .on("click", () => choisirParcelle(p.id, false));
       m.addTo(coucheParcelles);
-      const nom = L.tooltip({ permanent: true, direction: "right", className: "etiquette-parcelle", offset: [6, 0], interactive: false })
-        .setLatLng([p.lat, p.lon]).setContent(esc(p.nom));
+      const nom = L.tooltip({ permanent: true, direction: p.contour ? "center" : "right", className: "etiquette-parcelle", offset: p.contour ? [0, 0] : [6, 0], interactive: false })
+        .setLatLng(p.contour ? bornes(p).getCenter() : [p.lat, p.lon]).setContent(esc(p.nom));
       nom.addTo(coucheParcelles);
       let alerte = null;
       if (p.reentree) {
-        alerte = L.circleMarker([p.lat, p.lon], { pane: "parcelles", radius: rayonPx(p) + 5, color: CRITIQUE, weight: 2, dashArray: "4 3", fill: false, interactive: false });
+        alerte = m.trace ? L.polygon(p.contour.map(x => x[1]), { pane: "parcelles", color: CRITIQUE, weight: 5, dashArray: "8 6", fill: false, interactive: false }) : L.circleMarker([p.lat, p.lon], { pane: "parcelles", radius: rayonPx(p) + 5, color: CRITIQUE, weight: 2, dashArray: "4 3", fill: false, interactive: false });
         alerte.addTo(coucheParcelles);
       }
       marqueurs.set(p.id, { m, alerte, p });
     }
   }
   function restyler() {
+    if (enDetail !== detaille()) { dessinerParcelles(); legende(); return; }
     for (const { m, alerte, p } of marqueurs.values()) {
+      if (m.trace) { m.eachLayer(x => x.setStyle(styleContour(p, x.cepage))); if (etat.selection === p.id) m.bringToFront(); continue; }
       m.setStyle(style(p)); m.setRadius(rayonPx(p));
       if (alerte) alerte.setRadius(rayonPx(p) + 5);
     }
@@ -1182,7 +1200,7 @@ function initCarte(D) {
     }).join("");
     const dre = ps.some(p => p.reentree) ? `<li><span class="pastille" style="border:2px dashed ${CRITIQUE};background:transparent"></span>réentrée en cours</li>` : "";
     document.getElementById("legende").innerHTML = `<div class="titre">${esc(ind.titre)}</div><ul>${lignes}${dre}</ul>
-      <div class="aide">Taille du rond : surface de la parcelle</div>`;
+      ${enDetail ? "" : `<div class="aide">Rapprochez pour voir le contour des parcelles</div>`}`;
   }
 
   // ------------------------------------------------------------ panneau
@@ -1271,7 +1289,7 @@ function initCarte(D) {
   function choisirParcelle(id, centrer) {
     etat.selection = id; restyler(); panneau();
     const m = marqueurs.get(id);
-    if (m) { m.m.bringToFront(); if (centrer) map.setView(m.m.getLatLng(), Math.max(map.getZoom(), 15)); }
+    if (m) { m.m.bringToFront(); if (centrer) map.fitBounds(bornes(m.p), { padding: [60, 60], maxZoom: 17 }); }
   }
   function zoomIlot(nom) {
     const i = ilots.get(nom);
@@ -1309,14 +1327,14 @@ function initCarte(D) {
     dessinerSchema(); dessinerParcelles(); choisirFond(etat.fond, true); legende(); panneau();
     const ps = visibles();
     document.getElementById("carte-resume").textContent = `${ps.length} parcelles · ${ha(ps.reduce((t, p) => t + p.surface, 0))} · ${D.annee}`;
-    if (recadrer && ps.length) map.fitBounds(L.latLngBounds(ps.map(p => [p.lat, p.lon])), cadrage());
+    if (recadrer && ps.length) map.fitBounds(L.latLngBounds(ps.flatMap(p => p.contour ? p.contour.flatMap(x => x[1]) : [[p.lat, p.lon]])), cadrage());
   }
   if (!D.parcelles.length) {
     map.setView([47.28, 2.68], 10);
     el.innerHTML = `<h2>Aucune parcelle à afficher</h2><p class="cf-aide">Renseignez le point GPS des parcelles dans <a href="${U.parcelles}">Parcelles</a>.</p>`;
     return;
   }
-  map.fitBounds(L.latLngBounds(D.parcelles.map(p => [p.lat, p.lon])), cadrage());
+  map.fitBounds(L.latLngBounds(D.parcelles.flatMap(p => p.contour ? p.contour.flatMap(x => x[1]) : [[p.lat, p.lon]])), cadrage());
   tout(false);
   if (etat.cadastre) CADASTRE.addTo(map);
   map.fire("zoomend");
@@ -1717,6 +1735,7 @@ document.addEventListener("submit", e => {
 });
 </script>
 <script src="vigne-travaux.js"></script>
+<script src="vigne-contours.js"></script>
 <script src="vigne-pieds.js"></script>
 <script>
 Domaine.naviguer(() => rendre());

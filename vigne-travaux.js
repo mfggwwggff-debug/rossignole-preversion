@@ -32,18 +32,21 @@ function evenements(sid) {
   return out;
 }
 
-/* Plan des parcelles dessiné à partir des points GPS */
+/* Plan des parcelles : le vrai contour quand il est assez grand à l'écran, sinon un rond */
 const TUILE = (z, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
 function planParcelles(liste, opt = {}) {
   const pts = liste.map(p => ({ p, g: gpsLL(p.gps) })).filter(x => x.g); if (!pts.length) return `<p class="cf-aide">Aucune parcelle placée.</p>`;
   /* Coordonnées de 0 à 1 sur la carte du monde (Mercator), comme les images de l'IGN */
-  const L = 320, H = opt.h || 360, m = 26; pts.forEach(x => { const r = x.g[0] * Math.PI / 180; x.X = (x.g[1] + 180) / 360; x.Y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; });
-  const xs = pts.map(x => x.X), ys = pts.map(x => x.Y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const e = Math.min((L - 2 * m) / ((x1 - x0) || 1e-5), (H - 2 * m) / ((y1 - y0) || 1e-5), 9e6), ox = (x0 + x1) / 2 - L / 2 / e, oy = (y0 + y1) / 2 - H / 2 / e;
-  const z = Math.max(5, Math.min(17, Math.ceil(Math.log2(e / 150)))), n = 2 ** z, c = e / n, T = []; for (let i = Math.floor(ox * n); i <= Math.floor((ox + L / e) * n); i++) for (let j = Math.floor(oy * n); j <= Math.floor((oy + H / e) * n); j++) T.push(`<image href="${esc(TUILE(z, i, j))}" x="${((i / n - ox) * e).toFixed(2)}" y="${((j / n - oy) * e).toFixed(2)}" width="${(c + .3).toFixed(2)}" height="${(c + .3).toFixed(2)}" preserveAspectRatio="none" onerror="this.remove()"/>`);
+  const L = 320, H = opt.h || 360, m = 26; const monde = ([la, lo]) => { const r = la * Math.PI / 180; return [(lo + 180) / 360, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2]; };
+  pts.forEach(x => { [x.X, x.Y] = monde(x.g); const k = contourDe(x.p.id); x.C = k && k.map(([c, l]) => [c, l.map(monde)]); if (x.C) { const a = x.C.flatMap(z => z[1]), u = a.map(z => z[0]), w = a.map(z => z[1]); x.b = [Math.min(...u), Math.max(...u), Math.min(...w), Math.max(...w)]; } });
+  const xs = pts.flatMap(x => x.b ? x.b.slice(0, 2) : [x.X]), ys = pts.flatMap(x => x.b ? x.b.slice(2) : [x.Y]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const e = Math.min((L - 2 * m) / ((x1 - x0) || 1e-5), (H - 2 * m) / ((y1 - y0) || 1e-5), 3e7), ox = (x0 + x1) / 2 - L / 2 / e, oy = (y0 + y1) / 2 - H / 2 / e;
+  const z = Math.max(5, Math.min(19, Math.ceil(Math.log2(e / 150)))), n = 2 ** z, c = e / n, T = []; for (let i = Math.floor(ox * n); i <= Math.floor((ox + L / e) * n); i++) for (let j = Math.floor(oy * n); j <= Math.floor((oy + H / e) * n); j++) T.push(`<image href="${esc(TUILE(z, i, j))}" x="${((i / n - ox) * e).toFixed(2)}" y="${((j / n - oy) * e).toFixed(2)}" width="${(c + .3).toFixed(2)}" height="${(c + .3).toFixed(2)}" preserveAspectRatio="none" onerror="this.remove()"/>`);
+  /* Tout en contours, ou tout en ronds : les deux mêlés tromperaient sur les tailles */
+  const tailles = pts.filter(x => x.b).map(x => Math.max(x.b[1] - x.b[0], x.b[3] - x.b[2]) * e).sort((a, b) => a - b), vrais = tailles.length && tailles[tailles.length >> 1] >= 12;
   const cible = opt.cocher ? "g" : "a";
-  return `<svg class="plan" viewBox="0 0 ${L} ${H}" role="img" aria-label="Carte des parcelles"><g class="plan-f">${T.join("")}</g>${pts.sort((a, b) => b.p.surface_ares - a.p.surface_ares).map(({ p, X, Y }) => {
+  return `<svg class="plan" viewBox="0 0 ${L} ${H}" role="img" aria-label="Carte des parcelles"><g class="plan-f">${T.join("")}</g>${pts.sort((a, b) => b.p.surface_ares - a.p.surface_ares).map(({ p, X, Y, C }) => {
     const cx = (X - ox) * e, cy = (Y - oy) * e, r = 4 + Math.sqrt(p.surface_ares) * .62; const parts = p.parties || [];
-    const forme = parts.length > 1 ? (() => { const f = parts[0].surface_ares / p.surface_ares, a = 2 * Math.PI * f, gx = cx + r * Math.sin(a), gy = cy - r * Math.cos(a);
+    const forme = C && vrais ? C.map(([c, l]) => `<path class="trace ${/pinot/i.test(c || p.cepage || "") ? "pn" : "sb"}" d="M${l.map(z => `${((z[0] - ox) * e).toFixed(1)} ${((z[1] - oy) * e).toFixed(1)}`).join("L")}Z"/>`).join("") : parts.length > 1 ? (() => { const f = parts[0].surface_ares / p.surface_ares, a = 2 * Math.PI * f, gx = cx + r * Math.sin(a), gy = cy - r * Math.cos(a);
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(parts[1].cepage) ? "pn" : "sb"}"/><path d="M${cx.toFixed(1)} ${cy.toFixed(1)}V${(cy - r).toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${f > .5 ? 1 : 0} 1 ${gx.toFixed(1)} ${gy.toFixed(1)}Z" class="${/pinot/i.test(parts[0].cepage) ? "pn" : "sb"}"/>`; })()
       : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(p.cepage || "") ? "pn" : "sb"}"/>`;
     return `<${cible} ${opt.cocher ? `data-plan="${p.id}"` : `href="${lien("parcelles", { id: p.id })}"`} class="${opt.sel && opt.sel.has(p.id) ? "sel" : ""}"><title>${esc(p.nom)} · ${esc(p.cepage || "")} · ${nb(p.surface_ares)} a</title>${forme}</${cible}>`; }).join("")}</svg>
