@@ -72,3 +72,5 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 /* Ordinateur : la fiche reste sous les yeux pendant que la liste défile */
 @media (min-width: 861px) { .zone > .cf-detail:not(.carte-detail) { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - 46px); overflow-y: auto; margin-left: -1px; } .zone:has(> .cf-detail:not(.carte-detail)) > .principal { border-right: 1px solid var(--trait); } }
 @media (min-width: 1181px) { .corps > .cf-detail { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - 46px); overflow-y: auto; margin-left: -1px; } .corps:has(> .cf-detail) > .liste { border-right: 1px solid var(--trait); } }
+/* Sans couleur fixée, l'iPhone écrit les boutons en bleu */
+:where(button, input, select, textarea) { color: inherit; }
