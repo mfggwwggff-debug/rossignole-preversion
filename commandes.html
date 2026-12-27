@@ -255,7 +255,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .besoins{padding:22px var(--espace-7) 40px;overflow-x:auto}.besoins table{width:100%;border-collapse:collapse;font-size:17px;line-height:24px}.besoins th{text-align:left;font-size:14px;font-weight:600;color:var(--encre-3);padding:0 12px 8px 0;border-bottom:1px solid var(--trait)}.besoins td{padding:10px 12px 10px 0;border-bottom:1px solid var(--trait);vertical-align:top}.besoins .n{text-align:right;white-space:nowrap}.besoins .vin td{font-size:21px;line-height:28px;font-weight:600;padding-top:18px;border-bottom-color:var(--encre-3)}.besoins .vin .btl{height:44px;width:auto;margin:-8px 12px -6px 0;vertical-align:middle}.besoins .hb td:first-child{padding-left:28px}.besoins small{display:block;font-size:14px;color:var(--encre-3)}.besoins tfoot td{font-size:19px;font-weight:600;border-bottom:0;padding-top:16px}.cartons{font-size:17px;margin:14px 0 0}
 @media (max-width:760px){.besoins{padding:16px 14px}.besoins .hb td:first-child{padding-left:0}.besoins table{font-size:15px}.besoins .vin td{font-size:17px}}
 .chab{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}.chab select{font-size:13px;padding:4px 6px;max-width:190px}.cond{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.cond label{display:flex;flex-direction:column;gap:5px;font-size:15px}.cond select,.cond input[type=text]{width:100%}.cond .cx{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.cond-l{margin:0}.cond-v{font-size:15px;display:flex;flex-direction:column;gap:3px}.cond-v b{font-size:15px}.cond-v small{color:var(--encre-3)}.melanges{margin:0;padding-left:18px;font-size:15px}
-.fhab{display:flex;flex-direction:column;gap:14px}.fhab input,.fhab select{width:100%;font-weight:400}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
+.fhab{display:flex;flex-direction:column;gap:14px}.fhab input:not([type=checkbox]),.fhab select{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:#FFFFFF;color:var(--encre)}.fhab .cx{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px;margin:0}.fhab .cx input{width:20px;height:20px;margin:0;flex:none}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
 .thab{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;padding:12px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}.thab span{display:block;font-size:14px;color:var(--encre-3)}.thab b{font-size:18px;font-weight:600}
 :root{--haut-demo:46px} body.tvmode #suite{display:none} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0}
 .blot{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:12px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.blot>*{width:100%}.blot>.btn{width:auto}.blot .num{font-size:18px}
@@ -355,7 +355,7 @@ function SEED() {
       { id: "k6", nom: "Mme Martin", ville: "Nevers", email: "c.martin@orange.example", hab: false, pro: false },
       { id: "k7", nom: "Hôtel du Lac", ville: "Annecy", email: "sommelier@hoteldulac.example", hab: false, pro: true }
     ],
-    transp: ["DSV", "Enlèvement par le client"],
+    transp: [{ id: "x1", nom: "DSV" }, { id: "x2", nom: "Enlèvement par le client" }],
     mails: [
       { id: "m1", client: "k7", sujet: "Commande pour fin de mois", recu: ago(48), lu: false, traite: false, souhaitee: plusJ(7),
         corps: "Bonjour,\n\nPour notre carte d'hiver, pourriez-vous nous préparer :\n- 120 bouteilles de Sancerre blanc 2025\n- 60 bouteilles de Sancerre rouge Grand Picot 2023\n\nEn cartons de 6 s'il vous plaît, pour une livraison avant le " + fmtD(plusJ(7)) + ".\n\nBien cordialement,\nLe sommelier — Hôtel du Lac",
@@ -454,6 +454,7 @@ function apply(S, e) {
     case "mise": recevoirMise(S, p, e.t); break;
     case "mise_off": { const m = S.mises.find(x => x.num === p.num); if (m && !m.off) { m.off = true; const c = S.cuvees.find(x => x.id === m.cuv); if (c) c.stock = Math.max(0, c.stock - m.bt); S.log.push({ t: e.t, txt: "Mise " + m.num + " annulée dans Cave" }); } break; }
     case "reglages": for (const k of ["lotMin", "palMin", "cartons", "palette"]) if (p[k]) S.reglages[k] = p[k]; break;
+    case "par": appliquerPar(S, p, e.t); break;
     case "pb": if (o) { o.pb = p.txt ? { txt: p.txt, t: e.t } : null; hist(o, p.txt ? "Problème signalé au poste : " + p.txt : "Problème résolu"); } break;
     case "mailout": if (o) hist(o, "Mail préparé : " + p.kind); break;
   }
@@ -604,7 +605,7 @@ function statutDe(o) {
 }
 const stat = o => { const [c, l] = statutDe(o); return `<span class="cf-statut cf-statut-${c}">${l}</span>`; };
 const I = {
-  cmd: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  param: '<path d="M4 7h10 M18 7h2 M16 5v4 M4 17h2 M10 17h10 M8 15v4"/>', cmd: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   stock: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
   enl: '<path d="M3 7h11v9H3z M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -710,7 +711,7 @@ function vPC() {
   const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
   const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge${id === "cmd" ? " urgent" : ""}">${n}</span>` : ""}</a>`;
-  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : pcCmd();
+  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
   return `<div class="app">
     <aside class="cf-nav">
       ${LOGO}<div class="cf-app">Commandes</div>
@@ -720,6 +721,7 @@ function vPC() {
       ${lien("habs", "Habillages", "hab", 0)}
       ${lien("lots", "Lots et traçabilité", "lot", 0)}
       ${lien("enl", "Enlèvements", "enl", ne)}
+      ${lien("param", "Paramètres", "param", 0)}
       ${TABLETTE ? "" : `<a href="#" class="m-seul" data-act="view" data-v="tab">${ico("cmd")}Préparation (atelier)</a><a href="#" class="m-seul" data-act="view" data-v="pres">${ico("lot")}Mode d'emploi</a>`}
       <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong></div>
     </aside>
@@ -786,7 +788,7 @@ function orderPane(o) {
     ${Object.entries(v).filter(([, x]) => x.level !== "ok").map(([cid, x]) => `<div><strong>${w === "rupture" ? "Stock insuffisant" : "Stock juste"} :</strong> ${cuvLib(cid)}, ${x.demande} demandées. Stock nu ${x.stock}, déjà réservé ${x.reserve}, réserve des clients habituels ${x.resHab}${x.attente ? `, ${x.attente} demandées dans d'autres commandes reçues` : ""}. ${x.max} possibles pour ce client.</div>`).join("")}
     <div style="margin-top:8px"><button class="btn s" data-act="maxalloc" data-id="${o.id}">Accorder le maximum possible</button></div></div>` : "";
   const ajout = o.statut === "nouvelle" ? `<div class="ajout">
-    <select class="plein" data-ch="add" data-f="cuvee">${S.cuvees.map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select>
+    <select class="plein" data-ch="add" data-f="cuvee">${actifs("cuvees", ui.add.cuvee).map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select>
     <select class="plein" data-ch="add" data-f="hab">${optHabs(o.client, ui.add.hab)}</select>
     <input type="number" min="1" value="${ui.add.qte}" data-ch="add" data-f="qte" title="Bouteilles">
     <select data-ch="add" data-f="carton">${[6, 12, 24].map(n => `<option value="${n}" ${+ui.add.carton === n ? "selected" : ""}>cartons de ${n}</option>`).join("")}</select>
@@ -816,7 +818,7 @@ function orderPane(o) {
 function pcStock() {
   return `<div class="cf-barre"><h1>Stock</h1><span class="meta">Bouteilles nues · chaque mise enregistrée dans Cave entre au stock</span></div>
   <div class="liste"><table class="cf-tableau stock"><thead><tr><th>Cuvée</th><th>Mises</th><th class="cf-nombre">Stock nu</th><th class="cf-nombre">Réservé</th><th class="cf-nombre">Disponible</th><th class="cf-nombre">Réserve habituels</th><th class="cf-nombre">Libre</th><th class="cf-nombre">Demandé (reçues)</th></tr></thead><tbody>
-    ${S.cuvees.map(c => { const r = reserved(c.id); const d = c.stock - r; const lib = d - c.res; const pn = pendingNew(c.id);
+    ${S.cuvees.filter(c => !c.off || c.stock > 0).map(c => { const r = reserved(c.id); const d = c.stock - r; const lib = d - c.res; const pn = pendingNew(c.id);
       return `<tr><td class="cf-principal">${esc(c.nom)} <span class="cf-ref" style="font-weight:400">${c.mill}</span></td>
       <td>${misesDe(S, c.id).map(m => lienLot(m.num)).join(", ") || "—"}</td>
       <td class="cf-nombre"><input type="number" min="0" value="${c.stock}" data-k="st-${c.id}" data-ch="stock" data-id="${c.id}" data-f="stock"></td>
@@ -964,6 +966,9 @@ document.addEventListener("click", e => {
     case "st": emit("statut", { id, statut: v, txt: b.dataset.txt }); if (v === "etiquetage") toast("Envoyée au poste d'étiquetage"); break;
     case "cancel": modal(`<h3>Annuler la commande ${o.num} ?</h3><p>Les bouteilles réservées redeviennent disponibles.</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Non</button><button class="btn p" data-act="mok">Oui, annuler</button></div>`); modalOk = () => emit("statut", { id, statut: "annulee", txt: "Commande annulée" }); break;
     case "lot": lotModal(o); break;
+    case "parl": ui.par = v; ui.parId = null; render(true); break;
+    case "par": ui.parId = id; render(true); break;
+    case "paroff": { const x = S[v].find(y => y.id === id); emit("par", { liste: v, fiche: { id, nom: x.nom, off: !x.off } }); render(true); break; }
     case "hab": ui.hab = id; render(true); break;
     case "haboff": { const h = S.habs.find(x => x.id === id); emit("hab_save", { hab: { ...h, off: !h.off } }); break; }
     case "partager": partagerModal(o, i); break;
@@ -1023,7 +1028,7 @@ function enlModal(o) {
   const txt = () => `Bonjour,\n\nNous avons une expédition prête chez Cherrier Frères (Domaine de la Rossignole) :\n\n- Commande : n°${o.num}\n- Destinataire : ${c.nom}, ${c.ville}\n- Colis : ${colis} cartons${nbPal(o) ? `, sur ${nbPal(o)} palette(s)` : ""}\n- Poids estimé : ${poids(o)} kg\n- Enlèvement souhaité : ${fmtD($("#eDate") ? $("#eDate").value : e0.date || plusJ(1))}\n\nMerci de nous confirmer le passage.` + SIGN;
   modal(`<h3>Réserver l’enlèvement — commande ${o.num}</h3>
     <div class="grid2">
-      <div><label>Transporteur</label><select id="eTr">${S.transp.map(t => `<option ${e0.tr === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      <div><label>Transporteur</label><select id="eTr">${S.transp.filter(t => !t.off || t.nom === e0.tr).map(t => `<option ${e0.tr === t.nom ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></div>
       <div><label>Date d'enlèvement</label><input type="date" id="eDate" value="${e0.date || plusJ(1)}"></div>
       <div><label>Référence de réservation</label><input type="text" id="eRef" value="${esc(e0.ref || "")}" placeholder="donnée par DSV"></div>
       <div><label>Colis · palettes · poids</label><input type="text" value="${colis} colis · ${nbPal(o)} pal. · ~${poids(o)} kg" readonly></div>
@@ -1038,7 +1043,7 @@ function enlModal(o) {
 }
 function newOrderModal() {
   modal(`<h3>Saisir une commande (reçue par téléphone, sur un salon…)</h3>
-    <div class="grid2"><div><label>Client</label><select id="nCli">${S.clients.map(c => `<option value="${c.id}">${esc(c.nom)} — ${esc(c.ville)}</option>`).join("")}</select></div>
+    <div class="grid2"><div><label>Client</label><select id="nCli">${actifs("clients").map(c => `<option value="${c.id}">${esc(c.nom)} — ${esc(c.ville)}</option>`).join("")}</select></div>
     <div><label>Pour le</label><input type="date" id="nDate" value="${plusJ(5)}"></div></div>
     <p class="muted" style="font-size:13px">Vous ajouterez les lignes de commande juste après.</p>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Créer</button></div>`);
@@ -1062,6 +1067,7 @@ function genMail() {
 </script>
 <script src="commandes-lots.js"></script>
 <script src="commandes-habillages.js"></script>
+<script src="commandes-parametres.js"></script>
 <script src="commandes-serie.js"></script>
 <script>
 /* ---------- démarrage ---------- */

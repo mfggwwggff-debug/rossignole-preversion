@@ -339,7 +339,8 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .enc { list-style: none; margin: 0; padding: 0; } .enc li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; } .enc .b { grid-column: 1 / -1; height: 14px; background: var(--fond-alt); } .enc .b span { display: block; height: 100%; }
 .mini { width: 100%; border-collapse: collapse; font-size: 15px; } .mini td { padding: 7px 0; border-bottom: 1px solid var(--trait); } .mini .n { text-align: right; white-space: nowrap; padding-left: 12px; }
-.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1; } .plan g { cursor: pointer; } .plan .sel circle { stroke: #1E1E1E; stroke-width: 3; } @media (hover: hover) and (pointer: fine) { .plan a:hover circle { stroke: #1E1E1E; } }
+.plan { width: 100%; height: auto; display: block; background: var(--fond-alt); border-radius: 4px; } .plan circle, .plan path { stroke: #FFFFFF; stroke-width: 1.6; } .plan-f { pointer-events: none; } .plan g { cursor: pointer; } .plan .sel circle { stroke: #1E1E1E; stroke-width: 3; } @media (hover: hover) and (pointer: fine) { .plan a:hover circle { stroke: #1E1E1E; } }
+.fr-bulle { position: fixed; z-index: 1380; box-sizing: border-box; max-width: 320px; background: #FFFFFF; color: #1E1E1E; border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 26px rgb(0 0 0 / .2), 0 1px 5px rgb(0 0 0 / .14); font-size: 15px; line-height: 21px; pointer-events: none; } .fr-bulle > * { display: block; } .fr-bulle .q { color: #5A554C; } .fr-bulle.touche { width: 236px; border-radius: 16px; padding: 14px 16px; pointer-events: auto; animation: fr-b 160ms cubic-bezier(.23, 1, .32, 1); } @keyframes fr-b { from { opacity: 0; transform: scale(.95); } } .fr-bulle.touche strong { font-size: 18px; line-height: 24px; } .fr-bulle .cf-btn { display: flex; justify-content: center; min-height: 44px; margin-top: 10px; } .fr-p a.vu { outline: 2px solid #1E1E1E; outline-offset: 2px; border-radius: 3px; } @media (pointer: coarse) { .fr-p a::after { content: ""; position: absolute; inset: -3px; } } @media (prefers-reduced-motion: reduce) { .fr-bulle { animation: none !important; } }
 .plan-aide { margin: 8px 0 0; } .plan-aide i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 2px 0 8px; } .plan-aide i:first-child { margin-left: 0; }
 .cf-onglets.petits { padding: 0; gap: 18px; margin-bottom: 6px; } .cf-onglets.petits a { padding: 6px 0 8px; }
 .fil { list-style: none; margin: 0; padding: 0; } .fil li { border-bottom: 1px solid var(--trait); padding: 12px 0; } .fil a { display: flex; gap: 12px; color: inherit; text-decoration: none; } .fil a > span:last-child { flex: 1; min-width: 0; } .fil small { display: block; color: var(--encre-3); font-size: 13px; } @media (hover: hover) and (pointer: fine) { .fil a:hover strong { text-decoration: underline; } } .fil .cf-progression { display: block; margin: 7px 0 3px; }
@@ -360,7 +361,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 .lettres .pt { margin-right: 3px; } .lettres sub { font-size: 13px; color: var(--encre-3); margin: 0 4px 0 -2px; }
 .trois { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 6px; margin-top: 6px; } .trois .cf-champ { padding: 7px 8px; } .parties legend { font-size: 15px; margin-bottom: 2px; }
 .frise { padding: 18px var(--espace-7) 40px; } .fr-int { min-width: 860px; } .frise { overflow-x: auto; } .fr-l { display: grid; grid-template-columns: 210px 1fr; border-bottom: 1px solid var(--trait); } .fr-n { padding: 6px 10px 6px 0; font-size: 15px; font-weight: 600; color: inherit; text-decoration: none; position: sticky; left: 0; background: var(--fond); z-index: 1; } .fr-n small { font-weight: 400; color: var(--encre-3); margin-left: 6px; white-space: nowrap; }
-.fr-p { position: relative; } .fr-p i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--trait); } .fr-p a { position: absolute; z-index: 1; line-height: 0; } @media (hover: hover) and (pointer: fine) { .fr-p a:hover { outline: 2px solid var(--encre); outline-offset: 1px; border-radius: 3px; } } .fr-h .fr-p { height: 32px; } .fr-h .fr-p span { position: absolute; top: 6px; padding-left: 6px; font-size: 13px; color: var(--encre-3); } .fr-h .fr-n { color: var(--encre-3); font-size: 13px; }
+.fr-n { z-index: 3 !important; } .fr-p { position: relative; } .fr-p i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--trait); } .fr-p a { position: absolute; z-index: 1; line-height: 0; } @media (hover: hover) and (pointer: fine) { .fr-p a:hover { outline: 2px solid var(--encre); outline-offset: 1px; border-radius: 3px; } } .fr-h .fr-p { height: 32px; } .fr-h .fr-p span { position: absolute; top: 6px; padding-left: 6px; font-size: 13px; color: var(--encre-3); } .fr-h .fr-n { color: var(--encre-3); font-size: 13px; }
 .fr-leg { font-size: 15px; line-height: 30px; margin: 16px 0 4px; } .puces-l { display: flex; flex-wrap: wrap; gap: 8px 20px; } .puces-l .annule { color: var(--encre-3); text-decoration: line-through; } button.cf-btn-lien { background: none; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; color: var(--accent-texte); }
 @media (max-width: 1240px) { .s3 { grid-template-columns: 310px minmax(0, 1fr); } .s3-d { display: none; } .acc { grid-template-columns: 1.2fr 1fr; } .acc > section:last-child { grid-column: 1 / -1; border-top: 1px solid var(--trait); } }
 @media (max-width: 860px) { .acc, .s3 { grid-template-columns: minmax(0, 1fr); } .acc > section, .s3-g { border-right: 0; border-bottom: 1px solid var(--trait); padding-left: 14px; padding-right: 14px; } .s3-c { padding: 18px 14px; } .cf-nav .cf-app { display: none; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; padding: 8px 10px !important; } .cf-nav a { font-size: 15px; white-space: nowrap; flex: none; } .cf-nav a svg { display: none; } .cf-nav label.societe { flex: 0 0 170px !important; } .cf-nav label.societe > .cf-aide { display: none; } .filtres .cf-label { flex: 1 1 130px; } .filtres .cf-champ { min-width: 0; } }
@@ -408,9 +409,10 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 <div class="intro" id="intro" aria-hidden="true"><div class="logo"><img class="oiseau" src="img/intro/oiseau.png" alt=""><img class="appellations" src="img/intro/appellations.png" alt=""><img class="cherrier" src="img/intro/cherrier.png" alt=""><img class="freres" src="img/intro/freres.png" alt=""><img class="devise" src="img/intro/devise.png" alt=""></div><div class="nom-appli">Vigne</div></div>
 <header id="suite"></header>
 <div class="app" id="app"></div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<link rel="preconnect" href="https://data.geopf.fr" crossorigin>
+<link rel="stylesheet" href="lib/leaflet.css">
+<script src="lib/leaflet.js" id="js-carte" async></script>
+<script>addEventListener("load", () => setTimeout(() => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; document.body.appendChild(s); }, 1500)); /* export Excel : lourd, chargé en dernier pour ne pas retarder la carte */</script>
 <script src="commun.js"></script><script>Domaine.barre("vigne");</script>
 <script src="donnees-vigne.js"></script>
 <script>
@@ -531,15 +533,15 @@ function enregistrementsElec(sid, annee) {
 function controlesElec(sid, annee) {
   const s = S.societes.find(x => x.id === sid); const l = lignesRegistre(sid, annee); const pts = [];
   const ammDe = x => x.pr.amm || prodParId(x.pr.produit_id)?.amm;
-  if (String(s.siret || "").replace(/\D/g, "").length !== 14) pts.push(["erreur", "SIRET de la société à renseigner (14 chiffres) : Référentiels › Sociétés."]);
+  if (String(s.siret || "").replace(/\D/g, "").length !== 14) pts.push(["erreur", "SIRET de la société à renseigner (14 chiffres) : Paramètres › Sociétés."]);
   const engrais = [...new Set(l.filter(x => estEngrais(x.categorie, ammDe(x))).map(x => x.pr.produit_nom))].sort();
   const sansAmm = [...new Set(l.filter(x => !estEngrais(x.categorie, ammDe(x)) && !amm7(ammDe(x))).map(x => x.pr.produit_nom))].sort();
-  if (sansAmm.length) pts.push(["erreur", `N° AMM à 7 chiffres manquant : ${sansAmm.join(", ")}. À compléter dans Référentiels › Produits (le n° figure sur l'étiquette et sur e-phy).`]);
+  if (sansAmm.length) pts.push(["erreur", `N° AMM à 7 chiffres manquant : ${sansAmm.join(", ")}. À compléter dans Paramètres › Produits (le n° figure sur l'étiquette et sur e-phy).`]);
   if (engrais.length) pts.push(["info", `Non repris dans le registre électronique (classés « Hors IFT », sans AMM, donc considérés comme engrais) : ${engrais.join(", ")}.`]);
   const sansGps = [...new Set(l.filter(x => { const pc = S.parcelles.find(p => p.id === x.pa.parcelle_id) || {}; return !normaliserGps(pc.gps) && !normaliserGps(x.pa.gps) && !(pc.ilot_pac && pc.parcelle_pac); }).map(x => x.pa.parcelle_nom))].sort();
   if (sansGps.length) pts.push(["erreur", `Localisation manquante (point GPS ou référence PAC) : ${sansGps.join(", ")}.`]);
   const codes = codesBbch(); const sansCode = [...new Set(l.filter(x => x.t.stade && !codes[x.t.stade]).map(x => x.t.stade))].sort();
-  if (sansCode.length) pts.push(["attention", `Stade sans code BBCH : ${sansCode.join(", ")}. À compléter dans Référentiels › Stades.`]);
+  if (sansCode.length) pts.push(["attention", `Stade sans code BBCH : ${sansCode.join(", ")}. À compléter dans Paramètres › Stades.`]);
   const sansStade = new Set(l.filter(x => !x.t.stade).map(x => x.t.id)).size;
   if (sansStade) pts.push(["info", `${sansStade} traitement(s) sans stade (historique repris des cahiers papier). Le stade n'est exigé que si l'AMM limite l'usage à certains stades.`]);
   if (!l.length) pts.push(["info", "Aucun traitement cette année."]);
@@ -607,12 +609,12 @@ const lien = (page, params) => { const q = params ? new URLSearchParams(Object.e
 
 /* ------------------------------------------------------------- rendu */
 const ICONES = {
-  pieds: '<path d="M12 21V9 M12 13l-5-4 M12 11l5-5 M5 21h14 M4 4l4 4 M8 4L4 8"/>',
+  pieds: '<path d="M11 21c1.5-2.5-.5-4 .5-6.5C12.3 12.5 12 11 12 9 M11.5 14.5C8 14 5.5 12 4.5 8 M12 9C12 6.5 10.5 5.5 10 3 M12 11.5c3 0 5.5-1.5 7-5 M6 11.5L3 13 M17 9.5l3.5 1.5 M6.5 21h10"/>',
   prestataires: '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-4 3-6 6-6s6 2 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 1 4 3 4 6"/>',
   accueil: '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>', saisie: '<path d="M12 5v14M5 12h14"/>', travaux: '<path d="M5 4h14v17H5z M9 9h6 M9 13h6 M9 17h3 M9 2h6v4H9z"/>', frise: '<path d="M3 6h9 M8 12h9 M12 18h9"/>',
   traitements: '<path d="M4 6h16M4 12h16M4 18h10"/>', nouveau: '<path d="M12 5v14M5 12h14"/>',
   parcelles: '<path d="M4 4h16v16H4z M4 12h16 M12 4v16"/>', carte: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/>', suivi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  registres: '<path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/>', referentiels: '<path d="M4 4h16v16H4z M4 9h16 M9 9v11"/>',
+  registres: '<path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/>', referentiels: '<path d="M4 7h10 M18 7h2 M16 5v4 M4 17h2 M10 17h10 M8 15v4"/>',
   sauvegardes: '<path d="M4 4h13l3 3v13H4z M8 4v5h8V4 M8 20v-6h8v6"/>',
 };
 function nav(page) {
@@ -627,7 +629,7 @@ function nav(page) {
     ${a("accueil", "Accueil")}
     <p class="grp">Au quotidien</p>${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("traitements", "Traitements phyto")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}
     <p class="grp">Suivi</p>${a("frise", "Frise du millésime")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
-    <p class="grp">Réglages</p>${a("referentiels", "Référentiels")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">1</span>' : "")}
+    <p class="grp">Réglages</p>${a("referentiels", "Paramètres")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">1</span>' : "")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
       <span style="font-size:13px">${esc(s.nom)}</span></div>
   </nav>`;
@@ -644,7 +646,7 @@ let saisieEnCours = null;
 /* À l'écran seulement : « Garennes Cabane » au lieu de « GARENNES CABANE » */
 const joli = html => Domaine.lisible(html, S.parcelles.flatMap(p => [p.nom, p.commune, p.appellation]));
 function rendre() {
-  const { page, q } = route();
+  const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande; S.travaux.forEach(t => { t.operateurs = t.operateurs.map(Domaine.alias); });
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
   const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
@@ -705,8 +707,8 @@ function detailTraitement(t, fermer) {
     ${t.remplace_id ? `<p class="cf-alerte cf-alerte-info">Corrige le <a href="${lien("traitements", { annee: t.date.slice(0, 4), statut: "tous", id: t.remplace_id })}">traitement n° ${t.remplace_id}</a>.</p>` : ""}
     <div><h3>Produits</h3><table>${t.produits.map(p => `<tr><td><strong>${esc(p.produit_nom)}</strong><br><span class="texte-3" style="font-size:13px">AMM ${esc(p.amm || "—")} · lot ${esc(p.lot || "—")} · ${esc(p.cible)}${p.cuivre_g_ha ? ` · ${nb(p.cuivre_g_ha)} g Cu/ha` : ""}</span></td>
       <td class="n">${nb(p.dose)} ${esc(p.unite || prodParId(p.produit_id)?.unite || "")}/ha</td></tr>`).join("")}</table></div>
-    ${t.groupe ? `<p class="cf-alerte cf-alerte-info">Traitement fait en plusieurs jours : ${S.traitements.filter(x => x.groupe === t.groupe && (x.statut === "actif" || x.id === t.id)).map(x => x.id === t.id ? `<strong>${dateC(x.date)}</strong>` : `<a href="${lien("traitements", { annee: x.date.slice(0, 4), id: x.id })}">${dateC(x.date)}</a>`).join(", ")}. Une ligne par jour au registre.</p>` : ""}<dl><dt>Stade</dt><dd>${esc(stadeLib(t.stade) || "—")}</dd>${t.rentree_delai ? `<dt>Rentrée anticipée</dt><dd>après ${esc(t.rentree_delai.replace(":", " h "))} : ${esc(t.rentree_motif || "")}</dd>` : ""}<dt>Applicateur</dt><dd>${esc(t.applicateur || "—")}</dd><dt>Matériel</dt><dd>${esc(t.materiel || "—")}</dd><dt>Mode</dt><dd>${esc(t.mode || "—")}</dd>${t.observation ? `<dt>Observation</dt><dd>${esc(t.observation)}</dd>` : ""}</dl>
-    <div><h3>${t.parcelles.length} parcelle(s) · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)}${p.partie ? " (" + esc(p.partie) + ")" : ""} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}</span></td>
+    ${t.groupe ? `<p class="cf-alerte cf-alerte-info">Traitement fait en plusieurs jours : ${S.traitements.filter(x => x.groupe === t.groupe && (x.statut === "actif" || x.id === t.id)).map(x => x.id === t.id ? `<strong>${dateC(x.date)}</strong>` : `<a href="${lien("traitements", { annee: x.date.slice(0, 4), id: x.id })}">${dateC(x.date)}</a>`).join(", ")}. Une ligne par jour au registre.</p>` : ""}<ul class="nu"><li>${t.stade ? esc(stadeLib(t.stade)) : '<span class="vide-l">Aucun stade noté</span>'}</li>${t.rentree_delai ? `<li>Rentrée anticipée après ${esc(t.rentree_delai.replace(":", " h "))} : ${esc(t.rentree_motif || "")}</li>` : ""}<li>${esc(t.applicateur || "Aucun applicateur")}</li><li>${esc(t.materiel || "Aucun matériel")}</li>${t.mode ? `<li>${esc(t.mode)}</li>` : ""}${t.observation ? `<li class="note">${esc(t.observation)}</li>` : ""}</ul>
+    <div><h3>${t.parcelles.length} parcelle${t.parcelles.length > 1 ? "s" : ""} · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)}${p.partie ? " (" + esc(p.partie) + ")" : ""} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}</span></td>
       <td class="n">${nb(p.surface_ares)} a${p.surface_parcelle_ares && p.surface_ares < p.surface_parcelle_ares ? ` <span class="texte-3">/ ${nb(p.surface_parcelle_ares)}</span>` : ""}</td></tr>`).join("")}</table></div>
     ${t.statut === "actif" ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { corriger: t.id })}">Corriger</a><a class="cf-btn" href="${lien("saisie", { copier: t.id })}">Refaire à une autre date</a></div>
     <details><summary class="cf-btn cf-btn-lien" style="padding-left:0">Annuler ce traitement</summary>
@@ -736,7 +738,7 @@ function brancherProduits(form) {
     const dose = num(l.querySelector("[name=dose]").value); const m = ["AMM " + (p.amm || "—"), "réentrée " + (p.dre_h ?? "—") + " h"];
     if (p.cuivre_g_par_unite && dose !== null) m.push(fmt(dose * p.cuivre_g_par_unite, 0) + " g de cuivre/ha"); else if (p.cuivre_g_par_unite) m.push(fmt(p.cuivre_g_par_unite, 0) + " g de cuivre par " + (p.unite || "unité"));
     if (p.dose_max_ha) m.push("dose max " + fmt(p.dose_max_ha) + " " + (p.unite || "") + "/ha");
-    if (!p.unite) m.push("unité à renseigner dans Référentiels");
+    if (!p.unite) m.push("unité à renseigner dans Paramètres");
     inf.textContent = m.join(" · "); inf.style.color = (!p.unite || (p.dose_max_ha && dose > p.dose_max_ha)) ? "var(--rouge-texte)" : "";
   };
   const brancher = l => {
@@ -769,7 +771,7 @@ function validerEtEnregistrer(sa, essai) {
     if (dose === null || dose <= 0) err.push(`${p.nom} : indiquez la dose à l'hectare.`);
     else if (p.dose_max_ha && dose > p.dose_max_ha) err.push(`${p.nom} : ${nb(dose)} ${p.unite}/ha dépasse la dose maximale homologuée (${nb(p.dose_max_ha)} ${p.unite}/ha).`);
     if (!x.cible) err.push(`${p.nom} : indiquez la cible.`);
-    if (!p.unite) err.push(`${p.nom} : l'unité (kg ou L) n'est pas renseignée. Complétez la fiche du produit dans Référentiels › Produits.`);
+    if (!p.unite) err.push(`${p.nom} : l'unité (kg ou L) n'est pas renseignée. Complétez la fiche du produit dans Paramètres › Produits.`);
     return { p, dose, cible: x.cible.trim(), lot: x.lot.trim() || p.lot }; });
   if (!produits.length) err.push("Ajoutez au moins un produit.");
   if (new Set(produits.map(x => x.p.id)).size !== produits.length) err.push("Un même produit apparaît deux fois.");
@@ -789,6 +791,15 @@ function validerEtEnregistrer(sa, essai) {
 }
 
 /* ---------- Parcelles */
+/* On lit d'abord ; « Modifier » ouvre le formulaire */
+function fichePar(p, s) {
+  const dit = (p.parties || []).length ? p.parties.map(z => `${esc(z.cepage)}, ${nb(z.surface_ares)} ares${z.plantation ? `, planté en ${esc(z.plantation)}` : ""}`) : [esc(p.cepage || "Cépage à renseigner")];
+  const ev = evenements(s.id).filter(e => e.pid === p.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  return `<section class="cf-detail"><div style="display:flex"><div><h2>${esc(p.nom)}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
+      <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}</ul>
+      <div><h3>Derniers travaux</h3>${ev.length ? `<ul class="fil">${ev.map(e => `<li><a href="${e.lien}">${puceType(e.type)}<span><strong>${esc(e.nom)}</strong><small>${dateC(e.date, true)} · ${nb(e.s)} a${e.det ? " · " + esc(e.det) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="cf-aide">Aucun travail noté.</p>`}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn" href="${lien("parcelles", { id: p.id, mod: 1 })}">Modifier</a></div></section>`;
+}
 function vParcelles(q) {
   const s = soc(); const l = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => b.actif - a.actif || (a.appellation || "").localeCompare(b.appellation || "") || (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
   const nbL = id => S.traitements.filter(t => t.statut === "actif" && t.parcelles.some(p => p.parcelle_id === id)).length;
@@ -799,7 +810,7 @@ function vParcelles(q) {
   const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th></tr></thead><tbody>
     ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retirée")}</td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td></tr>`; }).join("")
       || `<tr><td colspan="7" class="vide">Aucune parcelle.</td></tr>`}</tbody></table></div>
-    ${sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(Domaine.societe(s.nom))}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
+    ${sel && !q.get("mod") ? fichePar(p, s) : sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(Domaine.societe(s.nom))}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
       <form data-form="parcelle" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
         <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
         <div class="deux"><label class="cf-label">Surface (ares)<span class="cf-champ"><input name="surface_ares" inputmode="decimal" value="${p.surface_ares ? nb(p.surface_ares) : ""}"></span></label>
@@ -819,7 +830,7 @@ function vParcelles(q) {
         <span class="cf-aide">Facultatif : numéros de la déclaration PAC (TelePAC). Repris dans le registre électronique avec le code INSEE.</span>
         <div><button class="cf-btn cf-btn-principal">Enregistrer la parcelle</button></div>
         ${p.id ? `<p class="cf-aide">Une modification ne change pas les traitements déjà saisis : le registre garde les valeurs du jour du traitement.</p>` : ""}</form>
-      ${p.id ? `<div><button class="cf-btn ${p.actif ? "cf-btn-danger" : ""}" data-act="basculer-parcelle" data-id="${p.id}">${p.actif ? "Retirer la parcelle (arrachée, vendue…)" : "Remettre en place"}</button></div><a class="cf-btn" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn cf-btn-lien" href="${lien("traitements", { parcelle: p.id })}">Voir ses traitements</a>` : ""}</section>` : ""}</div>`;
+      ${p.id ? `<div><button class="cf-btn ${p.actif ? "cf-btn-danger" : ""}" data-act="basculer-parcelle" data-id="${p.id}">${p.actif ? "Retirer la parcelle (arrachée, vendue…)" : "Remettre en place"}</button></div>` : ""}</section>` : ""}</div>`;
   return { titre: "Parcelles", barre, contenu };
 }
 
@@ -887,7 +898,7 @@ function lancerCarte(annee) {
     if (!window.L) { document.getElementById("panneau").innerHTML = `<h2>Carte indisponible</h2><p class="cf-aide">La bibliothèque de carte (Leaflet) n'a pas pu être chargée : vérifiez la connexion Internet puis rechargez la page. Dans l'application installée, elle est fournie avec l'application et marche sans Internet.</p>`; return; }
     initCarte(donneesCarte(annee));
   };
-  if (window.L || document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+  const quand = () => { if (document.getElementById("carte") && !window.__carte) go(); }, js = document.getElementById("js-carte"); if (window.L) setTimeout(quand, 40); else { js.addEventListener("load", quand, { once: true }); js.addEventListener("error", quand, { once: true }); }
 }
 /* Carte du domaine : parcelles colorées selon un indicateur, tableau de bord par parcelle et par îlot.
    Fond IGN (Plan, photo aérienne, cadastre) quand Internet répond, sinon schéma dessiné. */
@@ -998,7 +1009,7 @@ function initCarte(D) {
 
   // ------------------------------------------------------------ carte
   const elCarte = document.getElementById("carte");
-  const map = L.map(elCarte, { zoomSnap: 0.5, minZoom: 8, maxZoom: 19, attributionControl: true });
+  const map = L.map(elCarte, { zoomSnap: 0.5, minZoom: 8, maxZoom: 19, attributionControl: true, fadeAnimation: false });
   window.__carte = map;
   map.attributionControl.setPrefix(false);
   L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
@@ -1009,9 +1020,11 @@ function initCarte(D) {
     "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=" + couche +
     "&STYLE=" + encodeURIComponent(style) + "&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=" + format;
   const ATTR = "© IGN – Géoplateforme";
+  /* Sous la photo, la même vue en plus gros grain : quelques images suffisent, la carte n'est jamais vide */
+  const APERCU = L.tileLayer(geopf("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), { maxNativeZoom: 12, maxZoom: 19, zIndex: 0, keepBuffer: 0 });
   const FONDS = {
-    plan: L.tileLayer(geopf("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR }),
-    photo: L.tileLayer(geopf("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR })
+    plan: L.tileLayer(geopf("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR, zIndex: 1, updateWhenIdle: false, keepBuffer: 3 }),
+    photo: L.tileLayer(geopf("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), { maxNativeZoom: 19, maxZoom: 19, attribution: ATTR, zIndex: 1, updateWhenIdle: false, keepBuffer: 3 })
   };
   const CADASTRE = L.tileLayer(geopf("CADASTRALPARCELS.PARCELLAIRE_EXPRESS", "image/png", "PCI vecteur"),
     { maxNativeZoom: 19, maxZoom: 19, minZoom: 13, opacity: 0.85, attribution: "© IGN – cadastre" });
@@ -1223,10 +1236,8 @@ function initCarte(D) {
         <h2>${esc(p.nom)}</h2></div>
         <button type="button" class="fermer" aria-label="Fermer la fiche">×</button></div>
       ${p.reentree ? `<p class="cf-alerte cf-alerte-erreur"><strong>Réentrée interdite</strong> jusqu'au ${dateHeure(p.reentree)}.</p>` : ""}
+      <ul class="nu"><li><strong>${fmt(p.surface)} ares</strong></li>${[p.cepage, p.commune].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <dl>
-        <dt>Surface</dt><dd>${fmt(p.surface)} a</dd>
-        <dt>Cépage</dt><dd>${esc(p.cepage || "—")}</dd>
-        <dt>Commune</dt><dd>${esc(p.commune || "—")}</dd>
         <dt>Dernier traitement</dt><dd>${p.dernier ? `${dateCourte(p.dernier)} <span class="texte-3">(${p.jours} j${passe ? " au 31 déc." : ""})</span>` : `<span class="cf-statut cf-statut-neutre">Aucun en ${D.annee}</span>`}</dd>
         <dt>Jours traités</dt><dd>${p.passages}</dd>
         <dt>Cuivre ${D.annee}</dt><dd><div class="barre-cu"><div class="cf-progression ${depasse ? "depasse" : ""}" role="img" aria-label="${fmt(pct, 0)} % du repère"><span style="width:${pct}%"></span></div>
@@ -1274,7 +1285,7 @@ function initCarte(D) {
   // ------------------------------------------------------------ fonds
   function choisirFond(fond, auto) {
     etat.fond = fond;
-    for (const [k, c] of Object.entries(FONDS)) { if (k === fond) c.addTo(map); else map.removeLayer(c); }
+    for (const [k, c] of Object.entries(FONDS)) { if (k === fond) c.addTo(map); else map.removeLayer(c); } if (fond === "photo") APERCU.addTo(map); else map.removeLayer(APERCU);
     elCarte.classList.toggle("fond-schema", fond === "schema");
     document.getElementById("f-fond").value = fond;
     for (const { poly } of ilots.values()) poly.setStyle({ fillOpacity: fond === "schema" ? 0.75 : 0.08 });
@@ -1469,7 +1480,7 @@ function vSuivi(q) {
       <div><div class="valeur">${manque.length ? "—" : nb(iftBio)}</div><div class="libelle">IFT biocontrôle</div></div></div>`;
   const th = (k, lib, cls = "") => `<th class="${cls}"><a href="${lien("suivi", { annee, tri: k })}">${lib}</a></th>`;
   const contenu = `<div class="messages"><p class="cf-alerte cf-alerte-info">Cuivre : ${nb(rep)} kg/ha par an en moyenne, soit 28 kg/ha sur 7 ans glissants. La colonne « 7 ans » additionne ${annee - 6} à ${annee}. Un traitement partiel compte au prorata de la surface traitée.</p>
-    ${manque.length ? `<p class="cf-alerte"><strong>IFT incomplet :</strong> dose de référence manquante pour ${esc(manque.join(", "))}. Renseignez-la dans <a href="${lien("referentiels", { onglet: "produits" })}">Référentiels › Produits</a> ; elle s'appliquera aussi aux traitements déjà saisis.</p>` : ""}</div>
+    ${manque.length ? `<p class="cf-alerte"><strong>IFT incomplet :</strong> dose de référence manquante pour ${esc(manque.join(", "))}. Renseignez-la dans <a href="${lien("referentiels", { onglet: "produits" })}">Paramètres › Produits</a> ; elle s'appliquera aussi aux traitements déjà saisis.</p>` : ""}</div>
     <div class="principal" style="overflow:auto"><table class="cf-tableau" style="margin-top:12px"><thead><tr>${th("nom", "Parcelle")}<th class="masquer-mobile">Appellation</th><th class="cf-nombre">Surface</th>${th("passages", "Jours traités", "cf-nombre")}${th("cuivre", `Cuivre ${annee}`)}<th class="cf-nombre">7 ans</th>${th("ift", "IFT chimique", "cf-nombre")}<th class="cf-nombre">Biocontrôle</th></tr></thead><tbody>
     ${l.map(r => { const pct = rep ? r.cuAn / rep * 100 : 0; return `<tr><td class="cf-principal"><a class="ligne" href="${lien("traitements", { annee, parcelle: r.p.id })}">${esc(r.p.nom)}</a></td><td class="masquer-mobile">${esc(r.p.appellation || "")}</td><td class="cf-nombre">${nb(r.p.surface_ares)} a</td>
       <td class="cf-nombre">${r.jours || '<span class="cf-statut cf-statut-neutre">Aucun</span>'}</td>
@@ -1533,14 +1544,15 @@ function vRegistres() {
   return { titre: "Registres", barre, contenu };
 }
 
-/* ---------- Référentiels */
+/* ---------- Paramètres (adresse : #/referentiels) */
 const RETIRE = l => `<span class="cf-statut cf-statut-neutre">${l}</span>`;
 const TYPES = { cible: "Cibles", stade: "Stades phénologiques", materiel: "Matériel", applicateur: "Applicateurs", mode: "Modes d'application" };
 function vReferentiels(q) {
-  const on = q.get("onglet") || "produits";
+  const on = q.get("onglet") || "parcelles";
   const ong = (k, l) => `<a href="${lien("referentiels", { onglet: k })}" ${on === k ? 'aria-current="page"' : ""}>${l}</a>`;
-  let bouton = on === "produits" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "produits", nouveau: 1 })}">Ajouter un produit</a>` : on === "societes" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "societes", nouvelle: 1 })}">Ajouter une société</a>` : "";
-  const barre = `<div class="cf-barre"><h1>Référentiels</h1><div class="cf-actions">${bouton}</div></div><nav class="cf-onglets" aria-label="Référentiels">${ong("produits", "Produits")}${Object.entries(TYPES).map(([k, l]) => ong(k, l)).join("")}${ong("travaux", "Travaux")}${ong("societes", "Sociétés")}${ong("import", "Importer un cahier Excel")}</nav>`;
+  const b1 = (lib, h) => `<a class="cf-btn cf-btn-principal" href="${h}">${lib}</a>`, neuf = lib => b1(lib, lien("referentiels", { onglet: on, id: "nouveau" }));
+  let bouton = on === "parcelles" ? b1("Ajouter une parcelle", lien("parcelles", { nouvelle: 1 })) : on === "travaux" ? neuf("Ajouter un travail") : on === "prestataires" ? neuf("Ajouter un prestataire") : on === "operateurs" ? neuf("Ajouter un opérateur") : on === "produits" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "produits", nouveau: 1 })}">Ajouter un produit</a>` : on === "societes" ? `<a class="cf-btn cf-btn-principal" href="${lien("referentiels", { onglet: "societes", nouvelle: 1 })}">Ajouter une société</a>` : "";
+  const barre = `<div class="cf-barre"><h1>Paramètres</h1><div class="cf-actions">${bouton}</div></div><nav class="cf-onglets" aria-label="Paramètres">${ong("parcelles", "Parcelles")}${ong("travaux", "Types de travaux")}${ong("produits", "Produits phyto")}${ong("prestataires", "Prestataires")}${ong("operateurs", "Opérateurs")}${Object.entries(TYPES).map(([k, l]) => ong(k, l)).join("")}${ong("societes", "Sociétés")}${ong("import", "Importer un cahier Excel")}</nav>`;
   let contenu = "";
   if (on === "produits") {
     const ps = S.produits.slice().sort((a, b) => b.actif - a.actif || a.nom.localeCompare(b.nom)); const sel = ps.find(p => p.id === +q.get("id")); const p = sel || {};
@@ -1566,7 +1578,7 @@ function vReferentiels(q) {
             <span class="cf-aide">D'après les mentions de danger sur e-phy ou l'étiquette : H340, H350, H360 = CMR 1 ; H341, H351, H361 = CMR 2.</span></label>
           <div><button class="cf-btn cf-btn-principal">Enregistrer le produit</button></div></form>
         ${p.id ? `<div><button class="cf-btn" data-act="basculer-produit" data-id="${p.id}">${p.actif ? "Ne plus le proposer" : "Le proposer à nouveau"}</button></div>` : ""}</section>` : ""}</div>`;
-  } else if (on === "travaux") { contenu = blocTravaux();
+  } else if (["travaux", "parcelles", "prestataires", "operateurs"].includes(on)) { contenu = blocParam(on, q.get("id"));
   } else if (TYPES[on]) {
     contenu = `<div class="section"><form class="ligne-form" data-form="liste" data-type="${on}"><label class="cf-label">Ajouter<span class="cf-champ"><input name="valeur"></span></label><button class="cf-btn cf-btn-principal">Ajouter</button></form>
       <p class="cf-aide">Une valeur retirée n'est plus proposée à la saisie mais reste dans les traitements déjà enregistrés.</p></div>
@@ -1591,7 +1603,7 @@ function vReferentiels(q) {
       <p>Dans l'application installée, on importe ici chacun des cahiers .xlsm existants : la société est créée avec son SIRET, ses parcelles, les produits, les listes et tous les traitements. Les dates écrites en texte sont converties et les cibles harmonisées (« Oidïum », « oidium » → « Oïdium »).</p>
       <p class="cf-alerte cf-alerte-info">L'import se fait depuis l'application installée au domaine.</p></div>`;
   }
-  return { titre: "Référentiels", barre, contenu };
+  return { titre: "Paramètres", barre, contenu };
 }
 
 /* ---------- Sauvegardes (simulées) */

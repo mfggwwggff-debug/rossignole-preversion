@@ -18,10 +18,10 @@ const Domaine = (() => {
   const DEPART = {
     version: 1, utilisateur: "matthias",
     tracteurs: [
-      { id: "t1", nom: "G4", type: "enjambeur", marque: "", modele: "G4", annee: null, serie: "", immat: "", heures: 3120, heures_le: "2026-11-20", immobilise: "", photo: "" },
-      { id: "t2", nom: "GS4", type: "enjambeur", marque: "", modele: "GS4", annee: null, serie: "", immat: "", heures: 4480, heures_le: "2026-10-12", immobilise: "Fuite hydraulique, pièce attendue (exemple)", photo: "" },
-      { id: "t3", nom: "Tracteur vigneron", type: "vigneron", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 2265, heures_le: "2026-12-04", immobilise: "", photo: "" },
-      { id: "t4", nom: "Chariot élévateur", type: "chariot", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 890, heures_le: "2026-06-18", immobilise: "", photo: "" },
+      { id: "t1", nom: "G4", type: "vendangeuse", couleur: "#E9AE12", marque: "", modele: "G4", annee: null, serie: "", immat: "", heures: 3120, heures_le: "2026-11-20", immobilise: "", photo: "" },
+      { id: "t2", nom: "GS4", type: "enjambeur", couleur: "#E9AE12", marque: "", modele: "GS4", annee: null, serie: "", immat: "", heures: 4480, heures_le: "2026-10-12", immobilise: "Fuite hydraulique, pièce attendue (exemple)", photo: "" },
+      { id: "t3", nom: "Tracteur vigneron", type: "vigneron", couleur: "#1F5FA8", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 2265, heures_le: "2026-12-04", immobilise: "", photo: "" },
+      { id: "t4", nom: "Chariot élévateur", type: "chariot", couleur: "#C8451B", marque: "", modele: "", annee: null, serie: "", immat: "", heures: 890, heures_le: "2026-06-18", immobilise: "", photo: "" },
     ],
     outils: [
       { id: "o1", nom: "Interceps et griffes" }, { id: "o2", nom: "Broyeur" }, { id: "o3", nom: "Rogneuse" },
@@ -51,6 +51,8 @@ const Domaine = (() => {
       { id: 5, nom: "Filtre de cabine", ref: "EX-1005", empl: "Étagère B1", qte: 0, seuil: 1, tracteurs: ["t1", "t2"] }, { id: 6, nom: "Filtre à air", ref: "EX-2006", empl: "Étagère A2", qte: 2, seuil: 1, tracteurs: ["t3"] },
       { id: 7, nom: "Huile moteur (bidon de 20 L)", ref: "EX-3001", empl: "Local huiles", qte: 4, seuil: 2, tracteurs: ["t1", "t2", "t3"] }, { id: 8, nom: "Courroie de rogneuse", ref: "EX-4001", empl: "Panneau mural", qte: 2, seuil: 1, tracteurs: [] },
     ],
+    // Qui travaille au domaine : la même liste dans les quatre logiciels
+    operateurs: [{ v: "Matthias", actif: 1 }, { v: "Anthony", actif: 1 }, { v: "Delphine", actif: 1 }], alias: {},
     // Vendanges envoyées par Vigne, en attente d'encuvage dans Cave
     apports: [],
     // Mises en bouteille (Cave) et lots de commande (Commandes)
@@ -72,12 +74,20 @@ const Domaine = (() => {
     resume: { mails: 3, averifier: 0, etiquetage: 2, pretes: 1, enlevement: 1 },
     journal: [],
   };
+  /* Engins : une image par type, teintée à la couleur choisie dans Atelier › Paramètres */
+  const ENGINS = { vendangeuse: { nom: "Machine à vendanger", couleur: "#E9AE12" }, enjambeur: { nom: "Enjambeur", couleur: "#E9AE12" }, vigneron: { nom: "Tracteur vigneron", couleur: "#1F5FA8" }, chariot: { nom: "Chariot élévateur", couleur: "#C8451B" }, fourgon: { nom: "Fourgon", couleur: "#565C64" }, ludospace: { nom: "Petit utilitaire", couleur: "#A81214" }, quad: { nom: "Quad", couleur: "#2C6B3F" } };
+  const COULEURS = { "#E9AE12": "Jaune", "#D9661A": "Orange", "#C8451B": "Rouge orangé", "#A81214": "Rouge", "#2C6B3F": "Vert", "#1F5FA8": "Bleu", "#FFFFFF": "Blanc", "#B9BDC1": "Gris clair", "#565C64": "Gris foncé", "#26282B": "Noir" };
+  const engin = t => { const k = ENGINS[t.type] ? t.type : "vigneron", c = /^#[0-9a-f]{6}$/i.test(t.couleur || "") ? t.couleur : ENGINS[k].couleur; return `<span class="engin" style="--teinte:${c};--forme:url(img/engins/${k}-peinture.webp)"><img src="img/engins/${k}.webp" alt="" width="640" height="459" decoding="async"><i></i><img class="eclat" src="img/engins/${k}-reflet.webp" alt="" decoding="async"></span>`; };
   const copie = o => JSON.parse(JSON.stringify(o));
-  function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) { d.outils.forEach(o => { if (o.nom === "Machine à vendanger") o.nom = "Tête de récolte"; }); d.apports.forEach(x => { if (x.kg && !x.hl) { x.hl = Math.round(x.kg / 134); delete x.kg; } }); return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
+  function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) { d.outils.forEach(o => { if (o.nom === "Machine à vendanger") o.nom = "Tête de récolte"; }); d.apports.forEach(x => { if (x.kg && !x.hl) { x.hl = Math.round(x.kg / 134); delete x.kg; } });
+    d.tracteurs.forEach(t => { if (t.couleur) return; if (t.id === "t1" && t.type === "enjambeur") t.type = "vendangeuse"; t.couleur = (DEPART.tracteurs.find(x => x.id === t.id) || {}).couleur || ENGINS[t.type] && ENGINS[t.type].couleur || "#8A9096"; });
+    if (!d.operateurs) { d.operateurs = copie(DEPART.operateurs); d.alias = {}; } return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
   let D = charger();
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(D)); return true; } catch (e) { return false; } }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const utilisateur = () => UTILISATEURS.find(u => u.id === D.utilisateur) || UTILISATEURS[1];
+  const alias = n => { let x = n, k = 0; while (D.alias && D.alias[x] && k++ < 9) x = D.alias[x]; return x; };
+  const utilisateur = () => { const u = UTILISATEURS.find(x => x.id === D.utilisateur) || UTILISATEURS[1]; return { ...u, nom: alias(u.nom) }; };
+  const operateurs = garde => [...new Set([...(D.operateurs || []).filter(o => o.actif).map(o => o.v), ...(garde || [])])];
   const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   /* Barre du haut, identique dans tous les logiciels */
@@ -133,11 +143,17 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion,
+    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, ENGINS, COULEURS, engin, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,
     departAtelier() { const c = copie(DEPART); return { tracteurs: c.tracteurs, outils: c.outils, plans: c.plans, entretiens: c.entretiens, pieces: c.pieces }; },
+    /* Un nom corrigé suit partout ; un nom retiré n'est plus proposé mais reste dans l'historique */
+    opNote(avant, nom) {
+      nom = String(nom || "").trim(); if (!nom) return "Indiquez un nom."; const l = charger().operateurs; if (l.some(o => o.v !== avant && o.v.toLowerCase() === nom.toLowerCase())) return `${nom} est déjà dans la liste.`;
+      this.modifier(d => { if (!avant) { d.operateurs.push({ v: nom, actif: 1 }); return; } if (avant === nom) return; d.operateurs.find(o => o.v === avant).v = nom; delete d.alias[nom]; d.alias[avant] = nom; d.entretiens.forEach(e => { if (!e.garage && e.qui === avant) e.qui = nom; }); }); return "";
+    },
+    opBascule(v) { this.modifier(d => { const o = d.operateurs.find(x => x.v === v); if (o) o.actif = o.actif ? 0 : 1; }); },
     departCave() { const c = copie(DEPART); return { apports: [], mises: c.mises }; },
     remettreAZero() { try { Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
   };

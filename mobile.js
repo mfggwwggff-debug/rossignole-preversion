@@ -3,7 +3,7 @@
 (() => {
   const APP = document.querySelector("#suite nav [aria-current]") ? [...document.querySelector("#suite nav [aria-current]").classList].find(c => c.startsWith("s-")).slice(2) : "";
   const mq = matchMedia("(max-width: 760px)"), esc = Domaine.esc, corps = document.body;
-  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces", outils: "Outils" }, cave: { cuverie: "Cuverie", saisie: "Saisir", vendanges: "Vendanges", mises: "Mises" }, commandes: { cmd: "Liste", mails: "Mails", stock: "Stock", habs: "Habillages" } }[APP] || {};
+  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces" }, cave: { cuverie: "Cuverie", saisie: "Saisir", vendanges: "Vendanges", mises: "Mises" }, commandes: { cmd: "Liste", mails: "Mails", stock: "Stock", habs: "Habillages" } }[APP] || {};
   const cle = a => a.dataset.v || (a.getAttribute("href") || "").replace(/^#\/?/, "").split("?")[0];
   const liens = () => [...document.querySelectorAll(".cf-nav a")];
   document.addEventListener("touchstart", () => {}, { passive: true }); // sans écouteur, Safari n'applique pas :active
@@ -32,7 +32,7 @@
     const l = feuille.querySelector(".m-liste"); lignes.forEach(x => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${x.ico || ""}<span>${esc(x.nom)}</span>${x.badge ? `<span class="m-badge${x.urg ? " u" : ""}">${esc(x.badge)}</span>` : ""}`; if (x.actif) b.setAttribute("aria-current", "page"); b.addEventListener("click", () => { fermerFeuille(); x.faire(); }); l.appendChild(b); });
     if (extra) feuille.querySelector(".m-extra").appendChild(extra); feuille.addEventListener("click", e => { if (e.target === feuille) fermerFeuille(); }); corps.appendChild(feuille); glisser(feuille.querySelector(".m-grab"), feuille.firstChild, fermerFeuille); const b = l.querySelector("button"); if (b) b.focus({ preventScroll: true });
   }
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFeuille(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { fermerFeuille(); fermerBulles(); fermerMenu(); } });
 
   /* Haut de l'écran : le nom du logiciel ouvre le choix des logiciels */
   if (APP) {
@@ -47,16 +47,43 @@
     const L = liens().map(a => { const bg = a.querySelector(".cf-badge"); return { k: cle(a), a, badge: bg ? bg.textContent : "", urg: !!bg && bg.classList.contains("urgent"), actif: a.hasAttribute("aria-current") }; });
     const prin = Object.keys(ONGLETS).map(k => L.find(x => x.k === k)).filter(Boolean), reste = L.filter(x => !ONGLETS[x.k]); if (barre.hidden !== !L.length) barre.hidden = !L.length;
     const T = prin.map(x => ({ k: x.k, actif: x.actif, badge: x.badge, urg: x.urg })); if (reste.length) T.push({ k: "+", actif: reste.some(x => x.actif), badge: String(reste.reduce((a, x) => a + (x.badge ? +x.badge || 1 : 0), 0) || ""), urg: reste.some(x => x.urg) });
-    const e = JSON.stringify(T); if (e === etat) return; etat = e; const st = T.map(x => x.k).join();
+    const e = JSON.stringify(T); if (e === etat) return; etat = e; if (bul && T.map(x => x.k).join() !== structure) fermerBulles(); const st = T.map(x => x.k).join();
     if (st !== structure) { structure = st; mesures = null; boutons.innerHTML = T.map(x => { const svg = x.k === "+" ? PLUS : ((L.find(y => y.k === x.k).a.querySelector("svg") || {}).outerHTML || ""); return `<button type="button" data-k="${x.k}">${svg}<span>${x.k === "+" ? "Plus" : esc(ONGLETS[x.k])}</span><i class="m-badge" hidden></i></button>`; }).join(""); }
     T.forEach((x, i) => { const b = boutons.children[i], bg = b.lastChild; if (x.actif !== b.hasAttribute("aria-current")) { if (x.actif) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } if (bg.textContent !== x.badge) bg.textContent = x.badge; if (bg.hidden !== !x.badge) bg.hidden = !x.badge; bg.classList.toggle("u", x.urg); });
     placer();
   }
-  function autres() { ouvrirFeuille("Autres rubriques", liens().filter(a => !ONGLETS[cle(a)]).map(a => ({ nom: nomDe(a), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, urg: !!a.querySelector(".cf-badge.urgent"), actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) }))); }
+  const autres = () => bulles("+", liens().filter(a => !ONGLETS[cle(a)]).map(a => ({ nom: nomDe(a), ico: a.querySelector("svg") ? a.querySelector("svg").outerHTML : "", badge: (a.querySelector(".cf-badge") || {}).textContent, urg: !!a.querySelector(".cf-badge.urgent"), actif: a.hasAttribute("aria-current"), faire: () => go(cle(a)) })));
+  /* Bulles qui montent du bouton touché, celle du bas d'abord. La page reste visible et peut défiler. */
+  const CROIX = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; let bul = null;
+  function fermerBulles() {
+    const o = bul; if (!o) return; bul = null; o.el.classList.remove("on"); o.el.inert = true; setTimeout(() => o.el.remove(), 170); if (o.b.isConnected) { o.b.classList.remove("ferme"); o.b.setAttribute("aria-expanded", "false"); o.b.querySelector("svg").outerHTML = o.svg; o.b.querySelector("span").textContent = o.lib; }
+  }
+  function bulles(k, L) {
+    if (bul) { const meme = bul.k === k; fermerBulles(); if (meme) return; } const b = [...boutons.children].find(x => x.dataset.k === k); if (!b || !L.length) return;
+    const el = document.createElement("div"); el.className = "m-bulles" + (k === "+" ? "" : " centre"); el.setAttribute("role", "menu"); el.innerHTML = L.map((x, i) => `<button type="button" role="menuitem" style="--r:${L.length - 1 - i}" ${x.actif ? 'aria-current="page"' : ""}>${x.ico || ""}<span>${esc(x.nom)}</span>${x.badge ? `<i class="m-badge${x.urg ? " u" : ""}">${esc(x.badge)}</i>` : ""}</button>`).join("");
+    if (k !== "+") { const r = b.getBoundingClientRect(), l = 232; el.style.width = l + "px"; el.style.left = Math.max(8, Math.min(innerWidth - l - 8, r.left + r.width / 2 - l / 2)) + "px"; }
+    [...el.children].forEach((x, i) => x.addEventListener("click", () => { fermerBulles(); L[i].faire(); })); corps.appendChild(el);
+    bul = { k, el, b, svg: b.querySelector("svg").outerHTML, lib: b.querySelector("span").textContent }; b.classList.add("ferme"); b.setAttribute("aria-expanded", "true"); b.querySelector("svg").outerHTML = CROIX; b.querySelector("span").textContent = "Fermer"; el.getBoundingClientRect(); el.classList.add("on");
+  }
+  document.addEventListener("click", e => { if (!bul || bul.el.contains(e.target) || barre.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); fermerBulles(); }, true);
+  addEventListener("hashchange", () => { fermerBulles(); fermerMenu(); });
+  /* Choisir avant de remplir : bulles sur téléphone, liste sous le bouton sur ordinateur */
+  const choix = () => (window.CHOIX ? window.CHOIX() : []).map(x => ({ nom: x.nom, ico: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x.d}"/></svg>`, faire: () => { corps.classList.remove("m-det"); location.hash = x.href; window.scrollTo(0, 0); } }));
+  let menu = null; function fermerMenu() { if (!menu) return; const m = menu; menu = null; m.b.setAttribute("aria-expanded", "false"); m.el.remove(); }
+  function ouvrirMenu(b, L) {
+    if (menu) { const meme = menu.b === b; fermerMenu(); if (meme) return; } const el = document.createElement("div"); el.className = "s-menu"; el.setAttribute("role", "menu"); el.innerHTML = L.map(x => `<button type="button" role="menuitem">${x.ico}${esc(x.nom)}</button>`).join(""); corps.appendChild(el); const r = b.getBoundingClientRect(); el.style.top = Math.max(8, Math.min(innerHeight - el.offsetHeight - 8, r.bottom + 6)) + "px"; el.style.left = Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.left > innerWidth / 2 ? r.right - el.offsetWidth : r.left)) + "px"; el.style.transformOrigin = r.left > innerWidth / 2 ? "100% 0" : "0 0";
+    [...el.children].forEach((x, i) => x.addEventListener("click", () => { fermerMenu(); L[i].faire(); })); el.addEventListener("keydown", e => { const n = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!n) return; e.preventDefault(); const l = [...el.children]; l[(l.indexOf(document.activeElement) + n + l.length) % l.length].focus(); }); b.setAttribute("aria-expanded", "true"); menu = { b, el }; el.firstChild.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => {
+    if (menu && !menu.el.contains(e.target) && !menu.b.contains(e.target)) fermerMenu(); const a = e.target.closest && e.target.closest('a[href="#/saisie"]'); if (!a || !window.CHOIX || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation(); if (mq.matches) bulles("saisie", choix()); else ouvrirMenu(a, choix());
+  }, true);
+  addEventListener("scroll", () => fermerMenu(), { passive: true });
+  function agir(k) { if (k === "+") { tic(); autres(); return; } if (k === "saisie" && window.CHOIX) { tic(); bulles(k, choix()); return; } fermerBulles(); go(k); }
   /* La bulle part tout de suite ; la page, plus lourde, se dessine juste après */
   let attente = 0;
   function go(k) {
-    tic(); const b = [...boutons.children].find(x => x.dataset.k === k) || boutons.querySelector('[data-k="+"]');
+    tic(); if (window.closeModal && document.querySelector("#modal.on")) window.closeModal(); const b = [...boutons.children].find(x => x.dataset.k === k) || boutons.querySelector('[data-k="+"]');
     if (b) { [...boutons.children].forEach(x => { if (x === b) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); etat = ""; placer(); }
     const n = ++attente; requestAnimationFrame(() => setTimeout(() => { if (n !== attente) return; const a = liens().find(x => cle(x) === k); if (a) { corps.classList.remove("m-det"); a.click(); window.scrollTo(0, 0); } }, 0));
   }
@@ -73,7 +100,7 @@
     anim = lentille.animate(K, { duration: 460, easing: "linear" }); anim.onfinish = () => { anim = null; };
   }
   addEventListener("resize", () => { mesures = null; cibleX = null; placer(); });
-  barre.addEventListener("click", ev => { if (glisseA) { glisseA = 0; return; } const b = ev.target.closest("button"); if (!b) return; if (b.dataset.k === "+") { tic(); autres(); } else go(b.dataset.k); });
+  barre.addEventListener("click", ev => { if (glisseA) { glisseA = 0; return; } const b = ev.target.closest("button"); if (b) agir(b.dataset.k); });
   /* Glisser du doigt : la bulle suit image par image, avec un peu d'inertie, et s'étire selon la vitesse */
   let doigt = null;
   const viser = b => { if (b === doigt.vise) return; if (doigt.vise) doigt.vise.classList.remove("vise"); doigt.vise = b; if (b) { b.classList.add("vise"); tic(); } };
@@ -87,7 +114,7 @@
     const o = doigt; if (!o || e.pointerId !== o.id) return; o.px = e.clientX; if (o.bouge || Math.abs(e.clientX - o.x0) < 8) return; const m = mesurer(); if (!m) return;
     const d = ici(); if (anim) { anim.cancel(); anim = null; } Object.assign(o, { bouge: true, m, gauche: barre.getBoundingClientRect().left, x: lentille.classList.contains("sans") ? e.clientX - barre.getBoundingClientRect().left - m.w / 2 : d.x, e: 0, g: 0, vise: null }); lentille.style.transform = tr(o.x, d.sx, d.sy); barre.classList.add("glisse"); lentille.classList.remove("sans"); try { barre.setPointerCapture(e.pointerId); } catch (x) { /* sans effet */ } o.r = requestAnimationFrame(suivre);
   });
-  const fin = ok => e => { const o = doigt; if (!o || e.pointerId !== o.id) return; if (!o.bouge) { doigt = null; return; } cancelAnimationFrame(o.r); const b = o.vise; viser(null); doigt = null; barre.classList.remove("glisse"); cibleX = -1; glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); if (ok && b && b.dataset.k === "+") { placer(); autres(); } else if (ok && b && !b.hasAttribute("aria-current")) go(b.dataset.k); else placer(); };
+  const fin = ok => e => { const o = doigt; if (!o || e.pointerId !== o.id) return; if (!o.bouge) { doigt = null; return; } cancelAnimationFrame(o.r); const b = o.vise; viser(null); doigt = null; barre.classList.remove("glisse"); cibleX = -1; glisseA = 1; setTimeout(() => { glisseA = 0; }, 60); if (ok && b && (b.dataset.k === "+" || (b.dataset.k === "saisie" && window.CHOIX))) { placer(); agir(b.dataset.k); } else if (ok && b && !b.hasAttribute("aria-current")) agir(b.dataset.k); else placer(); };
   barre.addEventListener("pointerup", fin(true)); barre.addEventListener("pointercancel", fin(false)); barre.addEventListener("lostpointercapture", e => { if (e.target === barre) fin(false)(e); });
   /* Tableaux : nom à gauche, statut à droite, puis les détails. Une étiquette ne reste que si la valeur seule ne se comprend pas. */
   const GARDER = /^(Réf|N°|AMM|Réentrée|Cuivre$|Dose|IFT|Biocontrôle|7 ans|Pour|Étiquette|Contre|Stock|Réserv|Disponible|Libre|Demandé|En stock|Derni|Commande$|Remplissage|Densité|T°|Remontage|Mode|Vitesse|Poids|Code|Heures|Coût|Volume (pris|reçu)|Capacité|Dans)/, CACHER = /^(Reçue|N°|Cible|CMR)$/;
@@ -97,7 +124,7 @@
       t.querySelectorAll("tbody tr").forEach(r => { let i = 0; const C = [...r.children]; const nom = C.find(c => c.classList.contains("cf-principal")) || C[0];
         C.forEach(c => { const l = th[i] || ""; i += c.colSpan || 1; if (c.tagName !== "TD") return; if (l && c.dataset.l !== l) c.dataset.l = l; if (!fiche || c === nom) { if (fiche) c.classList.add("m-nom"); return; }
           const x = c.textContent.replace(/\s+/g, " ").trim(), st = c.querySelector(":scope > .cf-statut"), champ = !!c.querySelector("input, select, button, a.cf-btn, .barre-cu, .remp, ul");
-          c.classList.toggle("m-champ", champ); c.classList.toggle("m-statut", !champ && !!st && st.textContent.trim() === x); c.classList.toggle("m-rien", !champ && (!x || x === "—" || CACHER.test(l)));
+          c.classList.toggle("m-champ", champ); c.classList.toggle("m-statut", !champ && !!st && st.textContent.trim() === x); c.classList.toggle("m-rien", !champ && ((!x && !c.querySelector("img")) || x === "—" || CACHER.test(l)));
           let av = "", ap = ""; if (l && !c.classList.contains("m-statut") && !/^(Année|Millésime)$/.test(l)) { const bas = l === "En cours" ? "commandes en cours" : l === "Réserve habituels" ? "réserve" : /^[A-ZÉ][a-zé]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l; if (GARDER.test(l) || (champ && !c.querySelector(".remp"))) av = bas + " "; else if (/^[\d\s\u202f\u00a0.,]+$/.test(x)) ap = " " + (parseFloat(x.replace(/\s/g, "").replace(",", ".")) < 2 ? bas.replace(/(^commande|^rang|^pied|^parcelle|^carton|^travau|^bouteille|^jour|repéré|traité|^palette|^ligne|^traitement)[sx]\b/g, (_, w) => w === "travau" ? "travail" : w) : bas); }
           if ((c.dataset.av || "") !== av) c.dataset.av = av; if ((c.dataset.ap || "") !== ap) c.dataset.ap = ap; }); });
     });
@@ -129,9 +156,9 @@
   const fond = document.createElement("div"); fond.className = "m-fond"; corps.appendChild(fond);
   if (APP === "commandes") document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b || !mq.matches) return; const a = b.dataset.act;
-    if (["order", "mail", "hab", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
+    if (["order", "mail", "hab", "par", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
     if (["torder", "tserie", "serie"].includes(a)) { corps.classList.add("m-prep"); window.scrollTo(0, 0); } if (["selvide", "tready"].includes(a)) corps.classList.remove("m-prep");
-    if (["filtre", "pctab"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
+    if (["filtre", "pctab", "parl"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
   });
   /* Tablette vue sur téléphone : la liste, puis le détail, avec un retour */
   function preparation() {
