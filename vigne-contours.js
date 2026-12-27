@@ -33,7 +33,7 @@ function carteContour() {
 }
 function noterCt() { D9.avant.push(JSON.stringify([D9.l, D9.i, D9.ferme])); if (D9.avant.length > 60) D9.avant.shift(); }
 function dessinerContour() {
-  const C = D9.couche; C.clearLayers(); const coul = c => /pinot/i.test(c || D9.p.cepage || "") ? "#E9A3B8" : "#D6EE8E";
+  const C = D9.couche; C.clearLayers(); const coul = c => /pinot/i.test(c || D9.p.cepage || "") ? "#F0566E" : "#FFCB3D";
   D9.l.forEach(([c, r], i) => { const ici = i === D9.i, o = { color: coul(c), weight: ici ? 3 : 2, fillOpacity: ici ? .22 : .12, interactive: !ici, bubblingMouseEvents: false }; if (!r.length) return;
     const f = (ici && !D9.ferme ? L.polyline(r, { ...o, dashArray: "6 5" }) : L.polygon(r, o)).addTo(C); if (!ici) f.on("click", () => changerCt(i));
     if (!ici) return;

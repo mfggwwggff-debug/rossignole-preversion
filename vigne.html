@@ -282,7 +282,7 @@ body { margin: 0; }
 .carte-principal { position: relative; display: flex; flex-direction: column; overflow: hidden !important; }
 .ct { display: flex; flex-direction: column; height: calc(100dvh - 150px); min-height: 420px; } .ct-haut, .ct-bas { padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .ct-haut p { margin: 0; } #ct-pieces { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #ct-carte { flex: 1; min-height: 260px; background: #4B5440; z-index: 0; }
 .ct-piece { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--trait-champ); border-radius: 20px; background: var(--releve); color: var(--encre); font: 600 15px var(--font-texte); cursor: pointer; } .ct-piece[aria-pressed="true"] { border-color: var(--accent-texte); background: var(--accent-select); } .ct-piece i { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-.ct-bas { justify-content: space-between; } .ct-outils { display: flex; flex-wrap: wrap; gap: 8px; } .ct-pt::after, .ct-mi::after { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); } .ct-pt::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1E1E1E; box-sizing: content-box; } .ct-pt.sel::after { background: #E8772E; width: 18px; height: 18px; } .ct-pt.fin::after { background: #D6EE8E; width: 18px; height: 18px; } .ct-mi::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.85); border: 1px solid #1E1E1E; }
+.ct-bas { justify-content: space-between; } .ct-outils { display: flex; flex-wrap: wrap; gap: 8px; } .ct-pt::after, .ct-mi::after { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); } .ct-pt::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1E1E1E; box-sizing: content-box; } .ct-pt.sel::after { background: #E8772E; width: 18px; height: 18px; } .ct-pt.fin::after { background: #FFCB3D; width: 18px; height: 18px; } .ct-mi::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.85); border: 1px solid #1E1E1E; }
 .ct-fichier { position: relative; overflow: hidden; cursor: pointer; } .ct-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; } .ct-fichier:focus-within { outline: 2px solid var(--accent-texte); outline-offset: 2px; } .ct-valider { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 @media (max-width: 860px) { .ct { height: auto; } #ct-carte { flex: none; height: max(300px, calc(100dvh - 460px)); } .ct-haut, .ct-bas { padding: 8px 16px; } #ct-pieces { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; max-width: calc(100% + 32px); } #ct-pieces > * { flex: none; } .ct-outils { flex-wrap: nowrap; width: 100%; } .ct-outils .cf-btn { flex: 1 1 auto; padding: 0 8px; } }
 #carte { flex: 1; min-height: 480px; height: calc(100vh - 196px); background: #FFFFFF; font-family: var(--font-texte); }
@@ -337,7 +337,7 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; font-weigh
 /* ---------- Travaux : pastilles, accueil, formulaire en trois colonnes, frise ---------- */
 .pt { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 1; color: #FFFFFF; background: #6B665D; flex: none; vertical-align: middle; }
 .pt.f-hiver { background: #7A5A3A; } .pt.f-vert { background: #4E7A34; } .pt.f-sol { background: #8E6A12; } .pt.f-phyto { background: #35558F; } .pt.f-recolte { background: #7B2C40; }
-.sb { fill: #A9BE6A; background: #A9BE6A; } .pn { fill: #7B2C40; background: #7B2C40; }
+.sb { fill: #D9A520; background: #D9A520; } .pn { fill: #A8243C; background: #A8243C; }
 .acc { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.15fr) minmax(0, .95fr); flex: 1; } .acc .trv .fil strong { font-size: 18px; line-height: 24px; } .acc .trv .fil li { padding: 14px 0; } .acc .trv .fil small { font-size: 15px; line-height: 22px; } .acc .trv .pt { margin-top: 2px; }
 .acc > section { padding: 22px var(--espace-7) 40px; border-right: 1px solid var(--trait); min-width: 0; } .acc > section:last-child { border-right: 0; }
 .acc h2, .s3 h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 12px; } .acc section > :is(h2, .tete):not(:first-child) { margin-top: 30px; }
@@ -939,6 +939,9 @@ function initCarte(D) {
   const CUIVRES = ["#D4A574", "#B98149", "#94612F", "#6B431C"];
   const CRITIQUE = "#DC3C3D";
   const CATEGORIES = ["#257DE0", "#F47230", "#00B894"];
+  /* Cépages : doré pour le sauvignon, rouge pour le pinot ; les deux dans le même rond si la parcelle est mixte */
+  const DORE = "#D9A520", ROUGE = "#A8243C";
+  if (!document.getElementById("deux-cepages")) document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="deux-cepages"><stop offset=".5" stop-color="${DORE}"/><stop offset=".5" stop-color="${ROUGE}"/></linearGradient></svg>`);
   const VIDE = { fill: "#FFFFFF", trait: "#8F887C", tirets: "3 3" };
   const INCOMPLET = { fill: "#C9C4BA", trait: "#8F887C" };
   const repere = D.repere_cuivre || 4;
@@ -991,10 +994,10 @@ function initCarte(D) {
     cepage: {
       titre: "Cépage",
       classes: [
-        { lab: "Sauvignon et pinot noir", c: CATEGORIES[2], t: p => /sauvignon/i.test(p.cepage || "") && /pinot/i.test(p.cepage || "") },
-        { lab: "Sauvignon", c: CATEGORIES[0], t: p => /sauvignon/i.test(p.cepage || "") },
-        { lab: "Pinot noir", c: CATEGORIES[1], t: p => /pinot/i.test(p.cepage || "") },
-        { lab: "Autre", c: CATEGORIES[2], t: p => !!p.cepage },
+        { lab: "Sauvignon et pinot noir", c: "url(#deux-cepages)", fond: `linear-gradient(90deg, ${DORE} 50%, ${ROUGE} 50%)`, t: p => /sauvignon/i.test(p.cepage || "") && /pinot/i.test(p.cepage || "") },
+        { lab: "Sauvignon", c: DORE, t: p => /sauvignon/i.test(p.cepage || "") },
+        { lab: "Pinot noir", c: ROUGE, t: p => /pinot/i.test(p.cepage || "") },
+        { lab: "Autre", c: "#8F887C", t: p => !!p.cepage },
         { lab: "non renseigné", vide: true, t: () => true }],
       valeur: p => p.cepage || "non renseigné"
     },
@@ -1199,7 +1202,7 @@ function initCarte(D) {
     const lignes = ind.classes.map(k => {
       const n = ps.filter(p => classe(p, etat.indicateur) === k).length;
       if (!n && k.vide) return "";
-      const pastille = k.vide ? `background:${VIDE.fill};border:2px dashed ${VIDE.trait}` : `background:${k.c || k.fill};border:2px solid ${k.trait || "#FFFFFF"};box-shadow:0 0 0 1px #E6E1D8`;
+      const pastille = k.vide ? `background:${VIDE.fill};border:2px dashed ${VIDE.trait}` : `background:${k.fond || k.c || k.fill};border:2px solid ${k.trait || "#FFFFFF"};box-shadow:0 0 0 1px #E6E1D8`;
       return `<li><span class="pastille" style="${pastille}"></span>${esc(k.lab)}<span class="n">${n}</span></li>`;
     }).join("");
     const dre = ps.some(p => p.reentree) ? `<li><span class="pastille" style="border:2px dashed ${CRITIQUE};background:transparent"></span>réentrée en cours</li>` : "";

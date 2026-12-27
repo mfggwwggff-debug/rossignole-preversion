@@ -21,9 +21,10 @@ function dessinFut(c, e, t = 78) {
   return `<svg width="${t}" height="${t}" viewBox="0 0 78 78" aria-hidden="true"><clipPath id="${id}">${dedans}</clipPath>${corps}<g fill="var(--fut-vide, #F4EEE4)">${dedans}</g>${plein ? `<rect clip-path="url(#${id})" x="8" y="${y.toFixed(1)}" width="62" height="70" fill="${vin}"/>` : ""}<g fill="none" stroke="#8A6A45" stroke-width="1.5">${dedans}</g>${amph ? "" : '<circle cx="39" cy="13" r="3" fill="#5B554B"/>'}</svg>`;
 }
 
+/* Comme la cuverie : Sancerre d'un côté, Menetou-Salon de l'autre, selon l'appellation choisie */
 function vChai(q) {
-  const v = q.get("vue"); if (v === "remplir" || v === "ouiller") return vRemplir(q, v === "ouiller"); if (v === "soutirer") return vSoutirer(q); if (v === "fiche") return vFicheFut(q);
-  const E = ETAT.E, l = chaiTous(), occ = l.filter(c => E[c.id].vol > 0), manque = l.filter(c => manqueCuve(c, E[c.id]) > 0), sel = l.find(c => c.id === q.get("f")) || null, ages = l.filter(c => c.genre === "fut").map(ageFut).filter(a => a !== null);
+  const v = q.get("vue"), vu = cuveParId(q.get("f")); if (vu && vu.app !== S.app) S.app = vu.app; if (v === "remplir" || v === "ouiller") return vRemplir(q, v === "ouiller"); if (v === "soutirer") return vSoutirer(q); if (v === "fiche") return vFicheFut(q);
+  const E = ETAT.E, l = chaiApp(S.app), occ = l.filter(c => E[c.id].vol > 0), manque = l.filter(c => manqueCuve(c, E[c.id]) > 0), sel = l.find(c => c.id === q.get("f")) || null, ages = l.filter(c => c.genre === "fut").map(ageFut).filter(a => a !== null);
   const moy = ages.length ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length) : null;
   const carte = c => { const e = E[c.id], m = manqueCuve(c, e); return `<a class="cv fut" href="${lien("chai", { f: c.id })}" ${sel === c ? 'aria-current="true"' : ""} aria-label="${esc(nomFut(c))}, ${e.vol > 0 ? `${esc(e.lot)}, ${enL(e.vol)}` : "vide"}">${dessinFut(c, e)}<strong>${esc(c.nom)}</strong>${texteAge(c) ? `<span>${texteAge(c)}</span>` : ""}${m ? '<span class="cf-statut cf-statut-attention">À compléter</span>' : `<span>${e.vol > 0 ? enL(c.cap) : "vide"}</span>`}</a>`; };
   const bloc = (titre, sous, g) => g.length ? `<section><h2>${esc(titre)} <small>${sous}</small></h2><div class="cvg">${g.map(carte).join("")}</div></section>` : "";
@@ -31,7 +32,7 @@ function vChai(q) {
   const reste = fu.filter(c => !lieux().some(x => x.nom === c.loc));
   const tel = matchMedia("(max-width: 760px)").matches, barre = `<div class="cf-barre"><h1>Chai</h1><div class="cf-actions"><a class="cf-btn ${tel ? "cf-btn-principal" : ""}" href="${lien("chai", { vue: "remplir" })}">Remplir</a><a class="cf-btn ${tel ? "" : "cf-btn-principal"}" href="${lien("chai", { vue: "fiche" })}">Ajouter</a></div></div>
     <div class="chiffres"><div><div class="valeur">${hl(r2(occ.reduce((a, c) => a + E[c.id].vol, 0)))}</div><div class="libelle">${am.length ? "en fûts et amphores" : "en fûts"}</div></div><div><div class="valeur">${occ.length - manque.length} / ${l.length}</div><div class="libelle">pleins</div></div>${moy !== null ? `<div><div class="valeur">${moy < 1 ? "Moins d'un an" : `${moy} an${moy > 1 ? "s" : ""}`}</div><div class="libelle">âge moyen des fûts</div></div>` : ""}<div><div class="valeur ${manque.length ? "texte-orange" : ""}">${manque.length}</div><div class="libelle">à compléter</div></div></div>`;
-  return { titre: "Chai", barre, contenu: `<div class="zone"><div class="principal"><div class="cuverie chai">${bloc(noms.length === 1 ? noms[0] : "Amphores", n(am.length, "amphore en grès", "amphores en grès"), am)}${lieux().map(x => { const g = fu.filter(c => c.loc === x.nom); return bloc(x.nom, n(g.length, "fût", "fûts"), g); }).join("")}${bloc("Lieu à préciser", n(reste.length, "fût", "fûts"), reste)}${l.length ? "" : '<p class="vide">Aucun fût.</p>'}</div></div>${sel ? detailFut(sel) : ""}</div>` };
+  return { titre: "Chai", barre, contenu: `<div class="zone"><div class="principal"><div class="cuverie chai">${bloc(noms.length === 1 ? noms[0] : "Amphores", n(am.length, "amphore en grès", "amphores en grès"), am)}${lieux().filter(x => x.app === S.app).map(x => { const g = fu.filter(c => c.loc === x.nom); return bloc(x.nom, n(g.length, "fût", "fûts"), g); }).join("")}${bloc("Lieu à préciser", n(reste.length, "fût", "fûts"), reste)}${l.length ? "" : '<p class="vide">Aucun fût.</p>'}</div></div>${sel ? detailFut(sel) : ""}</div>` };
 }
 function detailFut(c) {
   const e = ETAT.E[c.id], m = manqueCuve(c, e), plein = e.vol > 0, bt = (vue, lib, p) => `<a class="cf-btn ${p ? "cf-btn-principal" : ""}" href="${lien("chai", { vue, f: c.id })}">${lib}</a>`;
@@ -57,7 +58,7 @@ const quandCh = () => champCh("Date", `<input type="date" name="date" value="${a
 const piedCh = lib => `<div class="recap"><div class="cf-actions"><a class="cf-btn" href="${lien("chai")}">Annuler</a><button class="cf-btn cf-btn-principal">${lib}</button></div></div>`;
 const optVin = c => [c.id, `${nomCuve(c.id)}, ${ETAT.E[c.id].lot || "?"} (${c.genre ? enL(ETAT.E[c.id].vol) : hl(ETAT.E[c.id].vol)})`];
 function vRemplir(q, ouiller) {
-  const E = ETAT.E, f = cuveParId(q.get("f")), ef = f && E[f.id], app = f ? f.app : null;
+  const E = ETAT.E, f = cuveParId(q.get("f")), ef = f && E[f.id], app = f ? f.app : S.app;
   /* D'où vient le vin : les cuves ; pour ouiller, un autre fût peut aussi servir */
   const src = S.cuves.filter(c => c.actif && c.id !== (f && f.id) && E[c.id].vol > 0 && (!c.genre || ouiller) && (!app || c.app === app) && (!ef || !(ef.vol > 0) || E[c.id].couleur === ef.couleur)).sort((a, b) => !!a.genre - !!b.genre || (ef ? (E[b.id].mill === ef.mill) - (E[a.id].mill === ef.mill) : 0) || !!b.flexible - !!a.flexible);
   const de = cuveParId(q.get("de")) || (f && f.genre && src[0]) || null, coul = de && E[de.id].couleur;
@@ -94,9 +95,9 @@ document.addEventListener("change", e => {
 const suiteNoms = (premier, n) => { const m = String(premier).trim().match(/^(.*?)(\d+)$/); if (!m) return n > 1 ? null : [String(premier).trim()]; return Array.from({ length: n }, (_, i) => m[1] + String(+m[2] + i).padStart(m[2].length, "0")); };
 const prochainFut = g => { const l = chaiTous(true).filter(c => c.genre === g).map(c => +(c.nom.match(/(\d+)$/) || [])[1] || 0), n = Math.max(0, ...l) + 1; return g === "amphore" ? `A${n}` : String(n).padStart(2, "0"); };
 function vFicheFut(q) {
-  const c = cuveParId(q.get("f")), neuf = !c, x = c || { genre: "fut", cap: 2.28, arrivee: auj(), loc: lieux()[0].nom }, e = c && ETAT.E[c.id];
-  const lx = lieux().map(y => y.nom), titre = neuf ? "Ajouter au chai" : `Modifier : ${nomFut(c)}`;
-  const src = cuvesApp("S").concat(cuvesApp("M")).filter(y => ETAT.E[y.id].vol > 0);
+  const c = cuveParId(q.get("f")), neuf = !c, x = c || { genre: "fut", cap: 2.28, arrivee: auj(), loc: (lieux().find(y => y.app === S.app) || { nom: "" }).nom }, e = c && ETAT.E[c.id];
+  const lx = lieux().filter(y => !neuf || y.app === S.app).map(y => y.nom), titre = neuf ? "Ajouter au chai" : `Modifier : ${nomFut(c)}`;
+  const src = cuvesApp(S.app).filter(y => ETAT.E[y.id].vol > 0);
   return { titre, barre: `<div class="cf-barre"><h1>${esc(titre)}</h1></div>`, contenu: `<form class="saisie" data-form="chai-fiche" data-id="${c ? c.id : ""}" autocomplete="off"><fieldset><legend>Le contenant</legend><div class="grille">
       ${neuf ? champCh("Type", `<select name="genre">${opts([["fut", "Fût"], ["amphore", "Amphore en grès"]], "fut")}</select>`) + champCh("Combien", `<input name="nombre" inputmode="numeric" value="1" required>`) + champCh("Premier numéro", `<input name="nom" value="${prochainFut("fut")}" required>`) : champCh("Numéro", `<input name="nom" value="${esc(c.nom)}" required>`)}
       ${champCh("Contenance (litres)", `<input name="cap" inputmode="decimal" list="dl-cont" value="${nb(x.cap * 100, 0).replace(/\s/g, "")}" required>`)}<datalist id="dl-cont"><option value="228"><option value="300"><option value="400"><option value="500"><option value="600"></datalist>
