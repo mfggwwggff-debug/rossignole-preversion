@@ -865,8 +865,8 @@ function vSaisie(q) {
     const e = E[cuve] || {};
     corps = `<fieldset><legend>Nouvel état</legend><div class="grille">${quand}
       ${champ("Cuve", `<select name="cuve" required>${opts(pleins, cuve, "Choisir…")}</select>`)}
-      ${champ("État", `<select name="etat">${opts(liste("etat"), e.etat === "En fermentation" ? "Vin – élevage" : e.etat === "Moût" ? "En fermentation" : "")}</select>`)}
-      ${champ("Cuvée", `<select name="cuvee"><option value="">Ne pas changer</option>${CUVEES.filter(c => c[2] === S.app).map(c => `<option value="${c[3]}">${c[3]}, ${esc(c[1])}</option>`).join("")}<option value="non">Pas encore décidée</option></select>`)}${qui}${note}</div></fieldset>`;
+      ${champ("État", `<select name="etat">${opts(liste("etat"), proposeEtat(e.etat))}</select>`)}
+      <div class="ch-cuvee" ${avantCuvee(proposeEtat(e.etat) || liste("etat")[0]) ? "hidden" : ""}>${champ("Cuvée", `<select name="cuvee"><option value="">Ne pas changer</option>${CUVEES.filter(c => c[2] === S.app).map(c => `<option value="${c[3]}">${c[3]}, ${esc(c[1])}</option>`).join("")}<option value="non">Pas encore décidée</option></select>`)}</div>${qui}${note}</div></fieldset>`;
   }
   const barre = `<div class="cf-barre"><h1>${esc(choisi[1])}</h1><span class="texte-3 nom-soc">${esc(APP[S.app])}</span></div>`;
   const contenu = `<form class="saisie" data-form="op" data-type="${type}" autocomplete="off">${corps}
@@ -894,6 +894,7 @@ function majApport() {
 }
 
 /* Enregistre une opération après avoir vérifié qu'elle ne rend pas le journal incohérent. */
+const proposeEtat = x => ({ "Moût": "En fermentation", "En fermentation": "Vin – élevage", "Fermentation malolactique": "Vin – élevage", "Vin – élevage": "Prêt à la mise" })[x] || "";
 function enregistrerOp(o, retour) {
   o.id = nouvelId(S.operations); o.app = o.app || S.app; o.statut = "actif"; o.cree_le = maintenant(); o.qui = o.qui || S.utilisateur || "";
   const avant = calculerEtat().anomalies.length;
@@ -1383,7 +1384,7 @@ document.addEventListener("submit", ev => {
       o = { type: t, ...commun, cuve: g("cuve"), densite: dens, temp, tchap: num(g("tchap")), remontage: num(g("remontage")), mode: g("mode") || null }; }
     else if (t === "sortie") { const v = num(g("vol")); if (!g("cuve") || !(v > 0)) { flash("Indiquez la cuve et un volume positif.", "erreur"); rendre(); return; }
       o = { type: t, ...commun, cuve: g("cuve"), vol: v, motif: g("motif") }; }
-    else if (t === "etat") { if (!g("cuve")) { flash("Choisissez la cuve.", "erreur"); rendre(); return; } o = { type: t, ...commun, cuve: g("cuve"), etat: g("etat"), ...(g("cuvee") ? { cuvee: g("cuvee") } : {}) };
+    else if (t === "etat") { if (!g("cuve")) { flash("Choisissez la cuve.", "erreur"); rendre(); return; } o = { type: t, ...commun, cuve: g("cuve"), etat: g("etat"), ...(g("cuvee") && !avantCuvee(g("etat")) ? { cuvee: g("cuvee") } : {}) };
       const cu = CUVEES.find(c => c[3] === o.cuvee), co = ETAT.E[o.cuve].couleur; if (cu && co && !String(co).includes(cu[4])) { flash(`${cu[3]} est un vin ${cu[4].toLowerCase()}, la cuve contient du ${String(co).toLowerCase()}.`, "erreur"); rendre(); return; } }
     const c = o.cuve || (o.lignes ? o.lignes[0].vers : o.cuves ? o.cuves[0] : "");
     if (["entree", "transfert", "sortie", "etat"].includes(t) && !cuvesPleinesOk(f, o)) return;

@@ -2,13 +2,16 @@
    Le numéro de lot naît à la mise ; en cuve, on suit seulement la composition. */
 "use strict";
 const CUVEES = [["c1", "Sancerre blanc", "S", "SABL", "Blanc"], ["c2", "Sancerre blanc « Nuit d’Hector »", "S", "NH", "Blanc"], ["c3", "Sancerre blanc « L’Essentiel »", "S", "SABLEST", "Blanc"], ["c8", "Sancerre blanc « Grand Picot »", "S", "SABLGP", "Blanc"], ["c4", "Sancerre rouge", "S", "SARG", "Rouge"], ["c9", "Sancerre rouge « Grand Picot »", "S", "SARGGP", "Rouge"], ["c5", "Sancerre rosé", "S", "SARS", "Rosé"], ["c6", "Menetou-Salon blanc", "M", "MSBL", "Blanc"], ["c7", "Menetou-Salon rouge", "M", "MSRG", "Rouge"]];
-/* La cuvée d'une cuve ou d'un fût : choisie avec l'état (« ce jus devient… »), elle suit ensuite le vin. À défaut, le nom du vin s'il est déjà clair (« Sancerre blanc 2025 »). */
+/* La cuvée se décide après la fermentation malolactique, pendant l'élevage ou à la fin. Avant, pas de code. */
+const avantCuvee = etat => /Moût|ferment/i.test(etat || "");
+/* La cuvée d'une cuve ou d'un fût : choisie avec l'état, elle suit ensuite le vin. À défaut, le nom du vin s'il est déjà clair (« Sancerre blanc 2025 »). */
 function cuveeDe(e) {
-  if (!(e.vol > 0) || e.cuvee === "non") return null; if (e.cuvee) return CUVEES.find(c => c[3] === e.cuvee) || null;
+  if (!(e.vol > 0) || e.cuvee === "non" || avantCuvee(e.etat)) return null; if (e.cuvee) return CUVEES.find(c => c[3] === e.cuvee) || null;
   const m = /^(Sancerre|Menetou-Salon) (blanc|rouge|rosé)( (20)?\d\d)?$/i.exec(String(e.lot || "").trim()); return m ? CUVEES.find(c => c[1].toLowerCase() === `${m[1]} ${m[2]}`.toLowerCase()) || null : null;
 }
 const codeCuvee = e => { const c = cuveeDe(e); return c ? c[3] : ""; };
 const codeAn = e => { const c = codeCuvee(e), a = /^20(\d\d)$/.exec(String(e.mill || "")); return c && a ? `${c} ${a[1]}` : c; };
+document.addEventListener("change", e => { const f = e.target.form, z = f && e.target.name === "etat" && f.querySelector(".ch-cuvee"); if (z) z.hidden = avantCuvee(e.target.value); });
 const cuveesPour = (app, coul) => CUVEES.filter(c => c[2] === app && (!coul || String(coul).includes(c[4])));
 const apportsEnAttente = app => Domaine.d.apports.filter(a => a.statut === "attente" && (!app || a.app === app));
 /* Une mise annulée au journal ne compte plus */
