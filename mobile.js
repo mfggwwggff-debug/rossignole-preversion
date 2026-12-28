@@ -157,14 +157,8 @@
   if (APP === "commandes") document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b || !mq.matches) return; const a = b.dataset.act;
     if (["order", "mail", "hab", "imp", "impcreer", "par", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
-    if (["torder", "tserie", "serie"].includes(a)) { corps.classList.add("m-prep"); window.scrollTo(0, 0); } if (["selvide", "tready"].includes(a)) corps.classList.remove("m-prep");
     if (["filtre", "pctab", "parl"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
   });
-  /* Tablette vue sur téléphone : la liste, puis le détail, avec un retour */
-  function preparation() {
-    const t = document.querySelector(".tdet"); if (!t) { corps.classList.remove("m-prep"); return; } if (!t.querySelector(".m-retour")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-retour"; b.textContent = "‹ Retour à la liste"; b.addEventListener("click", () => { corps.classList.remove("m-prep"); window.scrollTo(0, 0); }); t.prepend(b); }
-    const n = document.querySelectorAll("[data-sel]:checked").length, l = document.querySelector(".tliste"); if (n && l && !l.querySelector(".m-choix")) { const b = document.createElement("button"); b.type = "button"; b.className = "m-choix"; b.textContent = `Voir les bouteilles à sortir (${n} commande${n > 1 ? "s" : ""})`; b.addEventListener("click", () => { corps.classList.add("m-prep"); window.scrollTo(0, 0); }); l.appendChild(b); }
-  }
   /* Bandeaux d'onglets : ils gardent leur place d'un écran à l'autre, puis glissent pour centrer l'onglet choisi */
   const BANDES = {};
   function bandes() {
@@ -178,7 +172,7 @@
   const champ = e => e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea");
   /* On attend un instant : sinon la barre remonte sous le doigt et l'appui sur « Enregistrer » est perdu */
   let sortie = 0; const finClavier = () => { if (!sortie) sortie = setTimeout(() => { sortie = 0; if (!champ(document.activeElement || corps)) corps.classList.remove("m-clavier"); }, 300); };
-  function passer() { if (corps.classList.contains("m-clavier") && !champ(document.activeElement || corps)) finClavier(); onglets(); bandes(); tete(); etiqueter(); detail(); preparation(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
+  function passer() { if (corps.classList.contains("m-clavier") && !champ(document.activeElement || corps)) finClavier(); onglets(); bandes(); tete(); etiqueter(); detail(); corps.classList.toggle("m-saisie", !!document.querySelector(".recap")); if (!mesures) { cibleX = null; placer(); } }
   let prevu = false; const cible = document.getElementById("app"); if (cible) new MutationObserver(() => { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; passer(); }); }).observe(cible, { childList: true, subtree: true });
   mq.addEventListener("change", passer); passer();
   /* Clavier ouvert : on libère la place */

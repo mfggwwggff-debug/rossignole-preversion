@@ -24,4 +24,5 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Traçabilité : lot de commande → mise → cuves → parcelles → traitements.
 - Téléphone (`mobile.css`, `mobile.js`) : onglets en bas, panneaux à glisser, tableaux en fiches.
 - Application installable : `manifest.webmanifest`, `sw.js` (réseau d'abord, copie locale sans réseau), icônes dans `img/app/`.
+- Tablette de l'étiquetage (`commandes-serie.js`, `commandes-tablette.css`) : choisir les commandes, étiqueter vin par vin, terminer. Message du bureau affiché jusqu'à « Vu ».
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.

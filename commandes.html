@@ -167,44 +167,10 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 @media (max-width:1180px){.corps{flex-direction:column}.cf-detail{width:auto;border-left:0;border-top:1px solid var(--trait)}}
 @media (max-width:820px){.cf-onglets{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:0 16px}.cf-barre{padding:16px}.app{flex-direction:column}.app .cf-nav{position:static;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.cf-nav .cf-logo{width:96px;margin:0 8px 0 0}.cf-nav .cf-app,.cf-nav .cf-utilisateur{display:none}}
 
-/* ===== Tablette (poste d'étiquetage) ===== */
-.tab{display:flex;min-height:calc(100vh - var(--haut-demo))}
-.tliste{width:340px;flex:none;background:var(--fond-alt);border-right:1px solid var(--trait);display:flex;flex-direction:column}
-.tliste .tete{padding:18px 20px 14px;border-bottom:1px solid var(--trait)}
-.tliste .tete img{width:120px;height:auto;mix-blend-mode:multiply;display:block;margin-bottom:6px}
-.tliste h3{margin:0;padding:16px 20px 8px;font-size:13px;font-weight:600;color:var(--encre-3)}
-.tcmd{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);background:transparent;padding:16px 20px;cursor:pointer;min-height:76px}
-@media (hover: hover) and (pointer: fine) { .tcmd:hover {background:var(--fond)} }
-.tcmd[aria-selected="true"]{background:var(--accent-pale);box-shadow:inset 3px 0 0 var(--accent-texte)}
-.tcmd .l1{display:flex;align-items:center;gap:10px}
-.tcmd .cl{font-size:18px;font-weight:600}
-.tcmd .l2{font-size:14px;color:var(--encre-2);margin-top:4px}
-.tdet{flex:1;min-width:0;display:flex;flex-direction:column}
-.tdet .cf-barre h1{font-size:28px;line-height:34px}
-.tdet .info{padding:14px var(--espace-7);border-bottom:1px solid var(--trait);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px;color:var(--encre-2)}
-.tdet .info b{color:var(--encre)}
-.tdet .bloc{padding:16px var(--espace-7);border-bottom:1px solid var(--trait)}
-.tligne{padding:20px var(--espace-7);border-bottom:1px solid var(--trait)}
-.tligne.fini{background:var(--vert-pale)}
-.tligne .haut{display:flex;gap:18px;align-items:center}
-.tligne .btl{height:84px;width:auto;flex:none}
-.tligne .nm{font-size:24px;line-height:28px;font-weight:600}
-.tligne .hb{font-size:18px;color:var(--encre-2);margin-top:2px}
-.tligne .q{margin-left:auto;text-align:right;white-space:nowrap}
-.tligne .q b{display:block;font-size:34px;line-height:38px;font-weight:600}
-.tligne .q span{font-size:15px;color:var(--encre-3)}
-.etapes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
-.etape{flex:1;min-width:160px;min-height:60px;border:1px solid var(--trait-champ);border-radius:var(--angle-2);background:var(--fond);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;cursor:pointer}
-.etape .case{width:22px;height:22px;border:2px solid var(--trait-champ);border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none}
-.etape.on{background:var(--vert-pale);border-color:var(--vert-point);color:var(--vert-texte)}
-.etape.on .case{background:var(--vert-point);border-color:var(--vert-point)}
+/* ===== Tablette : commandes-tablette.css ===== */
 .cpt{display:flex;align-items:center;gap:10px;font-size:17px}
 .cpt button{width:56px;height:56px;border-radius:var(--angle-2);border:1px solid var(--trait-champ);background:var(--fond);font-size:26px;font-weight:600;cursor:pointer}
 .cpt b{min-width:84px;text-align:center;font-size:22px;font-weight:600}
-.tpied{display:flex;gap:12px;flex-wrap:wrap;padding:20px var(--espace-7) 28px;align-items:center}
-.tpied .btn{min-height:60px;font-size:17px;padding:12px 24px}
-.btn.grand{min-height:60px;font-size:18px;padding:12px 24px}
-@media (max-width:900px){.tab{flex-direction:column}.tliste{width:auto;border-right:0;border-bottom:1px solid var(--trait)}.tliste .tete{display:none}}
 
 /* ===== TV (atelier) — version classique, fond clair ===== */
 .tv{line-height:1.2;width:100%;min-height:100vh;height:100vh;background:var(--fond);display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -251,14 +217,11 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:var(--angle-2);opacity:0;transition:.2s;z-index:60;font-size:15px;font-weight:600;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Barre commune, lots, palettes */
-.hatt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tchoix{display:flex;align-items:stretch;border-bottom:1px solid var(--trait)}.tchoix>label{display:flex;align-items:center;justify-content:center;width:58px;flex:none;cursor:pointer}.tchoix input{width:26px;height:26px;accent-color:var(--accent-texte)}.tchoix .tcmd{border-bottom:0;padding-left:4px;flex:1;min-width:0}.tcmd.tot .cl{font-weight:600}
-.besoins{padding:22px var(--espace-7) 40px;overflow-x:auto}.besoins table{width:100%;border-collapse:collapse;font-size:17px;line-height:24px}.besoins th{text-align:left;font-size:14px;font-weight:600;color:var(--encre-3);padding:0 12px 8px 0;border-bottom:1px solid var(--trait)}.besoins td{padding:10px 12px 10px 0;border-bottom:1px solid var(--trait);vertical-align:top}.besoins .n{text-align:right;white-space:nowrap}.besoins .vin td{font-size:21px;line-height:28px;font-weight:600;padding-top:18px;border-bottom-color:var(--encre-3)}.besoins .vin .btl{height:44px;width:auto;margin:-8px 12px -6px 0;vertical-align:middle}.besoins .hb td:first-child{padding-left:28px}.besoins small{display:block;font-size:14px;color:var(--encre-3)}.besoins tfoot td{font-size:19px;font-weight:600;border-bottom:0;padding-top:16px}.cartons{font-size:17px;margin:14px 0 0}
-@media (max-width:760px){.besoins{padding:16px 14px}.besoins .hb td:first-child{padding-left:0}.besoins table{font-size:15px}.besoins .vin td{font-size:17px}}
 .chab{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}.chab select{font-size:13px;padding:4px 6px;max-width:190px}.cond{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.cond label{display:flex;flex-direction:column;gap:5px;font-size:15px}.cond select,.cond input[type=text]{width:100%}.cond .cx{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.cond-l{margin:0}.cond-v{font-size:15px;display:flex;flex-direction:column;gap:3px}.cond-v b{font-size:15px}.cond-v small{color:var(--encre-3)}.melanges{margin:0;padding-left:18px;font-size:15px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:6px}.photos figure{margin:0}.photos button{display:block;width:100%;height:120px;padding:0;border:1px solid var(--trait);border-radius:4px;background:var(--fond, #FFFFFF);cursor:zoom-in;overflow:hidden}.photos button:active img{transform:scale(.98)}.photos img{width:100%;height:100%;object-fit:contain;display:block}.photos figcaption{font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);margin-top:4px}.photos.prepa{grid-template-columns:repeat(auto-fill,150px);margin-top:14px}.photos.prepa button{height:150px}
 .ph-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;height:120px;box-sizing:border-box;border:1px dashed var(--trait-champ);border-radius:4px;font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);cursor:pointer;text-align:center}.ph-vide span{font-size:15px;line-height:21px;font-weight:600;color:var(--encre)}.ph-plus{display:inline-block;padding:10px 0;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ph-grand{display:block;max-width:100%;max-height:62vh;margin:0 auto;object-fit:contain}
 .fhab{display:flex;flex-direction:column;gap:14px}.fhab input:not([type=checkbox]),.fhab select{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre)}.fhab .cx{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px;margin:0}.fhab .cx input{width:20px;height:20px;margin:0;flex:none}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
-.cimp select{max-width:190px}.achoisir{color:var(--orange-texte)}select.achoisir{border-color:var(--orange-texte)}.thab.timp{border-top:0;margin-top:0;align-items:flex-start}.imp-carton{margin:0 0 0 auto;padding:10px 16px;border:2px solid var(--trait-champ);border-radius:2px;font:600 15px/21px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;text-align:center}.besoins .imp-serie{margin-top:26px}.fhab textarea{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}.tvc .det.imp b{color:var(--encre)}.tvc .det.imp .achoisir,.tvt .achoisir{color:var(--orange-texte)}.tvt.i{table-layout:fixed;font-size:1.85vw}.tvt.i td{padding:.82vw 1vw}.tvt.i th{padding:.9vw 1vw .6vw}.tvt.i td:first-child,.tvt.i th:first-child{padding-left:2.9vw;width:18.5%}.tvt.i th:nth-child(2){width:22%}.tvt.i th:nth-child(3){width:20%}.tvt.i td:last-child,.tvt.i th:last-child{padding-right:2.9vw;width:11.5%}
+.cimp select{max-width:190px}.achoisir{color:var(--orange-texte)}select.achoisir{border-color:var(--orange-texte)}.thab.timp{border-top:0;margin-top:0;align-items:flex-start}.imp-carton{margin:0 0 0 auto;padding:10px 16px;border:2px solid var(--trait-champ);border-radius:2px;font:600 15px/21px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;text-align:center}.fhab textarea{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}.tvc .det.imp b{color:var(--encre)}.tvc .det.imp .achoisir,.tvt .achoisir{color:var(--orange-texte)}.tvt.i{table-layout:fixed;font-size:1.85vw}.tvt.i td{padding:.82vw 1vw}.tvt.i th{padding:.9vw 1vw .6vw}.tvt.i td:first-child,.tvt.i th:first-child{padding-left:2.9vw;width:18.5%}.tvt.i th:nth-child(2){width:22%}.tvt.i th:nth-child(3){width:20%}.tvt.i td:last-child,.tvt.i th:last-child{padding-right:2.9vw;width:11.5%}
 .thab{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;padding:12px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}.thab span{display:block;font-size:14px;color:var(--encre-3)}.thab b{font-size:18px;font-weight:600}
 :root{--haut-demo:46px} body.tvmode #suite{display:none} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0}
 .blot{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:12px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.blot>*{width:100%}.blot>.btn{width:auto}.blot .num{font-size:18px}
@@ -269,7 +232,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 @media (max-width:760px){.app{flex-direction:column}.app .cf-nav{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px}.app .cf-nav a{white-space:nowrap;flex:none}.app .cf-nav .cf-logo,.app .cf-nav .cf-app,.app .cf-nav .cf-utilisateur{display:none}.liste{overflow-x:auto}}
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
-<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
 <body>
@@ -327,7 +290,7 @@ const ago = m => Date.now() - m * 60000;
 const COUL = { blanc: "var(--blanc)", rouge: "var(--rouge)", rose: "var(--rose)" };
 function SEED() {
   return {
-    nextNum: 1046, nextLot: 23, serie: ["o2"],
+    nextNum: 1048, nextLot: 23, serie: ["o2"],
     reglages: { lotMin: 300, palMin: 10, cartons: { 6: { L: 27, l: 18, h: 32 }, 12: { L: 36, l: 27, h: 32 }, 24: { L: 54, l: 36, h: 32 } }, palette: { L: 120, l: 80, h: 160, kg: 900 } },
     mises: [["M26-01", "c6", "2026-09-02", 8800], ["M26-02", "c1", "2026-10-05", 8000], ["M26-03", "c5", "2026-06-11", 2660], ["M25-07", "c2", "2025-06-24", 1060], ["M25-09", "c4", "2025-09-10", 3330], ["M26-04", "c3", "2026-06-12", 1330], ["M25-10", "c7", "2025-09-11", 2400], ["M25-11", "c8", "2025-09-12", 1600], ["M25-12", "c9", "2025-09-15", 1200]].map(([num, cuv, date, bt]) => ({ num, cuv, date, bt })),
     cuvees: [
@@ -339,7 +302,9 @@ function SEED() {
       { id: "c6", nom: "Menetou-Salon blanc", mill: 2025, coul: "blanc", stock: 1200, res: 240, kg: 1.3 },
       { id: "c7", nom: "Menetou-Salon rouge", mill: 2024, coul: "rouge", stock: 480, res: 96, kg: 1.3 },
       { id: "c8", nom: "Sancerre blanc « Grand Picot »", mill: 2024, coul: "blanc", stock: 360, res: 72, kg: 1.3 },
-      { id: "c9", nom: "Sancerre rouge « Grand Picot »", mill: 2023, coul: "rouge", stock: 240, res: 48, kg: 1.3 }
+      { id: "c9", nom: "Sancerre rouge « Grand Picot »", mill: 2023, coul: "rouge", stock: 240, res: 48, kg: 1.3 },
+      { id: "c10", nom: "Sancerre blanc, demi", mill: 2025, coul: "blanc", cl: 37.5, stock: 480, res: 0, kg: 0.75 },
+      { id: "c11", nom: "Sancerre blanc, magnum", mill: 2025, coul: "blanc", cl: 150, stock: 60, res: 0, kg: 2.6 }
     ],
     habs: [
       { id: "h1", nom: "Cherrier Frères", etq: "Cherrier Frères classique", contre: "Française", caps: "Classique" },
@@ -385,8 +350,11 @@ function SEED() {
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"] }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"] }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
-      mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], "")
+      mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),
+      mkOrder("o6", 1046, "k3", "etiquetage", TODAY(), ago(60 * 5), [L("c1", "h1", 24, 12), L("c7", "h1", 12, 12)], ""),
+      mkOrder("o7", 1047, "k2", "etiquetage", plusJ(1), ago(60 * 4), [L("c1", "h1", 36, 12), L("c10", "h1", 24, 12), L("c11", "h1", 6, 6), L("c4", "h1", 12, 12)], "")
     ],
+    msgs: [{ id: "g1", txt: "Le Bouchon est pressé, à préparer aujourd'hui.", qui: "Delphine", t: ago(20) }],
     log: []
   };
 }
@@ -471,6 +439,7 @@ function apply(S, e) {
     case "reglages": for (const k of ["lotMin", "palMin", "cartons", "palette"]) if (p[k]) S.reglages[k] = p[k]; break;
     case "par": appliquerPar(S, p, e.t); break;
     case "pb": if (o) { o.pb = p.txt ? { txt: p.txt, t: e.t } : null; hist(o, p.txt ? "Problème signalé au poste : " + p.txt : "Problème résolu"); } break;
+    case "msg": case "msgvu": appliquerMsg(S, e); break;
     case "mailout": if (o) hist(o, "Mail préparé : " + p.kind); break;
   }
 }
@@ -677,7 +646,7 @@ function vPres() {
     <h2>Trois écrans, une seule liste de commandes</h2>
     <div class="ecrans">
       <div><h3>Ordinateur — le bureau</h3><ul><li>Mails reçus et création de la commande</li><li>Disponibilité selon le stock et la réserve des clients habituels</li><li>Réponses, transporteur et avis d'expédition préremplis</li></ul><div><button class="btn" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button></div></div>
-      <div><h3>Tablette — poste d'étiquetage</h3><ul><li>Les commandes à préparer, dans l'ordre</li><li>Grandes cases : contre-étiquettes, étiquetage, cartons</li><li>Consignes du bureau, signalement d'un problème</li></ul><div><button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button></div></div>
+      <div><h3>Tablette — poste d'étiquetage</h3><ul><li>Trois étapes : choisir, étiqueter vin par vin, terminer</li><li>On touche ce qui est fini, ça passe en vert</li><li>Consignes du bureau, signalement d'un problème</li></ul><div><button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button></div></div>
       <div><h3>TV — atelier</h3><ul><li>Ce qu'on prépare maintenant, en très grand</li><li>Les préparations suivantes</li><li>Se met à jour seule</li></ul><div><button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button></div></div>
     </div>
   </section>
@@ -689,7 +658,7 @@ function vPres() {
         <li>Sur l'<b>ordinateur</b>, ouvrez l'écran du bureau, rubrique <b>Boîte mail</b>.</li>
         <li>Sur la <b>tablette</b>, ouvrez ce même lien (ou scannez le code), puis choisissez <b>Tablette</b> en haut.</li>
         <li>Au bureau, ouvrez un mail, cliquez sur <b>Créer la commande</b>, regardez la disponibilité, puis <b>Répondre au client</b> et <b>Confirmer la commande</b>.</li>
-        <li>La commande arrive <b>en direct</b> sur la tablette : cochez les étapes, puis <b>Marquer comme prête</b>.</li>
+        <li>La commande arrive <b>en direct</b> sur la tablette : choisissez-la, touchez chaque vin fini, puis <b>Prête</b>.</li>
         <li>Au bureau : <b>Réserver l'enlèvement</b>, puis <b>Prévenir le client</b>.</li>
         <li><b>Simuler un mail</b> ajoute une nouvelle commande quand vous voulez.</li>
       </ol>
@@ -779,7 +748,7 @@ function pcCmd() {
   if (!ui.order || !ord(ui.order)) ui.order = (list[0] || {}).id;
   const o = ord(ui.order);
   const onglet = (id, lib, att) => { const n = S.orders.filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
-  return `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions"><button class="btn" data-act="pctab" data-v="mails">Relever les mails</button><button class="btn p" data-act="neworder">Nouvelle commande</button></div></div>
+  return `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions"><button class="btn" data-act="pctab" data-v="mails">Relever les mails</button><button class="btn" data-act="msgnew">Message à l'atelier</button><button class="btn p" data-act="neworder">Nouvelle commande</button></div></div>
   <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("nouvelle", "À vérifier", true)}${onglet("attente", "Attente client")}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
   <div class="corps">
     <div class="liste"><table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th>Reçue</th><th>Pour le</th><th class="cf-nombre">Cartons</th><th>Statut</th></tr></thead><tbody>
@@ -857,33 +826,6 @@ function pcEnl() {
   <table class="cf-tableau">${head}<tbody>${a.map(o => row(o, `<button class="btn s p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button>`)).join("") || `<tr><td colspan="7" class="meta">Rien à réserver pour l'instant.</td></tr>`}</tbody></table>
   <h2 class="titre-sec">Réservés <span class="cf-ref" style="font-weight:400">${b.length}</span></h2>
   <table class="cf-tableau">${head}<tbody>${b.map(o => row(o, `<button class="btn s" data-act="ship" data-id="${o.id}">Prévenir le client</button>`)).join("") || `<tr><td colspan="7" class="meta">Aucun enlèvement réservé.</td></tr>`}</tbody></table>
-  </div>`;
-}
-
-/* ===== Tablette (liste et série : commandes-serie.js) ===== */
-function tabDetail(o) {
-  const c = cli(o.client);
-  const done = o.lignes.every(l => l.ce && l.et && l.ca);
-  const ro = o.statut === "prete";
-  const etape = (l, i, f, lib) => `<button class="etape ${l[f] ? "on" : ""}" data-act="tstep" data-id="${o.id}" data-i="${i}" data-f="${f}" ${ro ? "disabled" : ""}><span class="case">${l[f] ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${I.check}</svg>` : ""}</span>${lib}</button>`;
-  return `<div class="cf-barre"><h1>${esc(c.nom)}</h1>${stat(o)}<div class="cf-actions">${o.statut === "etiquetage" ? `<button class="btn p grand" data-act="tstart" data-id="${o.id}">Commencer la préparation</button>` : ""}</div></div>
-  <div class="info"><span>Réf. <b>${o.num}</b></span><span>${esc(c.ville)}</span><span>Pour le <b>${fmtD(o.souhaitee)}</b></span><span><b>${totBt(o)}</b> bouteilles · <b>${totCartons(o)}</b> cartons</span>${o.lot ? `<span>Lot <b>${esc(o.lot.num)}</b></span>` : ""}<span><b>${enPalette(o) ? "Palette" : "Vrac"}</b></span>${o.via ? `<span>À livrer chez <b>${esc(o.via)}</b></span>` : ""}</div>
-  ${o.mix && melanges(o).length ? `<div class="bloc tmel"><strong>Cartons mélangés</strong>${texteMelanges(o)}</div>` : ""}
-  ${o.notes ? `<div class="bloc"><p class="cf-alerte" style="font-size:18px;line-height:25px"><strong>Consignes du bureau :</strong> ${esc(o.notes)}</p></div>` : ""}
-  ${o.pb ? `<div class="bloc"><p class="cf-alerte cf-alerte-erreur" style="font-size:18px;line-height:25px"><strong>Problème signalé :</strong> ${esc(o.pb.txt)}. En attente du bureau.</p></div>` : ""}
-  ${o.lignes.map((l, i) => { const n = nbCartons(l); const fini = l.ce && l.et && l.ca;
-    return `<div class="tligne ${fini ? "fini" : ""}">
-      <div class="haut">${btl(l.cuvee)}<div style="min-width:0"><div class="nm">${cuvLib(l.cuvee)}</div>${(l.mises || []).length ? `<div class="hb">Mise ${esc(l.mises.join(", "))}</div>` : ""}</div>
-        <div class="q"><b>${n} × ${l.carton}</b><span>${alloc(l)} bouteilles</span></div></div>
-      ${detailHab(l)}${detailImp(o, l)}
-      <div class="etapes">${etape(l, i, "ce", "Contre-étiquettes")}${etape(l, i, "et", "Étiquetées")}${etape(l, i, "ca", "En cartons")}</div>
-      <div class="etapes"><span class="muted" style="font-size:15px">Cartons faits</span><div class="cpt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Un carton de moins">−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""} aria-label="Un carton de plus">+</button></div></div>
-    </div>`; }).join("")}
-  <div class="tligne"><div class="etapes" style="margin-top:0">${enPalette(o) ? `<span style="font-size:18px;font-weight:600">Palettes</span><div class="cpt"><button data-act="tpal" data-id="${o.id}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Une palette de moins">−</button><b>${nbPal(o)}</b><button data-act="tpal" data-id="${o.id}" data-v="1" ${ro ? "disabled" : ""} aria-label="Une palette de plus">+</button></div><button class="btn" data-act="plan" data-id="${o.id}">Voir le plan de palette</button>` : `<span style="font-size:18px;font-weight:600">Vrac, sans palette</span>`}<span class="sp"></span><span class="muted" style="font-size:15px">Poids estimé : ${poids(o)} kg</span></div></div>
-  <div class="tpied">
-    ${ro ? `<p class="cf-alerte cf-alerte-ok" style="flex:1;font-size:18px"><strong>Commande prête.</strong> Le bureau s'occupe de l'enlèvement.</p><button class="btn" data-act="treopen" data-id="${o.id}">Rouvrir la commande</button>` : `
-    <button class="btn cf-btn-danger" data-act="tpb" data-id="${o.id}">Signaler un problème</button><span class="sp"></span>
-    <button class="btn p" data-act="tready" data-id="${o.id}" ${done ? "" : "disabled"}>Marquer comme prête</button>`}
   </div>`;
 }
 
@@ -998,18 +940,12 @@ document.addEventListener("click", e => {
       mailModal("Prévenir le client de l'expédition", c.email, `Votre commande n°${o.num} est en route`,
         `Bonjour,\n\nVotre commande n°${o.num} a été remise au transporteur (${(o.enl?.tr || "").split(" — ")[0]}) le ${fmtD(o.enl?.date || TODAY())}${o.enl?.ref ? `, référence ${o.enl.ref}` : ""}.\n\n${lignesTxt(o, false)}\n\nSoit ${o.colis || totCartons(o)} colis${nbPal(o) ? ` sur ${nbPal(o)} palette(s)` : ""}.` + SIGN,
         "Enlevée et client prévenu", () => { emit("mailout", { id, kind: "avis d'expédition" }); emit("statut", { id, statut: "expediee", txt: "Enlevée par le transporteur — client prévenu" }); }); break; }
-    /* tablette */
-    case "torder": ui.tabOrder = id; ui.sel.clear(); render(true); break;
-    case "tstart": emit("serie", { ids: [id] }); break;
-    case "tstep": { const l = o.lignes[i]; const f = b.dataset.f; const patch = { [f]: !l[f] }; if (f === "ca") patch.faits = !l[f] ? nbCartons(l) : l.faits;
+    /* tablette : les autres gestes sont dans commandes-serie.js */
+    case "torder": ui.tabOrder = id; render(true); window.scrollTo(0, 0); break;
+    case "tcnt": { const l = o.lignes[i]; const n = nbCartons(l); const f = Math.max(0, Math.min(n, l.faits + (+v))), tout = f === n;
       if (o.statut === "etiquetage") emit("serie", { ids: [id] });
-      emit("line_patch", { id, i, patch }); break; }
-    case "tcnt": { const l = o.lignes[i]; const n = nbCartons(l); const f = Math.max(0, Math.min(n, l.faits + (+v))); const patch = { faits: f }; if (f === n && !l.ca) patch.ca = true; if (f < n && l.ca) patch.ca = false;
-      if (o.statut === "etiquetage") emit("serie", { ids: [id] });
-      emit("line_patch", { id, i, patch }); break; }
+      emit("line_patch", { id, i, patch: { faits: f, ce: tout || l.ce, et: tout || l.et, ca: tout } }); break; }
     case "tpal": emit("order_patch", { id, patch: { palettes: Math.max(0, nbPal(o) + (+v)) } }); break;
-    case "tready": emit("order_patch", { id, patch: { colis: totCartons(o) } }); emit("statut", { id, statut: "prete", txt: "Commande prête au conditionnement" }); toast("Le bureau est prévenu"); break;
-    case "treopen": emit("statut", { id, statut: "encours", txt: "Rouverte au poste d'étiquetage" }); break;
     case "tpb": modal(`<h3>Signaler un problème — commande ${o.num}</h3><label>Qu'est-ce qui ne va pas ?</label><textarea id="pbTxt" rows="3" placeholder="Ex. : manque d'étiquettes Pierre Cherrier et Fils, carton abîmé…"></textarea>
       <div class="row" style="margin-top:8px">${["Manque d'étiquettes", "Manque de cartons", "Bouteilles manquantes", "Erreur d'habillage"].map(t => `<button class="btn s" data-act="pbq" data-txt="${t}">${t}</button>`).join("")}</div>
       <div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Envoyer au bureau</button></div>`);

@@ -23,12 +23,6 @@ function detailImp(o, l) {
   const p = impDe(o, l);
   return `<div class="thab timp"><div><span>Impression carton</span><b ${p === undefined ? 'class="achoisir"' : ""}>${p === undefined ? "À choisir au bureau" : nomImp(p)}</b></div>${p && p.prog ? `<div><span>Dans la machine</span><b>${esc(p.prog)}</b></div>` : ""}${p && p.note ? `<div><span>À savoir</span><b>${esc(p.note)}</b></div>` : ""}${p ? apercuImp(p) : ""}</div>${p ? photosPrepa(p.id) : ""}`;
 }
-/* Pour une série : chaque impression une seule fois, avec le nombre de cartons */
-function impressionsSerie(l) {
-  const m = new Map(), plus = (p, q, n) => { if (!n) return; const k = `${p ? p.id : p === null ? "sans" : "?"}|${q}`; if (!m.has(k)) m.set(k, { p, q, n: 0 }); m.get(k).n += n; };
-  l.forEach(o => { o.lignes.forEach(x => plus(impDe(o, x), +x.carton, o.mix ? Math.floor(alloc(x) / x.carton) : nbCartons(x))); melanges(o).forEach(x => plus(impAuto(o, "mix", x.q) || undefined, x.q, 1)); });
-  return m.size ? `<table class="imp-serie"><thead><tr><th>Impressions carton</th><th>Dans la machine</th><th class="n">Cartons</th></tr></thead><tbody>${[...m.values()].map(x => `<tr><td><b ${x.p === undefined ? 'class="achoisir"' : ""}>${x.p === undefined ? "À choisir au bureau" : nomImp(x.p)}</b></td><td>${x.p && x.p.prog ? esc(x.p.prog) : "—"}</td><td class="n"><b>${x.n}</b> de ${x.q}</td></tr>`).join("")}</tbody></table>` : "";
-}
 const texteImpMix = (o, q) => { const p = impAuto(o, "mix", q); return p ? ` · impression ${esc(p.nom)}` : ""; };
 /* ---------- Page Impressions carton, et le même contenu dans Paramètres */
 function pcImps() { return `<div class="cf-barre"><h1>Impressions carton</h1><div class="cf-actions"><button class="btn p" data-act="imp" data-id="nouveau">Nouvelle impression</button></div></div>` + corpsImps(); }
