@@ -326,6 +326,12 @@ table.fiche.bloc th.cuve-v { width: 60px; }
 table.fiche.bloc th.act { width: 120px; vertical-align: top; }
 table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
 #impression { display: none; }
+.asm-d { display: flex; align-items: stretch; gap: 22px; margin: 14px 0; } .asm-d > div { min-width: 0; } .asm-d h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; } .asm-l { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; } .asm-c { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 18px; } .asm-c strong { font-size: 15px; line-height: 21px; } .asm-f { align-self: center; font-style: normal; font-size: 28px; color: var(--encre-3); }
+.essai-futs { min-height: 24px; margin: 12px 0 0; }
+#asm-ok h2:focus { outline: none; }
+.asm-memo { list-style: none; margin: 0; padding: 0; } .asm-memo li { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--trait); } .asm-memo li > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; } .asm-memo li > div > span:not(.cf-statut) { color: var(--encre-2); } .asm-a { display: flex; flex-wrap: wrap; gap: 8px; }
+#asm-ok { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; overflow: auto; padding: 24px; border: 0; border-radius: 8px; background: var(--fond); color: var(--encre); box-shadow: 0 18px 50px rgb(0 0 0 / .28); } #asm-ok::backdrop { background: rgb(0 0 0 / .4); } #asm-ok h2 { margin: 0 0 12px; font-size: 18px; line-height: 26px; } #asm-ok .asm-date { max-width: 220px; margin-bottom: 10px; } #asm-ok .asm-a { justify-content: flex-end; margin-top: 18px; }
+@media (max-width: 760px) { .asm-d { flex-direction: column; align-items: flex-start; gap: 12px; } .asm-f { rotate: 90deg; margin-left: 20px; } .asm-memo .asm-a, .asm-memo li > div { width: 100%; } #asm-ok { padding: 18px; } }
 @media (max-width: 1100px) { .deux-colonnes { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .ligne-transfert { grid-template-columns: 1fr 1fr; } .deux-colonnes, .intro-outil, .apercu-fiche { padding-left: 14px; padding-right: 14px; } }
 @media print {
@@ -334,7 +340,7 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
   body.en-impression > *:not(#impression) { display: none !important; }
   body.en-impression #impression { display: block; font-family: var(--font-texte); }
   #impression .cf-tableau { font-size: 13px; } #impression .cf-tableau td, #impression .cf-tableau th { padding: 6px 8px; border: 1px solid #999; }
-  #impression .matrice td.zero { color: #999; }
+  #impression .matrice td.zero { color: #999; } #impression { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #impression .fiche-sous strong { font-size: 18px; line-height: 26px; } #impression .asm-d { flex-direction: row; align-items: stretch; margin: 14px 0 20px; break-inside: avoid; } #impression .asm-d.peu { zoom: 1.3; } #impression .asm-d + .matrice { font-size: 17px; } #impression .asm-f { rotate: none; margin: 0; } #impression table { break-inside: avoid; }
   .apercu-fiche { padding: 0; background: none; border: 0; } .feuille { box-shadow: none; padding: 0; width: auto; }
 }
 
@@ -420,7 +426,7 @@ function repartir(sources, cibles, pas) {
   if (!src.length && !dst.length) return { erreur: "L'assemblage est vide." };
   if (!src.length) return { erreur: "Renseignez au moins une cuve d'origine avec un volume." };
   if (!dst.length) return { erreur: "Renseignez au moins une cuve de destination avec un volume." };
-  if (totD < totS) return { erreur: `Capacité d'accueil insuffisante : ${r2(totS * pas)} HL à transférer pour ${r2(totD * pas)} HL disponibles (il manque ${r2((totS - totD) * pas)} HL).` };
+  if (totD < totS) return { erreur: `Pas assez de place : ${hl(r2(totS * pas))} à transférer pour ${hl(r2(totD * pas))} disponibles, il manque ${hl(r2((totS - totD) * pas))}.` };
   const m = src.map(s => {
     const reste = []; let somme = 0;
     const ligne = dst.map((c, j) => { const t = s.u * (c.u / totD); const f = Math.trunc(t); reste[j] = t - f; somme += f; return f; });
@@ -525,7 +531,8 @@ function resoudreAssemblage(o, E) {
   /* Les cuves fixes se remplissent d'abord ; une cuve à plafond mobile sans volume prend le reste. */
   let reste = r2(sources.reduce((a, x) => a + (+x.vol || 0), 0) - cibles.reduce((a, x) => a + (+x.vol || 0), 0));
   cibles.forEach((x, i) => { const cu = cuveParId(x.cuve) || {}, v = o.cibles[i].vol; if (!cu.flexible || !(v === null || v === undefined || v === "") || reste <= 0) return; const p = cu.cap ? Math.max(0, r2(cu.cap - (ids.has(x.cuve) ? 0 : (E[x.cuve] || {}).vol || 0))) : Infinity; x.vol = Math.min(reste, p); reste = r2(reste - x.vol); });
-  return repartir(sources, cibles, o.pas || S.reglages.pas || 1);
+  /* Un fût se compte au litre près */
+  return repartir(sources, cibles, sources.some(s => (cuveParId(s.cuve) || {}).genre) ? .01 : o.pas || S.reglages.pas || 1);
 }
 
 /* Sucres estimés à partir de la densité du moût (à 20 °C) : sucres ≈ 2,6 × (D − 1000) − 22 g/L (table OIV, à ± 2 g/L entre 1050 et 1110). */
@@ -978,7 +985,7 @@ function htmlMatrice(r, opt = {}) {
 }
 function vAssemblage(q) {
   const E = ETAT.E; const b = brouillon(); const cuves = cuvesApp();
-  const pleins = cuves.filter(c => E[c.id].vol > 0).map(c => optCuve(c, E[c.id])); const tous = cuves.map(c => optCuve(c, E[c.id]));
+  const pleins = [...cuves, ...chaiApp(S.app)].filter(c => E[c.id].vol > 0).map(c => optCuve(c, E[c.id])); const tous = cuves.map(c => optCuve(c, E[c.id]));
   const ids = new Set(b.sources.map(s => s.cuve));
   const nS = Math.max(6, b.sources.length + 2), nC = Math.max(4, b.cibles.length + 2);
   const lS = i => { const s = b.sources[i] || {}; const e = s.cuve ? E[s.cuve] : null;
@@ -991,8 +998,7 @@ function vAssemblage(q) {
   const bloquant = !r || r.erreur || r.notes.some(n => n[0] === "erreur");
   const barre = `<div class="cf-barre"><h1>Répartition d'assemblage</h1><div class="cf-actions">
       <button class="cf-btn" data-act="vider-repartition">Vider</button>
-      <button class="cf-btn" data-act="archiver-repartition" ${!r || r.erreur ? "disabled" : ""}>Archiver sans toucher à la cuverie</button>
-      <button class="cf-btn" data-act="imprimer-repartition" ${!r || r.erreur ? "disabled" : ""}>Imprimer</button></div></div>`;
+      <button class="cf-btn" data-asm="imprimer-brouillon" ${!r || r.erreur ? "disabled" : ""}>Imprimer ou PDF</button></div></div>`;
   const contenu = `<form data-form="repartition" class="repartition" autocomplete="off">
     <p class="cf-aide intro-outil">Choisissez les cuves d'origine et de destination : la répartition se calcule à chaque changement. Chaque cuve d'origine est partagée entre les destinations au prorata de leur place, pour que toutes reçoivent le même mélange (même calcul que la macro « Assembler »). Volume vide à l'origine = toute la cuve ; à la destination = la place libre, ou le reste pour une cuve à plafond mobile.</p>
     <div class="deux-colonnes">
@@ -1005,13 +1011,12 @@ function vAssemblage(q) {
       ${!r ? '<p class="texte-3">Ajoutez au moins une cuve d\'origine et une cuve de destination.</p>' : r.erreur ? `<p class="cf-alerte cf-alerte-erreur" role="alert">${esc(r.erreur)}</p>` : `
         ${r.notes.map(([c, t]) => `<p class="cf-alerte ${c === "erreur" ? "cf-alerte-erreur" : c === "info" ? "cf-alerte-info" : ""}">${t}</p>`).join("")}
         <div class="defile">${htmlMatrice(r, { apres: r.apres })}</div>
-        <form data-form="valider-assemblage" class="ligne-form" autocomplete="off">
-          <label class="cf-label">Nom de l'assemblage<span class="cf-champ"><input name="nom" value="${esc(b.nom || "")}" placeholder="Ex. : Sancerre blanc 2026 — cuvée domaine" required></span></label>
+        <form data-form="memoriser-assemblage" class="ligne-form" autocomplete="off">
+          <label class="cf-label">Nom de l'assemblage<span class="cf-champ"><input name="nom" value="${esc(b.nom || "")}" placeholder="Ex. : Sancerre blanc 2026, essai A" required></span></label>
           <label class="cf-label">Lot obtenu<span class="cf-champ"><input name="lot" value="${esc(b.lot || "")}" placeholder="Ex. : SB 26 Domaine"></span></label>
-          <label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${auj()}"></span></label>
-          <button class="cf-btn cf-btn-principal" ${bloquant ? "disabled" : ""}>Valider : mettre à jour la cuverie</button></form>
-        <p class="cf-aide">La validation enregistre l'assemblage au journal, met à jour le contenu et la composition des cuves, et l'archive automatiquement.</p>`}
-    </div>`;
+          <button class="cf-btn cf-btn-principal" ${bloquant ? "disabled" : ""}>Mémoriser</button></form>
+        <p class="cf-aide">Mémoriser ne change rien dans la cave.</p>`}
+    </div>${listeMemos()}`;
   return { titre: "Répartition d'assemblage", barre, contenu };
 }
 function lireRepartition(f) {
@@ -1026,7 +1031,7 @@ function vEssais(q) {
   const E = ETAT.E; const l = S.essais.filter(x => x.app === S.app).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const id = q.get("id"); const ess = id === "nouveau" ? { id: 0, nom: "", app: S.app, date: auj(), echantillon_cl: S.reglages.echantillon_cl || 20, lignes: [] } : S.essais.find(x => x.id === +id);
   const dans = new Set(ess ? ess.lignes.map(x => x.cuve) : []);
-  const pleins = cuvesApp().filter(c => E[c.id].vol > 0 || dans.has(c.id)).map(c => optCuve(c, E[c.id]));
+  const pleins = [...cuvesApp(), ...chaiApp(S.app)].filter(c => E[c.id].vol > 0 || dans.has(c.id)).map(c => optCuve(c, E[c.id]));
   const barre = `<div class="cf-barre"><h1>Essais d'assemblage</h1><div class="cf-actions"><a class="cf-btn cf-btn-principal" href="${lien("essais", { id: "nouveau" })}">Nouvel essai</a></div></div>`;
   let ed = "";
   if (ess) {
@@ -1035,15 +1040,17 @@ function vEssais(q) {
       <fieldset><legend>${ess.id ? esc(ess.nom) : "Nouvel essai"}</legend><div class="grille">
         <label class="cf-label large">Nom<span class="cf-champ"><input name="nom" value="${esc(ess.nom)}" required placeholder="Ex. : Cuvée domaine 2026 — essai 3"></span></label>
         <label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${esc(ess.date)}"></span></label>
-        <label class="cf-label">Échantillon à préparer (cl)<span class="cf-champ"><input name="ech" inputmode="decimal" value="${nb(ess.echantillon_cl)}"></span></label></div></fieldset>
-      <fieldset><legend>Cuves <span class="cf-aide">volume vide = tout le volume de la cuve</span></legend>
-      <table class="cf-tableau saisie-tab essai-tab"><thead><tr><th>Cuve</th><th>Volume (HL)</th><th class="cf-nombre">Part</th><th class="cf-nombre">À prélever</th></tr></thead><tbody>
+        <label class="cf-label">Échantillon à préparer (cl)<span class="cf-champ"><input name="ech" inputmode="decimal" value="${nb(ess.echantillon_cl)}"></span></label>
+        <label class="cf-label">Volume voulu (HL)<span class="cf-champ"><input name="voulu" inputmode="decimal" value="${ess.voulu ? nb(ess.voulu, 2) : ""}" placeholder="Facultatif"></span></label>
+        <label class="cf-label">Part de fûts (%)<span class="cf-champ"><input name="part" inputmode="decimal" placeholder="Facultatif"></span></label></div></fieldset>
+      <fieldset><legend>Cuves et fûts <span class="cf-aide">volume vide = tout le contenu ; avec un volume voulu, les cuves font le complément des fûts</span></legend>
+      <table class="cf-tableau saisie-tab essai-tab"><thead><tr><th>Cuve ou fût</th><th>Volume (HL)</th><th class="cf-nombre">Part</th><th class="cf-nombre">À prélever</th></tr></thead><tbody>
       ${Array.from({ length: n }, (_, i) => { const x = ess.lignes[i] || {}; const e = x.cuve ? E[x.cuve] : null;
         return `<tr><td><span class="cf-champ"><select name="cuve" aria-label="Cuve ${i + 1}">${opts(pleins, x.cuve, "—")}</select></span></td><td><span class="cf-champ"><input name="vol" inputmode="decimal" value="${esc(x.vol ?? "")}" placeholder="${e ? nb(e.vol) : ""}" aria-label="Volume ${i + 1}"></span></td><td class="cf-nombre pct"></td><td class="cf-nombre ml"></td></tr>`; }).join("")}
-      <tr class="total"><td class="cf-principal">Total</td><td class="cf-principal tot-vol"></td><td class="cf-nombre cf-principal tot-pct"></td><td class="cf-nombre cf-principal tot-ml"></td></tr></tbody></table></fieldset>
+      <tr class="total"><td class="cf-principal">Total</td><td class="cf-principal tot-vol"></td><td class="cf-nombre cf-principal tot-pct"></td><td class="cf-nombre cf-principal tot-ml"></td></tr></tbody></table><p class="essai-futs" role="status"></p></fieldset>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cf-btn cf-btn-principal">Enregistrer l'essai</button>
         ${ess.id ? `<button type="button" class="cf-btn" data-act="imprimer-essai" data-id="${ess.id}">Imprimer</button><button type="button" class="cf-btn" data-act="essai-vers-repartition" data-id="${ess.id}">Préparer la répartition</button><button type="button" class="cf-btn" data-act="dupliquer-essai" data-id="${ess.id}">Dupliquer</button><button type="button" class="cf-btn cf-btn-danger" data-act="supprimer-essai" data-id="${ess.id}">Supprimer</button>` : ""}</div>
-      <p class="cf-aide">Corrige l'ancien classeur : chaque essai a son propre total (les assemblages B, C et D calculaient leurs % sur le total de l'assemblage A), et les volumes viennent de la cuverie au lieu de la capacité.</p></form>`;
+</form>`;
   }
   const contenu = `<div class="zone"><div class="principal">${ed || ""}
     ${l.length ? `<table class="cf-tableau"><thead><tr><th>Essai</th><th>Date</th><th>Cuves</th><th class="cf-nombre">Échantillon</th></tr></thead><tbody>${l.map(x => { const h = lien("essais", { id: x.id });
@@ -1054,15 +1061,28 @@ function lignesEssai(f) {
   const vols = [...f.querySelectorAll('[name="vol"]')];
   return [...f.querySelectorAll('[name="cuve"]')].map((s, i) => ({ cuve: s.value, vol: vols[i].value.trim() === "" ? null : num(vols[i].value), el: s.closest("tr") })).filter(x => x.cuve);
 }
-function calcEssai(lignes, ech) {
-  const v = lignes.map(x => x.vol === null || x.vol === undefined ? (ETAT.E[x.cuve] || {}).vol || 0 : +x.vol); const tot = v.reduce((a, b) => a + b, 0);
-  return { tot, parts: v.map(x => ({ vol: x, pct: tot ? x / tot : 0, ml: tot ? x / tot * ech * 10 : 0 })) };
+/* Un fût compte pour tout son contenu. Avec un volume voulu, les cuves laissées sans volume font le complément, au prorata de ce qu'elles contiennent :
+   la part de fûts dépend donc du volume qu'on veut sortir (un fût de 2,25 HL fait 25 % de 9 HL). */
+function calcEssai(lignes, ech, voulu) {
+  const dans = x => (ETAT.E[x.cuve] || {}).vol || 0, fut = x => !!(cuveParId(x.cuve) || {}).genre, vide = x => x.vol === null || x.vol === undefined, libre = x => vide(x) && !fut(x), somme = l => l.reduce((a, b) => a + b, 0);
+  let v = lignes.map(x => vide(x) ? dans(x) : +x.vol), alerte = ""; const l = lignes.filter(libre), fixe = somme(v.filter((_, i) => !libre(lignes[i]))), dispo = somme(l.map(dans));
+  if (voulu > 0 && l.length) { const reste = Math.max(0, voulu - fixe); if (fixe > voulu + .005) alerte = `Les volumes déjà fixés font ${hl(r2(fixe))}, plus que le volume voulu.`; else if (reste > dispo + .005) alerte = `Il faudrait ${hl(r2(reste))} de cuve, il n'y en a que ${hl(r2(dispo))}.`; v = v.map((x, i) => libre(lignes[i]) ? r2(dispo ? reste * x / dispo : 0) : x); }
+  else if (voulu > 0 && lignes.length && Math.abs(fixe - voulu) > .005) alerte = "Laissez au moins une cuve sans volume : elle fera le complément.";
+  const trop = lignes.find((x, i) => !alerte && v[i] > dans(x) + .005); if (trop) alerte = `${nomCuve(trop.cuve)} ne contient que ${hl(dans(trop))}.`;
+  const tot = somme(v), futs = somme(v.filter((_, i) => fut(lignes[i])));
+  return { tot, futs, alerte, parts: v.map(x => ({ vol: x, pct: tot ? x / tot : 0, ml: tot ? x / tot * ech * 10 : 0 })) };
+}
+/* Part de fûts saisie : on en déduit le volume total à sortir */
+function partEssai(t) {
+  if (t.name !== "part") return; const f = t.form, p = num(t.value), F = calcEssai(lignesEssai(f), 0).futs; if (p > 0 && p <= 100 && F) f.voulu.value = nb(F / (p / 100), 2);
 }
 function majEssai() {
   const f = document.querySelector('form[data-form="essai"]'); if (!f) return;
   f.querySelectorAll("tbody tr:not(.total) .pct, tbody tr:not(.total) .ml").forEach(x => { x.textContent = ""; });
-  const l = lignesEssai(f); const ech = num(f.ech.value) || 0; const r = calcEssai(l, ech);
-  l.forEach((x, i) => { x.el.querySelector(".pct").textContent = nb(r.parts[i].pct * 100, 1) + " %"; x.el.querySelector(".ml").textContent = nb(r.parts[i].ml, 1) + " mL"; });
+  const l = lignesEssai(f); const ech = num(f.ech.value) || 0; const r = calcEssai(l, ech, num(f.voulu.value));
+  l.forEach((x, i) => { x.el.querySelector(".pct").textContent = nb(r.parts[i].pct * 100, 1) + " %"; x.el.querySelector(".ml").textContent = nb(r.parts[i].ml, 1) + " mL"; const iv = x.el.querySelector('[name="vol"]'); iv.placeholder = nb(r.parts[i].vol, 2); });
+  if (document.activeElement !== f.part) f.part.value = r.futs && r.tot ? nb(r.futs / r.tot * 100, 1) : "";
+  f.querySelector(".essai-futs").innerHTML = (r.futs ? `Fûts : <strong>${hl(r2(r.futs))}</strong>, soit <strong>${nb(r.futs / r.tot * 100, 1)} %</strong> de l'assemblage. ` : "") + (r.alerte ? `<span class="warn">${esc(r.alerte)}</span>` : "");
   f.querySelector(".tot-vol").textContent = r.tot ? hl(r.tot) : ""; f.querySelector(".tot-pct").textContent = r.tot ? "100 %" : ""; f.querySelector(".tot-ml").textContent = r.tot ? nb(ech * 10, 0) + " mL" : "";
 }
 
@@ -1200,16 +1220,14 @@ function vArchives(q) {
     ${onglet !== "exports" ? `<div class="filtres"><label class="cf-label">Année<span class="cf-champ"><select data-filtre="annee">${opts(ans, annee)}</select></span></label></div>` : ""}`;
   let contenu = "";
   if (onglet === "repartitions") {
-    const l = [...S.operations.filter(o => o.type === "assemblage" && o.statut === "actif" && o.app === S.app && o.date.startsWith(annee)).map(o => ({ k: "op" + o.id, date: o.date, nom: o.nom || o.lot, qui: o.qui, r: RES[o.id], valide: true, id: o.id })),
-      ...S.archives.filter(a => a.app === S.app && a.date.startsWith(annee)).map(a => ({ k: "ar" + a.id, date: a.date, nom: a.nom, qui: a.qui, r: repartir(a.sources, a.cibles, a.pas), valide: false, id: a.id, a }))].sort((a, b) => b.date.localeCompare(a.date));
+    const l = memos().filter(x => x.date.startsWith(annee)).map(x => ({ ...x, valide: !!x.op })).sort((a, b) => b.date.localeCompare(a.date));
     const sel = l.find(x => x.k === q.get("k"));
     contenu = `<div class="zone"><div class="principal">${l.length ? `<table class="cf-tableau"><thead><tr><th>Assemblage</th><th>Date</th><th>Cuves</th><th class="cf-nombre">Volume</th><th>Statut</th></tr></thead><tbody>${l.map(x => { const h = lien("archives", { o: onglet, annee, k: x.k });
       return `<tr data-href="${h}" ${sel && sel.k === x.k ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a></td><td>${dateC(x.date)}</td><td>${x.r && !x.r.erreur ? esc(x.r.sources.map(s => nomCuve(s.cuve)).join(", ") + " → " + x.r.cibles.map(c => nomCuve(c.cuve)).join(", ")) : ""}</td><td class="cf-nombre">${x.r && !x.r.erreur ? hl(x.r.total) : "—"}</td>
-        <td>${x.valide ? '<span class="cf-statut cf-statut-ok">Réalisé</span>' : '<span class="cf-statut cf-statut-neutre">Simulation</span>'}</td></tr>`; }).join("")}</tbody></table>` : `<p class="vide">Aucune répartition archivée en ${annee}.</p>`}</div>
-      ${sel ? `<section class="cf-detail" aria-label="Répartition archivée"><div style="display:flex;align-items:flex-start"><div><div class="cf-meta">${sel.valide ? "Réalisé" : "Simulation archivée"} le ${dateC(sel.date)} par ${esc(sel.qui || "—")}</div><h2>${esc(sel.nom)}</h2></div><a class="fermer" href="${lien("archives", { o: onglet, annee })}" aria-label="Fermer">×</a></div>
+        <td>${x.valide ? '<span class="cf-statut cf-statut-ok">Appliqué</span>' : '<span class="cf-statut cf-statut-neutre">Mémorisé</span>'}</td></tr>`; }).join("")}</tbody></table>` : `<p class="vide">Aucune répartition archivée en ${annee}.</p>`}</div>
+      ${sel ? `<section class="cf-detail" aria-label="Répartition archivée"><div style="display:flex;align-items:flex-start"><div><div class="cf-meta">${sel.valide ? "Appliqué" : "Mémorisé"} le ${dateC(sel.date)} par ${esc(sel.qui || "—")}</div><h2>${esc(sel.nom)}</h2></div><a class="fermer" href="${lien("archives", { o: onglet, annee })}" aria-label="Fermer">×</a></div>
         ${sel.r && !sel.r.erreur ? `<div class="defile">${htmlMatrice(sel.r)}</div>` : `<p class="cf-alerte cf-alerte-erreur">${esc(sel.r ? sel.r.erreur : "")}</p>`}
-        <div class="actions-fiche"><button class="cf-btn" data-act="imprimer-archive" data-k="${sel.k}">Imprimer</button>${sel.valide ? `<a class="cf-btn" href="${lien("journal", { id: sel.id, annee })}">Voir au journal</a>` : `<button class="cf-btn cf-btn-principal" data-act="reprendre-archive" data-id="${sel.id}">Reprendre dans l'outil</button><button class="cf-btn cf-btn-danger" data-act="supprimer-archive" data-id="${sel.id}">Supprimer</button>`}</div></section>` : ""}</div>`;
-    ui.archivesListe = l;
+        <div class="actions-fiche"><button class="cf-btn" data-asm="imprimer" data-k="${sel.k}">Imprimer ou PDF</button>${sel.valide ? `<a class="cf-btn" href="${lien("journal", { id: sel.id, annee })}">Voir au journal</a>` : `<button class="cf-btn cf-btn-principal" data-asm="reprendre" data-k="${sel.k}">Reprendre</button><button class="cf-btn cf-btn-danger" data-asm="supprimer" data-k="${sel.k}">Supprimer</button>`}</div></section>` : ""}</div>`;
   } else if (onglet === "apports") {
     const cat = q.get("cat") || ""; const cats = [...new Set(S.produits.map(p => p.categorie))];
     const l = APPORTS.filter(a => a.op.app === S.app && a.op.date.startsWith(annee) && (!cat || (prodParNom(a.op.produit) || {}).categorie === cat));
@@ -1286,11 +1304,12 @@ function vReferentiels(q) {
 }
 
 /* ---------- Impression et exports */
-function imprimer(html) {
+function imprimer(html, nom) {
   let el = document.getElementById("impression"); if (!el) { el = document.createElement("div"); el.id = "impression"; document.body.appendChild(el); }
   el.innerHTML = html; document.body.classList.add("en-impression");
-  const fin = () => { document.body.classList.remove("en-impression"); window.removeEventListener("afterprint", fin); };
-  window.addEventListener("afterprint", fin); window.print(); setTimeout(fin, 1500);
+  const titre = document.title; if (nom) document.title = nom.replace(/[\\/:*?"<>|]+/g, " ").trim(); /* le nom proposé pour le PDF */
+  const fin = () => { document.body.classList.remove("en-impression"); if (nom) document.title = titre; window.removeEventListener("afterprint", fin); };
+  window.addEventListener("afterprint", fin); window.print(); setTimeout(fin, 60000);
 }
 const enteteImp = (titre, sous) => `<div class="fiche-entete"><span>Cherrier Frères</span><strong>${esc(titre)}</strong><span>${esc(APP[S.app])}</span></div><div class="fiche-sous">${sous || ""}</div>`;
 function xlsx(nom, feuilles) {
@@ -1308,20 +1327,10 @@ document.addEventListener("click", ev => {
   else if (a === "tout-sortie") { const f = b.closest("form"); const c = f.cuve.value; if (c) f.vol.value = String(ETAT.E[c].vol).replace(".", ","); }
   else if (a === "ligne-transfert") { const c = document.querySelector(".lignes-transfert"); const n = c.lastElementChild.cloneNode(true); n.querySelectorAll("input").forEach(i => { i.value = ""; delete i.dataset.main; }); n.querySelectorAll("select").forEach(s => { s.selectedIndex = 0; }); c.appendChild(n); }
   else if (a === "vider-repartition") { if (confirm("Vider la répartition en cours (cuves d'origine, de destination et résultat) ?")) { S.brouillon[S.app] = {}; sauver(); rendre(); } }
-  else if (a === "archiver-repartition" || a === "imprimer-repartition") {
-    const bb = brouillon(); const r = analyseRepartition(bb, ETAT.E); if (r.erreur) return;
-    if (a === "imprimer-repartition") imprimer(enteteImp("Répartition d'assemblage", `${esc(bb.nom || "Assemblage")} · ${dateC(auj())}`) + htmlMatrice(r, { apres: r.apres }));
-    else { const nom = prompt("Nom de cet archivage (ex. : Assemblage lot A) :", bb.nom || ""); if (nom === null) return;
-      S.archives.push({ id: nouvelId(S.archives), nom: nom.trim() || "Répartition sans titre", app: S.app, date: auj(), qui: S.utilisateur, pas: bb.pas, sources: r.sources, cibles: r.cibles });
-      sauver(); flash(`Répartition archivée dans <a href="${lien("archives", { o: "repartitions" })}">Archives</a> (la cuverie n'est pas modifiée).`); rendre(); }
-  }
-  else if (a === "imprimer-op") { const o = S.operations.find(x => x.id === +b.dataset.id); imprimer(enteteImp("Répartition d'assemblage", `${esc(o.nom || o.lot)} · ${dateC(o.date)}`) + htmlMatrice(RES[o.id])); }
-  else if (a === "imprimer-archive") { const x = (ui.archivesListe || []).find(y => y.k === b.dataset.k); if (x) imprimer(enteteImp("Répartition d'assemblage", `${esc(x.nom)} · ${dateC(x.date)}${x.valide ? "" : " · simulation"}`) + htmlMatrice(x.r)); }
-  else if (a === "reprendre-archive") { const x = S.archives.find(y => y.id === +b.dataset.id); S.brouillon[S.app] = { nom: x.nom, pas: x.pas, sources: x.sources.map(s => ({ ...s })), cibles: x.cibles.map(c => ({ ...c })) }; sauver(); aller("assemblage"); }
-  else if (a === "supprimer-archive") { if (confirm("Supprimer cette simulation archivée ?")) { S.archives = S.archives.filter(y => y.id !== +b.dataset.id); sauver(); flash("Simulation supprimée."); aller("archives", { o: "repartitions" }); } }
-  else if (a === "imprimer-essai") { const x = S.essais.find(y => y.id === +b.dataset.id); const r = calcEssai(x.lignes, x.echantillon_cl);
-    imprimer(enteteImp("Essai d'assemblage", `${esc(x.nom)} · ${dateC(x.date)} · échantillon de ${nb(x.echantillon_cl)} cl`) + `<table class="cf-tableau matrice"><thead><tr><th>Cuve</th><th>Lot</th><th class="cf-nombre">Volume</th><th class="cf-nombre">Part</th><th class="cf-nombre">À prélever</th></tr></thead><tbody>${x.lignes.map((l, i) => `<tr><td class="cf-principal">${esc(nomCuve(l.cuve))}</td><td>${esc((ETAT.E[l.cuve] || {}).lot || "")}</td><td class="cf-nombre">${hl(r.parts[i].vol)}</td><td class="cf-nombre">${nb(r.parts[i].pct * 100, 1)} %</td><td class="cf-nombre cf-principal">${nb(r.parts[i].ml, 1)} mL</td></tr>`).join("")}<tr class="total"><td class="cf-principal">Total</td><td></td><td class="cf-nombre">${hl(r.tot)}</td><td class="cf-nombre">100 %</td><td class="cf-nombre cf-principal">${nb(x.echantillon_cl * 10, 0)} mL</td></tr></tbody></table>`); }
-  else if (a === "essai-vers-repartition") { const x = S.essais.find(y => y.id === +b.dataset.id); const bb = brouillon(); bb.nom = x.nom; bb.sources = x.lignes.map(l => ({ cuve: l.cuve, vol: l.vol ?? null })); sauver(); flash("Cuves de l'essai reprises comme origine : choisissez les cuves de destination."); aller("assemblage"); }
+  else if (a === "imprimer-op") { const m = memos().find(x => x.k === "op" + b.dataset.id); if (m) imprimerAsm(m); }
+  else if (a === "imprimer-essai") { const x = S.essais.find(y => y.id === +b.dataset.id); const r = calcEssai(x.lignes, x.echantillon_cl, x.voulu);
+    imprimer(enteteImp("Essai d'assemblage", `${esc(x.nom)} · ${dateC(x.date)} · échantillon de ${nb(x.echantillon_cl)} cl${r.futs ? ` · ${nb(r.futs / r.tot * 100, 1)} % de fûts` : ""}`) + `<table class="cf-tableau matrice"><thead><tr><th>Cuve ou fût</th><th>Lot</th><th class="cf-nombre">Volume</th><th class="cf-nombre">Part</th><th class="cf-nombre">À prélever</th></tr></thead><tbody>${x.lignes.map((l, i) => `<tr><td class="cf-principal">${esc(nomCuve(l.cuve))}</td><td>${esc((ETAT.E[l.cuve] || {}).lot || "")}</td><td class="cf-nombre">${hl(r.parts[i].vol)}</td><td class="cf-nombre">${nb(r.parts[i].pct * 100, 1)} %</td><td class="cf-nombre cf-principal">${nb(r.parts[i].ml, 1)} mL</td></tr>`).join("")}<tr class="total"><td class="cf-principal">Total</td><td></td><td class="cf-nombre">${hl(r.tot)}</td><td class="cf-nombre">100 %</td><td class="cf-nombre cf-principal">${nb(x.echantillon_cl * 10, 0)} mL</td></tr></tbody></table>`); }
+  else if (a === "essai-vers-repartition") { const x = S.essais.find(y => y.id === +b.dataset.id); const bb = brouillon(); bb.nom = x.nom; const re = calcEssai(x.lignes, 0, x.voulu); bb.sources = x.lignes.map((l, i) => ({ cuve: l.cuve, vol: x.voulu ? r2(re.parts[i].vol) : l.vol ?? null })); sauver(); flash("Cuves de l'essai reprises comme origine : choisissez les cuves de destination."); aller("assemblage"); }
   else if (a === "dupliquer-essai") { const x = S.essais.find(y => y.id === +b.dataset.id); const n = { ...JSON.parse(JSON.stringify(x)), id: nouvelId(S.essais), nom: x.nom + " (copie)", date: auj() }; S.essais.push(n); sauver(); aller("essais", { id: n.id }); }
   else if (a === "supprimer-essai") { if (confirm("Supprimer cet essai ?")) { S.essais = S.essais.filter(y => y.id !== +b.dataset.id); sauver(); flash("Essai supprimé."); aller("essais"); } }
   else if (a === "imprimer-fiche") { imprimer(document.querySelector(".feuille").innerHTML); }
@@ -1350,12 +1359,12 @@ document.addEventListener("change", ev => {
   if (t.closest('form[data-form="repartition"]')) { lireRepartition(t.form); rendre(); return; }
   if (t.closest('form[data-form="op"][data-type="apport"]')) majApport();
   if (t.closest('form[data-form="op"][data-type="transfert"]')) majTransfert(t);
-  if (t.closest('form[data-form="essai"]')) majEssai();
+  if (t.closest('form[data-form="essai"]')) { partEssai(t); majEssai(); }
   if (t.matches("[data-calc]")) majOutils();
 });
 document.addEventListener("input", ev => {
   const t = ev.target;
-  if (t.closest('form[data-form="essai"]')) majEssai();
+  if (t.closest('form[data-form="essai"]')) { partEssai(t); majEssai(); }
   else if (t.closest('form[data-form="op"][data-type="apport"]')) majApport();
   else if (t.name === "vol" && t.closest('form[data-form="op"][data-type="transfert"]')) majTransfert(t);
   else if (t.matches("[data-calc]")) majOutils();
@@ -1399,16 +1408,10 @@ document.addEventListener("submit", ev => {
     if (faux) { flash(`Cuve ${esc(nomCuve(faux.cuve))} : densité ${nb(faux.densite)} hors plage (980 à 1150).`, "erreur"); rendre(); return; }
     ops.forEach(o => { o.id = nouvelId(S.operations); o.statut = "actif"; o.cree_le = maintenant(); S.operations.push(o); n++; });
     sauver(); flash(`${n} mesure(s) enregistrée(s).`); rendre();
-  } else if (typ === "valider-assemblage") {
-    const b = brouillon(); const r = analyseRepartition(b, ETAT.E);
-    if (r.erreur || r.notes.some(x => x[0] === "erreur")) { flash("La répartition contient une erreur : corrigez-la avant de valider.", "erreur"); rendre(); return; }
-    b.nom = g("nom"); b.lot = g("lot");
-    const o = { type: "assemblage", date: g("date") || auj(), heure: heureAct(), qui: S.utilisateur, nom: g("nom"), lot: g("lot") || g("nom"), pas: b.pas, sources: r.sources, cibles: r.cibles };
-    if (!cuvesPleinesOk(f, o)) return;
-    if (enregistrerOp(o)) { S.brouillon[S.app] = {}; sauver(); aller("cuverie", { f: "occupees" }); } else rendre();
+  } else if (typ === "memoriser-assemblage") { memoriser(g("nom").trim(), g("lot").trim());
   } else if (typ === "essai") {
     const lignes = lignesEssai(f).map(x => ({ cuve: x.cuve, vol: x.vol })); if (!g("nom") || !lignes.length) { flash("Donnez un nom à l'essai et choisissez au moins une cuve.", "erreur"); rendre(); return; }
-    let x = S.essais.find(y => y.id === +f.dataset.id); const champs = { nom: g("nom"), date: g("date") || auj(), echantillon_cl: num(g("ech")) || 20, lignes, app: S.app, qui: S.utilisateur };
+    let x = S.essais.find(y => y.id === +f.dataset.id); const champs = { nom: g("nom"), date: g("date") || auj(), echantillon_cl: num(g("ech")) || 20, voulu: num(g("voulu")) || null, lignes, app: S.app, qui: S.utilisateur };
     if (x) Object.assign(x, champs); else { x = { id: nouvelId(S.essais), ...champs }; S.essais.push(x); }
     sauver(); flash("Essai enregistré."); aller("essais", { id: x.id });
   } else if (typ === "annuler-op") {
@@ -1439,7 +1442,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-degres.js"></script>
+<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-degres.js"></script>
 <script>
 init(); rendre();
 
