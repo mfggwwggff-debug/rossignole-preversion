@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Véhicules du domaine</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171614);--soft:light-dark(#f4f6f8,#24221f);--ink:light-dark(#1e1e1e,#f1eee8);--mute:light-dark(#5a5f66,#b5aea3);--line:light-dark(#cfd5db,#4a453d);--act:light-dark(#1e1e1e,#f1eee8);--on:light-dark(#fff,#171614);--ac:light-dark(#3f5669,#a9c1d4);--pale:light-dark(#e6ecf1,#2b343b);--att:light-dark(#8a4b00,#f0b76a);--err:light-dark(#a81214,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.08;font-weight:700}
+h2{font-size:24px;line-height:1.2;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.b{min-height:46px;padding:9px 18px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.b.p{background:var(--act);color:var(--on);border-color:var(--act)}
+.b:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#1e1e1e;color:#fff;padding:26px max(16px,3vw)}
+header p{color:#dad3c9;margin-top:6px;max-width:62ch}
+#etat{position:sticky;top:0;z-index:3;background:var(--pale);color:var(--ink);padding:9px max(16px,3vw);font-size:15px;font-weight:500}
+#etat.err{color:var(--err)}
+.pages{display:grid;grid-template-columns:330px minmax(0,1fr);align-items:start}
+</style>
+<header>
+<h1>Véhicules du domaine</h1>
+<p>Remplissez ce que vous savez, puis touchez « Préparer l'envoi ». D'ici là, tout reste dans ce téléphone.</p>
+</header>
+<div id="etat" role="status">Ouverture…</div>
+<div class="pages">
+<style>
+#liste{padding:20px max(16px,1.6vw) 40px max(16px,3vw);border-right:1px solid var(--line);min-height:70vh}
+#liste .b{width:100%;margin-bottom:14px}
+#liste ul{list-style:none;margin:0;padding:0}
+.v{display:flex;gap:14px;align-items:center;width:100%;padding:10px;border:0;border-radius:8px;background:none;text-align:left;min-height:76px}
+.v[aria-current]{background:var(--pale)}
+@media(hover:hover){.v:not([aria-current]):hover{background:var(--soft)}}
+.v .im{flex:none;width:88px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#dedad2;display:grid;place-items:center;color:#4a4740;font-size:26px;font-weight:700}
+.v .im>img{width:100%;height:100%;object-fit:cover}
+.v strong,.v small{display:block;line-height:1.3}
+.v small{color:var(--mute);font-size:15px}
+.v small.m{color:var(--att)}
+.engin{display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;background:linear-gradient(#f4f2ee,#dedad2)}
+.engin img{display:block;width:100%;height:auto}
+.engin .ec{position:absolute;inset:0;height:100%;mix-blend-mode:screen}
+.engin i{position:absolute;inset:0;background:var(--t);mix-blend-mode:multiply;-webkit-mask:var(--f) center/100% 100% no-repeat;mask:var(--f) center/100% 100% no-repeat}
+</style>
+<nav id="liste" aria-label="Véhicules">
+<button class="b p" type="button" data-a="ajouter">Ajouter un véhicule</button>
+<ul id="ul"></ul>
+<button class="b" type="button" data-envoi style="margin-top:14px">Préparer l'envoi</button>
+</nav>
+<style>
+#fiche{padding:24px max(16px,3vw) 90px}
+#fiche>*{max-width:860px}
+.vide{color:var(--mute);padding-top:30px}
+.choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:18px}
+.choix button{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 0 12px;overflow:hidden;font-weight:600;text-align:center}
+.choix .engin,.choix .aut{margin-bottom:10px}
+.aut{aspect-ratio:640/459;background:linear-gradient(#f4f2ee,#dedad2);color:#4a4740;display:grid;place-items:center;font-size:40px;font-weight:500}
+.tete{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:8px}
+.tete h2{flex:1 1 200px;font-size:30px}
+#retour{display:none}
+.manque{color:var(--att);font-weight:500}
+section{border-top:1px solid var(--line);padding:24px 0 8px;margin-top:22px}
+section>p{color:var(--mute);margin-top:4px}
+.g{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 18px;margin-top:16px}
+label.c{display:block;font-weight:600;font-size:16px}
+label.c small{font-weight:400;color:var(--mute);font-size:15px}
+.c input,.c select,.c textarea{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-weight:400;font-size:17px}
+.c textarea{resize:vertical;min-height:96px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.ck input{width:22px;height:22px;accent-color:var(--ac);margin:0;flex:none}
+fieldset{border:0;margin:18px 0 0;padding:0}
+legend{font-weight:600;font-size:16px;padding:0}
+.te{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.te label{position:relative;width:44px;height:44px;border-radius:50%;background:var(--k);border:1px solid #8f887c;cursor:pointer}
+.te input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.te label:has(:checked){box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ac)}
+.te label:has(:focus-visible){outline:3px solid var(--ac);outline-offset:7px}
+</style>
+<main id="fiche"><p class="vide">Ouverture de la liste…</p></main>
+</div>
+<style>
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 18px;margin-top:16px}
+.ph h3{font-size:16px;font-weight:600}
+.ph .d{color:var(--mute);font-size:15px;line-height:1.35;margin-bottom:8px}
+.vi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vi button{padding:0;border:0;border-radius:6px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
+.vi img{width:100%;height:100%;object-fit:cover;display:block}
+.plus{position:relative;display:grid;place-items:center;text-align:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:6px;font-weight:600;font-size:16px;line-height:1.25;padding:8px;cursor:pointer;color:var(--ac)}
+.plus input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.plus:has(:focus-visible){outline:3px solid var(--ac)}
+.en{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+.en .g{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.en .b,.fin .b{margin-top:14px}
+.pu{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pu .b{font-weight:500;border-radius:24px}
+.fin{display:flex;flex-wrap:wrap;gap:12px}
+.sup{color:var(--err)}
+dialog{border:0;padding:0;background:#111;color:#fff;max-width:min(96vw,1100px);max-height:94vh;border-radius:8px}
+dialog::backdrop{background:rgb(0 0 0/.75)}
+dialog img{display:block;max-width:100%;max-height:78vh;margin:auto}
+dialog div{display:flex;gap:12px;justify-content:space-between;padding:12px}
+dialog .b{background:#111;color:#fff;border-color:#8f887c}
+@media(max-width:800px){.pages{display:block}#liste{border:0;padding-inline:16px;min-height:0}body.ouvert #liste,body:not(.ouvert) #fiche,body.ouvert header p{display:none}body.ouvert header{padding-block:14px}body.ouvert h1{font-size:20px}#retour{display:inline-block}.choix{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.plus:only-child{grid-column:span 2;aspect-ratio:auto;min-height:72px}}
+</style>
+<dialog id="grand" aria-label="Photo"><img id="gi" alt=""><div><button class="b" type="button" data-a="phsup">Supprimer la photo</button><button class="b" type="button" data-a="phfermer">Fermer</button></div></dialog>
+<style>#envoi{background:var(--bg);color:var(--ink);width:min(94vw,460px)}#envoi>div{display:block;padding:22px}#envoi p{margin-top:8px}#envoi .b{width:100%;margin-top:14px;background:var(--bg);color:var(--ink);border-color:var(--line)}#envoi .b.p{background:var(--act);color:var(--on)}</style>
+<dialog id="envoi" aria-labelledby="et"><div><h2 id="et">Envoyer à Étienne</h2><p id="ed" role="status"></p><button class="b p" type="button" id="ep">Envoyer le fichier</button><button class="b" type="button" id="es">Enregistrer le fichier</button><button class="b" type="button" id="ef">Fermer</button></div></dialog>
+<script src="vehicules-local.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = x => String(x ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const TYPES = { vigneron: ['Tracteur vigneron', '#1F5FA8'], vendangeuse: ['Machine à vendanger', '#E9AE12'], enjambeur: ['Enjambeur', '#E9AE12'], chariot: ['Chariot élévateur', '#C8451B'], fourgon: ['Fourgon', '#565C64'], ludospace: ['Petit utilitaire', '#A81214'], quad: ['Quad', '#2C6B3F'], autre: ['Autre', '#B9BDC1'] };
+const COUL = { '#E9AE12': 'Jaune', '#D9661A': 'Orange', '#C8451B': 'Rouge orangé', '#A81214': 'Rouge', '#2C6B3F': 'Vert', '#1F5FA8': 'Bleu', '#FFFFFF': 'Blanc', '#B9BDC1': 'Gris clair', '#565C64': 'Gris foncé', '#26282B': 'Noir' };
+const PHOTOS = [['vehicule', 'Le véhicule', 'De trois quarts, en entier.'], ['plaque', 'La plaque du constructeur', 'Modèle et numéro de série lisibles.'], ['compteur', 'Le compteur', 'Heures ou kilomètres.'], ['autre', 'Autres', 'Filtres, carnet d\'entretien, facture…']];
+const USUELS = ['Vidange moteur', 'Filtre à huile', 'Filtre à gazole', 'Filtre à air', 'Huile hydraulique', 'Courroies', 'Graissage'];
+let db = null, assets = null, pret = false, enCours = 0, ouvert = '', photo = null;
+const V = new Map(), P = {}, T = {}, chaine = {}, neufs = new Set();
+const dire = (m, e) => { $('etat').textContent = m; $('etat').className = e ? 'err' : ''; };
+const km = v => ['fourgon', 'ludospace'].includes(v.type) || v.unite === 'km', U = v => km(v) ? 'km' : 'h';
+const liste = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object') : [];
+const photos = (v, g) => liste(v.photos).filter(p => /^[\w-]+$/.test(p.id) && (!g || p.genre === g));
+const url = id => window.PHOTOS_ICI[id] || '';
+const engin = (t, c) => TYPES[t] && t !== 'autre' ? `<span class="engin" style="--t:${/^#[0-9a-f]{6}$/i.test(c || '') ? c : TYPES[t][1]};--f:url(img/engins/${t}-peinture.webp)"><img src="img/engins/${t}.webp" alt="" width="640" height="459"><i></i><img class="ec" src="img/engins/${t}-reflet.webp" alt=""></span>` : '';
+const nomDe = v => v.nom || [v.marque, v.modele].filter(Boolean).join(' ') || 'Sans nom';
+const manque = v => [['nom', 'nom'], ['marque', 'marque'], ['modele', 'modèle'], ['annee', 'année'], ['couleur', 'couleur'], ['compteur', km(v) ? 'kilométrage' : 'heures'], ['serie', 'n° de série']].filter(([k]) => !v[k]).map(x => x[1]).concat(v.immat || v.sans_immat ? [] : ['immatriculation'], photos(v, 'vehicule').length ? [] : ['photo']);
+
+/* Enregistrement : une écriture à la fois par véhicule, seulement les champs changés */
+function noter(id, champs) { Object.assign(V.get(id), champs); P[id] = { ...P[id], ...champs }; clearTimeout(T[id]); T[id] = setTimeout(() => envoyer(id), 600); dire('Enregistrement…'); dessinerListe(); dessinerManque(); }
+function envoyer(id) {
+  clearTimeout(T[id]); if (!db || !P[id]) return; const x = P[id]; delete P[id]; enCours++;
+  chaine[id] = (chaine[id] || Promise.resolve()).then(async () => { const d = db.doc('vehicules/' + id), t = { ...x, maj: new Date().toISOString() }; if (neufs.has(id)) { await d.set({ ...V.get(id), ...t }); neufs.delete(id); } else await d.update(t); })
+    .then(() => { enCours--; if (!enCours && !Object.keys(P).length) dire('Gardé dans ce téléphone.'); }, () => { enCours--; P[id] = { ...x, ...P[id] }; dire('Pas enregistré. Le téléphone manque peut-être de place : je réessaie dans un instant.', true); T[id] = setTimeout(() => envoyer(id), 6000); });
+}
+addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(P).forEach(envoyer); });
+
+function dessinerListe() {
+  const l = [...V].sort((a, b) => (a[1].ordre || 0) - (b[1].ordre || 0));
+  $('ul').innerHTML = l.map(([id, v]) => { const p = photos(v, 'vehicule')[0], m = manque(v); return `<li><button type="button" class="v" data-a="ouvrir" data-id="${esc(id)}" ${id === ouvert ? 'aria-current="true"' : ''}><span class="im">${p ? `<img src="${url(p.id)}" alt="">` : engin(v.type, v.couleur) || esc(nomDe(v)[0])}</span><span><strong>${esc(nomDe(v))}</strong><small>${esc([v.marque, v.modele, v.annee].filter(Boolean).join(' ') || (TYPES[v.type] || TYPES.autre)[0])}</small><small ${m.length ? 'class="m"' : ''}>${m.length ? `${m.length} info${m.length > 1 ? 's' : ''} à compléter` : 'Complet'}</small></span></button></li>`; }).join('');
+}
+function dessinerManque() { const e = $('manque'), v = V.get(ouvert); if (!e || !v) return; const m = manque(v); e.textContent = m.length ? 'Il manque : ' + m.join(', ') + '.' : 'Fiche complète.'; e.className = m.length ? 'manque' : ''; $('titre').textContent = nomDe(v); }
+
+const ch = (v, k, lib, plus = '', aide = '') => `<label class="c">${lib}${aide ? ` <small>${aide}</small>` : ''}<input id="f-${k}" data-k="${k}" value="${esc(v[k])}" autocomplete="off" ${plus}></label>`;
+function dessinerPhotos() {
+  const v = V.get(ouvert), z = $('photos'); if (!v || !z) return;
+  z.innerHTML = PHOTOS.map(([g, t, d]) => `<div><h3>${t}</h3><p class="d">${d}</p><div class="vi">${photos(v, g).map(p => `<button type="button" data-a="photo" data-id="${esc(p.id)}" aria-label="Voir la photo : ${t}"><img src="${url(p.id)}" alt="" loading="lazy"></button>`).join('')}${assets ? `<label class="plus">Ajouter une photo<input type="file" accept="image/*" multiple data-g="${g}" id="ph-${g}" aria-label="Ajouter une photo : ${t}"></label>` : ''}</div></div>`).join('');
+}
+function dessinerEntretiens() {
+  const v = V.get(ouvert), z = $('entretiens'); if (!v || !z) return; const u = U(v), c = (i, e, k, lib, plus = '') => `<label class="c">${lib}<input id="e-${i}-${k}" data-e="${i}" data-c="${k}" value="${esc(e[k])}" autocomplete="off" ${plus}></label>`;
+  z.innerHTML = liste(v.entretiens).map((e, i) => `<div class="en"><div class="g">${c(i, e, 'quoi', 'Entretien')}${c(i, e, 'date', 'Fait la dernière fois le', 'type="date"')}${c(i, e, 'compteur', `Compteur ce jour-là (${u})`, 'inputmode="numeric"')}${c(i, e, 'par', 'Fait par', 'placeholder="Nous, ou nom du garage"')}${c(i, e, 'tous', `À refaire tous les (${u})`, 'inputmode="numeric"')}${c(i, e, 'mois', 'Ou tous les (mois)', 'inputmode="numeric"')}${c(i, e, 'ref', 'Référence de la pièce')}</div><button type="button" class="b" data-a="esup" data-i="${i}">Retirer cet entretien</button></div>`).join('');
+}
+function dessinerFiche() {
+  const f = $('fiche'), v = V.get(ouvert); document.body.classList.toggle('ouvert', !!v || ouvert === 'ajouter');
+  if (ouvert === 'ajouter') { f.innerHTML = `<div class="tete"><button class="b" id="retour" type="button" data-a="retour">Tous les véhicules</button><h2>Quel véhicule ?</h2></div><div class="choix">${Object.entries(TYPES).map(([k, [n]]) => `<button type="button" data-a="creer" data-t="${k}">${engin(k) || '<div class="aut" aria-hidden="true">+</div>'}${n}</button>`).join('')}</div>`; return; }
+  if (!v) { f.innerHTML = `<p class="vide">${!pret ? 'Ouverture de la liste…' : V.size ? 'Choisissez un véhicule dans la liste, ou ajoutez-en un.' : 'Aucun véhicule pour l\'instant. Commencez par « Ajouter un véhicule ».'}</p>`; return; }
+  const u = U(v);
+  f.innerHTML = `<div class="tete"><button class="b" id="retour" type="button" data-a="retour">Tous les véhicules</button><h2 id="titre"></h2></div><p id="manque"></p>
+  <section><h2>Le véhicule</h2><div class="g">${ch(v, 'nom', 'Nom utilisé au domaine', 'placeholder="Ex. : G4"')}<label class="c">Type<select id="f-type" data-k="type">${Object.entries(TYPES).map(([k, [n]]) => `<option value="${k}" ${k === v.type ? 'selected' : ''}>${n}</option>`).join('')}</select></label>${v.type === 'autre' ? ch(v, 'precision', 'Lequel ?', 'placeholder="Ex. : remorque"') : ''}${ch(v, 'marque', 'Marque')}${ch(v, 'modele', 'Modèle')}${ch(v, 'annee', 'Année', 'inputmode="numeric" maxlength="4"')}</div>
+  <fieldset><legend>Couleur</legend><div class="te">${Object.entries(COUL).map(([c, n], i) => `<label style="--k:${c}" title="${n}"><input type="radio" name="couleur" id="f-couleur-${i}" data-k="couleur" value="${c}" aria-label="${n}" ${c === v.couleur ? 'checked' : ''}></label>`).join('')}</div></fieldset></section>
+  <section><h2>Photos</h2><p>${assets ? 'Autant que vous voulez, prises avec le téléphone.' : 'L\'ajout de photos n\'est pas possible avec cet accès. Envoyez-les dans la conversation avec Claude.'}</p><div class="ph" id="photos"></div></section>
+  <section><h2>Compteur et papiers</h2><div class="g">${ch(v, 'compteur', `Compteur (${km(v) ? 'km' : 'heures'})`, 'inputmode="numeric"')}${ch(v, 'compteur_le', 'Relevé le', 'type="date"')}${v.type === 'autre' || v.type === 'quad' ? `<label class="c">Compteur en<select id="f-unite" data-k="unite"><option value="h">Heures</option><option value="km" ${v.unite === 'km' ? 'selected' : ''}>Kilomètres</option></select></label>` : ''}${ch(v, 'immat', 'Immatriculation')}${ch(v, 'serie', 'N° de série ou de châssis', '', 'sur la plaque')}${km(v) || v.type === 'quad' ? ch(v, 'ct', 'Prochain contrôle technique', 'type="date"') : ''}</div><label class="ck"><input type="checkbox" id="f-sans_immat" data-k="sans_immat" ${v.sans_immat ? 'checked' : ''}>Pas d'immatriculation</label></section>
+  <section><h2>Entretiens</h2><p>Un bloc par entretien : la dernière fois qu'il a été fait, et tous les combien il faut le refaire.</p><div id="entretiens"></div><div class="pu">${USUELS.map(x => `<button type="button" class="b" data-a="eplus" data-q="${x}">+ ${x}</button>`).join('')}<button type="button" class="b" data-a="eplus" data-q="">+ Autre</button></div></section>
+  <section><h2>Remarques</h2><label class="c"><small>Pannes connues, qui s'en sert, où il est rangé…</small><textarea id="f-notes" data-k="notes">${esc(v.notes)}</textarea></label></section>
+  <section class="fin"><button type="button" class="b p" data-a="ajouter">Ajouter un autre véhicule</button><button type="button" class="b" data-envoi>Préparer l'envoi</button><button type="button" class="b sup" data-a="sup">Supprimer ce véhicule</button></section>`;
+  dessinerPhotos(); dessinerEntretiens(); dessinerManque();
+}
+function aller(x) { ouvert = x; const h = x ? '#' + (x === 'ajouter' ? x : 'v-' + x) : ''; if (location.hash !== h) location.hash = h; dessinerFiche(); dessinerListe(); scrollTo(0, 0); }
+const lireHash = () => { const h = location.hash.slice(1); return h === 'ajouter' ? h : h.startsWith('v-') ? h.slice(2) : ''; };
+addEventListener('hashchange', () => { const x = lireHash(); if (x !== ouvert) { ouvert = x; dessinerFiche(); dessinerListe(); scrollTo(0, 0); } });
+const auj = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+async function reduire(f) {
+  const src = URL.createObjectURL(f);
+  try { const im = new Image(); im.src = src; await im.decode(); const r = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return await new Promise((ok, non) => c.toBlob(b => b ? ok(b) : non(new Error('image')), 'image/jpeg', .82)); }
+  finally { URL.revokeObjectURL(src); }
+}
+async function ajouterPhotos(id, genre, fichiers) {
+  let n = 0, rate = 0;
+  for (const f of fichiers) { dire(`Ajout de la photo ${++n} sur ${fichiers.length}…`); try { const a = await assets.upload(await reduire(f)); if (V.has(id)) { noter(id, { photos: [...liste(V.get(id).photos), { id: a.id, genre }] }); if (ouvert === id) dessinerPhotos(); } } catch (e) { rate++; } }
+  if (rate) dire(`${rate} photo${rate > 1 ? 's n\'ont' : ' n\'a'} pas pu être ajoutée${rate > 1 ? 's' : ''}. Réessayez, si possible en JPEG.`, true);
+}
+
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset, v = V.get(ouvert); if (!v) return;
+  if (d.k && t.tagName !== 'SELECT' && !['radio', 'checkbox'].includes(t.type)) { const c = { [d.k]: t.value }; if (d.k === 'compteur' && t.value && !v.compteur_le) { c.compteur_le = auj(); $('f-compteur_le').value = c.compteur_le; } noter(ouvert, c); }
+  else if (d.e) { const l = liste(v.entretiens).map(x => ({ ...x })); if (l[+d.e]) { l[+d.e][d.c] = t.value; noter(ouvert, { entretiens: l }); } }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset, v = V.get(ouvert); if (!v) return;
+  if (d.g) { const l = [...t.files]; t.value = ''; if (l.length) ajouterPhotos(ouvert, d.g, l); }
+  else if (d.k && t.type === 'radio') noter(ouvert, { couleur: t.value });
+  else if (d.k && t.type === 'checkbox') noter(ouvert, { [d.k]: t.checked });
+  else if (d.k && t.tagName === 'SELECT') { noter(ouvert, { [d.k]: t.value }); const i = t.id; dessinerFiche(); $(i)?.focus(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = V.get(ouvert);
+  if (a !== 'sup') { const s = document.querySelector('.sup'); if (s) { s.textContent = 'Supprimer ce véhicule'; delete s.dataset.sur; } }
+  if (a === 'ajouter') aller('ajouter');
+  else if (a === 'ouvrir') aller(b.dataset.id);
+  else if (a === 'retour') aller('');
+  else if (a === 'creer') { if (!db) return dire('La liste n\'est pas encore ouverte. Réessayez dans un instant.', true); const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); V.set(id, { type: b.dataset.t, ordre: Date.now() }); neufs.add(id); noter(id, {}); aller(id); $('f-nom')?.focus(); }
+  else if (a === 'eplus' && v) { const l = [...liste(v.entretiens), { quoi: b.dataset.q }]; noter(ouvert, { entretiens: l }); dessinerEntretiens(); $(`e-${l.length - 1}-${b.dataset.q ? 'date' : 'quoi'}`)?.focus(); }
+  else if (a === 'esup' && v) { noter(ouvert, { entretiens: liste(v.entretiens).filter((_, i) => i !== +b.dataset.i) }); dessinerEntretiens(); }
+  else if (a === 'photo') { photo = b.dataset.id; $('gi').src = url(photo); $('grand').showModal(); }
+  else if (a === 'phfermer') $('grand').close();
+  else if (a === 'phsup' && v) { const x = photo; $('grand').close(); noter(ouvert, { photos: liste(v.photos).filter(p => p.id !== x) }); dessinerPhotos(); assets?.delete(x).catch(() => {}); }
+  else if (a === 'sup' && v) {
+    if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer la suppression'; return; }
+    const id = ouvert, l = photos(v); clearTimeout(T[id]); delete P[id]; V.delete(id); aller(''); dire('Suppression…');
+    (chaine[id] || Promise.resolve()).then(() => db.doc('vehicules/' + id).delete()).then(() => { l.forEach(p => assets?.delete(p.id).catch(() => {})); dire('Véhicule supprimé.'); }, () => dire('La suppression n\'a pas marché. Rechargez la page.', true));
+  }
+});
+
+/* Une modification faite sur un autre appareil arrive ici, sans toucher au champ en cours de frappe */
+function recevoir(s) {
+  const vus = new Set(); s.docs.forEach(d => { vus.add(d.id); V.set(d.id, { ...d.data(), ...P[d.id] }); });
+  if (!s.metadata?.fromCache) for (const id of [...V.keys()]) if (!vus.has(id) && !neufs.has(id)) V.delete(id);
+  const premier = !pret; if (premier) { pret = true; dire(V.size ? 'Gardé dans ce téléphone.' : 'Prêt.'); }
+  dessinerListe(); const v = V.get(ouvert), f = document.activeElement;
+  if (premier || (!v && ouvert !== 'ajouter')) { if (premier || $('titre')) dessinerFiche(); return; } if (!v) return;
+  document.querySelectorAll('#fiche [data-k]').forEach(e => { if (e === f || P[ouvert]?.[e.dataset.k] !== undefined) return; const x = v[e.dataset.k]; if (e.type === 'radio') e.checked = e.value === x; else if (e.type === 'checkbox') e.checked = !!x; else if (e.value !== String(x ?? '') && e.tagName !== 'SELECT') e.value = x ?? ''; });
+  if (!$('photos').contains(f)) dessinerPhotos(); if (!$('entretiens').contains(f)) dessinerEntretiens(); dessinerManque();
+}
+async function demarrer(garde) {
+  ouvert = lireHash(); const lent = setTimeout(() => dire('L\'ouverture est longue. Rechargez la page.', true), 15000);
+  try {
+    const [d, a] = await Promise.all([window.claude?.use('db'), Promise.resolve(window.claude?.use('assets')).catch(() => null)]); if (!d) throw 0; db = d; assets = a || null;
+    db.collection('vehicules').onSnapshot(s => { clearTimeout(lent); recevoir(s); if (garde) { for (const [id, x] of Object.entries(garde.P || {})) { if (!V.has(id)) { V.set(id, { ...garde.N?.[id] }); neufs.add(id); } noter(id, x); } garde = null; dessinerFiche(); } }, () => { clearTimeout(lent); dire('La liste ne s\'ouvre pas. Rechargez la page.', true); });
+  } catch (e) { clearTimeout(lent); dire('Ce navigateur ne garde pas les réponses. Ouvrez le lien dans Safari ou Chrome, hors navigation privée.', true); $('fiche').innerHTML = '<p class="vide">La liste ne peut pas s\'ouvrir.</p>'; }
+}
+const chaud = window.claude?.hot; chaud?.snapshot?.(() => ({ P, N: Object.fromEntries([...neufs].map(i => [i, V.get(i)])) }));
+if (chaud?.ready) chaud.ready(demarrer); else demarrer(chaud?.data);
+}
+</script>
+</body>
+</html>
