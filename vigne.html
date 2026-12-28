@@ -506,6 +506,8 @@ const normaliserGps = t => { const p = lireGps(t); return p ? `${p[0].toFixed(5)
 function harmoniser() {
   /* Surfaces corrigées par le domaine le 27/12/2026 ; une surface déjà changée à la main n'est pas touchée */
   [["CANADA", 13, 80], ["GRAND PRE", 117, 153]].forEach(([n, a, b]) => S.parcelles.forEach(p => { if (p.nom === n && p.surface_ares === a) p.surface_ares = b; }));
+  /* Réponses du 28/12/2026 : AMM du Gallup lue sur le bidon, nombre de rangs des parcelles à deux cépages */
+  S.produits.forEach(p => { if (p.nom === "Gallup" && !p.amm) p.amm = "2150140"; }); S.traitements.forEach(t => t.produits.forEach(p => { if (p.produit_nom === "Gallup" && !p.amm) p.amm = "2150140"; })); [["TROMPES-BARILS", 48], ["BREUZARD", 28]].forEach(([n, r]) => S.parcelles.forEach(p => { if (p.nom === n && !p.nb_rangs) p.nb_rangs = r; }));
   /* Et les traitements d'avant cette date, traités en entier (accord du domaine le 27/12/2026) */
   [["CANADA", 13, 80], ["GRAND PRE", 117, 153]].forEach(([n, a, b]) => S.traitements.forEach(t => { if (t.date <= "2026-12-27") t.parcelles.forEach(p => { if (p.parcelle_nom === n && p.surface_ares === a && p.surface_parcelle_ares === a) p.surface_ares = p.surface_parcelle_ares = b; }); }));
   S.parcelles.forEach(p => { const g = p.gps && normaliserGps(p.gps); if (g) p.gps = g; });
@@ -550,7 +552,7 @@ function controlesElec(sid, annee) {
   if (sansAmm.length) pts.push(["erreur", `N° AMM à 7 chiffres manquant : ${sansAmm.join(", ")}. À compléter dans Paramètres › Produits (le n° figure sur l'étiquette et sur e-phy).`]);
   if (engrais.length) pts.push(["info", `Non repris dans le registre électronique (classés « Hors IFT », sans AMM, donc considérés comme engrais) : ${engrais.join(", ")}.`]);
   const sansGps = [...new Set(l.filter(x => { const pc = S.parcelles.find(p => p.id === x.pa.parcelle_id) || {}; return !normaliserGps(pc.gps) && !normaliserGps(x.pa.gps) && !(pc.ilot_pac && pc.parcelle_pac); }).map(x => x.pa.parcelle_nom))].sort();
-  if (sansGps.length) pts.push(["erreur", `Localisation manquante (point GPS ou référence PAC) : ${sansGps.join(", ")}.`]);
+  if (sansGps.length) pts.push(["erreur", `Point GPS manquant : ${sansGps.join(", ")}.`]);
   const codes = codesBbch(); const sansCode = [...new Set(l.filter(x => x.t.stade && !codes[x.t.stade]).map(x => x.t.stade))].sort();
   if (sansCode.length) pts.push(["attention", `Stade sans code BBCH : ${sansCode.join(", ")}. À compléter dans Paramètres › Stades.`]);
   const sansStade = new Set(l.filter(x => !x.t.stade).map(x => x.t.id)).size;
@@ -807,7 +809,7 @@ function fichePar(p, s) {
   const dit = (p.parties || []).length ? p.parties.map(z => `${esc(z.cepage)}, ${nb(z.surface_ares)} ares${z.plantation ? `, planté en ${esc(z.plantation)}` : ""}`) : [esc(p.cepage || "Cépage à renseigner")];
   const ev = evenements(s.id).filter(e => e.pid === p.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   return `<section class="cf-detail"><div style="display:flex"><div><h2>${esc(p.nom)}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
-      <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}</ul>
+      <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${p.nb_rangs ? `<li>${nb(p.nb_rangs)} rangs</li>` : ""}${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}</ul>
       <div><h3>Derniers travaux</h3>${ev.length ? `<ul class="fil">${ev.map(e => `<li><a href="${e.lien}">${puceType(e.type)}<span><strong>${esc(e.nom)}</strong><small>${dateC(e.date, true)} · ${nb(e.s)} a${e.det ? " · " + esc(e.det) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="cf-aide">Aucun travail noté.</p>`}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn" href="${lien("parcelles", { id: p.id, mod: 1 })}">Modifier</a><a class="cf-btn" href="${lien("contour", { id: p.id })}">${contourDe(p.id) ? "Corriger le contour" : "Dessiner le contour"}</a></div></section>`;
 }
@@ -835,10 +837,8 @@ function vParcelles(q) {
         <datalist id="appellations"><option value="SANCERRE"><option value="MENETOU-SALON"></datalist>
         <label class="cf-label">Îlot<span class="cf-champ"><input name="ilot" value="${esc(p.ilot || "")}" list="ilots" placeholder="Ex. : Sarry"></span><span class="cf-aide">Groupe de parcelles voisines : se coche d'un clic à la saisie.</span></label>
         <datalist id="ilots">${[...new Set(S.parcelles.filter(x => x.societe_id === s.id && x.ilot).map(x => x.ilot))].sort().map(i => `<option value="${esc(i)}">`).join("")}</datalist>
+        <label class="cf-label">Nombre de rangs<span class="cf-champ"><input name="nb_rangs" inputmode="numeric" maxlength="3" value="${esc(p.nb_rangs || "")}"></span></label>
         <label class="cf-label">Point GPS<span class="cf-champ"><input name="gps" value="${esc(p.gps || "")}" placeholder="47.35351, 2.80732"></span><span class="cf-aide">Un point dans la parcelle. Collez-le tel quel depuis Google Maps, Géoportail ou un GPS (degrés décimaux ou degrés-minutes-secondes) : il est converti au format du registre (WGS84, 5 décimales) et place la parcelle sur la carte.</span></label>
-        <div class="deux"><label class="cf-label">Référence PAC : n° d'îlot<span class="cf-champ"><input name="ilot_pac" inputmode="numeric" maxlength="4" value="${esc(p.ilot_pac || "")}"></span></label>
-          <label class="cf-label">Référence PAC : n° de parcelle<span class="cf-champ"><input name="parcelle_pac" inputmode="numeric" maxlength="3" value="${esc(p.parcelle_pac || "")}"></span></label></div>
-        <span class="cf-aide">Facultatif : numéros de la déclaration PAC (TelePAC). Repris dans le registre électronique avec le code INSEE.</span>
         <div><button class="cf-btn cf-btn-principal">Enregistrer la parcelle</button></div>
         ${p.id ? `<p class="cf-aide">Une modification ne change pas les traitements déjà saisis : le registre garde les valeurs du jour du traitement.</p>` : ""}</form>
       ${p.id ? `<div><button class="cf-btn ${p.actif ? "cf-btn-danger" : ""}" data-act="basculer-parcelle" data-id="${p.id}">${p.actif ? "Retirer la parcelle (arrachée, vendue…)" : "Remettre en place"}</button></div>` : ""}</section>` : ""}</div>`;
@@ -1693,11 +1693,11 @@ document.addEventListener("submit", e => {
     const s = soc(); const nom = g("nom").toUpperCase(); const surf = num(g("surface_ares"));
     if (!nom || !surf || surf <= 0) { flash("Indiquez le nom et la surface (en ares) de la parcelle.", "erreur"); rendre(); return; }
     if (S.parcelles.some(p => p.societe_id === s.id && p.nom === nom && p.id !== +g("id"))) { flash(`Une parcelle « ${nom} » existe déjà pour cette société.`, "erreur"); rendre(); return; }
-    const gps = g("gps") ? normaliserGps(g("gps")) : null; const ilotPac = g("ilot_pac").replace(/\D/g, ""); const parcPac = g("parcelle_pac").replace(/\D/g, "");
+    const gps = g("gps") ? normaliserGps(g("gps")) : null; const rangs = g("nb_rangs") ? num(g("nb_rangs")) : null;
     if (g("gps") && !gps) { flash(`Point GPS « ${g("gps")} » illisible. Exemples acceptés : 47.35351, 2.80732 · 47°21'12.6"N 2°48'26.4"E · N 47° 21.210' E 2° 48.440'.`, "erreur"); rendre(); return; }
-    if (ilotPac.length > 4 || parcPac.length > 3) { flash("Référence PAC : 4 chiffres au plus pour l'îlot, 3 pour la parcelle.", "erreur"); rendre(); return; }
+    if (rangs !== null && !(Number.isInteger(rangs) && rangs >= 1 && rangs <= 999)) { flash("Indiquez un nombre de rangs entre 1 et 999.", "erreur"); rendre(); return; }
     if (g("code_insee") && !/^\d[\dAB]\d{3}$/.test(g("code_insee"))) { flash("Le code INSEE de la commune compte 5 caractères (ex. 18241).", "erreur"); rendre(); return; }
-    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, ilot_pac: ilotPac || null, parcelle_pac: parcPac || null, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
+    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, nb_rangs: rangs, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
     const parties = [0, 1, 2].map(i => ({ cepage: g("pc" + i), surface_ares: num(g("ps" + i)), plantation: g("pa" + i) || null })).filter(z => z.cepage || z.surface_ares);
     if (parties.some(z => !z.cepage || !(z.surface_ares > 0))) { flash("Chaque partie a besoin d'un cépage et d'une surface.", "erreur"); rendre(); return; }
     if (parties.length && Math.abs(parties.reduce((a, z) => a + z.surface_ares, 0) - surf) > .5) { flash(`Les parties font ${nb(parties.reduce((a, z) => a + z.surface_ares, 0))} ares, la parcelle ${nb(surf)}. Corrigez les surfaces.`, "erreur"); rendre(); return; }
