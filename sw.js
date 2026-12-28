@@ -1,6 +1,6 @@
 /* Réseau d'abord : une mise à jour est vue dès l'ouverture. La copie locale ne sert que sans réseau.
    Le site partage son adresse avec d'autres applis : on ne touche qu'aux copies « domaine- ». */
-const COPIE = "domaine-v20";
+const COPIE = "domaine-v21";
 const FICHIERS = ["./", "vigne.html", "atelier.html", "cave.html", "commandes.html", "commun.js", "commun.css", "mode.js", "sombre.css", "img/logo-sombre.png", "mobile.js", "mobile.css", "accueil.js", "atelier.js", "atelier.css", "vigne-travaux.js", "vigne-pieds.js", "vigne-contours.js", "cave-mises.js", "cave-chai.js", "cave-plan.js", "cave-degres.js", "commandes-lots.js", "commandes-habillages.js", "commandes-serie.js", "commandes-parametres.js", "lib/leaflet.js", "lib/leaflet.css", "donnees-vigne.js", "contours-vigne.js", "donnees-cave.js", "manifest.webmanifest", "img/logo.png", "img/bouteille-blanc.png", "img/bouteille-rouge.png", "img/app/icone-192.png", ...["vendangeuse", "enjambeur", "vigneron", "chariot", "fourgon", "ludospace", "quad"].flatMap(t => [`img/engins/${t}.webp`, `img/engins/${t}-peinture.webp`, `img/engins/${t}-reflet.webp`])];
 /* Images de l'IGN déjà vues : gardées, elles s'affichent tout de suite et sans réseau */
 const FOND = "domaine-fond", FOND_MAX = 700;
