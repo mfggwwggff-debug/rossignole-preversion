@@ -49,7 +49,7 @@ function planParcelles(liste, opt = {}) {
     const forme = C && vrais ? C.map(([c, l]) => `<path class="trace ${/pinot/i.test(c || p.cepage || "") ? "pn" : "sb"}" d="M${l.map(z => `${((z[0] - ox) * e).toFixed(1)} ${((z[1] - oy) * e).toFixed(1)}`).join("L")}Z"/>`).join("") : parts.length > 1 ? (() => { const f = parts[0].surface_ares / p.surface_ares, a = 2 * Math.PI * f, gx = cx + r * Math.sin(a), gy = cy - r * Math.cos(a);
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(parts[1].cepage) ? "pn" : "sb"}"/><path d="M${cx.toFixed(1)} ${cy.toFixed(1)}V${(cy - r).toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${f > .5 ? 1 : 0} 1 ${gx.toFixed(1)} ${gy.toFixed(1)}Z" class="${/pinot/i.test(parts[0].cepage) ? "pn" : "sb"}"/>`; })()
       : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${/pinot/i.test(p.cepage || "") ? "pn" : "sb"}"/>`;
-    return `<${cible} ${opt.cocher ? `data-plan="${p.id}"` : `href="${lien("parcelles", { id: p.id })}"`} class="${opt.sel && opt.sel.has(p.id) ? "sel" : ""}"><title>${esc(p.nom)} · ${esc(p.cepage || "")} · ${nb(p.surface_ares)} a</title>${forme}</${cible}>`; }).join("")}</svg>
+    return `<${cible} ${opt.cocher ? `data-plan="${p.id}"` : `href="${lien("parcelles", { id: p.id })}"`} class="${opt.sel && opt.sel.has(p.id) ? "sel" : ""}"><title>${esc(p.nom)} · ${esc(p.cepage || "")} · ${nb(p.surface_ares)} a</title>${forme}</${cible}>`; }).join("")}${(opt.pins || []).slice().reverse().map(s => { const [X, Y] = monde(s.gps), x = (X - ox) * e, y = (Y - oy) * e; return x < 0 || y < 0 || x > L || y > H ? "" : `<a href="${lien("signalements", { id: s.id })}"><title>Signalement : ${esc(s.motif)}</title><path d="M${x.toFixed(1)} ${y.toFixed(1)}l-5.5 -9a6.5 6.5 0 1 1 11 0z" style="fill:${GRAVITES[s.gravite][1]}"/></a>`; }).join("")}</svg>
     <p class="cf-aide plan-aide"><i class="sb"></i> Sauvignon <i class="pn"></i> Pinot noir · © IGN</p>`;
 }
 function encepagement(sid) {
@@ -68,10 +68,10 @@ function vAccueil(q) {
   const dePlan = (a, b) => (a.date_prevue || "").localeCompare(b.date_prevue || ""), enCours = W.filter(t => t.statut === "encours").sort(dePlan), prevus = W.filter(t => t.statut === "prevu").sort(dePlan);
   const bloc = (titre, l, vide, plus) => `<div class="tete"><h2>${titre}</h2>${plus || ""}</div><ul class="fil">${l || `<li class="cf-aide">${vide}</li>`}</ul>`;
   return { titre: "Accueil", barre: `<div class="cf-barre"><div><h1>Vos vignes</h1><span class="texte-3"><span class="nom-soc">${esc(Domaine.societe(s.nom))} · </span>${ps.length} parcelles · ${ha(ps.reduce((a, p) => a + p.surface_ares, 0))}</span></div><div class="cf-actions"><a class="cf-btn" href="${lien("saisie", { prevu: 1 })}">Prévoir un travail</a><a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Ajouter un travail</a></div></div>`,
-    contenu: `<div class="acc"><section class="trv">${bloc("En cours", enCours.map(ligneW).join(""), "Aucun travail en cours.", `<a href="${lien("frise")}">Voir la frise</a>`)}
+    contenu: `<div class="acc"><section class="trv">${blocSignalements()}${bloc("En cours", enCours.map(ligneW).join(""), "Aucun travail en cours.", `<a href="${lien("frise")}">Voir la frise</a>`)}
         ${bloc("À venir", prevus.slice(0, 6).map(ligneW).join(""), "Rien de prévu.", prevus.length > 6 ? `<a href="${lien("travaux", { o: "prevu" })}">Voir les ${prevus.length}</a>` : "")}
         ${bloc("Derniers travaux faits", faits.slice(0, 4).map(x => x.t ? ligneW(x.t) : ligneT(x.tr)).join(""), "Rien pour l'instant.", `<a href="${lien("travaux", { o: "fait" })}">Tout voir</a>`)}</section>
-      <section><div class="tete"><h2>Parcelles</h2><a href="${lien("carte")}">Ouvrir la carte</a></div>${planParcelles(ps)}</section>
+      <section><div class="tete"><h2>Parcelles</h2><a href="${lien("carte")}">Ouvrir la carte</a></div>${planParcelles(ps, { pins: sigsOuverts() })}</section>
       <section><h2>Encépagement</h2><ul class="enc">${enc.map(([c, v]) => `<li><span class="lib">${esc(c)}</span><span class="b"><span class="${/pinot/i.test(c) ? "pn" : "sb"}" style="width:${v / max * 100}%"></span></span><strong>${ha(v)}</strong></li>`).join("")}</ul>
         <h2>Îlots</h2><table class="mini"><tbody>${[...new Set(ps.map(p => p.ilot))].filter(Boolean).sort().map(i => { const g = ps.filter(p => p.ilot === i); return `<tr><td>${esc(i)}</td><td class="n">${g.length} parc.</td><td class="n">${ha(g.reduce((a, p) => a + p.surface_ares, 0))}</td></tr>`; }).join("")}</tbody></table></section></div>` };
 }
@@ -130,7 +130,7 @@ const estPhyto = f => f.mode === "fait" && (f.type === "Traitements" || (f.type 
 const maxSel = (id, x) => x.max !== undefined ? x.max : surfPartie(parc(id), x.partie);
 function vQuelTravail(q) {
   const base = Object.fromEntries(q.entries()), prevu = !!q.get("prevu"), p = parc(q.get("parcelle"));
-  return { titre: "Quel travail ?", barre: `<div class="cf-barre"><h1>${prevu ? "Quel travail prévoir ?" : "Quel travail ?"}</h1>${p ? `<span class="texte-3">${esc(p.nom)}</span>` : ""}</div>`, contenu: `<ul class="quoi">${typesActifs().map(t => `<li><a href="${lien("saisie", { ...base, type: t })}">${puceType(t, "")}${esc(t)}</a></li>`).join("")}</ul>` };
+  return { titre: prevu ? "Prévoir un travail" : "Ajouter", barre: `<div class="cf-barre"><h1>${prevu ? "Quel travail prévoir ?" : "Ajouter"}</h1>${p ? `<span class="texte-3">${esc(p.nom)}</span>` : ""}</div>`, contenu: `${prevu ? "" : `<h2 class="titre-quoi">Un travail</h2>`}<ul class="quoi">${typesActifs().map(t => `<li><a href="${lien("saisie", { ...base, type: t })}">${puceType(t, "")}${esc(t)}</a></li>`).join("")}</ul>${prevu ? "" : encadreSig(p)}` };
 }
 function vSaisie(q) {
   if (!["type", "suite", "corriger", "copier"].some(k => q.get(k))) { F = null; return vQuelTravail(q); }

@@ -11,11 +11,11 @@ const nomCuve = id => (C.cuves.find(c => c.id === id || c.nom === id) || {}).nom
 const lienLot = n => `<a href="#/lot?n=${encodeURIComponent(n)}">${esc(n)}</a>`;
 
 function faits() {
-  const D = Domaine.relire(); const t = V.travaux, enCours = t.filter(x => x.statut === "encours").length, prevus = t.filter(x => x.statut === "prevu").length;
+  const D = Domaine.relire(); const signales = (V.signalements || []).filter(x => x.statut !== "regle").length; const t = V.travaux, enCours = t.filter(x => x.statut === "encours").length, prevus = t.filter(x => x.statut === "prevu").length;
   const imm = D.tracteurs.filter(x => x.immobilise).length, pieces = D.pieces.filter(p => p.qte <= p.seuil).length, vend = D.apports.filter(a => a.statut === "attente").length, an = String(new Date().getFullYear()), mises = D.mises.filter(m => m.date.startsWith(an)).length, r = D.resume;
   const li = (n, un, pl, url) => `<li><a href="${url}"><b>${n}</b> ${n > 1 ? pl : un}</a></li>`;
   return {
-    vigne: ["#7E9A5A", li(enCours, "travail en cours", "travaux en cours", "vigne.html#/travaux?o=encours") + li(prevus, "prévu", "prévus", "vigne.html#/travaux?o=prevu") + li(V.parcelles.filter(p => p.actif).length, "parcelle", "parcelles", "vigne.html#/parcelles")],
+    vigne: ["#7E9A5A", li(enCours, "travail en cours", "travaux en cours", "vigne.html#/travaux?o=encours") + li(prevus, "prévu", "prévus", "vigne.html#/travaux?o=prevu") + (signales ? li(signales, "signalement", "signalements", "vigne.html#/signalements") : "") + li(V.parcelles.filter(p => p.actif).length, "parcelle", "parcelles", "vigne.html#/parcelles")],
     atelier: ["#7C93A6", li(D.tracteurs.length, "engin", "engins", "atelier.html#/garage") + li(imm, "immobilisé", "immobilisés", "atelier.html#/garage") + li(pieces, "pièce à commander", "pièces à commander", "atelier.html#/pieces")],
     cave: ["#A35464", li(vend, "vendange à encuver", "vendanges à encuver", "cave.html#/vendanges") + li(mises, "mise cette année", "mises cette année", "cave.html#/mises") + li(C.cuves.filter(c => c.actif && !c.genre).length, "cuve", "cuves", "cave.html#/cuverie")],
     commandes: ["#D3A072", u.tablette ? li(r.etiquetage, "commande à préparer", "commandes à préparer", "commandes.html#tab") : li(r.mails, "mail à traiter", "mails à traiter", "commandes.html#pc") + li(r.etiquetage, "à l'étiquetage", "à l'étiquetage", "commandes.html#pc") + li(r.pretes, "prête à enlever", "prêtes à enlever", "commandes.html#pc")],

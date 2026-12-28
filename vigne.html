@@ -280,6 +280,18 @@ body { margin: 0; }
 .carte-filtres .cases { padding-bottom: 8px; }
 .zone-carte { min-height: 0; }
 .carte-principal { position: relative; display: flex; flex-direction: column; overflow: hidden !important; }
+.sig-encadre { display: flex; align-items: center; gap: 16px; margin: 0 var(--espace-7) 40px; padding: 18px 20px; border: 1px solid var(--trait-champ); border-radius: 8px; max-width: 1040px; } .sig-encadre > div { flex: 1; min-width: 0; } .sig-encadre h2, .sig-encadre p { margin: 0; font-size: 15px; line-height: 22px; } .sig-encadre h2 { font-size: 18px; line-height: 24px; } .sig-encadre p { color: var(--encre-3); } .sig-encadre .ep { flex: none; }
+.titre-quoi { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; padding: 20px var(--espace-7) 0; }
+.sig-pin { background: none; border: 0; } .sig-pin .ep { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); } .ep { flex: none; }
+.sig-fil { margin-bottom: 30px; } .sig-g { display: inline-flex; align-items: center; gap: 8px; } .sig-g i, .sig-gr i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.sig-com { margin: 0; white-space: pre-wrap; } .sig-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.sig-ph { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } .sig-ph button:not(.sig-v button) { padding: 0; border: 0; background: none; cursor: pointer; } .sig-ph img { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 4px; } .sig-v { position: relative; } .sig-v button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1E1E1E; color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; }
+.sig-plus { position: relative; display: flex; align-items: center; justify-content: center; height: 96px; box-sizing: border-box; border: 1px dashed var(--trait-champ); border-radius: 4px; font-weight: 600; cursor: pointer; } .sig-plus input { position: absolute; inset: 0; opacity: 0; font-size: 16px; cursor: pointer; } .sig-plus:focus-within { outline: 2px solid var(--accent-texte); outline-offset: 2px; }
+.sig-grand { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 96dvh; } .sig-grand::backdrop { background: rgba(0,0,0,.8); } .sig-grand img { display: block; max-width: 96vw; max-height: 84dvh; border-radius: 4px; } .sig-grand .cf-btn { margin: 12px auto 0; display: block; }
+.sig-form { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); flex: 1; } .sig-c { display: flex; flex-direction: column; height: calc(100dvh - 125px); min-height: 420px; position: sticky; top: 46px; } #sig-carte { flex: 1; isolation: isolate; } .sig-pos { display: flex; align-items: center; gap: 14px; padding: 12px var(--espace-7); } .sig-pos p { margin: 0; font-size: 15px; line-height: 20px; flex: 1; } .sig-pos .cf-btn { flex: none; }
+.sig-ch { display: flex; flex-direction: column; gap: 18px; padding: 22px var(--espace-7) 60px; border-left: 1px solid var(--trait); } .sig-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .sig-ch :is(input, select) { min-width: 0; } .sig-ch textarea { width: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--encre); resize: vertical; }
+.sig-gr { border: 0; margin: 0; padding: 0; min-width: 0; } .sig-gr legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; } .sig-gr > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .sig-gr label { position: relative; cursor: pointer; } .sig-gr input { position: absolute; opacity: 0; inset: 0; } .sig-gr span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1px solid var(--trait-champ); border-radius: 4px; font-weight: 600; } .sig-gr :checked + span { background: var(--encre); color: var(--fond); border-color: var(--encre); } .sig-gr :focus-visible + span { outline: 2px solid var(--accent-texte); outline-offset: 2px; }
+@media (max-width: 860px) { .sig-encadre { flex-wrap: wrap; margin: 0 16px 24px; padding: 16px; } .sig-encadre .cf-btn { width: 100%; box-sizing: border-box; text-align: center; min-height: 48px; } .titre-quoi { padding: 12px 16px 0; } .sig-form { grid-template-columns: minmax(0, 1fr); } .sig-c { position: static; height: auto; min-height: 0; } #sig-carte { flex: none; height: 42dvh; min-height: 260px; } .sig-pos { padding: 10px 16px; } .sig-ch { border: 0; padding: 12px 16px 32px; } .sig-ch :is(input, select, textarea) { font-size: 16px !important; } }
 .ct { display: flex; flex-direction: column; height: calc(100dvh - 150px); min-height: 420px; } .ct-haut, .ct-bas { padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .ct-haut p { margin: 0; } #ct-pieces { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #ct-carte { flex: 1; min-height: 260px; background: #4B5440; z-index: 0; }
 .ct-piece { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--trait-champ); border-radius: 20px; background: var(--releve); color: var(--encre); font: 600 15px var(--font-texte); cursor: pointer; } .ct-piece[aria-pressed="true"] { border-color: var(--accent-texte); background: var(--accent-select); } .ct-piece i { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .ct-bas { justify-content: space-between; } .ct-outils { display: flex; flex-wrap: wrap; gap: 8px; } .ct-pt::after, .ct-mi::after { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); } .ct-pt::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1E1E1E; box-sizing: content-box; } .ct-pt.sel::after { background: #E8772E; width: 18px; height: 18px; } .ct-pt.fin::after { background: #FFCB3D; width: 18px; height: 18px; } .ct-mi::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.85); border: 1px solid #1E1E1E; }
@@ -436,7 +448,7 @@ function charger() {
   return JSON.parse(JSON.stringify(DONNEES_VIGNE));
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
-function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_VIGNE)); harmoniser(); }
+function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_VIGNE)); harmoniser(); viderPhotosSig(); }
 
 /* ---------------------------------------------------------------- outils */
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -624,6 +636,7 @@ const lien = (page, params) => { const q = params ? new URLSearchParams(Object.e
 const ICONES = {
   pieds: '<path d="M11 21c1.5-2.5-.5-4 .5-6.5C12.3 12.5 12 11 12 9 M11.5 14.5C8 14 5.5 12 4.5 8 M12 9C12 6.5 10.5 5.5 10 3 M12 11.5c3 0 5.5-1.5 7-5 M6 11.5L3 13 M17 9.5l3.5 1.5 M6.5 21h10"/>',
   prestataires: '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-4 3-6 6-6s6 2 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 1 4 3 4 6"/>',
+  signalements: '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z M12 6v4 M12 13v.01"/>',
   accueil: '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>', saisie: '<path d="M12 5v14M5 12h14"/>', travaux: '<path d="M5 4h14v17H5z M9 9h6 M9 13h6 M9 17h3 M9 2h6v4H9z"/>', frise: '<path d="M3 6h9 M8 12h9 M12 18h9"/>',
   traitements: '<path d="M4 6h16M4 12h16M4 18h10"/>', nouveau: '<path d="M12 5v14M5 12h14"/>',
   parcelles: '<path d="M4 4h16v16H4z M4 12h16 M12 4v16"/>', carte: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/>', suivi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -640,7 +653,7 @@ function nav(page) {
     <label class="cf-label societe"><span class="cf-aide">Société</span><span class="cf-champ"><select data-ch="societe" aria-label="Société">
       ${S.societes.filter(x => x.actif).map(x => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(Domaine.societe(x.nom))}</option>`).join("")}</select></span></label>
     ${a("accueil", "Accueil")}
-    <p class="grp">Au quotidien</p>${a("saisie", "Ajouter un travail")}${a("travaux", "Travaux")}${a("traitements", "Traitements phyto")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}
+    <p class="grp">Au quotidien</p>${a("saisie", "Ajouter")}${a("travaux", "Travaux")}${a("signalements", "Signalements", sigsOuverts().length ? `<span class="cf-badge">${sigsOuverts().length}</span>` : "")}${a("traitements", "Traitements phyto")}${a("pieds", "Pieds morts")}${a("prestataires", "Prestataires")}
     <p class="grp">Suivi</p>${a("frise", "Frise du millésime")}${a("parcelles", "Parcelles")}${a("carte", "Carte du domaine")}${a("suivi", "Cuivre et IFT")}${a("registres", "Documents")}
     <p class="grp">Réglages</p>${a("referentiels", "Paramètres")}${a("sauvegardes", "Sauvegardes", rappel ? '<span class="cf-badge" title="Sauvegarde externe à faire">1</span>' : "")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><br>
@@ -661,10 +674,10 @@ const joli = html => Domaine.lisible(html, S.parcelles.flatMap(p => [p.nom, p.co
 function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande; S.travaux.forEach(t => { t.operateurs = t.operateurs.map(Domaine.alias); });
   if (!S.societes.length && page !== "referentiels") { aller("referentiels", { onglet: "societes" }); return; }
-  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, contour: vContour, contours: vContours, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
+  const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, contour: vContour, contours: vContours, signalement: vSignalement, signalements: vSignalements, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
-  document.getElementById("app").innerHTML = joli(nav(/^contour/.test(page) ? "parcelles" : vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
+  document.getElementById("app").innerHTML = joli(nav(/^contour/.test(page) ? "parcelles" : page === "signalement" ? "saisie" : vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
   if (v.apres) v.apres();
   document.title = (v.titre || "Vigne") + " — Domaine, préversion";
 }
@@ -901,19 +914,19 @@ function vCarte(q) {
       <div class="carte-legende" id="legende" aria-live="polite"></div>
       <p class="carte-note" id="note-fond" hidden></p></div>
     <section class="cf-detail carte-detail" id="panneau" aria-live="polite"></section></div>`;
-  return { titre: `Carte du domaine ${annee}`, barre, contenu, apres: () => lancerCarte(annee) };
+  return { titre: `Carte du domaine ${annee}`, barre, contenu, apres: () => lancerCarte(annee, q.get("signalement")) };
 }
-function lancerCarte(annee) {
+function lancerCarte(annee, sig) {
   const go = () => {
     const el = document.getElementById("carte"); if (!el || route().page !== "carte" || window.__carte) return;
     if (!window.L) { document.getElementById("panneau").innerHTML = `<h2>Carte indisponible</h2><p class="cf-aide">La bibliothèque de carte (Leaflet) n'a pas pu être chargée : vérifiez la connexion Internet puis rechargez la page. Dans l'application installée, elle est fournie avec l'application et marche sans Internet.</p>`; return; }
-    initCarte(donneesCarte(annee));
+    initCarte(donneesCarte(annee), sig);
   };
   const quand = () => { if (document.getElementById("carte") && !window.__carte) go(); }, js = document.getElementById("js-carte"); if (window.L) setTimeout(quand, 40); else { js.addEventListener("load", quand, { once: true }); js.addEventListener("error", quand, { once: true }); }
 }
 /* Carte du domaine : parcelles colorées selon un indicateur, tableau de bord par parcelle et par îlot.
    Fond IGN (Plan, photo aérienne, cadastre) quand Internet répond, sinon schéma dessiné. */
-function initCarte(D) {
+function initCarte(D, sig) {
   const U = { suivi: lien("suivi"), parcelles: lien("parcelles") };
 
   // ------------------------------------------------------------ outils
@@ -1206,7 +1219,7 @@ function initCarte(D) {
       return `<li><span class="pastille" style="${pastille}"></span>${esc(k.lab)}<span class="n">${n}</span></li>`;
     }).join("");
     const dre = ps.some(p => p.reentree) ? `<li><span class="pastille" style="border:2px dashed ${CRITIQUE};background:transparent"></span>réentrée en cours</li>` : "";
-    document.getElementById("legende").innerHTML = `<div class="titre">${esc(ind.titre)}</div><ul>${lignes}${dre}</ul>
+    document.getElementById("legende").innerHTML = `<div class="titre">${esc(ind.titre)}</div><ul>${lignes}${dre}${pins && pins.getLayers().length ? `<li>${epingle("moyenne", 14)}signalements<span class="n">${pins.getLayers().length}</span></li>` : ""}</ul>
       ${enDetail ? "" : `<div class="aide">Rapprochez pour voir le contour des parcelles</div>`}`;
   }
 
@@ -1288,6 +1301,12 @@ function initCarte(D) {
     const vi = el.querySelector("[data-voir-ilot]");
     if (vi) vi.onclick = () => zoomIlot(p.ilot);
   }
+  /* Signalements à régler : un pin par problème */
+  let pins = null;
+  function ouvrirSig(x) {
+    etat.selection = null; restyler(); el.innerHTML = joli(ficheSig(x, '<button type="button" class="fermer" aria-label="Fermer la fiche">×</button>', true)); el.scrollTop = 0;
+    el.querySelector(".fermer").onclick = () => panneau();
+  }
   function panneau() {
     const p = etat.selection && D.parcelles.find(x => x.id === etat.selection);
     if (p) ficheParcelle(p); else vueEnsemble();
@@ -1331,7 +1350,7 @@ function initCarte(D) {
   fCad.onchange = () => { memo.ecrire("cadastre", fCad.checked ? "1" : "0"); if (fCad.checked) { CADASTRE.addTo(map); note.hidden = true; } else map.removeLayer(CADASTRE); };
 
   function tout(recadrer) {
-    dessinerSchema(); dessinerParcelles(); choisirFond(etat.fond, true); legende(); panneau();
+    if (pins) pins.remove(); pins = pinsCarte(map, etat.societe, ouvrirSig); dessinerSchema(); dessinerParcelles(); choisirFond(etat.fond, true); legende(); panneau();
     const ps = visibles();
     document.getElementById("carte-resume").textContent = `${ps.length} parcelles · ${ha(ps.reduce((t, p) => t + p.surface, 0))} · ${D.annee}`;
     if (recadrer && ps.length) map.fitBounds(L.latLngBounds(ps.flatMap(p => p.contour ? p.contour.flatMap(x => x[1]) : [[p.lat, p.lon]])), cadrage());
@@ -1344,6 +1363,7 @@ function initCarte(D) {
   map.fitBounds(L.latLngBounds(D.parcelles.flatMap(p => p.contour ? p.contour.flatMap(x => x[1]) : [[p.lat, p.lon]])), cadrage());
   tout(false);
   if (etat.cadastre) CADASTRE.addTo(map);
+  const vise = sig && sigParId(sig); if (vise) { if (etat.fond === "schema") choisirFond("photo", true); map.setView(vise.gps, 17, { animate: false }); if (window.innerWidth > 860) ouvrirSig(vise); }
   map.fire("zoomend");
 }
 
@@ -1745,6 +1765,7 @@ document.addEventListener("submit", e => {
 <script src="vigne-travaux.js"></script>
 <script src="vigne-contours.js"></script>
 <script src="vigne-pieds.js"></script>
+<script src="vigne-signalements.js"></script>
 <script>
 Domaine.naviguer(() => rendre());
 harmoniser(); S.travaux.forEach(t => { if (t.kg && !t.hl) { t.hl = Math.round(t.kg / 134); delete t.kg; } }); amorcerPrestataires(); amorcerPieds(); S.travaux.forEach(t => { if (t.type === "Vendange" && !t.exemple && t.hl && !Domaine.d.apports.some(a => a.travail === t.id)) versCave(t); }); S.utilisateur = Domaine.utilisateur().nom;
