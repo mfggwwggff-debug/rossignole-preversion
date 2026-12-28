@@ -25,9 +25,14 @@ function dessinAsm(r, avant) {
     return cuve(c.cuve, { vol: fin, couleur: coul.length === 1 ? coul[0] : e.couleur, etat: etats.includes("En fermentation") ? "En fermentation" : etats[0] || "" }, "b", [`reçoit <b>${hl(r.totCol[j])}</b>`, cu.cap ? `${nb(fin)} / ${hl(cu.cap)}` : hl(fin)]); }).join("");
   return `<div class="asm-d${r.sources.length + r.cibles.length < 6 ? " peu" : ""}"><div><h3>Avant</h3><div class="asm-l">${dep}</div></div><i class="asm-f" aria-hidden="true">→</i><div><h3>Après</h3><div class="asm-l">${arr}</div></div></div>`;
 }
+/* La feuille à suivre en cave : une ligne par cuve d'origine, une case à cocher par transfert */
+function transfertsAsm(r) {
+  return `<table class="asm-t"><thead><tr><th colspan="${r.cibles.length + 1}">Transferts à faire, à cocher au fur et à mesure</th></tr></thead><tbody>${r.sources.map((s, i) => `<tr><th>${esc(nomCuve(s.cuve))} :<span>${hl(s.vol)}</span></th>${r.matrice[i].map((v, j) => `<td>${v ? `<div><i></i><span><b>${hl(v)}</b><br>dans ${esc(nomCuve(r.cibles[j].cuve))}</span></div>` : ""}</td>`).join("")}</tr>`).join("")}
+    <tr class="tot"><th>Total reçu</th>${r.totCol.map((v, j) => `<td><b>${hl(v)}</b><br>en ${esc(nomCuve(r.cibles[j].cuve))}</td>`).join("")}</tr></tbody></table>`;
+}
 function imprimerAsm(m) {
   if (!m.r || m.r.erreur) return; const jour = m.date.split("-").reverse().join("/"), fait = m.op ? `Appliqué à la cave le ${jour}` : `Répartition du ${jour}, pas encore appliquée à la cave`;
-  imprimer(enteteImp("Répartition d'assemblage", `<strong>${esc(m.nom)}</strong><br>${fait}${m.qui ? `, par ${esc(m.qui)}` : ""}. Total : ${hl(m.r.total)}.`) + dessinAsm(m.r, avantDe(m)) + htmlMatrice(m.r), `Assemblage ${m.nom} ${m.date}`);
+  imprimer(`<div class="asm-tete"><img src="img/logo.png" alt="Cherrier Frères"><div><h1>${esc(m.nom)}</h1><p>Répartition d'assemblage, ${esc(APP[S.app])}</p><p>${fait}${m.qui ? `, par ${esc(m.qui)}` : ""}. Total : ${hl(m.r.total)}.</p></div></div>${dessinAsm(m.r, avantDe(m))}${transfertsAsm(m.r)}`, `Assemblage ${m.nom} ${m.date}`);
 }
 
 /* En bas de la page : ce qui est mémorisé, puis ce qui a été appliqué */

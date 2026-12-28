@@ -341,7 +341,9 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
   body.en-impression > *:not(#impression) { display: none !important; }
   body.en-impression #impression { display: block; font-family: var(--font-texte); }
   #impression .cf-tableau { font-size: 13px; } #impression .cf-tableau td, #impression .cf-tableau th { padding: 6px 8px; border: 1px solid #999; }
-  #impression .matrice td.zero { color: #999; } #impression { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #impression .fiche-sous strong { font-size: 18px; line-height: 26px; } #impression .asm-d { flex-direction: row; align-items: stretch; margin: 14px 0 20px; break-inside: avoid; } #impression .asm-d.peu { zoom: 1.3; } #impression .asm-d + .matrice { font-size: 17px; } #impression .asm-f { rotate: none; margin: 0; } #impression table { break-inside: avoid; }
+  .asm-tete { display: flex; align-items: center; gap: 28px; padding-bottom: 12px; border-bottom: 2px solid #1E1E1E; } .asm-tete img { width: 150px; height: auto; } .asm-tete h1 { margin: 0 0 4px; font-size: 26px; line-height: 32px; } .asm-tete p { margin: 0; font-size: 15px; line-height: 21px; }
+  .asm-t { border-collapse: collapse; width: 100%; color: #1E1E1E; } .asm-t thead th { text-align: left; font-size: 17px; padding: 0 0 8px; } .asm-t tbody tr { break-inside: avoid; border-top: 1px solid #999; } .asm-t tbody th { text-align: left; font-size: 20px; white-space: nowrap; padding: 9px 18px 9px 0; } .asm-t tbody th span { display: block; font-size: 14px; font-weight: 400; } .asm-t td { padding: 9px 12px 9px 0; font-size: 15px; line-height: 19px; } .asm-t td b { font-size: 18px; } .asm-t td div { display: flex; align-items: center; gap: 9px; } .asm-t td i { flex: none; width: 21px; height: 21px; border: 2px solid #1E1E1E; border-radius: 3px; } .asm-t .tot { border-top: 2px solid #1E1E1E; } .asm-t .tot th { font-size: 16px; } .asm-t .tot td { padding-left: 30px; } .asm-t .tot td b { font-size: 16px; }
+  #impression .asm-t { break-inside: auto; } #impression .matrice td.zero { color: #999; } #impression { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #impression .fiche-sous strong { font-size: 18px; line-height: 26px; } #impression .asm-d { flex-direction: row; align-items: stretch; margin: 14px 0 20px; break-inside: avoid; } #impression .asm-d.peu { zoom: 1.3; } #impression .asm-f { rotate: none; margin: 0; } #impression table { break-inside: avoid; }
   .apercu-fiche { padding: 0; background: none; border: 0; } .feuille { box-shadow: none; padding: 0; width: auto; }
 }
 
@@ -1342,7 +1344,8 @@ function imprimer(html, nom) {
   el.innerHTML = html; document.body.classList.add("en-impression");
   const titre = document.title; if (nom) document.title = nom.replace(/[\\/:*?"<>|]+/g, " ").trim(); /* le nom proposé pour le PDF */
   const fin = () => { document.body.classList.remove("en-impression"); if (nom) document.title = titre; window.removeEventListener("afterprint", fin); };
-  window.addEventListener("afterprint", fin); window.print(); setTimeout(fin, 60000);
+  window.addEventListener("afterprint", fin); const lancer = () => { window.print(); setTimeout(fin, 60000); }, im = [...el.querySelectorAll("img")].filter(x => !x.complete);
+  if (im.length) Promise.race([Promise.all(im.map(x => x.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 2000))]).then(lancer); else lancer();
 }
 const enteteImp = (titre, sous) => `<div class="fiche-entete"><span>Cherrier Frères</span><strong>${esc(titre)}</strong><span>${esc(APP[S.app])}</span></div><div class="fiche-sous">${sous || ""}</div>`;
 function xlsx(nom, feuilles) {
