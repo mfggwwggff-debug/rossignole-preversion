@@ -1,0 +1,27 @@
+/* Plan des cuveries, d'après les plans affichés sur place (28 décembre 2026).
+   Une cuve ronde : [nom, x, y, rayon]. Une cuve carrée : [nom, x, y, largeur, hauteur]. Un fût : [x, y]. */
+const grille = (x, y, cols, n, pas = 22) => Array.from({ length: n }, (_, i) => [x + (i % cols) * pas, y + Math.floor(i / cols) * pas]);
+const rangee = (noms, x, y, l, h) => noms.map((n, i) => [n, x + i * l, y, l, h]);
+const PLANS = [
+  { app: "S", nom: "Réception de vendange, à l'étage", h: 236, murs: "M190 0H0V236H1000V0H280",
+    cuves: [["P11", 44, 45], ["P10", 140, 45], ["P9", 310, 45], ["F2", 388, 45], ["F1", 466, 45], ["P8", 574, 45], ["P7", 661, 45], ["P6", 756, 45], ["P5", 845, 45], ["P12", 44, 118], ["P13", 44, 191], ["F7", 618, 191], ["F8", 697, 191], ["T2", 776, 191], ["T3", 851, 191], ["P1", 936, 6, 58, 62], ["P2", 936, 68, 58, 62], ["P3", 936, 130, 58, 50], ["P4", 936, 180, 58, 50]] },
+  { app: "S", nom: "Cuverie, au sous-sol", h: 226, murs: "M0 125V0H1000V226H200M100 226H0V200M777 72V92M777 128V150", textes: [["Cave fûts", 868, 112], ["Vers les bouteilles", 72, 165]],
+    cuves: [["F4", 40, 45], ["F3", 122, 45], ...rangee(["C25", "C23", "C21", "C19", "C17", "C15", "C13", "C11", "C9", "C7", "C5"], 168, 4, 55.4, 68), ["C3", 818, 4, 58, 68], ["C1", 912, 4, 58, 68], ...rangee(["C16", "C14", "C12", "C10", "C8", "C6", "C4", "C2"], 235, 152, 67.7, 70), ["F6", 820, 180], ["F5", 893, 180]],
+    futs: grille(966, 94, 1, 6), vin: "Blanc" },
+  { app: "S", nom: "Cave bouteilles", h: 226, murs: "M0 60V0H600V226H0V130", textes: [["Bouteilles pleines", 200, 116]], futs: [...grille(480, 24, 2, 18), ...grille(544, 46, 1, 7)], vin: "Rouge" },
+  { app: "M", nom: "Cuverie de Menetou-Salon", h: 560, murs: "M0 275V0H410V275M410 95H605V0H1000V560H0V365M410 355V560", textes: [["Entrée", 38, 325], ["Pressoir", 564, 187], ["Fûts", 902, 480]], cadres: [[530, 95, 68, 175]],
+    cuves: [["1", 66, 243], ["2", 62, 168], ["3", 52, 94], ["4", 114, 45], ["5", 186, 45], ["6", 257, 45], ["7", 326, 45], ["8", 370, 104], ["9", 370, 174], ["10", 370, 243], ["11", 78, 515], ["12", 146, 515], ["13", 214, 515], ["14", 70, 420], ["26", 260, 402, 44, 148], ["27", 308, 402, 44, 148], ["29", 380, 430, 26], ["25", 356, 465, 48, 85], ["15", 452, 515], ["16", 520, 515], ["30", 588, 515], ["31", 656, 515], ["24", 724, 515], ["23", 792, 515], ["17", 648, 45], ["18", 720, 45], ["19", 791, 45], ["20", 862, 45], ["21", 933, 45], ["CE28", 755, 118, 36], ["22", 958, 118]],
+    futs: grille(866, 510, 4, 4, 24) }];
+/* Le tour de chaque cuve se remplit comme une jauge, de la couleur du vin ; le nom reste toujours lisible au milieu. */
+function cuvePlan([nom, x, y, a = 33, b], app, l, sel, base) {
+  const c = S.cuves.find(k => k.app === app && k.nom === nom && !k.genre); if (!c) return "";
+  const e = ETAT.E[c.id], p = e.vol > 0, [vin] = VINS[e.couleur] || ["#BDB6A9"], n = p ? c.cap ? Math.min(100, Math.max(3, e.vol / c.cap * 100)) : 60 : 0, mq = manqueCuve(c, e), cx = b ? x + a / 2 : x, cy = b ? y + b / 2 : y, r = a - 5;
+  const forme = b ? `M${cx} ${y + b - 6}H${x + 6}V${y + 6}H${x + a - 6}V${y + b - 6}Z` : `M${cx} ${cy + r}A${r} ${r} 0 1 1 ${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx} ${cy + r}Z`;
+  return `<a href="${lien("cuverie", { ...base, cuve: c.id })}" class="pc${p ? "" : " v"}${l.includes(c) ? "" : " hors"}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}${mq ? ", à compléter" : ""}"><path class="fond${c.flexible ? " fl" : ""}" d="${forme}"/>${p ? `<path class="niv" d="${forme}" pathLength="100" stroke="${vin}" stroke-dasharray="${n} 100"/>` : ""}<text class="n" x="${cx}" y="${cy - 1}">${esc(nom)}</text><text class="t" x="${cx}" y="${cy + 14}">${p ? nb(e.vol, 0) : c.cap ? nb(c.cap, 0) : ""}</text>${mq ? `<circle class="al" cx="${b ? x + a - 9 : cx + r * .74}" cy="${b ? y + 9 : cy - r * .74}" r="6"/>` : ""}</a>`;
+}
+function planCuverie(l, sel, base) {
+  const pieces = PLANS.filter(p => p.app === S.app), vus = new Set(pieces.flatMap(p => (p.cuves || []).map(c => c[0]))), reste = cuvesApp().filter(c => !c.genre && !vus.has(c.nom));
+  const dessin = p => `<section><h2>${p.nom}</h2><div class="plan-d"><svg viewBox="-6 -6 1012 ${p.h + 12}" role="group" aria-label="${p.nom}">${p.murs ? `<path class="mur" d="${p.murs}"/>` : ""}${(p.cadres || []).map(([x, y, w, h]) => `<rect class="cadre" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("")}${(p.textes || []).map(([t, x, y]) => `<text class="lib" x="${x}" y="${y}">${t}</text>`).join("")}${p.futs ? `<a href="${lien("chai")}" aria-label="${p.futs.length} fûts, ouvrir le chai">${p.futs.map(([x, y]) => `<circle class="fut" cx="${x}" cy="${y}" r="9" ${p.vin ? `style="fill:${VINS[p.vin][0]}"` : ""}/>`).join("")}</a>` : ""}${(p.cuves || []).map(c => cuvePlan(c, p.app, l, sel, base)).join("")}</svg></div></section>`;
+  const rangs = reste.length ? dessin({ app: S.app, nom: "Cuves absentes du plan", h: 74 * Math.ceil(reste.length / 13), cuves: reste.map((c, i) => [c.nom, 38 + (i % 13) * 76, 37 + Math.floor(i / 13) * 74]) }) : "";
+  return `<div class="cuverie plan"><p class="cv-leg">${Object.entries(VINS).map(([n, [f]]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}<span><i class="fl"></i>Plafond mobile</span><span><i class="al"></i>À compléter</span><span>Volumes en HL</span></p>${pieces.map(dessin).join("")}${rangs}</div>`;
+}

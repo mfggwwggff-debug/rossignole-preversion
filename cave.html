@@ -126,6 +126,12 @@ html, body { height: 100%; }
 .cf-nav form.societe select { width: 100%; }
 .cf-nav .sep { height: 1px; background: var(--trait); margin: 10px 4px; }
 main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.plan-d { overflow-x: auto; -webkit-overflow-scrolling: touch; } .plan-d svg { display: block; width: 100%; min-width: 960px; max-width: 1240px; }
+.plan .mur { fill: none; stroke: var(--dessin, #6B665D); stroke-width: 2; } .plan .cadre { fill: none; stroke: var(--dessin-vide, #A39C8F); stroke-width: 1.5; }
+.plan text { text-anchor: middle; fill: currentColor; } .plan .lib { font-size: 14px; opacity: .75; } .pc .n { font-size: 15px; font-weight: 700; } .pc .t { font-size: 13px; }
+.pc { color: inherit; } .pc .fond { fill: var(--verre-vide, #FFFFFF); stroke: var(--dessin-vide, #A39C8F); stroke-width: 1.6; } .pc .fond.fl { stroke-dasharray: 5 3; } .pc .niv { fill: none; stroke-width: 7; }
+.pc.v text { opacity: .7; } .pc.hors { opacity: .25; } .pc[aria-current] .fond { stroke: currentColor; stroke-width: 12; } .pc:focus-visible { outline: none; } .pc:focus-visible .fond { stroke: currentColor; stroke-width: 12; }
+.plan .al { fill: #D9730D; } .cv-leg i.al { background: #D9730D; border-radius: 50%; } .plan .fut { stroke: var(--dessin, #6B665D); stroke-width: 1.2; fill: var(--verre, #F1EEE8); }
 .zone { display: flex; flex: 1; min-height: 0; align-items: stretch; }
 .zone > .principal { flex: 1; min-width: 0; overflow: auto; }
 .cf-detail { flex: none; background: var(--fond); }
@@ -548,8 +554,14 @@ function avecChai(d) {
   if (d.cuves.some(c => c.genre)) return d; const futs = DONNEES_CAVE.cuves.filter(c => c.genre); d.cuves.push(...JSON.parse(JSON.stringify(futs))); let n = d.operations.reduce((m, o) => Math.max(m, o.id), 0);
   DONNEES_CAVE.operations.filter(o => o.type === "entree" && futs.some(c => c.id === o.cuve)).forEach(o => d.operations.push({ ...o, id: ++n })); return d;
 }
+/* Essais commencés avant les plans des cuveries (28/12/2026) : contenances des plafonds mobiles et noms des caves à fûts. */
+function avecPlans(d) {
+  if (d.version >= 13) return d; const noms = { "Sancerre, lieu 1": "Sancerre, cave fûts", "Sancerre, lieu 2": "Sancerre, cave bouteilles" }, ref = Object.fromEntries(DONNEES_CAVE.cuves.map(c => [c.id, c]));
+  d.cuves.forEach(c => { if (c.flexible && !c.cap && ref[c.id]) c.cap = ref[c.id].cap; if (noms[c.loc]) c.loc = noms[c.loc]; }); (d.lieux || []).forEach(x => { if (noms[x.nom]) x.nom = noms[x.nom]; });
+  d.version = 13; return d;
+}
 function charger() {
-  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version || (d.version === 10 && d.operations.length > 451) || (d.version === 11 && d.operations.length > 457)) return avecChai(d); } } catch (e) {}
+  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_CAVE.version || (d.version === 12 && d.operations.length > 473) || (d.version === 10 && d.operations.length > 451) || (d.version === 11 && d.operations.length > 457)) return avecPlans(avecChai(d)); } } catch (e) {}
   return JSON.parse(JSON.stringify(DONNEES_CAVE));
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
@@ -708,7 +720,7 @@ function vCuverie(q) {
   const vue = q.get("vue") || ui.vueCuves || "dessin"; ui.vueCuves = vue; const vides = q.get("vides") === "1"; const base = { f: filtre, loc, ...(vides ? { vides: 1 } : {}) };
   const parCouleur = {}; occ.forEach(c => { const k = E[c.id].couleur || "?"; parCouleur[k] = (parCouleur[k] || 0) + E[c.id].vol; });
   const barre = `<div class="cf-barre"><h1>Cuverie</h1><div class="cf-actions">
-      <a class="cf-btn" href="${lien("cuverie", { ...base, vue: vue === "dessin" ? "tableau" : "dessin" })}">${vue === "dessin" ? "Voir en tableau" : "Voir le dessin"}</a><button class="cf-btn" data-act="xlsx-cuverie">Exporter l'état (Excel)</button>
+      ${[["dessin", "Voir le dessin"], ["plan", "Voir le plan"], ["tableau", "Voir en tableau"]].filter(([k]) => k !== vue).map(([k, t]) => `<a class="cf-btn" href="${lien("cuverie", { ...base, vue: k })}">${t}</a>`).join("")}<button class="cf-btn" data-act="xlsx-cuverie">Exporter l'état (Excel)</button>
       <a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Saisir une opération</a></div></div>
     <div class="chiffres">
       <div><div class="valeur">${hl(vol)}</div><div class="libelle">en cave · ${Object.entries(parCouleur).map(([k, v]) => `${esc(k.toLowerCase())} ${nb(v, 0)}`).join(" · ")}</div></div>
@@ -720,7 +732,7 @@ function vCuverie(q) {
       ${[["toutes", "Toutes", cuves.length], ["occupees", "Occupées", occ.length], ["vides", "Vides", cuves.length - occ.length], ["fermentation", "En fermentation", ferm.length], ...(aCompleter.length || filtre === "completer" ? [["completer", "À compléter", aCompleter.length]] : [])]
         .map(([k, lib, n]) => `<a href="${lien("cuverie", { ...base, f: k })}" ${filtre === k ? 'aria-current="page"' : ""}>${lib}<span class="cf-compte">${n}</span></a>`).join("")}</nav>
     <div class="filtres"><label class="cf-label">Emplacement<span class="cf-champ"><select data-filtre="loc">${opts(locs, loc, "Tous")}</select></span></label></div>`;
-  if (vue === "dessin") return { titre: "Cuverie", barre, contenu: `<div class="zone"><div class="principal">${dessinCuverie(l, sel, base)}</div>${sel ? detailCuve(sel, lien("cuverie", base)) : ""}</div>` };
+  if (vue === "dessin" || vue === "plan") return { titre: "Cuverie", barre, contenu: `<div class="zone"><div class="principal">${vue === "plan" ? planCuverie(l, sel, base) : dessinCuverie(l, sel, base)}</div>${sel ? detailCuve(sel, lien("cuverie", base)) : ""}</div>` };
   const lv = l.filter(c => !(E[c.id].vol > 0)), replier = filtre === "toutes" && !vides && lv.length > 0; if (replier) l = l.filter(c => E[c.id].vol > 0); else l = l.slice().sort((a, b) => (E[b.id].vol > 0) - (E[a.id].vol > 0));
   const groupes = locs.filter(x => l.some(c => c.loc === x)).concat(l.some(c => !c.loc) ? [""] : []);
   const lignes = groupes.map(g => `<tr class="groupe"><th colspan="6">${esc(g || "Sans emplacement")}</th></tr>` + l.filter(c => c.loc === g).map(c => {
@@ -1414,7 +1426,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-chai.js"></script>
+<script src="cave-chai.js"></script><script src="cave-plan.js"></script>
 <script>
 init(); rendre();
 
