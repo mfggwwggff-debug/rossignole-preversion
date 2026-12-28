@@ -475,6 +475,10 @@ function placeCible(e, cuve, estSource) {
   return r2(cuve.cap - (estSource ? 0 : e.vol));
 }
 
+/* Règle du domaine (28/12/2026) : on ne mélange jamais deux couleurs (rouge, blanc, rosé), ni en assemblage, ni en transfert, ni à l'encuvage */
+const deuxCouleurs = l => { const s = [...new Set(l.filter(Boolean))]; return s.length > 1 ? s : null; };
+const msgCouleurs = s => `Mélange impossible : ${s.map(x => String(x).toLowerCase()).join(" et ")}.`;
+const refusCouleur = (id, dedans, ajout) => `${nomCuve(id)} contient du ${String(dedans).toLowerCase()}, on ne peut pas y mettre du ${String(ajout).toLowerCase()}.`;
 const RES = {};
 let SUIVIS = {};
 let APPORTS = [];
@@ -490,6 +494,7 @@ function calculerEtat(ops, jusqua) {
     const trace = id => get(id).ops.push(o.id);
     if (o.type === "entree") {
       const e = get(o.cuve); trace(o.cuve);
+      const dc = e.vol > .005 && deuxCouleurs([e.couleur, o.couleur]); if (dc) pb(refusCouleur(o.cuve, e.couleur, o.couleur));
       ajouter(e, +o.vol, { [o.origine || o.lot || "?"]: +o.vol }, { ...o, inst: "e" + o.id });
     } else if (o.type === "transfert") {
       o.lignes.forEach(l => {
@@ -497,6 +502,7 @@ function calculerEtat(ops, jusqua) {
         if (+l.vol > a.vol + 0.005) pb(`${nomCuve(l.de)} : ${l.vol} HL demandés, ${a.vol} HL dans la cuve.`);
         const infos = { lot: a.lot, couleur: a.couleur, mill: a.mill, etat: a.etat, cuvee: a.cuvee, date: o.date, inst: a.inst };
         const c = retirer(a, Math.min(+l.vol, a.vol));
+        const dc = b.vol > .005 && deuxCouleurs([b.couleur, infos.couleur]); if (dc) pb(refusCouleur(l.vers, b.couleur, infos.couleur));
         ajouter(b, Math.min(+l.vol, +l.vol), c, infos);
       });
     } else if (o.type === "assemblage") {
@@ -506,6 +512,7 @@ function calculerEtat(ops, jusqua) {
       r.sources.forEach(s => { const e = get(s.cuve); trace(s.cuve); couleurs.add(e.couleur); mills.add(e.mill); etats.push(e.etat); cuvs.add(e.cuvee);
         if (s.vol > e.vol + 0.005) pb(`${nomCuve(s.cuve)} : ${s.vol} HL demandés, ${e.vol} HL dans la cuve.`);
         Object.entries(retirer(e, Math.min(s.vol, e.vol))).forEach(([k, x]) => { pool[k] = (pool[k] || 0) + x; }); });
+      const dc = deuxCouleurs([...couleurs, ...r.cibles.map(x => get(x.cuve)).filter(e => e.vol > .005).map(e => e.couleur)]); if (dc) pb(msgCouleurs(dc));
       const tot = Object.values(pool).reduce((x, y) => x + y, 0) || 1;
       r.cibles.forEach((c, j) => { const e = get(c.cuve); trace(c.cuve); const v = r.totCol[j];
         const part = Object.fromEntries(Object.entries(pool).map(([k, x]) => [k, x * v / tot]));
@@ -1000,6 +1007,8 @@ function analyseRepartition(b, E) {
   const r = resoudreAssemblage(b, E); if (r.erreur) return r;
   const ids = new Set(r.sources.map(s => s.cuve)); const notes = [];
   b.sources.forEach(s => { const e = E[s.cuve]; if (s.cuve && num(s.vol) !== null && num(s.vol) > e.vol + 0.005) notes.push(["erreur", `${nomCuve(s.cuve)} ne contient que ${hl(e.vol)}.`]); });
+  const dc = deuxCouleurs([...r.sources.map(s => E[s.cuve].couleur), ...r.cibles.filter(x => !ids.has(x.cuve) && E[x.cuve].vol > .005).map(x => E[x.cuve].couleur)]);
+  if (dc) notes.push(["erreur", `<strong>${msgCouleurs(dc)}</strong> ${dc.map(k => `${k} : ${[...new Set([...r.sources.map(s => s.cuve), ...r.cibles.filter(x => E[x.cuve].vol > .005).map(x => x.cuve)])].filter(id => E[id].couleur === k).map(nomCuve).join(", ")}`).join(" ; ")}.`]);
   const apres = r.cibles.map((c, j) => { const cu = cuveParId(c.cuve); const e = E[c.cuve]; const avant = ids.has(c.cuve) ? Math.max(0, e.vol - r.sources.find(s => s.cuve === c.cuve).vol) : e.vol;
     const fin = r2(avant + r.totCol[j]);
     if (!ids.has(c.cuve) && e.vol > 0) notes.push(["attention", `${cu.nom} contient déjà ${hl(e.vol)} de « ${esc(nomVin(e))} », qui sera mélangé à l'assemblage.`]);
@@ -1104,8 +1113,9 @@ function calcEssai(lignes, ech, voulu) {
   if (voulu > 0 && l.length) { const reste = Math.max(0, voulu - fixe); if (fixe > voulu + .005) alerte = `Les volumes déjà fixés font ${hl(r2(fixe))}, plus que le volume voulu.`; else if (reste > dispo + .005) alerte = `Il faudrait ${hl(r2(reste))} de cuve, il n'y en a que ${hl(r2(dispo))}.`; v = v.map((x, i) => libre(lignes[i]) ? r2(dispo ? reste * x / dispo : 0) : x); }
   else if (voulu > 0 && lignes.length && Math.abs(fixe - voulu) > .005) alerte = "Laissez au moins une cuve sans volume : elle fera le complément.";
   const trop = lignes.find((x, i) => !alerte && v[i] > dans(x) + .005); if (trop) alerte = `${nomCuve(trop.cuve)} ne contient que ${hl(dans(trop))}.`;
+  const dc = deuxCouleurs(lignes.map(x => (ETAT.E[x.cuve] || {}).couleur)); if (dc) alerte = msgCouleurs(dc);
   const tot = somme(v), futs = somme(v.filter((_, i) => fut(lignes[i])));
-  return { tot, futs, alerte, parts: v.map(x => ({ vol: x, pct: tot ? x / tot : 0, ml: tot ? x / tot * ech * 10 : 0 })) };
+  return { tot, futs, alerte, melange: !!dc, parts: v.map(x => ({ vol: x, pct: tot ? x / tot : 0, ml: tot ? x / tot * ech * 10 : 0 })) };
 }
 /* Part de fûts saisie : on en déduit le volume total à sortir */
 function partEssai(t) {
@@ -1447,6 +1457,7 @@ document.addEventListener("submit", ev => {
   } else if (typ === "memoriser-assemblage") { memoriser(g("nom").trim(), g("lot").trim());
   } else if (typ === "essai") {
     const lignes = lignesEssai(f).map(x => ({ cuve: x.cuve, vol: x.vol })); if (!g("nom") || !lignes.length) { flash("Donnez un nom à l'essai et choisissez au moins une cuve.", "erreur"); rendre(); return; }
+    if (calcEssai(lignes, 0).melange) { majEssai(); f.querySelector(".essai-futs").scrollIntoView({ block: "center" }); return; }
     let x = S.essais.find(y => y.id === +f.dataset.id); const champs = { nom: g("nom"), date: g("date") || auj(), echantillon_cl: num(g("ech")) || 20, voulu: num(g("voulu")) || null, lignes, app: S.app, qui: S.utilisateur };
     if (x) Object.assign(x, champs); else { x = { id: nouvelId(S.essais), ...champs }; S.essais.push(x); }
     sauver(); flash("Essai enregistré."); aller("essais", { id: x.id });
