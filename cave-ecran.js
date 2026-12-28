@@ -50,7 +50,7 @@ function ficheEc(c) {
 }
 function mesureEc(c) {
   const champ = (k, nom, u) => `<button type="button" class="ec-ch ${EC.champ === k ? "ici" : ""}" data-ec="champ" data-v="${k}" aria-pressed="${EC.champ === k}"><span>${nom}</span><b>${esc(EC[k])}${EC[k] && u ? " " + u : ""}</b></button>`;
-  return `<header><div><h2>Mesure, cuve ${esc(c.nom)}</h2><p>${esc(ETAT.E[c.id].lot)}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
+  return `<header><div><h2>Mesure, cuve ${esc(c.nom)}</h2><p>${esc(nomVin(ETAT.E[c.id]))}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
   <div class="ec-2">${champ("densite", "Densité")}${champ("temp", "Température", "°C")}</div>
   <div class="ec-pave">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "x"].map(k => boutonEc("touche", k, k === "x" ? "⌫" : k, undefined, k === "x" ? 'aria-label="Effacer"' : k === "," ? 'aria-label="Virgule"' : "")).join("")}</div>
   <div class="ec-qui" role="group" aria-label="Qui mesure">${Domaine.operateurs().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>
@@ -60,7 +60,7 @@ function mesureEc(c) {
 const opEtatEc = () => { const e = ETAT.E[EC.sel], cu = avantCuvee(EC.etat) ? "" : EC.cuvee; return { type: "etat", date: auj(), heure: heureAct(), qui: EC.qui, cuve: EC.sel, etat: EC.etat, ...(cu && cu !== (codeCuvee(e) || "non") ? { cuvee: cu } : {}) }; };
 function etatEc(c) {
   const e = ETAT.E[c.id], cu = cuveesPour("S", e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
-  return `<header><div><h2>État, cuve ${esc(c.nom)}</h2><p>${esc(e.lot)}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
+  return `<header><div><h2>État, cuve ${esc(c.nom)}</h2><p>${esc(nomVin(e))}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
   <div class="ec-etats" role="group" aria-label="État">${liste("etat").map(x => boutonEc("etat", x, esc(x), EC.etat === x)).join("")}</div>
   ${avantCuvee(EC.etat) ? "" : `<div class="ec-cuv"><h3>Cuvée${nom ? ` : ${esc(nom[1])}` : ""}</h3><div role="group" aria-label="Cuvée">${cu.map(x => boutonEc("cuvee", x[3], x[3], choisi === x[3], `title="${esc(x[1])}"`)).join("")}${boutonEc("cuvee", "non", "Pas encore", choisi === "non")}</div></div>`}
   ${EC.etat === "Prêt à la mise" && choisi === "non" ? '<p class="ec-mq">La cuvée n\'est pas encore choisie.</p>' : ""}

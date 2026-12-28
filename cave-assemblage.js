@@ -2,7 +2,7 @@
    chacune s'imprime avec ses cuves dessinées, et celle qu'on retient s'applique à la cave après confirmation. */
 "use strict";
 const cuvesDe = r => [...new Set([...r.sources, ...r.cibles].map(x => x.cuve))];
-const photoCuves = (r, E) => Object.fromEntries(cuvesDe(r).map(id => { const e = E[id]; return [id, { vol: e.vol, lot: e.lot, couleur: e.couleur, mill: e.mill, etat: e.etat }]; }));
+const photoCuves = (r, E) => Object.fromEntries(cuvesDe(r).map(id => { const e = E[id]; return [id, { vol: e.vol, lot: e.lot, couleur: e.couleur, mill: e.mill, etat: e.etat, cuvee: e.cuvee }]; }));
 /* Une répartition mémorisée appliquée garde le numéro de son opération ; si l'opération est annulée au journal, elle redevient à appliquer */
 const opMemo = a => a.op ? S.operations.find(o => o.id === a.op && o.statut === "actif") : null;
 function memos() {
@@ -20,7 +20,7 @@ function dessinAsm(r, avant) {
   const src = new Map(r.sources.map(s => [s.cuve, s])), vide = { vol: 0, lot: "", couleur: "", mill: "", etat: "" }, av = id => avant[id] || vide;
   const coul = [...new Set(r.sources.map(s => av(s.cuve).couleur).filter(Boolean))], etats = r.sources.map(s => av(s.cuve).etat);
   const cuve = (id, e, cote, l) => { const c = cuveParId(id) || { id, nom: "?" }; return `<div class="asm-c">${(c.genre ? dessinFut(c, e) : dessinCuve(c, e)).replace(/id="(cv|ft)/, `id="${n0}${cote}$1`).replace(/url\(#(cv|ft)/g, `url(#${n0}${cote}$1`)}<strong>${esc(c.genre ? nomFut(c) : c.nom)}</strong>${l.map(x => `<span>${x}</span>`).join("")}</div>`; };
-  const dep = r.sources.map(s => { const e = av(s.cuve), reste = r2(Math.max(0, e.vol - s.vol)); return cuve(s.cuve, e, "a", [esc(e.lot || ""), `<b>${hl(s.vol)}</b> à prendre`, r.cibles.some(c => c.cuve === s.cuve) ? "" : reste > .005 ? `reste ${hl(reste)}` : "sera vide"].filter(Boolean)); }).join("");
+  const dep = r.sources.map(s => { const e = av(s.cuve), reste = r2(Math.max(0, e.vol - s.vol)); return cuve(s.cuve, e, "a", [codeAn(e) ? `<b>${esc(codeAn(e))}</b>` : "", esc(e.lot || ""), `<b>${hl(s.vol)}</b> à prendre`, r.cibles.some(c => c.cuve === s.cuve) ? "" : reste > .005 ? `reste ${hl(reste)}` : "sera vide"].filter(Boolean)); }).join("");
   const arr = r.cibles.map((c, j) => { const e = av(c.cuve), cu = cuveParId(c.cuve) || {}, s = src.get(c.cuve), base = s ? Math.max(0, e.vol - s.vol) : e.vol, fin = r2(base + r.totCol[j]);
     return cuve(c.cuve, { vol: fin, couleur: coul.length === 1 ? coul[0] : e.couleur, etat: etats.includes("En fermentation") ? "En fermentation" : etats[0] || "" }, "b", [`reçoit <b>${hl(r.totCol[j])}</b>`, cu.cap ? `${nb(fin)} / ${hl(cu.cap)}` : hl(fin)]); }).join("");
   return `<div class="asm-d${r.sources.length + r.cibles.length < 6 ? " peu" : ""}"><div><h3>Avant</h3><div class="asm-l">${dep}</div></div><i class="asm-f" aria-hidden="true">→</i><div><h3>Après</h3><div class="asm-l">${arr}</div></div></div>`;
