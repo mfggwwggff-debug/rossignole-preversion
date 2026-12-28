@@ -1,12 +1,13 @@
 /* Plan des cuveries, d'après les plans affichés sur place (28 décembre 2026).
+   C18, C27, H1, H2 et H3 n'y figurent pas : leur place a été donnée le même jour par le domaine.
    Une cuve ronde : [nom, x, y, rayon]. Une cuve carrée : [nom, x, y, largeur, hauteur]. Un fût : [x, y]. */
 const grille = (x, y, cols, n, pas = 22) => Array.from({ length: n }, (_, i) => [x + (i % cols) * pas, y + Math.floor(i / cols) * pas]);
 const rangee = (noms, x, y, l, h) => noms.map((n, i) => [n, x + i * l, y, l, h]);
 const PLANS = [
-  { app: "S", nom: "Réception de vendange, à l'étage", h: 236, murs: "M190 0H0V236H1000V0H280",
-    cuves: [["P11", 44, 45], ["P10", 140, 45], ["P9", 310, 45], ["F2", 388, 45], ["F1", 466, 45], ["P8", 574, 45], ["P7", 661, 45], ["P6", 756, 45], ["P5", 845, 45], ["P12", 44, 118], ["P13", 44, 191], ["F7", 618, 191], ["F8", 697, 191], ["T2", 776, 191], ["T3", 851, 191], ["P1", 936, 6, 58, 62], ["P2", 936, 68, 58, 62], ["P3", 936, 130, 58, 50], ["P4", 936, 180, 58, 50]] },
-  { app: "S", nom: "Cuverie, au sous-sol", h: 226, murs: "M0 125V0H1000V226H200M100 226H0V200M777 72V92M777 128V150", textes: [["Cave fûts", 868, 112], ["Vers les bouteilles", 72, 165]],
-    cuves: [["F4", 40, 45], ["F3", 122, 45], ...rangee(["C25", "C23", "C21", "C19", "C17", "C15", "C13", "C11", "C9", "C7", "C5"], 168, 4, 55.4, 68), ["C3", 818, 4, 58, 68], ["C1", 912, 4, 58, 68], ...rangee(["C16", "C14", "C12", "C10", "C8", "C6", "C4", "C2"], 235, 152, 67.7, 70), ["F6", 820, 180], ["F5", 893, 180]],
+  { app: "S", nom: "Réception de vendange, à l'étage", h: 306, murs: "M190 0H0V236H1000V0H280",
+    cuves: [["P11", 44, 45], ["P10", 140, 45], ["P9", 310, 45], ["F2", 388, 45], ["F1", 466, 45], ["P8", 574, 45], ["P7", 661, 45], ["P6", 756, 45], ["P5", 845, 45], ["P12", 44, 118], ["P13", 44, 191], ["F7", 618, 191], ["F8", 697, 191], ["T2", 776, 191], ["T3", 851, 191], ["P1", 936, 6, 58, 62], ["P2", 936, 68, 58, 62], ["P3", 936, 130, 58, 50], ["P4", 936, 180, 58, 50], ...rangee(["H1", "H2", "H3"], 519, 248, 62, 56)] },
+  { app: "S", nom: "Cuverie, au sous-sol", h: 226, murs: "M0 125V0H1000V226H174M100 226H0V200M777 72V92M777 128V150", textes: [["Cave fûts", 868, 112], ["Vers les bouteilles", 72, 165]],
+    cuves: [["F4", 29, 45, 27], ["F3", 84, 45, 27], ...rangee(["C27", "C25", "C23", "C21", "C19", "C17", "C15", "C13", "C11", "C9", "C7", "C5"], 112.6, 4, 55.4, 68), ["C3", 818, 4, 58, 68], ["C1", 912, 4, 58, 68], ["C18", 179, 152, 55, 70], ...rangee(["C16", "C14", "C12", "C10", "C8", "C6", "C4", "C2"], 235, 152, 67.7, 70), ["F6", 820, 180], ["F5", 893, 180]],
     futs: grille(966, 94, 1, 6), vin: "Blanc" },
   { app: "S", nom: "Cave bouteilles", h: 226, murs: "M0 60V0H600V226H0V130", textes: [["Bouteilles pleines", 200, 116]], futs: [...grille(480, 24, 2, 18), ...grille(544, 46, 1, 7)], vin: "Rouge" },
   { app: "M", nom: "Cuverie de Menetou-Salon", h: 560, murs: "M0 275V0H410V275M410 95H605V0H1000V560H0V365M410 355V560", textes: [["Entrée", 38, 325], ["Pressoir", 564, 187], ["Fûts", 902, 480]], cadres: [[530, 95, 68, 175]],

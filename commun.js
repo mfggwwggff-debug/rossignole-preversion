@@ -14,7 +14,13 @@ const Domaine = (() => {
     { id: "anthony", nom: "Anthony", role: "Atelier et vignes", droit: "Consultation et édition", apps: ["vigne", "atelier"] },
     { id: "kevin", nom: "Kevin M.", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
     { id: "francois", nom: "François", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
+    { id: "affichage", nom: "Affichage", role: "Écrans de l'étiquetage et de la cuverie", droit: "Affichage", apps: ["commandes", "cave"], affichage: true },
   ];
+  /* Les deux points d'affichage. Le choix est gardé sur chaque appareil : l'écran se rouvre tout seul. */
+  const ECRANS = {
+    tv: { nom: "Étiquetage", lieu: "La TV", dit: "Le vin en cours, les commandes en attente et les messages du bureau. On regarde, on ne touche à rien.", app: "commandes", url: "commandes.html#tv" },
+    cuverie: { nom: "Cuverie", lieu: "L'ordinateur de la cuverie", dit: "Le plan des cuves de Sancerre. On touche une cuve pour noter une mesure, avec son nom.", app: "cave", url: "cave.html#/ecran" },
+  };
   const DEPART = {
     version: 1, vehicules: 1, utilisateur: "matthias",
     tracteurs: [
@@ -94,11 +100,16 @@ const Domaine = (() => {
   const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   /* Barre du haut, identique dans tous les logiciels */
-  const liens = app => utilisateur().apps.map(k => `<a href="${utilisateur().tablette ? "commandes.html#tab" : APPS[k].url}" class="s-${k}" ${k === app ? 'aria-current="page"' : ""}>${APPS[k].nom}</a>`).join("");
+  const liens = app => utilisateur().affichage ? `<a href="./#ecran">Changer d'écran</a>` : utilisateur().apps.map(k => `<a href="${utilisateur().tablette ? "commandes.html#tab" : APPS[k].url}" class="s-${k}" ${k === app ? 'aria-current="page"' : ""}>${APPS[k].nom}</a>`).join("");
   const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${UTILISATEURS.map(u => `<option value="${u.id}" ${u.id === D.utilisateur ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
   function barre(app) {
     const el = document.getElementById("suite"); if (!el) return; appCourante = app;
     el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin">${Mode.bouton()}<button type="button" class="s-pre" aria-haspopup="dialog">Préversion</button>${choixUtilisateur()}</span>`;
+    if (utilisateur().affichage) {
+      const e = ECRANS[D.ecran];
+      if (!app) { if (e && location.hash !== "#ecran") location.replace(e.url); } else if (!e) location.replace("./#ecran"); else if (e.app !== app) location.replace(e.url);
+      return;
+    }
     if (app && !utilisateur().apps.includes(app)) {
       document.documentElement.classList.remove("avec-intro");
       const v = document.createElement("div"); v.className = "s-refus"; v.setAttribute("role", "alert");
@@ -158,7 +169,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
+    APPS, UTILISATEURS, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,
@@ -172,6 +183,13 @@ const Domaine = (() => {
     departCave() { const c = copie(DEPART); return { apports: [], mises: c.mises }; },
     remettreAZero() { try { Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
   };
+})();
+
+/* Écrans d'affichage : dessinés en 1920 × 1080, puis agrandis ou réduits pour remplir l'appareil, qui ne se met pas en veille */
+(() => {
+  const taille = () => document.documentElement.style.setProperty("--ech", Math.min(innerWidth / 1920, innerHeight / 1080)); taille(); addEventListener("resize", taille);
+  let verrou = null; const veiller = () => { if (!verrou && !document.hidden && navigator.wakeLock && document.querySelector(".sc")) navigator.wakeLock.request("screen").then(v => { verrou = v; v.addEventListener("release", () => { verrou = null; }); }).catch(() => {}); };
+  setInterval(veiller, 15000); document.addEventListener("visibilitychange", veiller);
 })();
 
 /* Application installée : ouverture sans réseau, et toujours la dernière version quand il y en a */

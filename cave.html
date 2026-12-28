@@ -372,7 +372,7 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
 .mise-cuves { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 20px 12px; align-items: end; } .mise-cuves label { cursor: text; } .mise-cuves .cf-champ { width: 112px; min-width: 0; margin-top: 8px; box-sizing: border-box; } .mise-cuves .cf-champ input { text-align: center; } .mise-cuves label:has(input:not(:placeholder-shown)) { background: var(--accent-pale); }
 @media (max-width: 860px) { .vend { grid-template-columns: 1fr; gap: 14px; } .bloc-m { padding-left: 14px; padding-right: 14px; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; } .cf-nav a { white-space: nowrap; flex: none; } .cf-nav a svg, .cf-nav .cf-app { display: none; } .cf-nav label.societe { flex: 0 0 160px !important; } }
 </style>
-<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="affichages.css">
 <script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
@@ -570,7 +570,7 @@ function charger() {
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
 function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_CAVE)); init(); }
-function init() { S.app = S.app || "S"; S.brouillon = S.brouillon || {}; S.utilisateur = Domaine.utilisateur().nom; S.parcelles = S.parcelles || DONNEES_CAVE.parcelles; }
+function init() { S.app = S.app || "S"; S.brouillon = S.brouillon || {}; S.utilisateur = affichage() ? "" : Domaine.utilisateur().nom; S.parcelles = S.parcelles || DONNEES_CAVE.parcelles; }
 
 /* ---------------------------------------------------------------- outils */
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -670,6 +670,9 @@ function messages() {
 function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande;
   Domaine.relire(); S.operations.forEach(o => { if (o.qui) o.qui = Domaine.alias(o.qui); }); ETAT = calculerEtat();
+  /* L'écran tactile de la cuverie, et le retour vers lui après une saisie */
+  if (page !== "ecran" && page !== "saisie" && (affichage() || (EC.retour && page === "cuverie"))) { EC.retour = false; if (q.get("cuve")) EC.sel = q.get("cuve"); location.replace("#/ecran"); return; }
+  const ecran = page === "ecran"; document.body.classList.toggle("ecran", ecran); document.body.classList.toggle("ecran-saisie", affichage() && !ecran); if (page !== "saisie") EC.retour = false; if (ecran) { rendreEcran(); return; }
   const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
@@ -725,7 +728,7 @@ function vCuverie(q) {
   const vue = q.get("vue") || ui.vueCuves || "dessin"; ui.vueCuves = vue; const vides = q.get("vides") === "1"; const base = { f: filtre, loc, ...(vides ? { vides: 1 } : {}) };
   const parCouleur = {}; occ.forEach(c => { const k = E[c.id].couleur || "?"; parCouleur[k] = (parCouleur[k] || 0) + E[c.id].vol; });
   const barre = `<div class="cf-barre"><h1>Cuverie</h1><div class="cf-actions">
-      ${[["dessin", "Voir le dessin"], ["plan", "Voir le plan"], ["tableau", "Voir en tableau"]].filter(([k]) => k !== vue).map(([k, t]) => `<a class="cf-btn" href="${lien("cuverie", { ...base, vue: k })}">${t}</a>`).join("")}<button class="cf-btn" data-act="xlsx-cuverie">Exporter l'état (Excel)</button>
+      ${[["dessin", "Voir le dessin"], ["plan", "Voir le plan"], ["tableau", "Voir en tableau"]].filter(([k]) => k !== vue).map(([k, t]) => `<a class="cf-btn" href="${lien("cuverie", { ...base, vue: k })}">${t}</a>`).join("")}${S.app === "S" ? `<a class="cf-btn" href="${lien("ecran")}">Écran de la cuverie</a>` : ""}<button class="cf-btn" data-act="xlsx-cuverie">Exporter l'état (Excel)</button>
       <a class="cf-btn cf-btn-principal" href="${lien("saisie")}">Saisir une opération</a></div></div>
     <div class="chiffres">
       <div><div class="valeur">${hl(vol)}</div><div class="libelle">en cave · ${Object.entries(parCouleur).map(([k, v]) => `${esc(k.toLowerCase())} ${nb(v, 0)}`).join(" · ")}</div></div>
@@ -1432,7 +1435,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-degres.js"></script>
+<script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-degres.js"></script>
 <script>
 init(); rendre();
 

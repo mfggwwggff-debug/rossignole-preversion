@@ -173,36 +173,6 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .cpt b{min-width:84px;text-align:center;font-size:22px;font-weight:600}
 
 /* ===== TV (atelier) — version classique, fond clair ===== */
-.tv{line-height:1.2;width:100%;min-height:100vh;height:100vh;background:var(--fond);display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
-.tvh{display:flex;align-items:center;gap:2.1vw;padding:1.05vw 2.9vw;background:var(--fond-alt);border-bottom:2px solid var(--trait)}
-.tvh img{height:5vw;width:auto;mix-blend-mode:multiply;display:block}
-.tvh .t{font-size:2.3vw;line-height:1.2;font-weight:600}
-.tvh .h{margin-left:auto;font-size:2.7vw;font-weight:500}
-.tvc{padding:2.1vw 2.9vw 1.9vw;border-bottom:2px solid var(--trait);display:flex;align-items:flex-end;gap:2.9vw}
-.tvc .g{flex:1;min-width:0}
-.tvc .k{font-size:1.56vw;font-weight:600;color:var(--accent-texte);text-transform:uppercase;letter-spacing:.02em}
-.tvc .titre{font-size:4.17vw;line-height:1.05;font-weight:600;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvc .det{font-size:2.3vw;color:var(--encre-2);margin-top:.3vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvc .cons{display:flex;align-items:flex-start;gap:1vw;margin-top:1vw;padding:.8vw 1.2vw;background:var(--orange-pale);color:var(--orange-texte);font-size:2.1vw;line-height:1.25;font-weight:600;border-radius:.4vw}.tvc .cons svg{width:2.5vw;height:2.5vw;flex:none}
-.tvc .ets{display:flex;gap:2.6vw;margin-top:.8vw;font-size:1.7vw;font-weight:600;color:var(--encre-2)}.tvc .ets span::before{content:"";display:inline-block;width:.95vw;height:.95vw;border-radius:50%;border:.2vw solid var(--encre-3);margin-right:.7vw;vertical-align:-.05vw;box-sizing:border-box}.tvc .ets .f{color:var(--vert-texte)}.tvc .ets .f::before{background:var(--vert-point);border-color:var(--vert-point)}
-.tvc .pr{display:flex;align-items:center;gap:1.25vw;margin-top:1.45vw}
-.tvc .pr .cf-progression{flex:1;height:1.25vw;background:#EFE9E0}
-.tvc .pr b{font-size:1.9vw;font-weight:600;white-space:nowrap}
-.tvc .d{text-align:right;border-left:2px solid var(--trait);padding-left:2.9vw}
-.tvc .d span{font-size:1.56vw;color:var(--encre-2)}
-.tvc .d b{display:block;font-size:10.4vw;line-height:.9;font-weight:600}
-.tvt{width:100%;border-collapse:collapse;font-size:2.08vw}
-.tvt th{text-align:left;font-size:1.35vw;font-weight:600;color:var(--encre-2);padding:1.15vw 1.25vw .73vw;border-bottom:2px solid var(--trait)}
-.tvt td{padding:1.1vw 1.25vw;border-bottom:2px solid var(--trait);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
-.tvt th:first-child,.tvt td:first-child{padding-left:2.9vw}
-.tvt th:last-child,.tvt td:last-child{padding-right:2.9vw;text-align:right}
-.tvt .f{font-weight:600}
-.tvt .m{color:var(--encre-2)}
-.tvt tr.att td{background:var(--accent-pale);color:var(--accent-texte)}
-.tvt tr.pret td{color:var(--vert-texte)}
-.tvt .cf-statut{font-size:1.35vw;gap:.6vw}
-.tvt .cf-statut::before{width:.8vw;height:.8vw;border-radius:.4vw}
-.tvvide{padding:2.1vw 2.9vw;font-size:2.08vw;color:var(--encre-3)}
 
 /* ===== Modale, toast ===== */
 #modal{position:fixed;inset:0;background:rgba(30,30,30,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -221,7 +191,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:6px}.photos figure{margin:0}.photos button{display:block;width:100%;height:120px;padding:0;border:1px solid var(--trait);border-radius:4px;background:var(--fond, #FFFFFF);cursor:zoom-in;overflow:hidden}.photos button:active img{transform:scale(.98)}.photos img{width:100%;height:100%;object-fit:contain;display:block}.photos figcaption{font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);margin-top:4px}.photos.prepa{grid-template-columns:repeat(auto-fill,150px);margin-top:14px}.photos.prepa button{height:150px}
 .ph-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;height:120px;box-sizing:border-box;border:1px dashed var(--trait-champ);border-radius:4px;font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);cursor:pointer;text-align:center}.ph-vide span{font-size:15px;line-height:21px;font-weight:600;color:var(--encre)}.ph-plus{display:inline-block;padding:10px 0;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ph-grand{display:block;max-width:100%;max-height:62vh;margin:0 auto;object-fit:contain}
 .fhab{display:flex;flex-direction:column;gap:14px}.fhab input:not([type=checkbox]),.fhab select{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre)}.fhab .cx{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px;margin:0}.fhab .cx input{width:20px;height:20px;margin:0;flex:none}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
-.cimp select{max-width:190px}.achoisir{color:var(--orange-texte)}select.achoisir{border-color:var(--orange-texte)}.thab.timp{border-top:0;margin-top:0;align-items:flex-start}.imp-carton{margin:0 0 0 auto;padding:10px 16px;border:2px solid var(--trait-champ);border-radius:2px;font:600 15px/21px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;text-align:center}.fhab textarea{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}.tvc .det.imp b{color:var(--encre)}.tvc .det.imp .achoisir,.tvt .achoisir{color:var(--orange-texte)}.tvt.i{table-layout:fixed;font-size:1.85vw}.tvt.i td{padding:.82vw 1vw}.tvt.i th{padding:.9vw 1vw .6vw}.tvt.i td:first-child,.tvt.i th:first-child{padding-left:2.9vw;width:18.5%}.tvt.i th:nth-child(2){width:22%}.tvt.i th:nth-child(3){width:20%}.tvt.i td:last-child,.tvt.i th:last-child{padding-right:2.9vw;width:11.5%}
+.cimp select{max-width:190px}.achoisir{color:var(--orange-texte)}select.achoisir{border-color:var(--orange-texte)}.thab.timp{border-top:0;margin-top:0;align-items:flex-start}.imp-carton{margin:0 0 0 auto;padding:10px 16px;border:2px solid var(--trait-champ);border-radius:2px;font:600 15px/21px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;text-align:center}.fhab textarea{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}.tvc .det.imp .achoisir,.tvt .achoisir{color:var(--orange-texte)}.tvt.i{table-layout:fixed;font-size:1.85vw}.tvt.i td{padding:.82vw 1vw}.tvt.i th{padding:.9vw 1vw .6vw}.tvt.i td:first-child,.tvt.i th:first-child{padding-left:2.9vw;width:18.5%}.tvt.i th:nth-child(2){width:22%}.tvt.i th:nth-child(3){width:20%}.tvt.i td:last-child,.tvt.i th:last-child{padding-right:2.9vw;width:11.5%}
 .thab{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;padding:12px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}.thab span{display:block;font-size:14px;color:var(--encre-3)}.thab b{font-size:18px;font-weight:600}
 :root{--haut-demo:46px} body.tvmode #suite{display:none} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0}
 .blot{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:12px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.blot>*{width:100%}.blot>.btn{width:auto}.blot .num{font-size:18px}
@@ -232,7 +202,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 @media (max-width:760px){.app{flex-direction:column}.app .cf-nav{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px}.app .cf-nav a{white-space:nowrap;flex:none}.app .cf-nav .cf-logo,.app .cf-nav .cf-app,.app .cf-nav .cf-utilisateur{display:none}.liste{overflow-x:auto}}
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
-<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
 <body>
@@ -346,13 +316,13 @@ function SEED() {
         lignes: [{ cuvee: "c7", hab: "h1", qte: 12, carton: 6 }, { cuvee: "c5", hab: "h1", qte: 6, carton: 6 }] }
     ],
     orders: [
-      mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [L("c1", "h3", 60, 6), L("c1", "h7", 60, 6), L("c4", "h1", 60, 6)], "Mettre 2 cartons de dégustation à part (étiquette standard)."),
+      mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [L("c1", "h3", 60, 6), L("c1", "h7", 60, 6), L("c4", "h1", 60, 6)], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"] }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"] }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
       mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),
       mkOrder("o6", 1046, "k3", "etiquetage", TODAY(), ago(60 * 5), [L("c1", "h1", 24, 12), L("c7", "h1", 12, 12)], ""),
-      mkOrder("o7", 1047, "k2", "etiquetage", plusJ(1), ago(60 * 4), [L("c1", "h1", 36, 12), L("c10", "h1", 24, 12), L("c11", "h1", 6, 6), L("c4", "h1", 12, 12)], "")
+      mkOrder("o7", 1047, "k2", "etiquetage", plusJ(1), ago(60 * 4), [L("c1", "h1", 36, 12), L("c10", "h1", 24, 12), L("c11", "h1", 6, 6), L("c4", "h1", 12, 12)], "", { vue: true })
     ],
     msgs: [{ id: "g1", txt: "Le Bouchon est pressé, à préparer aujourd'hui.", qui: "Delphine", t: ago(20) }],
     log: []
@@ -439,7 +409,7 @@ function apply(S, e) {
     case "reglages": for (const k of ["lotMin", "palMin", "cartons", "palette"]) if (p[k]) S.reglages[k] = p[k]; break;
     case "par": appliquerPar(S, p, e.t); break;
     case "pb": if (o) { o.pb = p.txt ? { txt: p.txt, t: e.t } : null; hist(o, p.txt ? "Problème signalé au poste : " + p.txt : "Problème résolu"); } break;
-    case "msg": case "msgvu": appliquerMsg(S, e); break;
+    case "msg": case "msgvu": case "vin": case "cmdvue": appliquerMsg(S, e); break;
     case "mailout": if (o) hist(o, "Mail préparé : " + p.kind); break;
   }
 }
@@ -544,10 +514,10 @@ const ui = {
   add: { cuvee: "c1", hab: "h1", qte: 12, carton: 6 }
 };
 if (!["pres", "pc", "tab", "tv"].includes(ui.view)) ui.view = "pc";
-const TABLETTE = !!Domaine.utilisateur().tablette;
+const TABLETTE = !!Domaine.utilisateur().tablette, AFFICHAGE = !!Domaine.utilisateur().affichage;
 /* L'écran TV ne se lit pas sur un téléphone */
-const vuePermise = v => { if (v === "tv" && matchMedia("(max-width: 760px)").matches) v = TABLETTE ? "tab" : "pc"; return TABLETTE && !["tab", "tv"].includes(v) ? "tab" : v; };
-ui.view = vuePermise(ui.view); if (TABLETTE) document.querySelectorAll('#views [data-view="pc"], #views [data-view="pres"]').forEach(b => b.remove());
+const vuePermise = v => { if (AFFICHAGE) return "tv"; if (v === "tv" && matchMedia("(max-width: 760px)").matches) v = TABLETTE ? "tab" : "pc"; return TABLETTE && !["tab", "tv"].includes(v) ? "tab" : v; };
+ui.view = vuePermise(ui.view); if (TABLETTE) document.querySelectorAll('#views [data-view="pc"], #views [data-view="pres"]').forEach(b => b.remove()); if (AFFICHAGE) document.getElementById("svue").remove();
 
 function setView(v) { v = vuePermise(v); ui.view = v; lsSet("rossi2-view", v); history.replaceState(null, "", location.pathname + location.search + "#" + v); render(true); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", () => { const v = location.hash.replace("#", ""); if (["pres", "pc", "tab", "tv"].includes(v) && v !== ui.view) setView(v); });
@@ -560,10 +530,11 @@ function render(force) {
   if (editing && !force) { pendingRender = true; return; }
   const key = editing ? a.dataset.k : null;
   pendingRender = false;
-  document.querySelectorAll("#views button").forEach(b => { b.classList.toggle("on", b.dataset.view === ui.view); if (b.dataset.view === ui.view) $("#svue > button span").textContent = "Affichage : " + b.textContent.toLowerCase(); });
+  document.querySelectorAll("#views button").forEach(b => { b.classList.toggle("on", b.dataset.view === ui.view); if (b.dataset.view === ui.view && $("#svue")) $("#svue > button span").textContent = "Affichage : " + b.textContent.toLowerCase(); });
   document.body.classList.toggle("tvmode", ui.view === "tv");
   const v = ui.view;
-  $("#app").innerHTML = v === "pres" ? vPres() : v === "pc" ? vPC() : v === "tab" ? vTab() : vTV();
+  if (v === "tv") { rendreTv(); return; }
+  $("#app").innerHTML = v === "pres" ? vPres() : v === "pc" ? vPC() : vTab();
   if (key) { const el = document.querySelector('[data-k="' + key + '"]'); if (el) el.focus(); }
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 30));
@@ -619,7 +590,7 @@ function vPres() {
     <div>
       <div class="meta">Mode d'emploi</div>
       <h1>Commandes</h1>
-      <p>Les commandes arrivent par mail. Le bureau vérifie le stock et répond au client, puis le poste d'étiquetage reçoit la commande sur sa tablette. La TV de l'atelier montre ce qu'on prépare maintenant et ce qui suit.</p>
+      <p>Les commandes arrivent par mail. Le bureau vérifie le stock et répond au client, puis le poste d'étiquetage reçoit la commande sur sa tablette. La TV de l'atelier montre le vin en cours, ce qui attend et les messages du bureau.</p>
       <div class="actions" style="margin:18px 0 16px">
         <button class="btn p" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button>
         <button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button>
@@ -647,7 +618,7 @@ function vPres() {
     <div class="ecrans">
       <div><h3>Ordinateur — le bureau</h3><ul><li>Mails reçus et création de la commande</li><li>Disponibilité selon le stock et la réserve des clients habituels</li><li>Réponses, transporteur et avis d'expédition préremplis</li></ul><div><button class="btn" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button></div></div>
       <div><h3>Tablette — poste d'étiquetage</h3><ul><li>Trois étapes : choisir, étiqueter vin par vin, terminer</li><li>On touche ce qui est fini, ça passe en vert</li><li>Consignes du bureau, signalement d'un problème</li></ul><div><button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button></div></div>
-      <div><h3>TV — atelier</h3><ul><li>Ce qu'on prépare maintenant, en très grand</li><li>Les préparations suivantes</li><li>Se met à jour seule</li></ul><div><button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button></div></div>
+      <div><h3>TV — atelier</h3><ul><li>Le vin en cours, comme sur la tablette</li><li>Les commandes en attente et les messages du bureau</li><li>Se met à jour seule</li></ul><div><button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button></div></div>
     </div>
   </section>
 
@@ -829,39 +800,7 @@ function pcEnl() {
   </div>`;
 }
 
-/* ===== TV ===== */
-function vTV() {
-  const enc = S.orders.filter(o => o.statut === "encours").sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1);
-  const todo = S.orders.filter(o => o.statut === "etiquetage").sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1);
-  const prets = S.orders.filter(o => ["prete", "enlevement"].includes(o.statut)).sort((a, b) => (a.enl?.date || a.souhaitee) < (b.enl?.date || b.souhaitee) ? -1 : 1);
-  const cur = enc[0];
-  const li = cur ? (cur.lignes.findIndex(l => !(l.ce && l.et && l.ca)) + 1 || 1) - 1 : -1;
-  const l = cur ? cur.lignes[li] : null;
-  const now = new Date();
-  const jour = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  const ensuite = [];
-  if (cur) cur.lignes.forEach((x, i) => { if (i !== li && !(x.ce && x.et && x.ca)) ensuite.push({ o: cur, l: x }); });
-  enc.slice(1).concat(todo).forEach(o => o.lignes.forEach(x => ensuite.push({ o, l: x })));
-  const urg = o => o.souhaitee <= TODAY(); const place = cur && cur.notes ? 3 : 4;
-  return `<div class="tv">
-    <header class="tvh"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div class="t">Étiquetage — ${jour}</div><div class="h" id="tvclock">${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></header>
-    ${cur ? `<section class="tvc ${flashIds.has(cur.id) ? "flash" : ""}"><div class="g">
-        <div class="k">En cours · réf. ${cur.num}${cur.lot ? " · lot " + esc(cur.lot.num) : ""} · ${esc(cli(cur.client).nom)} · ${cur.enl ? "enlèvement " + fmtD(cur.enl.date) : "pour le " + fmtD(cur.souhaitee)}</div>
-        <div class="titre">${esc(cuv(l.cuvee).nom)}</div>
-        <div class="det">Habillage ${esc(hab(l.hab).nom)}</div>
-        <div class="det imp">Impression <b class="${impDe(cur, l) === undefined ? "achoisir" : ""}">${nomImp(impDe(cur, l))}</b>${(impDe(cur, l) || {}).prog ? ` · ${esc(impDe(cur, l).prog)}` : ""}</div>
-        ${cur.notes ? `<div class="cons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z M12 10v4.5 M12 17.4v.1"/></svg><span>${esc(cur.notes)}</span></div>` : ""}
-        <div class="pr"><div class="cf-progression"><span style="width:${Math.min(100, l.faits / nbCartons(l) * 100)}%"></span></div><b>${l.faits} / ${nbCartons(l)} cartons</b></div>
-        <div class="ets"><span class="${l.et ? "f" : ""}">${l.et ? "Étiquettes posées" : "Étiquettes à poser"}</span><span class="${l.faits >= nbCartons(l) ? "f" : ""}">${l.faits >= nbCartons(l) ? "Cartons faits" : `Reste ${nbCartons(l) - l.faits} carton${nbCartons(l) - l.faits > 1 ? "s" : ""}`}</span></div>
-      </div><div class="d"><span>Cartons de ${l.carton}</span><b>${nbCartons(l)}</b></div></section>`
-      : `<section class="tvc"><div class="g"><div class="k">En cours</div><div class="titre" style="color:var(--encre-3)">Aucune préparation en cours</div><div class="det">${todo.length ? "Prochaine : " + esc(cli(todo[0].client).nom) : "Rien à préparer pour le moment"}</div></div></section>`}
-    <table class="tvt i"><thead><tr><th>Ensuite</th><th>Client</th><th>Habillage</th><th>Impression carton</th><th>Cartons</th></tr></thead><tbody>
-      ${ensuite.slice(0, place).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="m${impDe(e.o, e.l) === undefined ? " achoisir" : ""}">${nomImp(impDe(e.o, e.l))}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
-      ${prets.slice(0, Math.max(0, place + 1 - Math.min(place, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m" colspan="2">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
-    </tbody></table>
-    ${!ensuite.length && !prets.length ? `<div class="tvvide">Rien d'autre à préparer.</div>` : ""}
-  </div>`;
-}
+/* ===== TV : commandes-tv.js ===== */
 setInterval(() => { const el = $("#tvclock"); if (el) el.textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }, 5000);
 let topTimer; document.addEventListener("mousemove", e => { if (ui.view !== "tv") return; if (e.clientY < 90) { document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 2500); } });
 document.addEventListener("touchstart", e => { if (ui.view !== "tv") return; document.body.classList.add("showtop"); clearTimeout(topTimer); topTimer = setTimeout(() => document.body.classList.remove("showtop"), 4000); }, { passive: true });
@@ -1024,6 +963,7 @@ function genMail() {
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-serie.js"></script>
+<script src="commandes-tv.js"></script>
 <script>
 /* ---------- démarrage ---------- */
 rebuild();
@@ -1031,7 +971,7 @@ render(true);
 setSync("wait");
 connect();
 flush();
-if (!TABLETTE) { recevoirMises(); window.addEventListener("focus", recevoirMises); }
+if (!TABLETTE && !AFFICHAGE) { recevoirMises(); window.addEventListener("focus", recevoirMises); }
 setInterval(() => { if (!pendingRender && ui.view !== "pc") render(); }, 60000);
 </script>
 <script src="mobile.js"></script>

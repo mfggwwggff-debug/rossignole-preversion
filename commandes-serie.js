@@ -9,7 +9,7 @@ function commencerSerie(S, ids, t) {
   const base = enc.length ? S.serie : S.orders.filter(o => o.statut === "encours").map(o => o.id);
   const neuves = ids.filter(id => { const o = S.orders.find(x => x.id === id); return o && ["etiquetage", "encours"].includes(o.statut); });
   S.serie = [...new Set([...base, ...neuves])];
-  neuves.forEach(id => { const o = S.orders.find(x => x.id === id); if (o.statut === "etiquetage") { o.statut = "encours"; o.hist.push({ t, txt: "Préparation commencée" }); S.log.push({ t, txt: `Commande ${o.num} · préparation commencée` }); } });
+  neuves.forEach(id => { const o = S.orders.find(x => x.id === id); o.vue = true; if (o.statut === "etiquetage") { o.statut = "encours"; o.hist.push({ t, txt: "Préparation commencée" }); S.log.push({ t, txt: `Commande ${o.num} · préparation commencée` }); } });
 }
 /* Les plus pressées d'abord */
 const parDate = (a, b) => a.souhaitee < b.souhaitee ? -1 : a.souhaitee > b.souhaitee ? 1 : a.num - b.num;
@@ -105,6 +105,8 @@ function vTab() {
 /* ---------- Message du bureau */
 function appliquerMsg(S, e) {
   const p = e.p || {}; if (e.type === "msg" && p.txt && !S.msgs.some(m => m.id === p.id)) { S.msgs.push({ id: String(p.id), txt: String(p.txt).slice(0, 100), qui: String(p.qui || "Bureau"), t: e.t }); S.log.push({ t: e.t, txt: "Message du bureau : " + String(p.txt).slice(0, 100) }); }
+  if (e.type === "vin") S.vin = String(p.vin); // le vin ouvert sur la tablette, montré aussi sur la TV
+  if (e.type === "cmdvue") { const o = S.orders.find(x => x.id === p.id); if (o) o.vue = true; }
   if (e.type === "msgvu") { const m = S.msgs.find(x => x.id === p.id); if (m && !m.vu) m.vu = { t: e.t, qui: String(p.qui || "") }; }
 }
 function msgModal() {
@@ -121,8 +123,8 @@ function haut() { window.scrollTo(0, 0); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const a = b.dataset.act, id = b.dataset.id, o = id && ord(id), i = +b.dataset.i;
   if (a === "tetape") { ui.tabE = b.dataset.v; ui.tabOrder = null; render(true); haut(); }
-  else if (a === "tsel") { if (ui.sel.has(id)) ui.sel.delete(id); else ui.sel.add(id); render(true); }
-  else if (a === "tvin") { ui.tabVin = id; render(true); haut(); }
+  else if (a === "tsel") { if (ui.sel.has(id)) ui.sel.delete(id); else ui.sel.add(id); if (o && !o.vue) emit("cmdvue", { id }); else render(true); }
+  else if (a === "tvin") { ui.tabVin = id; if (S.vin !== id) emit("vin", { vin: id }); else render(true); haut(); }
   else if (a === "tretour") { ui.tabOrder = null; render(true); haut(); }
   else if (a === "serie") { const ids = [...ui.sel]; ui.sel.clear(); ui.tabOrder = null; ui.tabVin = null; ui.tabE = "etiqueter"; emit("serie", { ids }); haut(); }
   else if (a === "tfait" && o && !fige(o)) {

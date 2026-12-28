@@ -53,7 +53,14 @@ const ICONES = {
   cave: '<path d="M6 7.2C6 5.6 8.6 4.4 12 4.4s6 1.2 6 2.8v10.6c0 .7-.5 1.2-1.2 1.2H7.2c-.7 0-1.2-.5-1.2-1.2zM8.4 19v2.2M15.6 19v2.2M12 4.4V2.6M10.4 2.6h3.2M6 10.6c2 1 4 -1 6 0s4 1 6 0"/><circle cx="12" cy="15.4" r="1.5"/>',
   commandes: '<path d="M3.5 8 12 3.8 20.5 8v8.6L12 20.8 3.5 16.6zM3.5 8 12 12.2 20.5 8M12 12.2v8.6M7.6 6l8.6 4.2v3.2"/>'
 };
+function choixEcran() {
+  const e = Domaine.d.ecran;
+  document.getElementById("page").innerHTML = `<div class="tete"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div><h1>Quel écran ici ?</h1><p>Cet appareil s'en souviendra et rouvrira toujours le même.</p></div></div>
+    <div class="ecrans">${Object.entries(Domaine.ECRANS).map(([k, x]) => `<button type="button" data-ecran="${k}" ${k === e ? 'aria-current="true"' : ""}><small>${x.lieu}</small><strong>${x.nom}</strong><span>${x.dit}</span></button>`).join("")}</div>`;
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-ecran]"); if (!b) return; Domaine.modifier(d => { d.ecran = b.dataset.ecran; }); location.href = Domaine.ECRANS[b.dataset.ecran].url; });
 function rendre() {
+  if (u.affichage) return choixEcran();
   const f = faits(); const [p, qs] = location.hash.replace(/^#\/?/, "").split("?"); const q = p === "lot" ? new URLSearchParams(qs).get("n") || "" : "";
   document.getElementById("page").innerHTML = `<div class="tete"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div><h1>Bonjour ${esc(u.nom)}</h1><p>${esc(u.role)}</p></div></div>
     <div class="apps">${u.apps.map(k => { const a = Domaine.APPS[k], url = u.tablette ? "commandes.html#tab" : a.url; return `<section class="app" style="--c:${f[k][0]}"><svg class="ico" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg><h2><a href="${url}">${a.nom}</a></h2><ul>${f[k][1]}</ul></section>`; }).join("")}</div>

@@ -28,7 +28,7 @@
   /* Cartes et fiches à imprimer : fond de carte et papier restent clairs, leurs textes aussi */
   html.sombre :is(#carte, .leaflet-container, .feuille, #impression) { color-scheme: light; --fond: #FFFFFF; --fond-alt: #FAF8F5; --releve: #FFFFFF; --creux: #F1EDE6; --trait: #E6E1D8; --trait-champ: #8F887C; --encre: #1E1E1E; --encre-2: #4A4740; --encre-3: #6B665D; color: #1E1E1E; }
   html.sombre[data-theme="vigne"] :is(#carte, .leaflet-container) { --accent-texte: #3E5A27; --accent-pale: #EEF2E6; --accent-select: #E2EAD6; }
-  html.sombre .lot input { background: transparent; color: var(--encre); } html.sombre .tvc .pr .cf-progression { background: var(--trait); }
+  html.sombre .lot input { background: transparent; color: var(--encre); }
   /* Atelier */
   html.sombre .hangar { background: #1D262D; } html.sombre .travees { background: #46586A; } html.sombre .travee { background: #24221F; border-top-color: #38495A; } html.sombre .sol { background: #38495A; } html.sombre .engin { background: linear-gradient(#45413B, #2A2724); }
   html.sombre .teintes label:has(:checked) { outline-color: var(--encre); }
