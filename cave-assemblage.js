@@ -44,18 +44,34 @@ function memoriser(nom, lot) {
   S.brouillon[S.app] = {}; sauver(); flash(`« ${esc(n)} » est mémorisé. La cave n'a pas changé.`); rendre(); const z = document.getElementById("asm-memo"); if (z) z.scrollIntoView({ block: "center" });
 }
 
-/* Confirmation avant de toucher à la cave : les volumes sont revérifiés avec le contenu actuel des cuves */
+/* Cuves dont le contenu n'est plus celui de la mémorisation */
+function cuvesBougees(m) {
+  const av = m.avant || {}, dit = e => e.vol > .005 ? `${hl(e.vol)}${e.lot ? ` de « ${esc(e.lot)} »` : ""}` : "vide";
+  return cuvesDe(m.r).filter(id => av[id]).map(id => ({ id, a: av[id], e: ETAT.E[id] })).filter(({ a, e }) => Math.abs(a.vol - e.vol) > .05 || (a.vol > .005 && e.vol > .005 && a.lot !== e.lot)).map(x => ({ id: x.id, txt: `<strong>${esc(nomCuve(x.id))}</strong> : ${dit(x.a)}, maintenant ${dit(x.e)}` }));
+}
+/* Repris après un changement : une cuve prise en entier est relue avec son contenu actuel, les destinations selon leur place */
+function reprendre(m, relire) {
+  const x = m.a, av = x.avant || {}, plein = s => av[s.cuve] && Math.abs(av[s.cuve].vol - s.vol) < .06;
+  S.brouillon[S.app] = { nom: x.nom, lot: x.lot, pas: x.pas, sources: x.sources.filter(s => !relire || ETAT.E[s.cuve].vol > .005).map(s => ({ cuve: s.cuve, vol: relire && plein(s) ? null : s.vol })), cibles: x.cibles.map(k => ({ cuve: k.cuve, vol: relire ? null : k.vol })) };
+  sauver(); if (route().page === "assemblage") { rendre(); scrollTo(0, 0); } else aller("assemblage");
+}
+/* Confirmation avant de toucher à la cave : si les cuves ont changé depuis, on bloque et on propose de corriger le logiciel ou de refaire l'assemblage */
 function confirmerAsm(m) {
-  const r = analyseRepartition(m.a, ETAT.E), notes = r.erreur ? [["erreur", esc(r.erreur)]] : r.notes.filter(n => n[0] !== "info"), avant = m.avant || {};
-  const change = m.r.sources.filter(s => avant[s.cuve] && avant[s.cuve].lot !== ETAT.E[s.cuve].lot).map(s => `${esc(nomCuve(s.cuve))} contenait « ${esc(avant[s.cuve].lot || "rien")} », maintenant « ${esc(ETAT.E[s.cuve].lot || "rien")} »`);
-  if (change.length) notes.unshift(["attention", `<strong>Le contenu a changé depuis :</strong> ${change.join(" ; ")}.`]);
-  const bloque = notes.some(n => n[0] === "erreur"); let d = document.getElementById("asm-ok"); if (d) d.remove();
+  const r = analyseRepartition(m.a, ETAT.E), bouge = cuvesBougees(m), notes = r.erreur ? [["erreur", esc(r.erreur)]] : r.notes.filter(n => n[0] !== "info");
+  const bloque = bouge.length > 0 || notes.some(n => n[0] === "erreur"); let d = document.getElementById("asm-ok"); if (d) d.remove();
   d = document.createElement("dialog"); d.id = "asm-ok"; d.setAttribute("aria-labelledby", "asm-ok-t"); document.body.appendChild(d);
-  d.innerHTML = `<form method="dialog"><h2 id="asm-ok-t" tabindex="-1" autofocus>Appliquer « ${esc(m.nom)} » à la cave ?</h2>${notes.map(([c, t]) => `<p class="cf-alerte ${c === "erreur" ? "cf-alerte-erreur" : ""}">${t}</p>`).join("")}${r.erreur ? "" : dessinAsm(r, photoCuves(r, ETAT.E))}
-    ${bloque ? "" : `<label class="cf-label asm-date">Date de l'assemblage<span class="cf-champ"><input type="date" name="date" value="${auj()}" max="${auj()}" required></span></label><p class="cf-aide">Le contenu de ces cuves sera mis à jour. Une erreur s'annule dans le journal de cave.</p>`}
-    <div class="asm-a"><button class="cf-btn" value="non" formnovalidate>${bloque ? "Fermer" : "Annuler"}</button>${bloque ? "" : '<button class="cf-btn cf-btn-principal" value="oui">Appliquer à la cave</button>'}</div></form>`;
+  const voir = (bouge[0] || {}).id || (m.r.sources[0] || {}).cuve, fut = (cuveParId(voir) || {}).genre;
+  d.innerHTML = bloque ? `<form method="dialog"><h2 id="asm-ok-t" tabindex="-1" autofocus>« ${esc(m.nom)} » ne peut pas être appliqué</h2>
+    ${bouge.length ? `<div class="cf-alerte cf-alerte-erreur">Ces cuves ont changé depuis le ${m.date.split("-").reverse().join("/")} :<ul>${bouge.map(x => `<li>${x.txt}</li>`).join("")}</ul></div>` : notes.filter(n => n[0] === "erreur").map(n => `<p class="cf-alerte cf-alerte-erreur">${n[1]}</p>`).join("")}
+    <div class="asm-ch"><div><h3>Le logiciel n'est pas à jour</h3><p>Corrigez le contenu des cuves, puis appliquez l'assemblage.</p><a class="cf-btn" href="${fut ? lien("chai", { f: voir }) : lien("cuverie", { cuve: voir })}" data-asm-fermer>Mettre à jour les cuves</a></div>
+    <div><h3>Les cuves ont vraiment changé</h3><p>Refaites la répartition avec leur contenu actuel.</p><button class="cf-btn" value="refaire">Refaire l'assemblage</button></div></div>
+    <div class="asm-a"><button class="cf-btn" value="non">Fermer</button></div></form>`
+  : `<form method="dialog"><h2 id="asm-ok-t" tabindex="-1" autofocus>Appliquer « ${esc(m.nom)} » à la cave ?</h2>${notes.map(n => `<p class="cf-alerte">${n[1]}</p>`).join("")}${dessinAsm(r, photoCuves(r, ETAT.E))}
+    <label class="cf-label asm-date">Date de l'assemblage<span class="cf-champ"><input type="date" name="date" value="${auj()}" max="${auj()}" required></span></label><p class="cf-aide">Le contenu de ces cuves sera mis à jour. Une erreur s'annule dans le journal de cave.</p>
+    <div class="asm-a"><button class="cf-btn" value="non" formnovalidate>Annuler</button><button class="cf-btn cf-btn-principal" value="oui">Appliquer à la cave</button></div></form>`;
+  const vers = d.querySelector("[data-asm-fermer]"); if (vers) vers.addEventListener("click", () => d.close("non"));
   d.addEventListener("click", e => { if (e.target === d) d.close("non"); });
-  d.addEventListener("close", () => { const date = (d.querySelector('[name="date"]') || {}).value || auj(), oui = d.returnValue === "oui"; d.remove(); if (!oui) return;
+  d.addEventListener("close", () => { const date = (d.querySelector('[name="date"]') || {}).value || auj(), oui = d.returnValue === "oui"; const refaire = d.returnValue === "refaire"; d.remove(); if (refaire) { reprendre(m, true); return; } if (!oui) return;
     const o = { type: "assemblage", date, heure: date === auj() ? heureAct() : "23:00", qui: S.utilisateur, nom: m.nom, lot: m.a.lot || m.nom, pas: m.a.pas, sources: r.sources, cibles: r.cibles };
     if (enregistrerOp(o)) { m.a.op = o.id; sauver(); ui.flash = [{ txt: `« ${esc(m.nom)} » est appliqué. <a href="${lien("cuverie", { f: "occupees" })}">Voir la cuverie</a>`, cat: "ok" }]; } rendre(); scrollTo(0, 0); });
   d.showModal();
@@ -66,6 +82,6 @@ document.addEventListener("click", e => {
   const m = memos().find(x => x.k === b.dataset.k); if (!m) return;
   if (acte === "imprimer") imprimerAsm(m);
   else if (acte === "appliquer") confirmerAsm(m);
-  else if (acte === "reprendre") { const x = m.a; S.brouillon[S.app] = { nom: x.nom, lot: x.lot, pas: x.pas, sources: x.sources.map(s => ({ ...s })), cibles: x.cibles.map(c => ({ ...c })) }; sauver(); if (route().page === "assemblage") { rendre(); scrollTo(0, 0); } else aller("assemblage"); }
+  else if (acte === "reprendre") reprendre(m);
   else if (acte === "supprimer" && confirm(`Supprimer « ${m.nom} » ? La cave ne change pas.`)) { S.archives = S.archives.filter(a => a.id !== m.id); sauver(); flash("Assemblage supprimé."); const y = scrollY; if (route().page === "archives") aller("archives", { o: "repartitions" }); else { rendre(); scrollTo(0, y); } }
 });
