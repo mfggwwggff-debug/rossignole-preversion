@@ -126,6 +126,8 @@ html, body { height: 100%; }
 .cf-nav form.societe select { width: 100%; }
 .cf-nav .sep { height: 1px; background: var(--trait); margin: 10px 4px; }
 main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-form="degre-fiche"] { display: flex; flex-direction: column; gap: 14px; } .et-d { border: 0; border-top: 1px solid var(--trait); margin: 0; padding: 12px 0 0; min-width: 0; } .et-d legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; font-weight: 600; } .et-d legend + * { clear: both; } .et-d summary { cursor: pointer; font-weight: 600; min-height: 28px; } .et-d[open] summary { margin-bottom: 10px; }
+.et-d .ligne-form { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; } .et-d .cf-label, .et-d .cf-champ, .et-d .cf-champ input { min-width: 0 !important; width: 100%; box-sizing: border-box; } .et-d .cf-champ { display: flex; align-items: center; } .u-d { padding: 0 10px 0 4px; white-space: nowrap; color: var(--encre-3); } .r-d { margin: 10px 0 0; font-size: 15px; } .r-d:empty { display: none; } .moy td { font-weight: 600; border-top: 1px solid var(--trait-champ, #8F887C); }
 .plan-d { overflow-x: auto; -webkit-overflow-scrolling: touch; } .plan-d svg { display: block; width: 100%; min-width: 960px; max-width: 1240px; }
 .plan .mur { fill: none; stroke: var(--dessin, #6B665D); stroke-width: 2; } .plan .cadre { fill: none; stroke: var(--dessin-vide, #A39C8F); stroke-width: 1.5; }
 .plan text { text-anchor: middle; fill: currentColor; } .plan .lib { font-size: 14px; opacity: .75; } .pc .n { font-size: 15px; font-weight: 700; } .pc .t { font-size: 13px; }
@@ -525,9 +527,11 @@ function resoudreAssemblage(o, E) {
   return repartir(sources, cibles, o.pas || S.reglages.pas || 1);
 }
 
-/* Degré probable à partir de la densité du moût (à 20 °C) : sucres ≈ 2,6 × (D − 1000) − 22 g/L (table OIV, à ± 2 g/L entre 1050 et 1110). */
+/* Sucres estimés à partir de la densité du moût (à 20 °C) : sucres ≈ 2,6 × (D − 1000) − 22 g/L (table OIV, à ± 2 g/L entre 1050 et 1110). */
 const sucres = d => d > 1010 ? Math.max(0, 2.6 * (d - 1000) - 22) : 0;
-const degreProbable = d => sucres(d) / (S.reglages.sucre_par_degre || 16.83);
+/* Degré probable : la table des classeurs du domaine (feuille « °prob referentiel »), de 1040 à 1119. Blancs et rosés : 16,5 g/L par degré ; rouges : 17,5. */
+const TABLE_DEGRE = { autre: [5.2,5.3,5.5,5.6,5.8,5.9,6.1,6.2,6.4,6.6,6.7,6.9,7,7.2,7.3,7.5,7.6,7.8,7.9,8.1,8.3,8.4,8.6,8.7,8.9,9,9.2,9.4,9.5,9.7,9.8,10,10.1,10.3,10.4,10.6,10.7,10.9,11.1,11.2,11.4,11.6,11.7,11.8,12,12.1,12.3,12.5,12.6,12.8,12.9,13.1,13.2,13.4,13.6,13.7,13.8,14,14.2,14.3,14.4,14.6,14.7,14.8,15,15.2,15.3,15.4,15.6,15.8,15.9,16,16.2,16.4,16.5,16.6,16.8,17,17.1,17.2], Rouge: [4.9,5,5.1,5.3,5.4,5.6,5.7,5.9,6,6.2,6.3,6.5,6.6,6.8,6.9,7.1,7.2,7.3,7.5,7.6,7.8,7.9,8.1,8.2,8.4,8.5,8.6,8.8,8.9,9.1,9.2,9.4,9.5,9.7,9.8,10,10.1,10.3,10.4,10.6,10.7,10.9,11,11.1,11.3,11.4,11.6,11.7,11.9,12,12.2,12.3,12.5,12.6,12.8,12.9,13.1,13.2,13.3,13.5,13.6,13.7,13.9,14,14.1,14.3,14.4,14.6,14.7,14.9,15,15.1,15.3,15.4,15.6,15.7,15.8,16,16.1,16.3] };
+const degreProbable = (d, coul) => { const T = TABLE_DEGRE[coul] || TABLE_DEGRE.autre, i = d - 1040, a = Math.floor(i); return !(i >= 0 && i <= T.length - 1) ? null : a === i ? T[a] : T[a] + (T[a + 1] - T[a]) * (i - a); };
 
 /* Quantité de produit pour un apport. */
 function quantiteApport(p, dose, vol) {
@@ -633,6 +637,7 @@ const ICONES = {
   saisie: '<path d="M12 5v14M5 12h14"/>',
   chai: '<circle cx="12" cy="12" r="9"/><path d="M8.5 4v16M15.5 4v16M3 12h5.5M15.5 12H21"/><circle cx="12" cy="12" r="1.2"/>',
   fermentations: '<path d="M3 17l5-6 4 3 5-8 4 5"/>',
+  degres: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
   assemblage: '<path d="M4 5h5l6 14h5 M4 19h5l2-5 M15 5h5"/>',
   essais: '<path d="M9 3v6l-5 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3 M8 3h8 M6 15h12"/>',
   journal: '<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -649,7 +654,7 @@ function nav(page) {
     <div class="cf-app">Cave ${esc(S.campagne)}</div>
     <label class="cf-label societe"><span class="cf-aide">Appellation</span><span class="cf-champ"><select data-ch="app" aria-label="Appellation">${opts([["S", "Sancerre"], ["M", "Menetou-Salon"]], S.app)}</select></span></label>
     ${a("cuverie", "Cuverie")}${a("chai", "Chai")}
-    <p class="grp">Au quotidien</p>${a("saisie", "Saisir une opération")}${a("vendanges", "Vendanges à encuver", apportsEnAttente(S.app).length ? `<span class="cf-badge urgent">${apportsEnAttente(S.app).length}</span>` : "")}${a("fermentations", "Fermentations", enFerm ? `<span class="cf-badge" title="Cuves en fermentation">${enFerm}</span>` : "")}${a("mises", "Mises en bouteille")}${a("journal", "Journal de cave")}
+    <p class="grp">Au quotidien</p>${a("saisie", "Saisir une opération")}${a("vendanges", "Vendanges à encuver", apportsEnAttente(S.app).length ? `<span class="cf-badge urgent">${apportsEnAttente(S.app).length}</span>` : "")}${a("fermentations", "Fermentations", enFerm ? `<span class="cf-badge" title="Cuves en fermentation">${enFerm}</span>` : "")}${a("degres", "Degrés")}${a("mises", "Mises en bouteille")}${a("journal", "Journal de cave")}
     <p class="grp">Assemblages et calculs</p>${a("essais", "Essais d'assemblage")}${a("assemblage", "Répartition d'assemblage")}${a("outils", "Outils de calcul")}
     <p class="grp">Documents et réglages</p>${a("imprimables", "Fiches à imprimer")}${a("archives", "Archives")}${a("referentiels", "Paramètres")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><datalist id="dl-operateurs">${Domaine.operateurs().map(v => `<option value="${esc(v)}">`).join("")}</datalist></div>
@@ -665,7 +670,7 @@ function messages() {
 function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande;
   Domaine.relire(); S.operations.forEach(o => { if (o.qui) o.qui = Domaine.alias(o.qui); }); ETAT = calculerEtat();
-  const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
+  const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
   document.getElementById("app").innerHTML = nav(p) + `<main class="contenu">${v.barre || ""}${messages()}${v.contenu}</main>`;
@@ -927,14 +932,14 @@ function vFermentations(q) {
   const lignes = l.map(s => { const h = lien("fermentations", { o: onglet, lot: s.cle });
     return `<tr data-href="${h}" ${sel && sel.cle === s.cle ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(s.lot)}</a><span class="texte-3" style="font-size:13px">${esc(s.couleur)}</span></td>
       <td>${esc([...new Set(s.mesures.map(m => nomCuve(m.cuve)))].join(" → "))}</td>
-      <td class="cf-nombre">${s.d0 ? `${nb(s.d0.densite, 1)}<br><span class="texte-3" style="font-size:13px">${nb(degreProbable(s.d0.densite), 1)} % vol. prob.</span>` : "—"}</td>
+      <td class="cf-nombre">${s.d0 ? `${nb(s.d0.densite, 1)}<br><span class="texte-3" style="font-size:13px">${nb(degreProbable(s.d0.densite, s.couleur), 1)} % vol. prob.</span>` : "—"}</td>
       <td class="cf-nombre">${nb(s.der.densite, 1)}<br><span class="texte-3" style="font-size:13px">${dateC(s.der.date)}</span></td>
       <td class="cf-nombre masquer-mobile">${s.delta === null ? "—" : nb(s.delta, 1) + " / j"}</td><td class="cf-nombre masquer-mobile">${s.duree} j</td>
       <td class="masquer-mobile">${courbe(s.mesures, 110, 30, { mini: true })}</td>
       <td>${s.enCours ? (s.delta !== null && s.delta > -1 && s.der.densite > 996 ? '<span class="cf-statut cf-statut-erreur">Ralentie</span>' : '<span class="cf-statut cf-statut-attention">En cours</span>') : '<span class="cf-statut cf-statut-ok">Terminée</span>'}</td></tr>`; }).join("");
   const contenu = `<div class="zone"><div class="principal">${saisie}${l.length ? `<table class="cf-tableau"><thead><tr><th>Lot</th><th>Cuve</th><th class="cf-nombre">Densité initiale</th><th class="cf-nombre">Dernière</th><th class="cf-nombre masquer-mobile">Vitesse</th><th class="cf-nombre masquer-mobile">Durée</th><th class="masquer-mobile">Courbe</th><th>Statut</th></tr></thead><tbody>${lignes}</tbody></table>` : ""}</div>
     ${sel ? `<section class="cf-detail" aria-label="Suivi du lot"><div style="display:flex;align-items:flex-start"><div><div class="cf-meta">${esc(sel.couleur)} · cuve ${esc(nomCuve(sel.cuve))}</div><h2>${esc(sel.lot)}</h2></div><a class="fermer" href="${lien("fermentations", { o: onglet })}" aria-label="Fermer">×</a></div>
-      ${sel.d0 ? `<dl><dt>Densité initiale</dt><dd>${nb(sel.d0.densite, 1)} le ${dateC(sel.d0.date)}</dd><dt>Sucres estimés</dt><dd>${nb(sucres(sel.d0.densite), 0)} g/L</dd><dt>Degré probable</dt><dd><strong>${nb(degreProbable(sel.d0.densite), 2)} % vol.</strong></dd></dl>` : ""}
+      ${sel.d0 ? `<dl><dt>Densité initiale</dt><dd>${nb(sel.d0.densite, 1)} le ${dateC(sel.d0.date)}</dd><dt>Sucres estimés</dt><dd>${nb(sucres(sel.d0.densite), 0)} g/L</dd><dt>Degré probable</dt><dd><strong>${nb(degreProbable(sel.d0.densite, sel.couleur), 2)} % vol.</strong></dd></dl>` : ""}
       ${courbe(sel.mesures, 340, 190)}
       <div><h3>${sel.mesures.length} mesures</h3><table>${sel.mesures.slice().reverse().map(m => `<tr><td>${dateC(m.date)}</td><td>${esc(nomCuve(m.cuve))}</td><td class="n">${nb(m.densite, 1)}</td><td class="n">${m.temp ? nb(m.temp, 1) + " °C" : ""}</td><td class="n texte-3">${m.remontage ? m.remontage + " min" : ""}</td></tr>`).join("")}</table></div>
       ${sel.enCours ? `<a class="cf-btn cf-btn-principal" href="${lien("saisie", { type: "etat", cuve: sel.cuve })}">Déclarer la fin de fermentation</a>` : ""}</section>` : ""}</div>`;
@@ -1119,9 +1124,9 @@ function vOutils() {
       </tbody></table><p class="cf-aide">Au prorata de la capacité de chaque cuve, ou du volume réel s'il est saisi (indispensable pour une cuve flexible).</p></section>
     <section class="section" id="o-degre"><h2>Degré probable</h2>
       <div class="ligne-form">${ch("Densité du moût (à 20 °C)", "deg-d", 1085)}</div><p class="resultat-calc" id="r-degre"></p>
-      <table class="cf-tableau" style="max-width:520px"><thead><tr><th class="cf-nombre">Densité</th><th class="cf-nombre">Sucres (g/L)</th><th class="cf-nombre">Degré probable</th></tr></thead><tbody>
-      ${[1060, 1070, 1075, 1080, 1085, 1090, 1095, 1100, 1110].map(d => `<tr><td class="cf-nombre">${d}</td><td class="cf-nombre">${nb(sucres(d), 0)}</td><td class="cf-nombre">${nb(degreProbable(d), 1)} % vol.</td></tr>`).join("")}</tbody></table>
-      <p class="cf-aide">Sucres ≈ 2,6 × (densité − 1000) − 22 g/L, puis ${nb(S.reglages.sucre_par_degre)} g/L pour 1 % vol. (réglable dans Paramètres › Réglages). Formule à valider avec votre œnologue.</p></section>
+      <table class="cf-tableau" style="max-width:520px"><thead><tr><th class="cf-nombre">Densité</th><th class="cf-nombre">Blancs, rosés</th><th class="cf-nombre">Rouges</th></tr></thead><tbody>
+      ${[1060, 1070, 1075, 1080, 1085, 1090, 1095, 1100, 1110].map(d => `<tr><td class="cf-nombre">${d}</td><td class="cf-nombre">${nb(degreProbable(d), 1)} % vol.</td><td class="cf-nombre">${nb(degreProbable(d, "Rouge"), 1)} % vol.</td></tr>`).join("")}</tbody></table>
+      <p class="cf-aide">D'après la table de vos classeurs, de 1040 à 1119.</p></section>
     <section class="section" id="o-apport"><h2>Apport (azote, acide, oxygène…)</h2>
       <div class="ligne-form"><label class="cf-label">Produit<span class="cf-champ"><select name="ap-prod" data-calc>${opts(prods.map(p => p.nom), (prods[1] || prods[0]).nom)}</select></span></label>${ch("Dose", "ap-dose", (prods[1] || prods[0]).dose)}${ch("Volume (HL)", "ap-vol", 50)}</div>
       <p class="resultat-calc" id="r-apport"></p></section>
@@ -1137,7 +1142,7 @@ function majOutils() {
   const w = rows.map(r => { const id = r.querySelector("select").value; const c = cuveParId(id); const reel = num(r.querySelector("input").value); return id ? (reel ?? (c.cap || 0)) : 0; });
   const sw = w.reduce((a, b) => a + b, 0);
   rows.forEach((r, i) => { r.querySelector(".pct").textContent = w[i] && sw ? nb(w[i] / sw * 100, 1) + " %" : ""; r.querySelector(".res").textContent = w[i] && sw ? `${nb(tot * w[i] / sw, 2)} HL · ${nb(tot * w[i] / sw * 100, 0)} L` : ""; });
-  const d = v("deg-d"); document.getElementById("r-degre").innerHTML = d && d > 1010 ? `<strong>${nb(degreProbable(d), 2)} % vol.</strong> <span class="texte-3">(${nb(sucres(d), 0)} g/L de sucres)</span>` : '<span class="texte-3">Saisissez une densité supérieure à 1010.</span>';
+  const d = v("deg-d"); document.getElementById("r-degre").innerHTML = d && degreProbable(d) !== null ? `Blancs et rosés : <strong>${nb(degreProbable(d), 1)} % vol.</strong> Rouges : <strong>${nb(degreProbable(d, "Rouge"), 1)} % vol.</strong>` : '<span class="texte-3">Saisissez une densité entre 1040 et 1119.</span>';
   const p = prodParNom(document.querySelector('[name="ap-prod"]').value); const x = quantiteApport(p, v("ap-dose"), v("ap-vol") || 0);
   document.getElementById("r-apport").innerHTML = `Dose en ${esc(p.unite)} : <strong>${nb(x.q, 1)} ${esc(x.u)}</strong> à préparer.`;
 }
@@ -1266,7 +1271,7 @@ function vReferentiels(q) {
     const r = S.reglages;
     contenu = `<form data-form="reglages" class="saisie" style="padding-bottom:40px"><fieldset><legend>Réglages</legend><div class="grille">
       <label class="cf-label">Campagne en cours<span class="cf-champ"><input name="campagne" inputmode="numeric" value="${esc(S.campagne)}"></span></label>
-      <label class="cf-label">Sucres pour 1 % vol. (g/L)<span class="cf-champ"><input name="spd" inputmode="decimal" value="${nb(r.sucre_par_degre)}"></span><span class="cf-aide">16,83 (règle européenne) ou 17 selon l'usage.</span></label>
+      <label class="cf-label">Degré visé après ajout de sucre (% vol.)<span class="cf-champ"><input name="objectif" inputmode="decimal" value="${nb(r.objectif_degre || 12.5)}"></span></label>
       <label class="cf-label">Arrondi des répartitions<span class="cf-champ"><select name="pas">${opts([["1", "1 HL"], ["0.1", "0,1 HL"]], String(r.pas))}</select></span></label>
       <label class="cf-label">Échantillon des essais (cl)<span class="cf-champ"><input name="ech" inputmode="decimal" value="${nb(r.echantillon_cl)}"></span></label></div></fieldset>
       <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form>`;
@@ -1316,6 +1321,7 @@ document.addEventListener("click", ev => {
   else if (a === "imprimer-fiche") { imprimer(document.querySelector(".feuille").innerHTML); }
   else if (a === "imprimer-outils") { window.print(); }
   else if (a === "suppr-liste") { const { l, v } = b.dataset; if (l === "op") Domaine.opBascule(v); else { S.listes[l].splice(S.listes[l].indexOf(v), 1); sauver(); flash(`${esc(v)} n'est plus proposé. Le journal ne change pas.`); aller("referentiels", { o: "listes" }); return; } rendre(); }
+  else if (a === "xlsx-degres") exporterDegres();
   else if (a === "xlsx-cuverie") {
     const rows = S.cuves.map(c => { const e = ETAT.E[c.id]; const t = Object.values(e.compo).reduce((x, y) => x + y, 0) || 1;
       return { Appellation: APP[c.app], Cuve: nomCuve(c.id), "Capacité (HL)": c.cap ?? "flexible", Type: c.type, Emplacement: c.loc, "Volume (HL)": e.vol, Lot: e.lot, Couleur: e.couleur, Millésime: e.mill, État: e.vol > 0 ? e.etat : "Vide", Depuis: e.depuis || "",
@@ -1349,7 +1355,7 @@ document.addEventListener("input", ev => {
   else if (t.matches("[data-calc]")) majOutils();
 });
 document.addEventListener("submit", ev => {
-  const f = ev.target; if (!f.dataset.form || ["mise", "encuver"].includes(f.dataset.form) || f.dataset.form.startsWith("chai-")) return; ev.preventDefault();
+  const f = ev.target; if (!f.dataset.form || ["mise", "encuver", "degre-fiche"].includes(f.dataset.form) || f.dataset.form.startsWith("chai-")) return; ev.preventDefault();
   const typ = f.dataset.form; const d = Object.fromEntries(new FormData(f)); const g = k => (d[k] ?? "").toString().trim();
   if (g("qui")) S.utilisateur = g("qui");
   const commun = { date: g("date") || auj(), heure: g("heure"), qui: g("qui") || S.utilisateur, note: g("note") || undefined };
@@ -1421,12 +1427,12 @@ document.addEventListener("submit", ev => {
     if (p) { if (p.nom !== nom) S.operations.filter(o => o.produit === p.nom).forEach(o => { o.produit = nom; }); Object.assign(p, champs); } else { p = { id: nouvelId(S.produits), ...champs }; S.produits.push(p); }
     sauver(); flash(`Produit ${esc(nom)} enregistré.`); aller("referentiels", { o: "produits", id: p.id });
   } else if (typ === "liste") { const l = f.dataset.l || g("l"), err = noterMotif(l, f.dataset.avant, g("v")); if (err) { flash(esc(err), "erreur"); rendre(); return; } sauver(); flash("Enregistré."); aller("referentiels", { o: l === "op" ? "operateurs" : "listes" }); }
-  else if (typ === "reglages") { S.campagne = +g("campagne") || S.campagne; S.reglages.sucre_par_degre = num(g("spd")) || 16.83; S.reglages.pas = +g("pas") || 1; S.reglages.echantillon_cl = num(g("ech")) || 20; sauver(); flash("Réglages enregistrés."); rendre(); }
+  else if (typ === "reglages") { S.campagne = +g("campagne") || S.campagne; S.reglages.objectif_degre = num(g("objectif")) || 12.5; S.reglages.pas = +g("pas") || 1; S.reglages.echantillon_cl = num(g("ech")) || 20; sauver(); flash("Réglages enregistrés."); rendre(); }
 });
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-chai.js"></script><script src="cave-plan.js"></script>
+<script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-degres.js"></script>
 <script>
 init(); rendre();
 
