@@ -7,6 +7,7 @@ function celluleHab(o, l, i) { return habModifiable(o) ? `<div class="chab"><sel
 /* ---------- Photos : étiquette, contre-étiquette et, rarement, macaron ou collerette.
    Elles restent dans cet appareil : le canal d'essai est public et n'accepte pas d'images. */
 const VUES = [["etq", "Étiquette"], ["contre", "Contre-étiquette"], ["plus", "Macaron ou collerette"]];
+const vuesDe = id => String(id).startsWith("imp") ? [["carton", "Carton imprimé"]] : VUES;
 const PHOTOS = {}; let basePhotos = null;
 const ouvrirPhotos = () => basePhotos || (basePhotos = new Promise((ok, ko) => { const r = indexedDB.open("cf-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("habillages"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
 async function ecrirePhoto(cle, img) { if (img) PHOTOS[cle] = img; else delete PHOTOS[cle]; const b = await ouvrirPhotos(); await new Promise((ok, ko) => { const t = b.transaction("habillages", "readwrite"), m = t.objectStore("habillages"); if (img) m.put(img, cle); else m.delete(cle); t.oncomplete = ok; t.onerror = t.onabort = () => ko(t.error); }); }
@@ -15,13 +16,13 @@ ouvrirPhotos().then(b => { const c = b.transaction("habillages").objectStore("ha
 async function reduirePhoto(f) { const u = URL.createObjectURL(f); try { const i = new Image(); i.src = u; await i.decode(); const k = Math.min(1, 1400 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); const x = c.getContext("2d"); x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .86); } finally { URL.revokeObjectURL(u); } }
 function blocPhotos(id) {
   const k = id || "nouveau"; const bt = (v, lib, cls) => `<label class="${cls}">${lib}<input type="file" accept="image/*" data-photo="${esc(k)}:${v}" hidden></label>`;
-  return `<div class="cf-label">Photos<div class="photos">${VUES.map(([v, nom]) => { const p = PHOTOS[`${k}:${v}`]; return p ? `<figure><button type="button" data-act="phvoir" data-id="${esc(k)}" data-v="${v}" aria-label="Agrandir : ${nom}"><img src="${p}" alt="${nom}"></button><figcaption>${nom}</figcaption></figure>` : v === "plus" ? "" : bt(v, `<span>Ajouter</span>${nom}`, "ph-vide"); }).join("")}</div>${PHOTOS[`${k}:plus`] ? "" : bt("plus", "Ajouter un macaron ou une collerette", "ph-plus")}</div>`;
+  return `<div class="cf-label">Photos<div class="photos">${vuesDe(k).map(([v, nom]) => { const p = PHOTOS[`${k}:${v}`]; return p ? `<figure><button type="button" data-act="phvoir" data-id="${esc(k)}" data-v="${v}" aria-label="Agrandir : ${nom}"><img src="${p}" alt="${nom}"></button><figcaption>${nom}</figcaption></figure>` : v === "plus" ? "" : bt(v, `<span>Ajouter</span>${nom}`, "ph-vide"); }).join("")}</div>${PHOTOS[`${k}:plus`] || vuesDe(k) !== VUES ? "" : bt("plus", "Ajouter un macaron ou une collerette", "ph-plus")}</div>`;
 }
-function photosPrepa(id) { const l = VUES.filter(([v]) => PHOTOS[`${id}:${v}`]); return l.length ? `<div class="photos prepa">${l.map(([v, nom]) => `<figure><button type="button" data-act="phvoir" data-lecture="1" data-id="${esc(id)}" data-v="${v}" aria-label="Agrandir : ${nom}"><img src="${PHOTOS[`${id}:${v}`]}" alt="${nom}"></button><figcaption>${nom}</figcaption></figure>`).join("")}</div>` : ""; }
+function photosPrepa(id) { const l = vuesDe(id).filter(([v]) => PHOTOS[`${id}:${v}`]); return l.length ? `<div class="photos prepa">${l.map(([v, nom]) => `<figure><button type="button" data-act="phvoir" data-lecture="1" data-id="${esc(id)}" data-v="${v}" aria-label="Agrandir : ${nom}"><img src="${PHOTOS[`${id}:${v}`]}" alt="${nom}"></button><figcaption>${nom}</figcaption></figure>`).join("")}</div>` : ""; }
 document.addEventListener("click", e => {
   const b = e.target.closest('[data-act="phvoir"], [data-act="phsup"]'); if (!b) return; const { id, v } = b.dataset, cle = `${id}:${v}`;
   if (b.dataset.act === "phsup") { ecrirePhoto(cle, null).catch(() => {}); closeModal(); majPhotos(id); toast("Photo retirée"); return; }
-  modal(`<h3>${VUES.find(x => x[0] === v)[1]}</h3><img class="ph-grand" src="${PHOTOS[cle]}" alt=""><div class="actions">${b.dataset.lecture ? "" : `<button class="btn cf-btn-danger" data-act="phsup" data-id="${esc(id)}" data-v="${v}">Retirer</button><label class="btn">Changer<input type="file" accept="image/*" data-photo="${esc(cle)}" hidden></label>`}<span class="sp"></span><button class="btn p" data-act="mclose">Fermer</button></div>`);
+  modal(`<h3>${vuesDe(id).find(x => x[0] === v)[1]}</h3><img class="ph-grand" src="${PHOTOS[cle]}" alt=""><div class="actions">${b.dataset.lecture ? "" : `<button class="btn cf-btn-danger" data-act="phsup" data-id="${esc(id)}" data-v="${v}">Retirer</button><label class="btn">Changer<input type="file" accept="image/*" data-photo="${esc(cle)}" hidden></label>`}<span class="sp"></span><button class="btn p" data-act="mclose">Fermer</button></div>`);
 });
 const majPhotos = id => { const z = document.querySelector("[data-photos]"); if (z && z.dataset.photos === id) z.innerHTML = blocPhotos(id === "nouveau" ? "" : id); };
 document.addEventListener("change", async e => {
@@ -49,7 +50,7 @@ function melanges(o) {
   if (!o.mix) return []; const out = [];
   [...new Set(o.lignes.map(l => +l.carton))].forEach(q => { let c = [], n = 0; o.lignes.forEach((l, i) => { if (+l.carton !== q) return; let r = alloc(l) % q; while (r > 0) { const p = Math.min(r, q - n); c.push([i, p]); n += p; r -= p; if (n === q) { out.push({ q, c }); c = []; n = 0; } } }); if (n) out.push({ q, c }); }); return out;
 }
-function texteMelanges(o) { const m = melanges(o); return m.length ? `<ul class="melanges">${m.map(x => `<li><b>Carton de ${x.q} :</b> ${x.c.map(([i, n]) => `${n} ${cuvLib(o.lignes[i].cuvee)}, ${esc(hab(o.lignes[i].hab).nom)}`).join(" + ")}${x.c.reduce((a, y) => a + y[1], 0) < x.q ? " (incomplet)" : ""}</li>`).join("")}</ul>` : ""; }
+function texteMelanges(o) { const m = melanges(o); return m.length ? `<ul class="melanges">${m.map(x => `<li><b>Carton de ${x.q} :</b> ${x.c.map(([i, n]) => `${n} ${cuvLib(o.lignes[i].cuvee)}, ${esc(hab(o.lignes[i].hab).nom)}`).join(" + ")}${x.c.reduce((a, y) => a + y[1], 0) < x.q ? " (incomplet)" : ""}${texteImpMix(o, x.q)}</li>`).join("")}</ul>` : ""; }
 function blocCond(o) {
   const c = enPalette(o) ? "palette" : "vrac";
   if (!habModifiable(o)) return `<p class="cond-l"><b>${c === "palette" ? "Palette" : "Vrac"}</b>${o.mix ? ", cartons mélangés" : ""}${o.via ? `, à livrer chez <b>${esc(o.via)}</b>` : ""}</p>${texteMelanges(o)}`;

@@ -258,6 +258,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:6px}.photos figure{margin:0}.photos button{display:block;width:100%;height:120px;padding:0;border:1px solid var(--trait);border-radius:4px;background:var(--fond, #FFFFFF);cursor:zoom-in;overflow:hidden}.photos button:active img{transform:scale(.98)}.photos img{width:100%;height:100%;object-fit:contain;display:block}.photos figcaption{font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);margin-top:4px}.photos.prepa{grid-template-columns:repeat(auto-fill,150px);margin-top:14px}.photos.prepa button{height:150px}
 .ph-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;height:120px;box-sizing:border-box;border:1px dashed var(--trait-champ);border-radius:4px;font-size:13px;line-height:18px;font-weight:400;color:var(--encre-3);cursor:pointer;text-align:center}.ph-vide span{font-size:15px;line-height:21px;font-weight:600;color:var(--encre)}.ph-plus{display:inline-block;padding:10px 0;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ph-grand{display:block;max-width:100%;max-height:62vh;margin:0 auto;object-fit:contain}
 .fhab{display:flex;flex-direction:column;gap:14px}.fhab input:not([type=checkbox]),.fhab select{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre)}.fhab .cx{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px;margin:0}.fhab .cx input{width:20px;height:20px;margin:0;flex:none}.tmel{font-size:17px;line-height:26px}.tmel .melanges{font-size:17px}
+.cimp select{max-width:190px}.achoisir{color:var(--orange-texte)}select.achoisir{border-color:var(--orange-texte)}.thab.timp{border-top:0;margin-top:0;align-items:flex-start}.imp-carton{margin:0 0 0 auto;padding:10px 16px;border:2px solid var(--trait-champ);border-radius:2px;font:600 15px/21px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;text-align:center}.besoins .imp-serie{margin-top:26px}.fhab textarea{width:100%;font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}.tvc .det.imp b{color:var(--encre)}.tvc .det.imp .achoisir,.tvt .achoisir{color:var(--orange-texte)}.tvt.i{table-layout:fixed;font-size:1.85vw}.tvt.i td{padding:.82vw 1vw}.tvt.i th{padding:.9vw 1vw .6vw}.tvt.i td:first-child,.tvt.i th:first-child{padding-left:2.9vw;width:18.5%}.tvt.i th:nth-child(2){width:22%}.tvt.i th:nth-child(3){width:20%}.tvt.i td:last-child,.tvt.i th:last-child{padding-right:2.9vw;width:11.5%}
 .thab{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;padding:12px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}.thab span{display:block;font-size:14px;color:var(--encre-3)}.thab b{font-size:18px;font-weight:600}
 :root{--haut-demo:46px} body.tvmode #suite{display:none} .blot a,.liste td a{color:inherit;text-underline-offset:3px} body.tvmode.showtop #suite{display:flex;position:fixed;left:0;right:0}
 .blot{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:12px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.blot>*{width:100%}.blot>.btn{width:auto}.blot .num{font-size:18px}
@@ -349,6 +350,15 @@ function SEED() {
       { id: "h5", nom: "Le Bouchon", client: "k3", etq: "Personnalisée Le Bouchon", contre: "Française", caps: "Classique" },
       { id: "h6", nom: "Coffret cadeau", etq: "Cherrier Frères classique", contre: "Française", caps: "Cire", note: "Mettre en coffret" }
     ],
+    imps: [
+      { id: "imp1", nom: "Sancerre blanc, carton de 6", vin: "c1", carton: 6, client: "", texte: "SANCERRE BLANC 2025\nCherrier Frères\n6 x 75 cl", prog: "Exemple 01" },
+      { id: "imp2", nom: "Sancerre blanc, carton de 12", vin: "c1", carton: 12, client: "", texte: "SANCERRE BLANC 2025\nCherrier Frères\n12 x 75 cl", prog: "Exemple 02" },
+      { id: "imp3", nom: "Sancerre blanc, export Belgique", vin: "c1", carton: 12, client: "k5", texte: "SANCERRE BLANC 2025\nPierre Cherrier et Fils\n12 x 75 cl\nBRUSSELS WINE IMPORT", prog: "Exemple 03", note: "Imprimer sur deux côtés" },
+      { id: "imp4", nom: "Sancerre rouge, carton de 6", vin: "c4", carton: 6, client: "", texte: "SANCERRE ROUGE 2024\nCherrier Frères\n6 x 75 cl", prog: "Exemple 04" },
+      { id: "imp5", nom: "Sancerre rosé, carton de 6", vin: "c5", carton: 6, client: "", texte: "SANCERRE ROSÉ 2025\nCherrier Frères\n6 x 75 cl", prog: "Exemple 05" },
+      { id: "imp6", nom: "Menetou-Salon blanc, carton de 12", vin: "c6", carton: 12, client: "", texte: "MENETOU-SALON BLANC 2025\nCherrier Frères\n12 x 75 cl", prog: "Exemple 06" },
+      { id: "imp7", nom: "Assortiment", vin: "mix", carton: "", client: "", texte: "ASSORTIMENT\nCherrier Frères", prog: "Exemple 07" }
+    ],
     clients: [
       { id: "k1", nom: "Cave des Remparts", ville: "Tours", email: "commandes@cave-remparts.example", hab: true, pro: true },
       { id: "k2", nom: "Les Caves Ligériennes", ville: "Orléans", email: "achats@caves-ligeriennes.example", hab: true, pro: true },
@@ -384,7 +394,7 @@ function L(cuvee, hab, qte, carton, ce = false, et = false, ca = false, faits = 
 function mkOrder(id, num, client, statut, souhaitee, recu, lignes, notes, x = {}) {
   return Object.assign({ id, num, client, statut, souhaitee, recu, lignes, notes, palettes: null, lot: null, colis: 0, enl: null, pb: null, hist: [{ t: recu, txt: "Commande créée" }] }, x);
 }
-function normLine(l) { return { cuvee: l.cuvee, hab: l.hab || "h1", qte: +l.qte || 0, carton: +l.carton || 6, alloc: l.alloc != null ? +l.alloc : (+l.qte || 0), ce: false, et: false, ca: false, faits: 0 }; }
+function normLine(l) { return { cuvee: l.cuvee, hab: l.hab || "h1", qte: +l.qte || 0, carton: +l.carton || 6, alloc: l.alloc != null ? +l.alloc : (+l.qte || 0), ce: false, et: false, ca: false, faits: 0, ...(l.imp !== undefined ? { imp: l.imp } : {}) }; }
 
 const ST = {
   nouvelle:   { lib: "Reçue — à vérifier", court: "Reçue", c: "#3D3F3A", bg: "#ECEBE6" },
@@ -446,8 +456,10 @@ function apply(S, e) {
     case "serie": commencerSerie(S, (p.ids || []).map(String), e.t); break;
     case "line_split": if (o) { partagerLigne(o, p); hist(o, "Ligne partagée entre deux habillages"); } break;
     case "hab_save": { const h = S.habs.find(x => x.id === p.hab.id); if (h) Object.assign(h, p.hab); else S.habs.push({ ...p.hab }); S.log.push({ t: e.t, txt: "Habillage enregistré : " + p.hab.nom }); break; }
+    case "imp_save": { if (!p.imp || !p.imp.id) break; const x = S.imps.find(y => y.id === p.imp.id); if (x) Object.assign(x, p.imp); else S.imps.push({ ...p.imp }); S.log.push({ t: e.t, txt: "Impression carton enregistrée : " + p.imp.nom }); break; }
     case "statut": if (o) {
       const from = o.statut; o.statut = p.statut;
+      if (p.statut === "prete") o.lignes.forEach(l => { const x = impDe(o, l); if (l.imp === undefined && x) l.imp = x.id; }); // une commande prête garde son impression
       if (p.statut === "expediee" && from !== "expediee") o.lignes.forEach(l => { const c = S.cuvees.find(c => c.id === l.cuvee); if (c) c.stock = Math.max(0, c.stock - alloc(l)); });
       if (p.statut === "etiquetage" && !o.lot && totBt(o) >= S.reglages.lotMin) donnerLot(S, o, e.t);
       hist(o, p.txt || ST[p.statut].lib);
@@ -613,6 +625,7 @@ const I = {
   stock: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
   enl: '<path d="M3 7h11v9H3z M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   hab: '<path d="M10 2h4v5l2 4v10H8V11l2-4z M8 13h8v5H8z"/>',
+  imp: '<path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z M3.5 8l8.5 4 8.5-4 M12 12v8.5 M6 13.2l3 1.4"/>',
   lot: '<path d="M4 4h8l8 8-8 8-8-8z M8 8h.01"/>',
   check: '<path d="m5 12 5 5 9-10"/>'
 };
@@ -714,7 +727,7 @@ function vPC() {
   const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
   const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge${id === "cmd" ? " urgent" : ""}">${n}</span>` : ""}</a>`;
-  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
+  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "imps" ? pcImps() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
   return `<div class="app">
     <aside class="cf-nav">
       ${LOGO}<div class="cf-app">Commandes</div>
@@ -722,6 +735,7 @@ function vPC() {
       ${lien("mails", "Boîte mail", "mail", nm)}
       ${lien("stock", "Stock", "stock", 0)}
       ${lien("habs", "Habillages", "hab", 0)}
+      ${lien("imps", "Impressions carton", "imp", 0)}
       ${lien("lots", "Lots et traçabilité", "lot", 0)}
       ${lien("enl", "Enlèvements", "enl", ne)}
       ${lien("param", "Paramètres", "param", 0)}
@@ -782,7 +796,7 @@ function orderPane(o) {
   const v = verdict(o);
   const rows = o.lignes.map((l, i) => {
     const vv = v[l.cuvee]; const cls = !edit ? "" : vv.level === "rupture" ? "ko" : vv.level === "tendu" ? "warn" : "";
-    return `<tr><td>${cuvLib(l.cuvee)}<br>${celluleHab(o, l, i)}${o.statut === "nouvelle" ? ` · <button class="cf-btn-lien btn s" style="padding:0;border:0;font-size:13px" data-act="delline" data-id="${o.id}" data-i="${i}">retirer</button>` : ""}</td>
+    return `<tr><td>${cuvLib(l.cuvee)}<br>${celluleHab(o, l, i)}${celluleImp(o, l, i)}${o.statut === "nouvelle" ? `<button class="cf-btn-lien btn s" style="padding:0;border:0;font-size:13px" data-act="delline" data-id="${o.id}" data-i="${i}">retirer</button>` : ""}</td>
       <td class="n">${qteTxt(l.qte, l.carton)}</td>
       <td class="n ${cls}">${edit ? `<input type="number" min="0" step="${l.carton}" value="${alloc(l)}" data-k="al-${o.id}-${i}" data-ch="alloc" data-id="${o.id}" data-i="${i}" title="Bouteilles accordées"><br><span class="sous">${Math.max(0, vv.dispo)} dispo</span>` : qteTxt(alloc(l), l.carton)}</td></tr>`;
   }).join("");
@@ -809,7 +823,7 @@ function orderPane(o) {
   return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(c.ville)}</h2>
     <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· livraison souhaitée avant le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
-  <table class="lignes"><tr><th>Cuvée · habillage</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
+  <table class="lignes"><tr><th>Vin, habillage, impression</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
   ${ajout}${arb}
   <label class="cf-label">Consignes pour l'étiquetage<textarea rows="2" data-k="nt-${o.id}" data-ch="notes" data-id="${o.id}" placeholder="Variantes de dernière minute, cartons à part, palette filmée…" style="font-weight:400">${esc(o.notes)}</textarea></label>
   ${o.lignes.length ? blocCond(o) : ""}
@@ -861,7 +875,7 @@ function tabDetail(o) {
     return `<div class="tligne ${fini ? "fini" : ""}">
       <div class="haut">${btl(l.cuvee)}<div style="min-width:0"><div class="nm">${cuvLib(l.cuvee)}</div>${(l.mises || []).length ? `<div class="hb">Mise ${esc(l.mises.join(", "))}</div>` : ""}</div>
         <div class="q"><b>${n} × ${l.carton}</b><span>${alloc(l)} bouteilles</span></div></div>
-      ${detailHab(l)}
+      ${detailHab(l)}${detailImp(o, l)}
       <div class="etapes">${etape(l, i, "ce", "Contre-étiquettes")}${etape(l, i, "et", "Étiquetées")}${etape(l, i, "ca", "En cartons")}</div>
       <div class="etapes"><span class="muted" style="font-size:15px">Cartons faits</span><div class="cpt"><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="-1" ${ro ? "disabled" : ""} aria-label="Un carton de moins">−</button><b>${l.faits} / ${n}</b><button data-act="tcnt" data-id="${o.id}" data-i="${i}" data-v="1" ${ro ? "disabled" : ""} aria-label="Un carton de plus">+</button></div></div>
     </div>`; }).join("")}
@@ -893,14 +907,15 @@ function vTV() {
         <div class="k">En cours · réf. ${cur.num}${cur.lot ? " · lot " + esc(cur.lot.num) : ""} · ${esc(cli(cur.client).nom)} · ${cur.enl ? "enlèvement " + fmtD(cur.enl.date) : "pour le " + fmtD(cur.souhaitee)}</div>
         <div class="titre">${esc(cuv(l.cuvee).nom)}</div>
         <div class="det">Habillage ${esc(hab(l.hab).nom)}</div>
+        <div class="det imp">Impression <b class="${impDe(cur, l) === undefined ? "achoisir" : ""}">${nomImp(impDe(cur, l))}</b>${(impDe(cur, l) || {}).prog ? ` · ${esc(impDe(cur, l).prog)}` : ""}</div>
         ${cur.notes ? `<div class="cons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z M12 10v4.5 M12 17.4v.1"/></svg><span>${esc(cur.notes)}</span></div>` : ""}
         <div class="pr"><div class="cf-progression"><span style="width:${Math.min(100, l.faits / nbCartons(l) * 100)}%"></span></div><b>${l.faits} / ${nbCartons(l)} cartons</b></div>
         <div class="ets"><span class="${l.et ? "f" : ""}">${l.et ? "Étiquettes posées" : "Étiquettes à poser"}</span><span class="${l.faits >= nbCartons(l) ? "f" : ""}">${l.faits >= nbCartons(l) ? "Cartons faits" : `Reste ${nbCartons(l) - l.faits} carton${nbCartons(l) - l.faits > 1 ? "s" : ""}`}</span></div>
       </div><div class="d"><span>Cartons de ${l.carton}</span><b>${nbCartons(l)}</b></div></section>`
       : `<section class="tvc"><div class="g"><div class="k">En cours</div><div class="titre" style="color:var(--encre-3)">Aucune préparation en cours</div><div class="det">${todo.length ? "Prochaine : " + esc(cli(todo[0].client).nom) : "Rien à préparer pour le moment"}</div></div></section>`}
-    <table class="tvt"><thead><tr><th>Ensuite</th><th>Client</th><th>Habillage</th><th>Cartons</th></tr></thead><tbody>
-      ${ensuite.slice(0, place).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
-      ${prets.slice(0, Math.max(0, place + 1 - Math.min(place, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
+    <table class="tvt i"><thead><tr><th>Ensuite</th><th>Client</th><th>Habillage</th><th>Impression carton</th><th>Cartons</th></tr></thead><tbody>
+      ${ensuite.slice(0, place).map(e => `<tr class="${flashIds.has(e.o.id) ? "flash" : ""}"><td class="f">${esc(cuv(e.l.cuvee).nom)}</td><td>${esc(cli(e.o.client).nom)}${urg(e.o) ? ` <span class="cf-statut cf-statut-attention">urgent</span>` : ""}</td><td class="m">${esc(hab(e.l.hab).nom)}</td><td class="m${impDe(e.o, e.l) === undefined ? " achoisir" : ""}">${nomImp(impDe(e.o, e.l))}</td><td class="f">${nbCartons(e.l)} × ${e.l.carton}</td></tr>`).join("")}
+      ${prets.slice(0, Math.max(0, place + 1 - Math.min(place, ensuite.length))).map(o => `<tr class="pret"><td class="f"><span class="cf-statut cf-statut-ok">${o.statut === "enlevement" ? "Enlèvement réservé" : "Prête"}</span></td><td>${esc(cli(o.client).nom)}</td><td class="m" colspan="2">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) : "enlèvement à réserver"}</td><td class="f">${o.colis || totCartons(o)} colis</td></tr>`).join("")}
     </tbody></table>
     ${!ensuite.length && !prets.length ? `<div class="tvvide">Rien d'autre à préparer.</div>` : ""}
   </div>`;
@@ -1070,6 +1085,7 @@ function genMail() {
 </script>
 <script src="commandes-lots.js"></script>
 <script src="commandes-habillages.js"></script>
+<script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-serie.js"></script>
 <script>

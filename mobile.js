@@ -156,7 +156,7 @@
   const fond = document.createElement("div"); fond.className = "m-fond"; corps.appendChild(fond);
   if (APP === "commandes") document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b || !mq.matches) return; const a = b.dataset.act;
-    if (["order", "mail", "hab", "par", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
+    if (["order", "mail", "hab", "imp", "impcreer", "par", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
     if (["torder", "tserie", "serie"].includes(a)) { corps.classList.add("m-prep"); window.scrollTo(0, 0); } if (["selvide", "tready"].includes(a)) corps.classList.remove("m-prep");
     if (["filtre", "pctab", "parl"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
   });

@@ -1,6 +1,6 @@
 /* Commandes : Paramètres (clients, vins, habillages, cartons et palettes, transporteurs). Rien ne s'efface : on retire. */
 "use strict";
-const PAR = { clients: ["Clients", "Ajouter un client"], cuvees: ["Vins", "Ajouter un vin"], habs: ["Habillages", "Nouvel habillage"], cartons: ["Cartons et palettes", ""], transp: ["Transporteurs", "Ajouter un transporteur"] };
+const PAR = { clients: ["Clients", "Ajouter un client"], cuvees: ["Vins", "Ajouter un vin"], habs: ["Habillages", "Nouvel habillage"], imps: ["Impressions carton", "Nouvelle impression"], cartons: ["Cartons et palettes", ""], transp: ["Transporteurs", "Ajouter un transporteur"] };
 /* Évènement « par » : enregistre une fiche ; un transporteur renommé suit dans les enlèvements */
 function appliquerPar(S, p, t) {
   if (!PAR[p.liste] || !p.fiche || !p.fiche.id) return; const l = S[p.liste], x = l.find(y => y.id === p.fiche.id), avant = x && x.nom; if (x) Object.assign(x, p.fiche); else l.push({ ...(p.liste === "cuvees" ? { stock: 0, res: 0, kg: 1.3, coul: "blanc" } : {}), ...p.fiche });
@@ -9,7 +9,7 @@ function appliquerPar(S, p, t) {
 const actifs = (l, garde) => S[l].filter(x => !x.off || x.id === garde);
 function pcPar() {
   const c = PAR[ui.par] ? ui.par : "clients", bt = PAR[c][1]; const tabs = `<nav class="cf-onglets" aria-label="Paramètres">${Object.entries(PAR).map(([k, [lib]]) => `<a href="#" data-act="parl" data-v="${k}" ${k === c ? 'aria-current="page"' : ""}>${lib}</a>`).join("")}</nav>`;
-  const tete = `<div class="cf-barre"><h1>Paramètres</h1>${bt ? `<div class="cf-actions"><button class="btn p" data-act="${c === "habs" ? "hab" : "par"}" data-id="nouveau">${bt}</button></div>` : ""}</div>${tabs}`; if (c === "habs") return tete + corpsHabs(); if (c === "cartons") return tete + parCartons();
+  const tete = `<div class="cf-barre"><h1>Paramètres</h1>${bt ? `<div class="cf-actions"><button class="btn p" data-act="${c === "habs" ? "hab" : c === "imps" ? "imp" : "par"}" data-id="nouveau">${bt}</button></div>` : ""}</div>${tabs}`; if (c === "habs") return tete + corpsHabs(); if (c === "imps") return tete + corpsImps(); if (c === "cartons") return tete + parCartons();
   const l = S[c].slice().sort((a, b) => !!a.off - !!b.off || (c === "cuvees" ? 0 : a.nom.localeCompare(b.nom))), s = ui.parId === "nouveau" ? { id: "", nom: "" } : l.find(x => x.id === ui.parId);
   const T = { clients: ["Client", "Ville", "Mail"], cuvees: ["Vin", "Couleur"], transp: ["Transporteur"] }[c], R = { clients: x => [x.ville, x.email], cuvees: x => [NOM_COUL[x.coul]], transp: () => [] }[c];
   const ch = (n, lib, v, plus = "") => `<label class="cf-label">${lib}<input name="${n}" value="${esc(v ?? "")}" ${plus || 'type="text"'}></label>`, cx = (n, lib, v) => `<label class="cx"><input type="checkbox" name="${n}" ${v ? "checked" : ""}> ${lib}</label>`;
