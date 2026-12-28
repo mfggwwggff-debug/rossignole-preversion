@@ -149,12 +149,15 @@ const Domaine = (() => {
   /* Changement d'adresse : une autre page s'ouvre en haut ; une fiche ouverte ou fermée dans la même page laisse la liste en place, centrée sur l'élément choisi */
   function naviguer(dessiner) {
     let page = location.hash.split("?")[0], choisi = ""; const calme = matchMedia("(prefers-reduced-motion: reduce)"), tel = matchMedia("(max-width: 860px)"), adresse = e => e.dataset.href || e.getAttribute("href") || "";
-    const actuel = () => document.querySelector(".cf-detail") && [...document.querySelectorAll('main tr[aria-selected="true"], main a.cv[aria-current="true"]')][0];
+    const actuel = () => document.querySelector(".cf-detail") && [...document.querySelectorAll('main tr[aria-selected="true"], main a.cv[aria-current="true"], main a.pc[aria-current="true"]')][0];
     const noter = () => { const e = actuel(); choisi = e ? adresse(e) : ""; }; setTimeout(noter, 0);
     addEventListener("hashchange", () => {
       const y = scrollY, avant = choisi, meme = page === location.hash.split("?")[0]; page = location.hash.split("?")[0]; dessiner(); noter();
-      const e = !meme || document.querySelector("main .messages") ? null : actuel() || (avant && [...document.querySelectorAll("main tr[data-href], main a.cv")].find(x => adresse(x) === avant));
-      if (!e) { scrollTo(0, 0); return; } scrollTo(0, y); if (!tel.matches) e.scrollIntoView({ block: "center", inline: "nearest", behavior: calme.matches ? "auto" : "smooth" });
+      const e = !meme || document.querySelector("main .messages") ? null : actuel() || (avant && [...document.querySelectorAll("main tr[data-href], main a.cv, main a.pc")].find(x => adresse(x) === avant));
+      if (!e) { scrollTo(0, 0); return; } scrollTo(0, y);
+      /* Plan plus large que la place : le faire glisser pour que la cuve choisie soit au milieu */
+      const pl = e.closest(".plan-d"); if (pl) { const r = e.getBoundingClientRect(), p = pl.getBoundingClientRect(); pl.scrollLeft += r.left + r.width / 2 - p.left - p.width / 2; }
+      if (!tel.matches) { const r = e.getBoundingClientRect(); scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - innerHeight / 2), behavior: calme.matches ? "auto" : "smooth" }); }
     });
   }
 
