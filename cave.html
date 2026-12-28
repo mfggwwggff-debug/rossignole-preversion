@@ -418,23 +418,32 @@ function ajouter(e, v, compo, infos) {
 }
 
 /* Répartition d'un assemblage : reprise fidèle de la macro CalculerRepartitionCuves
-   (chaque source est répartie au prorata de la place des cibles, méthode des plus forts restes). */
+   (chaque source est répartie au prorata de la place des cibles, méthode des plus forts restes), avec une correction :
+   la macro arrondissait cuve par cuve, et les arrondis tombaient toujours dans les mêmes cuves (52 HL dans une cuve de 50).
+   Ici, le total de chaque cuve de destination est arrondi d'abord, puis les lignes s'y ajustent : aucune cuve ne déborde. */
+const enPas = (v, pas) => Math.floor(+v / pas + 1e-6); /* jamais plus que le vin ou la place disponibles */
 function repartir(sources, cibles, pas) {
   pas = +pas || 1;
-  const src = sources.filter(s => s.cuve && +s.vol > 0).map(s => ({ ...s, u: Math.round(+s.vol / pas) }));
-  const dst = cibles.filter(c => c.cuve && +c.vol > 0).map(c => ({ ...c, u: Math.round(+c.vol / pas) }));
+  const src = sources.filter(s => s.cuve && +s.vol > 0).map(s => ({ ...s, u: enPas(s.vol, pas) }));
+  const dst = cibles.filter(c => c.cuve && +c.vol > 0).map(c => ({ ...c, u: enPas(c.vol, pas) }));
   const totS = src.reduce((x, s) => x + s.u, 0), totD = dst.reduce((x, c) => x + c.u, 0);
   if (!src.length && !dst.length) return { erreur: "L'assemblage est vide." };
   if (!src.length) return { erreur: "Renseignez au moins une cuve d'origine avec un volume." };
   if (!dst.length) return { erreur: "Renseignez au moins une cuve de destination avec un volume." };
   if (totD < totS) return { erreur: `Pas assez de place : ${hl(r2(totS * pas))} à transférer pour ${hl(r2(totD * pas))} disponibles, il manque ${hl(r2((totS - totD) * pas))}.` };
-  const m = src.map(s => {
-    const reste = []; let somme = 0;
-    const ligne = dst.map((c, j) => { const t = s.u * (c.u / totD); const f = Math.trunc(t); reste[j] = t - f; somme += f; return f; });
-    let diff = s.u - somme;
-    while (diff > 0) { let max = -1, idx = 0; reste.forEach((r, j) => { if (r > max) { max = r; idx = j; } }); ligne[idx]++; reste[idx] = -1; diff--; }
-    return ligne.map(u => r2(u * pas));
-  });
+  const q = src.map(s => dst.map(k => s.u * k.u / totD)), g = q.map(l => l.map(x => Math.floor(x + 1e-9))), plus = q.map(l => l.map(() => 0));
+  const col = dst.map(k => totS * k.u / totD), T = col.map(x => Math.floor(x + 1e-9)); let manque = totS - T.reduce((a, b) => a + b, 0);
+  col.map((x, j) => [x - T[j], j]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, j]) => { if (manque > 0) { T[j]++; manque--; } });
+  const R = src.map((s, i) => s.u - g[i].reduce((a, b) => a + b, 0)), C = T.map((t, j) => t - g.reduce((a, l) => a + l[j], 0)), part = (i, j) => q[i][j] - g[i][j];
+  src.flatMap((_, i) => dst.map((_, j) => [i, j])).filter(([i, j]) => part(i, j) > 1e-9).sort((a, b) => part(...b) - part(...a)).forEach(([i, j]) => { if (R[i] > 0 && C[j] > 0) { plus[i][j] = 1; R[i]--; C[j]--; } });
+  /* Une unité ne trouve plus sa place : on en déplace une autre (chemin alterné) */
+  src.forEach((_, i0) => { while (R[i0] > 0) {
+    const vu = new Map(), file = [i0], lignes = new Map([[i0, -1]]); let fin = -1;
+    while (file.length && fin < 0) { const i = file.shift(); for (let j = 0; j < dst.length && fin < 0; j++) { if (vu.has(j) || plus[i][j] || !(part(i, j) > 1e-9)) continue; vu.set(j, i); if (C[j] > 0) fin = j; else src.forEach((_, k) => { if (plus[k][j] && !lignes.has(k)) { lignes.set(k, j); file.push(k); } }); } }
+    if (fin < 0) { const j = C.findIndex(x => x > 0); if (j < 0) break; plus[i0][j]++; C[j]--; R[i0]--; continue; }
+    C[fin]--; R[i0]--; for (let j = fin; ;) { const i = vu.get(j); plus[i][j] = 1; if (i === i0) break; const avant = lignes.get(i); plus[i][avant] = 0; j = avant; }
+  } });
+  const m = g.map((l, i) => l.map((x, j) => r2((x + plus[i][j]) * pas)));
   const totCol = dst.map((c, j) => r2(m.reduce((x, l) => x + l[j], 0)));
   return { sources: src.map(s => ({ cuve: s.cuve, vol: r2(s.u * pas) })), cibles: dst.map(c => ({ cuve: c.cuve, vol: r2(c.u * pas) })), matrice: m, totCol, total: r2(totS * pas) };
 }
@@ -523,17 +532,40 @@ function calculerEtat(ops, jusqua) {
   return { E, anomalies };
 }
 
+/* Ancien arrondi, gardé pour relire les assemblages déjà appliqués au 28/12/2026 : leurs volumes ne doivent pas bouger */
+function repartirAvant(sources, cibles, pas) {
+  pas = +pas || 1;
+  const src = sources.filter(s => s.cuve && +s.vol > 0).map(s => ({ ...s, u: Math.round(+s.vol / pas) }));
+  const dst = cibles.filter(c => c.cuve && +c.vol > 0).map(c => ({ ...c, u: Math.round(+c.vol / pas) }));
+  const totS = src.reduce((x, s) => x + s.u, 0), totD = dst.reduce((x, c) => x + c.u, 0);
+  if (!src.length && !dst.length) return { erreur: "L'assemblage est vide." };
+  if (!src.length) return { erreur: "Renseignez au moins une cuve d'origine avec un volume." };
+  if (!dst.length) return { erreur: "Renseignez au moins une cuve de destination avec un volume." };
+  if (totD < totS) return { erreur: `Pas assez de place : ${hl(r2(totS * pas))} à transférer pour ${hl(r2(totD * pas))} disponibles, il manque ${hl(r2((totS - totD) * pas))}.` };
+  const m = src.map(s => {
+    const reste = []; let somme = 0;
+    const ligne = dst.map((c, j) => { const t = s.u * (c.u / totD); const f = Math.trunc(t); reste[j] = t - f; somme += f; return f; });
+    let diff = s.u - somme;
+    while (diff > 0) { let max = -1, idx = 0; reste.forEach((r, j) => { if (r > max) { max = r; idx = j; } }); ligne[idx]++; reste[idx] = -1; diff--; }
+    return ligne.map(u => r2(u * pas));
+  });
+  const totCol = dst.map((c, j) => r2(m.reduce((x, l) => x + l[j], 0)));
+  return { sources: src.map(s => ({ cuve: s.cuve, vol: r2(s.u * pas) })), cibles: dst.map(c => ({ cuve: c.cuve, vol: r2(c.u * pas) })), matrice: m, totCol, total: r2(totS * pas) };
+}
+
 /* Volumes d'un assemblage : sources sans volume = toute la cuve ; cibles sans volume = place disponible. */
 function resoudreAssemblage(o, E) {
+  const ancien = o.type === "assemblage" && !o.arrondi;
   const ids = new Set(o.sources.map(s => s.cuve));
   const sources = o.sources.map(s => ({ cuve: s.cuve, vol: s.vol === null || s.vol === undefined || s.vol === "" ? (E[s.cuve] || {}).vol || 0 : +s.vol }));
   const cibles = o.cibles.map(c => { const cu = cuveParId(c.cuve) || {}; const e = E[c.cuve] || etatVide();
     return { cuve: c.cuve, vol: c.vol === null || c.vol === undefined || c.vol === "" ? placeCible(e, cu, ids.has(c.cuve)) || 0 : +c.vol }; });
   /* Les cuves fixes se remplissent d'abord ; une cuve à plafond mobile sans volume prend le reste. */
-  let reste = r2(sources.reduce((a, x) => a + (+x.vol || 0), 0) - cibles.reduce((a, x) => a + (+x.vol || 0), 0));
-  cibles.forEach((x, i) => { const cu = cuveParId(x.cuve) || {}, v = o.cibles[i].vol; if (!cu.flexible || !(v === null || v === undefined || v === "") || reste <= 0) return; const p = cu.cap ? Math.max(0, r2(cu.cap - (ids.has(x.cuve) ? 0 : (E[x.cuve] || {}).vol || 0))) : Infinity; x.vol = Math.min(reste, p); reste = r2(reste - x.vol); });
   /* Un fût se compte au litre près */
-  return repartir(sources, cibles, sources.some(s => (cuveParId(s.cuve) || {}).genre) ? .01 : o.pas || S.reglages.pas || 1);
+  const pas = sources.some(s => (cuveParId(s.cuve) || {}).genre) ? .01 : o.pas || S.reglages.pas || 1, compte = l => l.reduce((a, x) => a + (ancien ? (+x.vol || 0) / pas : enPas(x.vol || 0, pas)), 0);
+  let reste = r2((compte(sources) - compte(cibles)) * pas);
+  cibles.forEach((x, i) => { const cu = cuveParId(x.cuve) || {}, v = o.cibles[i].vol; if (!cu.flexible || !(v === null || v === undefined || v === "") || reste <= 0) return; const p = cu.cap ? Math.max(0, r2(cu.cap - (ids.has(x.cuve) ? 0 : (E[x.cuve] || {}).vol || 0))) : Infinity; x.vol = Math.min(reste, p); reste = r2(reste - x.vol); });
+  return (ancien ? repartirAvant : repartir)(sources, cibles, pas);
 }
 
 /* Sucres estimés à partir de la densité du moût (à 20 °C) : sucres ≈ 2,6 × (D − 1000) − 22 g/L (table OIV, à ± 2 g/L entre 1050 et 1110). */

@@ -72,7 +72,7 @@ function confirmerAsm(m) {
   const vers = d.querySelector("[data-asm-fermer]"); if (vers) vers.addEventListener("click", () => d.close("non"));
   d.addEventListener("click", e => { if (e.target === d) d.close("non"); });
   d.addEventListener("close", () => { const date = (d.querySelector('[name="date"]') || {}).value || auj(), oui = d.returnValue === "oui"; const refaire = d.returnValue === "refaire"; d.remove(); if (refaire) { reprendre(m, true); return; } if (!oui) return;
-    const o = { type: "assemblage", date, heure: date === auj() ? heureAct() : "23:00", qui: S.utilisateur, nom: m.nom, lot: m.a.lot || m.nom, pas: m.a.pas, sources: r.sources, cibles: r.cibles };
+    const o = { type: "assemblage", arrondi: 2, date, heure: date === auj() ? heureAct() : "23:00", qui: S.utilisateur, nom: m.nom, lot: m.a.lot || m.nom, pas: m.a.pas, sources: r.sources, cibles: r.cibles };
     if (enregistrerOp(o)) { m.a.op = o.id; sauver(); ui.flash = [{ txt: `« ${esc(m.nom)} » est appliqué. <a href="${lien("cuverie", { f: "occupees" })}">Voir la cuverie</a>`, cat: "ok" }]; } rendre(); scrollTo(0, 0); });
   d.showModal();
 }
