@@ -1,38 +1,49 @@
 /* L'écran tactile de la cuverie de Sancerre : le plan des cuves (ou la liste), une fiche, et la mesure au pavé numérique.
    Tout passe par le même journal que le reste de Cave. Après deux minutes sans rien toucher, on revient au plan et le nom choisi s'efface. */
 "use strict";
-const EC = { lieu: "Cuverie", vue: "plan", sel: null, mode: "fiche", champ: "densite", densite: "", temp: "", etat: "", cuvee: "", qui: "", err: "", retour: false };
+const EC = { lieu: "Cuverie", vue: "plan", sel: null, mode: "fiche", champ: "densite", densite: "", temp: "", etat: "", cuvee: "", nom: "", qui: "", err: "", retour: false };
 const REPOS = 120000, LIEUX_EC = { "Cuverie": "Cuverie", "Réception vendange": "Réception Vendange", "Cave fûts": "Cave futs", "Enterrée": "Enterrée" };
 const affichage = () => !!Domaine.utilisateur().affichage;
-/* Les salles du plan, à la taille de l'écran. Les cuves viennent du plan de Cave ; « x0 » et « w » disent quelle partie on montre. */
+/* Les salles du plan, à la taille de l'écran. Les cuves viennent du plan de Cave ; « x0 » et « w » disent quelle partie on montre.
+   « rang » écarte les cuves rondes de la réception, en pixels, pour les dessiner plus grandes sans changer leur ordre. */
 const SALLES = {
   "Cuverie": { plan: 1, x0: 0, w: 777, h: 226, L: 1360, R: 47, murs: [[[0, 125], [0, 0], [777, 0], [777, 92]], [[777, 128], [777, 226], [174, 226]], [[100, 226], [0, 226], [0, 200]]], mots: [["Vers les bouteilles", 8, 154], ["Vers la cave fûts", 676, 106]] },
-  "Réception vendange": { plan: 0, x0: 0, w: 1000, h: 236, L: 1360, R: 49, murs: [[[190, 0], [0, 0], [0, 236], [1000, 236], [1000, 0], [280, 0]]], mots: [] },
+  "Réception vendange": { plan: 0, x0: 0, w: 1000, h: 236, L: 1360, R: 62, rang: { P11: 80, P10: 216, P9: 367, F2: 503, F1: 639, P8: 790, P7: 926, P6: 1062, P5: 1198, P12: 80, P13: 80, F7: 790, F8: 926, T2: 1062, T3: 1198 }, murs: [[[190, 0], [0, 0], [0, 236], [1000, 236], [1000, 0], [280, 0]]], mots: [] },
   "Cave fûts": { plan: 1, x0: 777, w: 223, h: 226, L: 652, R: 74, murs: [[[777, 92], [777, 0], [1000, 0], [1000, 226], [777, 226], [777, 128]]], mots: [["Vers la cuverie", 783, 106], ["6 fûts", 936, 78]], futs: true },
 };
 const cuvesEc = l => cuvesApp("S").filter(c => c.loc === LIEUX_EC[l]);
 const boutonEc = (acte, v, texte, oui, plus = "") => `<button type="button" data-ec="${acte}" data-v="${esc(v)}" ${oui !== undefined ? `aria-pressed="${!!oui}"` : ""} ${plus}>${texte}</button>`;
 const quandEc = m => m.date === auj() ? `aujourd'hui${m.heure ? " à " + heure(m.heure) : ""}` : `le ${dateC(m.date)}`;
-const mesuresEc = e => e.mesures.filter(m => !e.depuis || m.date >= e.depuis);
+/* Une cuve vide garde ses mesures dans le journal, mais n'en montre plus */
+const mesuresEc = e => e.vol > 0 ? e.mesures.filter(m => !e.depuis || m.date >= e.depuis) : [];
 /* « SB 26 Saint-Satur » s'écrit sur deux lignes dans la cuve ; les noms longs sont raccourcis */
 function lotCourt(lot) { const t = String(lot || "").replace(/^Sancerre (blanc|rosé|rouge)/, (_, c) => ({ blanc: "Blanc", rosé: "Rosé", rouge: "Rouge" }[c])).replace(/\b20(\d\d)\b/, "$1").replace("Saint-", "St-").split(" "); const a = t.length > 1 && /^\d+$/.test(t[1]) ? t.splice(0, 2).join(" ") : t.shift(); const b = t.join(" "); return [a, b.length > 9 ? b.slice(0, 8) + "…" : b]; }
 
+/* Fermentation : des bulles pétillent sur la partie remplie du contour. Le délai suit l'horloge, pour qu'un nouveau dessin ne les fasse pas repartir. */
+function bullesEc(L, H, carre, n, teinte, cle) {
+  const m = 5, R = L / 2 - m, a = L / 2 - m, h = H - 2 * m, tour = 4 * a + 2 * h, graine = [...cle].reduce((x, k) => x * 31 + k.charCodeAt(0) >>> 0, 7), hasard = i => { const x = Math.sin(graine % 9973 + i * 78.233) * 43758.5453; return x - Math.floor(x); }, nombre = Math.max(4, Math.round(n / 9));
+  const point = f => { if (!carre) return [L / 2 - R * Math.sin(f * 2 * Math.PI), L / 2 + R * Math.cos(f * 2 * Math.PI)]; let d = f * tour; if (d < a) return [L / 2 - d, H - m]; d -= a; if (d < h) return [m, H - m - d]; d -= h; if (d < 2 * a) return [m + d, m]; d -= 2 * a; if (d < h) return [L - m, m + d]; return [L - m - (d - h), H - m]; };
+  return Array.from({ length: nombre }, (_, i) => { const [x, y] = point((i + .15 + .7 * hasard(i)) / nombre * n / 100), duree = 1.7 + 1.5 * hasard(i + 40); return `<circle class="bulle" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.4 + 2.4 * hasard(i + 80)).toFixed(1)}" style="stroke:color-mix(in srgb, ${teinte} 62%, #1E1E1E);animation-duration:${duree.toFixed(2)}s;animation-delay:-${((performance.now() / 1000 + 9 * hasard(i + 120)) % duree).toFixed(2)}s"/>`; }).join("");
+}
+
+/* Un nom donné à la main : deux lignes dans une cuve carrée, une seule dans une ronde */
+function nomCourt(nom, carre, max) { const coupe = (t, n) => t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t, mots = nom.split(/\s+/); if (!carre) return [coupe(nom, max)]; let a = mots.shift(); while (mots.length && (a + " " + mots[0]).length <= max) a += " " + mots.shift(); return [a, ...(mots.length ? nomCourt(mots.join(" "), mots.length > 1, max) : [])].slice(0, 3).map(t => coupe(t, max)); }
 function cuveEc(c, g) {
   const e = ETAT.E[c.id], p = e.vol > 0, L = Math.round(g.l), H = Math.round(g.h), m = 5, R = L / 2 - m, ici = EC.sel === c.id, petit = !g.carre && L < 110, [a, b] = lotCourt(e.lot), code = codeCuvee(e);
   const tour = g.carre ? `M${L / 2} ${H - m}H${m}V${m}H${L - m}V${H - m}Z` : `M${L / 2} ${L / 2 + R}A${R} ${R} 0 1 1 ${L / 2} ${L / 2 - R}A${R} ${R} 0 1 1 ${L / 2} ${L / 2 + R}Z`, n = p ? c.cap ? Math.min(100, Math.max(3, e.vol / c.cap * 100)) : 60 : 0;
-  return `<button type="button" class="ec-c ${p ? "" : "v"} ${ici ? "ici" : ""}" data-ec="cuve" data-v="${esc(c.id)}" aria-pressed="${ici}" aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}" style="${g.x !== undefined ? `position:absolute;left:${Math.round(g.x)}px;top:${Math.round(g.y)}px;` : ""}width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path class="bord${c.flexible ? " fl" : ""}" d="${tour}"/>${p ? `<path class="creux" d="${tour}"/><path class="jauge" d="${tour}" pathLength="100" stroke="${(VINS[e.couleur] || ["#BDB6A9"])[0]}" stroke-dasharray="${n} 100"/>` : ""}</svg><b>${esc(c.nom)}</b>${p ? `<strong>${nb(e.vol, 0)} HL</strong>${code ? `<span class="cd${code.length > 5 ? g.carre ? " l" : " l r" : ""}">${code}</span>` : `<span>${esc(petit ? a.split(" ")[0].slice(0, 6) : a)}</span>${g.carre && b ? `<span>${esc(b)}</span>` : ""}`}` : `<span>vide</span>${c.cap ? `<span>${nb(c.cap, 0)} HL</span>` : ""}`}</button>`;
+  return `<button type="button" class="ec-c ${!g.carre && L > 110 ? "g" : ""} ${p ? "" : "v"} ${ici ? "ici" : ""}" data-ec="cuve" data-v="${esc(c.id)}" aria-pressed="${ici}" aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(nomOuLot(e))}, ${nb(e.vol)} hectolitres` : "vide"}" style="${g.x !== undefined ? `position:absolute;left:${Math.round(g.x)}px;top:${Math.round(g.y)}px;` : ""}width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path class="bord${c.flexible ? " fl" : ""}" d="${tour}"/>${p ? `<path class="creux" d="${tour}"/><path class="jauge" d="${tour}" pathLength="100" stroke="${(VINS[e.couleur] || ["#BDB6A9"])[0]}" stroke-dasharray="${n} 100"/>${enFermentation(e) ? bullesEc(L, H, g.carre, n, (VINS[e.couleur] || ["#BDB6A9"])[0], c.id) : ""}` : ""}</svg><b>${esc(c.nom)}</b>${p ? `<strong>${nb(e.vol, 0)} HL</strong>${code ? `<span class="cd${code.length > 5 ? g.carre ? " l" : " l r" : ""}">${code}</span>` : e.nom ? nomCourt(e.nom, g.carre, g.carre ? Math.max(6, Math.floor((L - 26) / 7.6)) : petit ? 7 : 9).map(t => `<span class="nm">${esc(t)}</span>`).join("") : `<span>${esc(petit ? a.split(" ")[0].slice(0, 6) : a)}</span>${g.carre && b ? `<span>${esc(b)}</span>` : ""}`}` : `<span>vide</span>${c.cap ? `<span>${nb(c.cap, 0)} HL</span>` : ""}`}</button>`;
 }
 function planEc(l) {
   const P = SALLES[EC.lieu], cuves = cuvesEc(EC.lieu), placees = new Set(); let html = "";
   if (P) {
     const sx = (P.L - 12) / P.w, sy = 640 / P.h, px = x => 6 + (x - P.x0) * sx, py = y => 6 + y * sy, piece = PLANS[P.plan];
-    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); return cuveEc(c, b ? { x: px(x) + 3, y: py(y), l: a * sx - 6, h: b * sy, carre: true } : { x: px(x) - P.R, y: py(y) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
+    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); return cuveEc(c, b ? { x: px(x) + 3, y: py(y), l: a * sx - 6, h: b * sy, carre: true } : { x: (P.rang && P.rang[nom] || px(x)) - P.R, y: py(y) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
     html = `<div class="ec-salle" style="width:${P.L}px"><svg width="${P.L}" height="652" viewBox="0 0 ${P.L} 652" aria-hidden="true"><path d="${P.murs.map(t => t.map(([x, y], i) => `${i ? "L" : "M"}${px(x)} ${py(y)}`).join("")).join("")}"/></svg>${P.mots.map(([t, x, y]) => `<span class="mot" style="left:${Math.round(px(x))}px;top:${Math.round(py(y) - 8)}px">${t}</span>`).join("")}${P.futs ? piece.futs.map(([x, y]) => `<i class="fut" style="left:${Math.round(px(x) - 13)}px;top:${Math.round(py(y + 6) - 23)}px"></i>`).join("") : ""}${dessins}</div>`;
   }
   const autres = cuves.filter(c => !placees.has(c.id)); if (autres.length) html += `<div class="ec-rang">${autres.map(c => cuveEc(c, { l: 130, h: P ? 112 : 190, carre: true })).join("")}</div>`;
   return html;
 }
-const listeEc = () => `<div class="ec-liste">${cuvesEc(EC.lieu).slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr", { numeric: true })).map(c => { const e = ETAT.E[c.id], p = e.vol > 0; return `<button type="button" data-ec="cuve" data-v="${esc(c.id)}" class="${p ? "" : "v"} ${EC.sel === c.id ? "ici" : ""}" aria-pressed="${EC.sel === c.id}">${dessinCuve(c, e)}<b>${esc(c.nom)}</b><strong>${p ? hl(e.vol) : "vide"}</strong><span>${p ? esc(codeAn(e) || e.lot) : c.cap ? hl(c.cap) : "plafond mobile"}</span></button>`; }).join("")}</div>`;
+const listeEc = () => `<div class="ec-liste">${cuvesEc(EC.lieu).slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr", { numeric: true })).map(c => { const e = ETAT.E[c.id], p = e.vol > 0; return `<button type="button" data-ec="cuve" data-v="${esc(c.id)}" class="${p ? "" : "v"} ${EC.sel === c.id ? "ici" : ""}" aria-pressed="${EC.sel === c.id}">${dessinCuve(c, e)}<b>${esc(c.nom)}</b><strong>${p ? hl(e.vol) : "vide"}</strong><span>${p ? esc(codeAn(e) || nomOuLot(e)) : c.cap ? hl(c.cap) : "plafond mobile"}</span></button>`; }).join("")}</div>`;
 
 /* À droite : ce qui demande un coup d'œil, la fiche d'une cuve, ou la mesure */
 function reposEc() {
@@ -43,10 +54,10 @@ function reposEc() {
 }
 function ficheEc(c) {
   const e = ETAT.E[c.id], p = e.vol > 0, mes = mesuresEc(e), m = mes.slice(-1)[0], mq = manqueCuve(c, e);
-  return `<header><div><h2>Cuve ${esc(c.nom)}</h2><p>${p ? `${codeAn(e) ? `<b>${esc(codeAn(e))}</b>, ` : ""}${esc(e.lot)}` : "Vide"}${c.flexible ? ", plafond mobile" : ""}</p></div>${boutonEc("fermer", "", "×", undefined, 'class="x" aria-label="Fermer"')}</header>
-  <div class="ec-vol"><b>${p ? hl(e.vol) : c.cap ? hl(c.cap) : ""}</b><span>${p ? `${c.cap ? `sur ${hl(c.cap)}<br>` : ""}${esc(e.etat || "")}` : "de place"}</span></div>${mq ? `<p class="ec-mq">Il manque ${hl(mq)} pour que la cuve soit pleine.</p>` : ""}
-  ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}</p>${mes.length > 1 ? courbe(mes, 440, 250) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
-  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "Changer l'état" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}</div>`;
+  return `<header><div><h2>Cuve ${esc(c.nom)}</h2><p>${p ? `${codeAn(e) ? `<b>${esc(codeAn(e))}</b>, ` : ""}${e.nom ? `<b>${esc(e.nom)}</b><br>` : ""}${esc(e.lot)}` : "Vide"}${c.flexible ? ", plafond mobile" : ""}</p></div>${boutonEc("fermer", "", "×", undefined, 'class="x" aria-label="Fermer"')}</header>
+  <div class="ec-vol"><b>${p ? hl(e.vol) : c.cap ? hl(c.cap) : ""}</b><span>${p ? `${c.cap ? `sur ${hl(c.cap)}` : ""}` : "de place"}</span></div>${p && e.etat ? `<p class="ec-etat">${esc(e.etat)}</p>` : ""}${mq ? `<p class="ec-mq">Il manque ${hl(mq)} pour que la cuve soit pleine.</p>` : ""}
+  ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}</p>${mes.length > 1 ? courbe(mes, 440, mq ? 150 : e.nom ? 200 : 230) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
+  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}</div>`;
 }
 function mesureEc(c) {
   const champ = (k, nom, u) => `<button type="button" class="ec-ch ${EC.champ === k ? "ici" : ""}" data-ec="champ" data-v="${k}" aria-pressed="${EC.champ === k}"><span>${nom}</span><b>${esc(EC[k])}${EC[k] && u ? " " + u : ""}</b></button>`;
@@ -57,27 +68,81 @@ function mesureEc(c) {
   <p class="ec-err" role="alert">${esc(EC.err)}</p>${boutonEc("enregistrer", "", "Enregistrer", undefined, 'class="p"')}`;
 }
 /* Changer l'état : l'état, puis la cuvée une fois la malolactique passée */
-const opEtatEc = () => { const e = ETAT.E[EC.sel], cu = avantCuvee(EC.etat) ? "" : EC.cuvee; return { type: "etat", date: auj(), heure: heureAct(), qui: EC.qui, cuve: EC.sel, etat: EC.etat, ...(cu && cu !== (codeCuvee(e) || "non") ? { cuvee: cu } : {}) }; };
+const opEtatEc = () => { const e = ETAT.E[EC.sel], cu = avantCuvee(EC.etat) ? "" : EC.cuvee; return { type: "etat", date: auj(), heure: heureAct(), qui: EC.qui, cuve: EC.sel, etat: EC.etat, ...(cu && cu !== (codeCuvee(e) || "non") ? { cuvee: cu } : {}), ...(EC.nom.trim() !== e.nom ? { nomVin: EC.nom.trim() } : {}) }; };
 function etatEc(c) {
   const e = ETAT.E[c.id], cu = cuveesPour("S", e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
   return `<header><div><h2>État, cuve ${esc(c.nom)}</h2><p>${esc(nomVin(e))}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
+  <label class="ec-nom"><span>Nom du vin (facultatif)</span><input data-ec-nom maxlength="30" autocomplete="off" enterkeyhint="done" value="${esc(EC.nom)}" placeholder="${esc(e.lot)}"></label>
   <div class="ec-etats" role="group" aria-label="État">${liste("etat").map(x => boutonEc("etat", x, esc(x), EC.etat === x)).join("")}</div>
   ${avantCuvee(EC.etat) ? "" : `<div class="ec-cuv"><h3>Cuvée${nom ? ` : ${esc(nom[1])}` : ""}</h3><div role="group" aria-label="Cuvée">${cu.map(x => boutonEc("cuvee", x[3], x[3], choisi === x[3], `title="${esc(x[1])}"`)).join("")}${boutonEc("cuvee", "non", "Pas encore", choisi === "non")}</div></div>`}
-  ${EC.etat === "Prêt à la mise" && choisi === "non" ? '<p class="ec-mq">La cuvée n\'est pas encore choisie.</p>' : ""}
-  ${mq ? `<p class="ec-mq">Il manque ${hl(mq.m)} : dans cet état, la cuve doit être pleine.</p>` : ""}
+  ${(m => m.length ? `<p class="ec-mq">${m.join("<br>")}</p>` : "")([EC.etat === "Prêt à la mise" && choisi === "non" ? "La cuvée n'est pas encore choisie." : "", mq ? `La cuve doit être pleine, il manque ${hl(mq.m)}.` : ""].filter(Boolean))}
   <div class="ec-qui" role="group" aria-label="Qui change l'état">${Domaine.operateurs().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>
   <p class="ec-err" role="alert">${esc(EC.err)}</p>${boutonEc("etatok", "", "Enregistrer", undefined, 'class="p"')}`;
 }
 let minuteurEc = null;
 function rendreEcran() {
   S.app = "S"; const c = EC.sel && cuveParId(EC.sel), avis = ui.flash.splice(0).slice(-1)[0], d = new Date();
+  /* Les panneaux sont empilés : « À regarder », la fiche par-dessus, puis la mesure ou l'état. Fermer découvre celui du dessous. */
+  const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : [])], avant = avantEc();
   document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec"><header class="ec-tete"><h1>Cuverie de Sancerre</h1><span id="ec-h">${JOURS[d.getDay()]} ${dateC(auj())}, ${heure(heureAct())}</span><nav>${affichage() ? '<a href="./#ecran">Changer d\'écran</a>' : `<a href="${lien("cuverie")}">Quitter cet écran</a>`}</nav></header>
-    <main><nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav>${EC.vue === "plan" ? planEc() : listeEc()}</main>
-    <aside aria-live="polite">${!c ? reposEc() : EC.mode === "mesure" ? mesureEc(c) : EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? etatEc(c) : ficheEc(c)}</aside>${avis ? `<p class="ec-avis ${avis.cat === "erreur" ? "non" : ""}" role="status">${avis.txt}</p>` : ""}</div></div>`;
-  document.title = "Écran de la cuverie — Domaine, préversion"; const a = document.querySelector(".ec-avis"); if (a) setTimeout(() => a.remove(), 4000);
+    <main><nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav><div class="ec-scene" data-lieu="${esc(EC.lieu)}" data-vue="${EC.vue}">${EC.vue === "plan" ? planEc() : listeEc()}</div></main>
+    <aside aria-live="polite" data-cuve="${c ? esc(c.id) : ""}">${volets.map((v, i) => `<div class="ec-f" ${i < volets.length - 1 ? "inert" : ""}>${v}</div>`).join("")}</aside>${avis ? `<p class="ec-avis ${avis.cat === "erreur" ? "non" : ""}" role="status">${avis.txt}</p>` : ""}</div></div>`;
+  document.title = "Écran de la cuverie — Domaine, préversion"; const a = document.querySelector(".ec-avis"); if (a) setTimeout(() => { a.classList.add("sort"); setTimeout(() => a.remove(), 260); }, 4000);
+  if (avant) glisserEc(avant);
 }
+
+/* ---------- Mouvements. L'écran est redessiné à chaque geste : on garde l'ancien panneau (ou l'ancien plan) le temps qu'il sorte. */
+const COURBE = "cubic-bezier(.32, .72, 0, 1)", DUREE = 420, DUREE_REPOS = 750;
+const calme = matchMedia("(prefers-reduced-motion: reduce)");
+const posX = n => { const t = getComputedStyle(n).transform; return t === "none" ? 0 : new DOMMatrix(t).m41; };
+const bouger = (n, de, a, ms = DUREE) => n.animate(calme.matches ? { opacity: [de ? 0 : 1, a ? 0 : 1] } : { transform: [`translateX(${de})`, `translateX(${a || 0})`] }, { duration: calme.matches ? 200 : ms, easing: COURBE, fill: a ? "forwards" : "none" });
+function avantEc() {
+  const cote = document.querySelector(".ec > aside"), scene = document.querySelector(".ec-scene"); if (!cote || !scene) return null;
+  const volet = cote.querySelector(".ec-f:not(.part):last-of-type") || cote.lastElementChild;
+  return { volet, x: posX(volet), niveau: cote.querySelectorAll(".ec-f:not(.part)").length, cuve: cote.dataset.cuve, scene, lieu: scene.dataset.lieu, vue: scene.dataset.vue };
+}
+function sortir(n, parent, de, vers, ms, avantQui = null) { n.classList.add("part"); n.inert = true; n.setAttribute("aria-hidden", "true"); n.style.transform = ""; n.getAnimations().forEach(a => a.cancel()); parent.insertBefore(n, avantQui); if (vers === null) return n; bouger(n, de, vers, ms).onfinish = () => n.remove(); return n; }
+function glisserEc(av) {
+  const cote = document.querySelector(".ec > aside"), scene = document.querySelector(".ec-scene"), volets = cote.querySelectorAll(".ec-f"), haut = volets[volets.length - 1], ms = EC.repos ? DUREE_REPOS : EC.elan || DUREE; EC.repos = false; EC.elan = 0;
+  if (volets.length < av.niveau && !(cote.dataset.cuve && cote.dataset.cuve !== av.cuve)) sortir(av.volet, cote, `${av.x}px`, "100%", ms);
+  else if (volets.length > av.niveau) bouger(haut, "100%", 0, ms);
+  else if (cote.dataset.cuve !== av.cuve) { const ancien = sortir(av.volet, cote, 0, null, ms, haut); bouger(haut, "100%", 0, ms).onfinish = () => ancien.remove(); }
+  else if (av.x && volets.length > 1) bouger(haut, `${av.x}px`, 0, 260);
+  if (cote.dataset.cuve && cote.dataset.cuve !== av.cuve) { const s = document.querySelector(".ec-c.ici svg, .ec-liste .ici svg"); if (s && !calme.matches) s.animate({ transform: ["scale(.9)", "scale(1)"] }, { duration: 260, easing: "cubic-bezier(.23, 1, .32, 1)" }); }
+  /* Les emplacements se suivent dans l'ordre des boutons, la liste est à gauche du plan */
+  const rang = Object.keys(LIEUX_EC), sens = Math.sign(rang.indexOf(EC.lieu) - rang.indexOf(av.lieu)) || (EC.vue === av.vue ? 0 : EC.vue === "plan" ? 1 : -1);
+  if (sens) { sortir(av.scene, scene.parentNode, 0, `calc(${-sens * 100}% - ${sens * 40}px)`, ms); bouger(scene, `calc(${sens * 100}% + ${sens * 40}px)`, 0, ms); }
+}
+/* Une fiche se pousse vers la droite, au doigt ou à la souris, pour la refermer. Comme « × » : la mesure ramène à la fiche, la fiche au plan. */
+let prise = null, pousse = false;
+document.addEventListener("pointerdown", ev => {
+  if (prise) return; pousse = false; const n = ev.target.closest(".ec-f:not(.part):not([inert])"); if (!n || ev.target.closest("input") || n === n.parentNode.firstElementChild || ev.button) return;
+  prise = { n, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, base: 0, dx: 0, v: 0, x: ev.clientX, t: ev.timeStamp };
+});
+document.addEventListener("pointermove", ev => {
+  const p = prise; if (!p || ev.pointerId !== p.id) return; if (!p.n.isConnected) { prise = null; return; }
+  const ech = p.n.getBoundingClientRect().width / p.n.offsetWidth || 1;
+  if (!pousse) {
+    const dx = ev.clientX - p.x0, dy = ev.clientY - p.y0; if (Math.hypot(dx, dy) < 10) return; if (Math.abs(dy) > Math.abs(dx)) { prise = null; return; }
+    pousse = true; p.base = posX(p.n); p.n.getAnimations().forEach(a => a.cancel()); p.x0 = ev.clientX; try { p.n.setPointerCapture(p.id); } catch (e) { /* doigt déjà levé */ }
+  }
+  const dt = ev.timeStamp - p.t; if (dt > 0) { p.v = .6 * (ev.clientX - p.x) / ech / dt + .4 * p.v; p.x = ev.clientX; p.t = ev.timeStamp; }
+  const d = p.base + (ev.clientX - p.x0) / ech; p.dx = d > 0 ? d : d / 6; p.n.style.transform = `translateX(${p.dx}px)`;
+});
+const lacher = ev => {
+  const p = prise; if (!p || ev.pointerId !== p.id) return; prise = null; if (!pousse || !p.n.isConnected) return;
+  const l = p.n.offsetWidth, v = ev.timeStamp - p.t > 80 ? 0 : p.v;
+  if (ev.type === "pointerup" && p.dx > 0 && (v > .5 || (p.dx > l * .35 && v > -.2))) { EC.err = ""; EC.elan = Math.round(Math.min(DUREE, Math.max(180, (l - p.dx) / Math.max(v, .8)))); if (p.n.parentNode.querySelectorAll(".ec-f:not(.part)").length > 2) EC.mode = "fiche"; else EC.sel = null; rendre(); }
+  else { p.n.style.transform = ""; bouger(p.n, `${p.dx}px`, 0, 260); }
+};
+document.addEventListener("pointerup", lacher); document.addEventListener("pointercancel", lacher);
+/* Le nom se garde à chaque lettre : l'écran peut être redessiné sans le perdre */
+document.addEventListener("input", ev => { if (ev.target.matches("[data-ec-nom]")) EC.nom = ev.target.value; });
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches("[data-ec-nom]")) ev.target.blur(); });
+/* Le clic qui suit un glissé ne doit rien déclencher */
+document.addEventListener("click", ev => { if (pousse) { pousse = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 function reposer() { clearTimeout(minuteurEc); minuteurEc = setTimeout(() => {
-  const { page } = route(); if (page === "ecran") { Object.assign(EC, { sel: null, mode: "fiche", vue: "plan", lieu: "Cuverie", densite: "", temp: "", qui: "", err: "" }); rendre(); } else if (affichage()) { EC.sel = null; EC.qui = ""; location.hash = "#/ecran"; }
+  const { page } = route(); if (page === "ecran") { Object.assign(EC, { sel: null, mode: "fiche", vue: "plan", lieu: "Cuverie", densite: "", temp: "", qui: "", err: "", repos: true }); rendre(); } else if (affichage()) { EC.sel = null; EC.qui = ""; location.hash = "#/ecran"; }
 }, route().page === "ecran" ? REPOS : REPOS * 3); }
 ["pointerdown", "keydown", "input"].forEach(t => document.addEventListener(t, () => { if (document.body.classList.contains("ecran") || affichage()) reposer(); }));
 setInterval(() => { const h = document.getElementById("ec-h"); if (h) h.textContent = `${JOURS[new Date().getDay()]} ${dateC(auj())}, ${heure(heureAct())}`; }, 10000);
@@ -89,13 +154,13 @@ document.addEventListener("click", ev => {
   else if (a === "aller") Object.assign(EC, { sel: v, mode: "fiche", lieu: Object.keys(LIEUX_EC).find(k => LIEUX_EC[k] === cuveParId(v).loc) || EC.lieu });
   else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
   else if (a === "noter") Object.assign(EC, { mode: "mesure", champ: "densite", densite: "", temp: "" });
-  else if (a === "etats") { const e = ETAT.E[EC.sel]; Object.assign(EC, { mode: "etat", etat: e.etat, cuvee: codeCuvee(e) || "non" }); }
+  else if (a === "etats") { const e = ETAT.E[EC.sel]; Object.assign(EC, { mode: "etat", etat: e.etat, cuvee: codeCuvee(e) || "non", nom: e.nom }); }
   else if (a === "etat") EC.etat = v; else if (a === "cuvee") EC.cuvee = v;
   else if (a === "champ") EC.champ = v; else if (a === "qui") EC.qui = v;
   else if (a === "touche") { const t = EC[EC.champ]; EC[EC.champ] = v === "x" ? t.slice(0, -1) : v === "," && (!t || t.includes(",")) ? t : (t + v).slice(0, 6); }
   else if (a === "etatok") {
-    const e = ETAT.E[EC.sel], o = opEtatEc(); EC.err = o.etat === e.etat && !o.cuvee ? "Choisissez un autre état ou une autre cuvée." : !EC.qui ? "Touchez votre nom." : "";
-    if (!EC.err && enregistrerOp(o)) { ui.flash = [{ txt: `Cuve ${esc(cuveParId(EC.sel).nom)} : ${esc(o.etat)}${o.cuvee && o.cuvee !== "non" ? `, ${o.cuvee}` : ""}.`, cat: "ok" }]; EC.mode = "fiche"; }
+    const e = ETAT.E[EC.sel], o = opEtatEc(); EC.err = o.etat === e.etat && !o.cuvee && o.nomVin === undefined ? "Changez l'état, la cuvée ou le nom." : !EC.qui ? "Touchez votre nom." : "";
+    if (!EC.err && enregistrerOp(o)) { ui.flash = [{ txt: `Cuve ${esc(cuveParId(EC.sel).nom)} : ${esc(o.etat)}${o.cuvee && o.cuvee !== "non" ? `, ${o.cuvee}` : ""}${o.nomVin ? `, « ${esc(o.nomVin)} »` : ""}.`, cat: "ok" }]; EC.mode = "fiche"; }
   }
   else if (a === "saisir") { EC.retour = true; aller("saisie", v === "transfert" && !(ETAT.E[EC.sel].vol > 0) ? { type: v, vers: EC.sel } : { type: v, cuve: EC.sel }); return; }
   else if (a === "enregistrer") {

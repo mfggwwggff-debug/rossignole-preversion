@@ -13,7 +13,9 @@ const codeCuvee = e => { const c = cuveeDe(e); return c ? c[3] : ""; };
 const codeAn = e => { const c = codeCuvee(e), a = /^20(\d\d)$/.exec(String(e.mill || "")); return c && a ? `${c} ${a[1]}` : c; };
 document.addEventListener("change", e => { const f = e.target.form, z = f && e.target.name === "etat" && f.querySelector(".ch-cuvee"); if (z) z.hidden = avantCuvee(e.target.value); });
 /* Le vin d'une cuve comme dans la cuverie : code de la cuvée s'il est choisi, puis nom du contenu */
-const nomVin = e => [codeAn(e), e.lot].filter(Boolean).join(", ");
+/* Le nom donné à la main passe devant le nom d'origine, qui reste dans la fiche */
+const nomOuLot = e => e.nom || e.lot || "";
+const nomVin = e => [codeAn(e), nomOuLot(e)].filter(Boolean).join(", ");
 const cuveesPour = (app, coul) => CUVEES.filter(c => c[2] === app && (!coul || String(coul).includes(c[4])));
 const apportsEnAttente = app => Domaine.d.apports.filter(a => a.statut === "attente" && (!app || a.app === app));
 /* Une mise annulée au journal ne compte plus */
