@@ -740,7 +740,7 @@ function detailTraitement(t, fermer) {
     <details><summary class="cf-btn cf-btn-lien" style="padding-left:0">Annuler ce traitement</summary>
       <form data-form="annuler" data-id="${t.id}" class="form-detail" style="margin-top:12px">
         <label class="cf-label">Motif<span class="cf-champ"><input name="motif" placeholder="Ex. : saisi deux fois"></span></label>
-        <label class="cf-label">Votre nom<span class="cf-champ"><input name="qui" value="${esc(S.utilisateur || "")}"></span></label>
+        <label class="cf-label">Votre nom<span class="cf-champ"><select name="qui" required>${S.utilisateur ? "" : '<option value="">Choisir…</option>'}${Domaine.operateurs(S.utilisateur ? [S.utilisateur] : []).map(n => `<option value="${esc(n)}" ${n === S.utilisateur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span></label>
         <p class="cf-aide">Le traitement sort du registre mais reste visible dans « Annulés ».</p>
         <div><button class="cf-btn cf-btn-danger">Annuler le traitement</button></div></form></details>`
       : `<div><a class="cf-btn" href="${lien("saisie", { copier: t.id })}">Ressaisir à partir de celui-ci</a></div>`}
