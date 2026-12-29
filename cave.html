@@ -727,7 +727,7 @@ function nav(page) {
     <p class="grp">Au quotidien</p>${a("saisie", "Saisir une opération")}${a("vendanges", "Vendanges à encuver", apportsEnAttente(S.app).length ? `<span class="cf-badge urgent">${apportsEnAttente(S.app).length}</span>` : "")}${a("fermentations", "Fermentations", enFerm ? `<span class="cf-badge" title="Cuves en fermentation">${enFerm}</span>` : "")}${a("degres", "Degrés")}${a("mises", "Mises en bouteille")}${a("journal", "Journal de cave")}
     <p class="grp">Assemblages et calculs</p>${a("essais", "Essais d'assemblage")}${a("assemblage", "Répartition d'assemblage")}${a("outils", "Outils de calcul")}
     <p class="grp">Documents et réglages</p>${a("imprimables", "Fiches à imprimer")}${a("archives", "Archives")}${a("referentiels", "Paramètres")}
-    <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong><datalist id="dl-operateurs">${Domaine.operateurs().map(v => `<option value="${esc(v)}">`).join("")}</datalist></div>
+    <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong></div>
   </nav>`;
 }
 function messages() {
@@ -865,6 +865,8 @@ function detailCuve(c, fermer) {
   </section>`;
 }
 
+/* « Par » : on choisit dans la liste des personnes, jamais en texte libre. Sur l'écran de la cuverie, le nom déjà touché est repris. */
+const choixQui = () => { const u = affichage() ? EC.qui : S.utilisateur || ""; return `<select name="qui" required>${u ? "" : '<option value="">Choisir…</option>'}${Domaine.operateurs(u ? [u] : []).map(n => `<option value="${esc(n)}" ${n === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`; };
 /* ---------- Saisie d'une opération */
 const TYPES_SAISIE = [["transfert", "Soutirage, transfert", "M4 8h14 M14 4l4 4-4 4 M20 17H6 M10 13l-4 4 4 4"], ["apport", "Apport", "M12 4v11 M8 11l4 4 4-4 M5 20h14"], ["mesure", "Mesure", "M10 5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0z M12 9v7"], ["sortie", "Sortie", "M12 15V4 M8 8l4-4 4 4 M5 20h14"], ["etat", "Changement d'état", "M5 11a7 7 0 0 1 12-4l2 2 M19 4v5h-5 M19 13a7 7 0 0 1-12 4l-2-2 M5 20v-5h5"], ["entree", "Entrée de vendange", "M4 9h16l-2 11H6z M8 9l4-6 4 6"]];
 /* Le choix s'ouvre en bulles sur téléphone et en liste sous le bouton sur ordinateur (mobile.js) */
@@ -876,7 +878,7 @@ function vSaisie(q) {
   const cuves = [...cuvesApp(), ...(["mesure", "apport", "sortie", "etat"].includes(type) ? chaiApp(S.app) : [])]; const occ = cuves.filter(c => E[c.id].vol > 0);
   const tous = cuves.map(c => optCuve(c, E[c.id])); const pleins = occ.map(c => optCuve(c, E[c.id]));
   const champ = (lib, html, cls) => `<label class="cf-label ${cls || ""}">${lib}<span class="cf-champ">${html}</span></label>`;
-  const qui = `<label class="cf-label">Par<span class="cf-champ"><input name="qui" list="dl-operateurs" value="${esc(S.utilisateur || "")}" required></span></label>`;
+  const qui = `<label class="cf-label">Par<span class="cf-champ">${choixQui()}</span></label>`;
   const quand = champ("Date", `<input type="date" name="date" value="${auj()}" required>`) + champ("Heure", `<input type="time" name="heure" value="${heureAct()}">`);
   const note = champ("Observation", `<input name="note" placeholder="Facultatif">`, "large");
   let corps = "";
@@ -998,7 +1000,7 @@ function vFermentations(q) {
       <a href="${lien("fermentations", { o: "campagne" })}" ${onglet === "campagne" ? 'aria-current="page"' : ""}>Campagne ${esc(S.campagne)}<span class="cf-compte">${suivis.length}</span></a></nav>`;
   const saisie = onglet === "encours" && cuves.length ? `<form class="section" data-form="densites" autocomplete="off">
       <h2>Relevé du jour</h2><p class="cf-aide">Une ligne par cuve en fermentation. Les lignes laissées vides ne sont pas enregistrées.</p>
-      <div class="ligne-form">${`<label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${auj()}"></span></label><label class="cf-label">Heure<span class="cf-champ"><input type="time" name="heure" value="${heureAct()}"></span></label><label class="cf-label">Opérateur<span class="cf-champ"><input name="qui" list="dl-operateurs" value="${esc(S.utilisateur || "")}"></span></label>`}</div>
+      <div class="ligne-form">${`<label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${auj()}"></span></label><label class="cf-label">Heure<span class="cf-champ"><input type="time" name="heure" value="${heureAct()}"></span></label><label class="cf-label">Opérateur<span class="cf-champ">${choixQui()}</span></label>`}</div>
       <table class="cf-tableau releve"><thead><tr><th>Cuve</th><th>Lot</th><th class="cf-nombre">Dernière</th><th>Densité</th><th>T° (°C)</th><th>T° chapeau</th><th>Remontage (min)</th><th>Mode</th></tr></thead><tbody>
       ${cuves.map(c => { const e = E[c.id]; const m = e.mesures[e.mesures.length - 1]; const r = e.couleur === "Rouge";
         return `<tr data-cuve="${c.id}"><td class="cf-principal">${esc(c.nom)}</td><td>${esc(nomVin(e))}</td><td class="cf-nombre">${m ? `${nb(m.densite, 1)} <span class="texte-3">${dateC(m.date)}</span>` : "—"}</td>

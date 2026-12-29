@@ -54,7 +54,7 @@ function ligneFut(o, id) {
 
 /* ---------- Remplir, ouiller, soutirer */
 const champCh = (lib, html, cls = "") => `<label class="cf-label ${cls}">${lib}<span class="cf-champ">${html}</span></label>`;
-const quandCh = () => champCh("Date", `<input type="date" name="date" value="${auj()}" max="${auj()}" required>`) + champCh("Par", `<input name="qui" list="dl-operateurs" value="${esc(S.utilisateur || "")}" required>`);
+const quandCh = () => champCh("Date", `<input type="date" name="date" value="${auj()}" max="${auj()}" required>`) + champCh("Par", choixQui());
 const piedCh = lib => `<div class="recap"><div class="cf-actions"><a class="cf-btn" href="${lien("chai")}">Annuler</a><button class="cf-btn cf-btn-principal">${lib}</button></div></div>`;
 const optVin = c => [c.id, `${nomCuve(c.id)}, ${ETAT.E[c.id].lot || "?"} (${c.genre ? enL(ETAT.E[c.id].vol) : hl(ETAT.E[c.id].vol)})`];
 function vRemplir(q, ouiller) {
