@@ -18,6 +18,7 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Le dépôt est public : ne pas y mettre de vraies données de clients.
 
 ## Fonctionnement
+- `admin.js`, `admin.css` : espace des admins (accueil, `#/admin`), tableau des personnes, des droits et des logiciels, modifiable.
 - `commun.js` : utilisateurs et droits, barre du haut, données partagées (engins, mises, lots).
 - Les saisies restent dans le navigateur (localStorage). Seul Commandes se synchronise entre appareils, par un canal public ntfy.sh. Salle à part : `commandes.html?salle=xxxx`.
 - Le choix de la personne est une simulation : il n'y a ni mot de passe ni protection dans la préversion.

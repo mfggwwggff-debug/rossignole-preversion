@@ -8,14 +8,24 @@ const Domaine = (() => {
     cave: { nom: "Cave", url: "cave.html#/cuverie" }, commandes: { nom: "Commandes", url: "commandes.html#pc" },
   };
   const TOUT = Object.keys(APPS);
-  const UTILISATEURS = [
-    { id: "delphine", nom: "Delphine", role: "Ventes, vinifications, bureau", droit: "Administratrice", apps: TOUT },
-    { id: "matthias", nom: "Matthias", role: "Vignes, atelier, production", droit: "Administrateur", apps: TOUT },
-    { id: "anthony", nom: "Anthony", role: "Atelier et vignes", droit: "Consultation et édition", apps: ["vigne", "atelier"] },
-    { id: "kevin", nom: "Kevin M.", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
-    { id: "francois", nom: "François", role: "Étiquetage", droit: "Tablette", apps: ["commandes"], tablette: true },
-    { id: "affichage", nom: "Affichage", role: "Écrans de l'étiquetage et de la cuverie", droit: "Affichage", apps: ["commandes", "cave"], affichage: true },
+  const DROITS = ["Administrateur", "Consultation et édition", "Consultation", "Tablette et TV"];
+  const personne = (id, nom, role, droit, apps) => ({ id, nom, role, droit, apps, actif: 1 });
+  /* Le tableau rempli par le domaine le 29/12/2026. Il se modifie ensuite dans l'espace des admins (admin.js). Prénoms seulement : la page est publique. */
+  const EDITION = "Consultation et édition";
+  const PERSONNES = [
+    personne("delphine", "Delphine", "Ventes, vinifications, bureau", "Administrateur", TOUT),
+    personne("matthias", "Matthias", "Vignes, atelier, production", "Administrateur", TOUT),
+    personne("anthony", "Anthony", "Atelier et vignes", EDITION, ["vigne", "atelier", "cave"]),
+    personne("kevin", "Kevin Mou.", "Préparation, étiquetage, vinifications, vignes", EDITION, TOUT),
+    personne("francois", "François", "Préparation, étiquetage", EDITION, ["vigne", "atelier", "commandes"]),
+    personne("jean-marie", "Jean-Marie", "Vinifications", EDITION, ["vigne", "atelier", "cave"]),
+    personne("sophie", "Sophie", "Ventes, commandes, préparation des commandes", EDITION, ["commandes"]),
+    personne("kevin-mon", "Kevin Mon.", "Vignes, vinifications, préparation des commandes", EDITION, TOUT),
+    personne("agnes", "Agnès", "Ventes, commandes, préparation des commandes", EDITION, ["commandes"]),
+    personne("noel", "Noël", "Vignes, vinifications, préparation des commandes", EDITION, TOUT),
   ];
+  /* Le compte des écrans n'est pas une personne : il ne figure pas dans le tableau */
+  const AFFICHAGE = { id: "affichage", nom: "Affichage", role: "Écrans de l'étiquetage et de la cuverie", droit: "Affichage", apps: ["commandes", "cave"], affichage: true };
   /* Les deux points d'affichage. Le choix est gardé sur chaque appareil : l'écran se rouvre tout seul. */
   const ECRANS = {
     tv: { nom: "Étiquetage", lieu: "La TV", dit: "Le vin en cours, les commandes en attente et les messages du bureau. On regarde, on ne touche à rien.", app: "commandes", url: "commandes.html#tv" },
@@ -60,7 +70,7 @@ const Domaine = (() => {
       { id: 7, nom: "Huile moteur (bidon de 20 L)", ref: "EX-3001", empl: "Local huiles", qte: 4, seuil: 2, tracteurs: ["t1", "t2", "t3"] }, { id: 8, nom: "Courroie de rogneuse", ref: "EX-4001", empl: "Panneau mural", qte: 2, seuil: 1, tracteurs: [] },
     ],
     // Qui travaille au domaine : la même liste dans les quatre logiciels
-    operateurs: [{ v: "Matthias", actif: 1 }, { v: "Anthony", actif: 1 }, { v: "Delphine", actif: 1 }], alias: {},
+    operateurs: PERSONNES.map(p => ({ v: p.nom, actif: 1 })), alias: {}, personnes: PERSONNES,
     // Vendanges envoyées par Vigne, en attente d'encuvage dans Cave
     apports: [],
     // Mises en bouteille (Cave) et lots de commande (Commandes)
@@ -90,18 +100,21 @@ const Domaine = (() => {
   function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.version === DEPART.version) { d.outils.forEach(o => { if (o.nom === "Machine à vendanger") o.nom = "Tête de récolte"; }); d.apports.forEach(x => { if (x.kg && !x.hl) { x.hl = Math.round(x.kg / 134); delete x.kg; } });
     d.tracteurs.forEach(t => { if (t.couleur) return; if (t.id === "t1" && t.type === "enjambeur") t.type = "vendangeuse"; t.couleur = (DEPART.tracteurs.find(x => x.id === t.id) || {}).couleur || ENGINS[t.type] && ENGINS[t.type].couleur || "#8A9096"; });
     if (!d.vehicules) { d.vehicules = 1; DEPART.tracteurs.filter(t => ["t5", "t6"].includes(t.id) && !d.tracteurs.some(x => x.id === t.id || new RegExp(t.modele, "i").test(x.nom + " " + (x.modele || "")))).forEach(t => d.tracteurs.push(copie(t))); }
-    if (!d.operateurs) { d.operateurs = copie(DEPART.operateurs); d.alias = {}; } return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
+    if (!d.operateurs) { d.operateurs = copie(DEPART.operateurs); d.alias = {}; }
+    if (!d.personnes) { d.personnes = copie(PERSONNES); DEPART.operateurs.filter(o => !d.operateurs.some(x => x.v === o.v) && !(d.alias || {})[o.v]).forEach(o => d.operateurs.push(copie(o))); } return d; } } catch (e) { /* stockage illisible */ } return copie(DEPART); }
   let D = charger();
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(D)); return true; } catch (e) { return false; } }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const alias = n => { let x = n, k = 0; while (D.alias && D.alias[x] && k++ < 9) x = D.alias[x]; return x; };
-  const utilisateur = () => { const u = UTILISATEURS.find(x => x.id === D.utilisateur) || UTILISATEURS[1]; return { ...u, nom: alias(u.nom) }; };
+  const compte = p => ({ ...p, nom: alias(p.nom), tablette: p.droit === "Tablette et TV" });
+  const comptes = () => [...D.personnes.filter(p => p.actif).map(compte), AFFICHAGE];
+  const utilisateur = () => { const l = comptes(); return l.find(x => x.id === D.utilisateur) || l.find(x => x.id === "matthias") || l[0]; };
   const operateurs = garde => [...new Set([...(D.operateurs || []).filter(o => o.actif).map(o => o.v), ...(garde || [])])];
   const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   /* Barre du haut, identique dans tous les logiciels */
   const liens = app => utilisateur().affichage ? `<a href="./#ecran">Changer d'écran</a>` : utilisateur().apps.map(k => `<a href="${utilisateur().tablette ? "commandes.html#tab" : APPS[k].url}" class="s-${k}" ${k === app ? 'aria-current="page"' : ""}>${APPS[k].nom}</a>`).join("");
-  const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${UTILISATEURS.map(u => `<option value="${u.id}" ${u.id === D.utilisateur ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
+  const choixUtilisateur = () => `<label class="s-qui"><span>Vous êtes</span><select data-domaine="utilisateur" aria-label="Vous êtes">${comptes().map(u => `<option value="${u.id}" ${u.id === utilisateur().id ? "selected" : ""}>${esc(u.nom)}</option>`).join("")}</select></label>`;
   function barre(app) {
     const el = document.getElementById("suite"); if (!el) return; appCourante = app;
     el.innerHTML = `<a class="s-accueil" href="./">Domaine</a><nav aria-label="Logiciels">${liens(app)}</nav><span class="s-fin">${Mode.bouton()}<button type="button" class="s-pre" aria-haspopup="dialog">Préversion</button>${choixUtilisateur()}</span>`;
@@ -113,7 +126,7 @@ const Domaine = (() => {
     if (app && !utilisateur().apps.includes(app)) {
       document.documentElement.classList.remove("avec-intro");
       const v = document.createElement("div"); v.className = "s-refus"; v.setAttribute("role", "alert");
-      v.innerHTML = `<h1>${esc(utilisateur().nom)} n'a pas accès à ${APPS[app].nom}</h1><p>Ses droits : ${esc(utilisateur().role.toLowerCase())}. Changez d'utilisateur en haut à droite pour continuer l'essai.</p><p><a href="./">Revenir à l'accueil</a></p>`;
+      v.innerHTML = `<h1>${esc(utilisateur().nom)} n'a pas accès à ${APPS[app].nom}</h1><p>Ses logiciels : ${esc(utilisateur().apps.map(k => APPS[k].nom).join(", ") || "aucun")}. Changez d'utilisateur en haut à droite pour continuer l'essai.</p><p><a href="./">Revenir à l'accueil</a></p>`;
       document.body.appendChild(v);
     }
   }
@@ -189,7 +202,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, poser, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
+    APPS, DROITS, comptes, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, poser, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,
@@ -198,6 +211,23 @@ const Domaine = (() => {
     opNote(avant, nom) {
       nom = String(nom || "").trim(); if (!nom) return "Indiquez un nom."; const l = charger().operateurs; if (l.some(o => o.v !== avant && o.v.toLowerCase() === nom.toLowerCase())) return `${nom} est déjà dans la liste.`;
       this.modifier(d => { if (!avant) { d.operateurs.push({ v: nom, actif: 1 }); return; } if (avant === nom) return; d.operateurs.find(o => o.v === avant).v = nom; delete d.alias[nom]; d.alias[avant] = nom; d.entretiens.forEach(e => { if (!e.garage && e.qui === avant) e.qui = nom; }); }); return "";
+    },
+    /* Les personnes, leurs droits et leurs logiciels (espace des admins). Sans id, on ajoute. Rien n'est effacé : on retire, puis on remet. Rend un message si c'est refusé. */
+    personnes: () => D.personnes.map(p => ({ ...compte(p), op: D.operateurs.some(o => o.actif && o.v === alias(p.nom)) })),
+    personneNote(id, f) {
+      D = charger(); const p = D.personnes.find(x => x.id === id), avant = p ? alias(p.nom) : "", nom = String(f.nom ?? avant).trim().replace(/\s+/g, " ");
+      if (!nom) return "Indiquez un nom.";
+      if ([AFFICHAGE, ...D.personnes].some(x => !(p && x.id === id) && alias(x.nom).toLowerCase() === nom.toLowerCase())) return `${nom} est déjà dans la liste.`;
+      const n = { ...(p || { role: "", droit: EDITION, apps: [], actif: 1 }), ...f, nom }; delete n.op;
+      if (!DROITS.includes(n.droit)) return "Droit inconnu.";
+      if (!D.personnes.some(x => { const y = x === p ? n : x; return y.actif && y.droit === "Administrateur"; }) && !(!p && n.droit === "Administrateur")) return "Il faut garder au moins un administrateur.";
+      const op = f.op ?? (p ? D.operateurs.some(o => o.actif && o.v === avant) : false);
+      if (p && avant !== nom && D.operateurs.some(o => o.v === avant)) { const err = this.opNote(avant, nom); if (err) return err; }
+      const ok = this.modifier(d => {
+        if (p) Object.assign(d.personnes.find(x => x.id === id), n); else { delete d.alias[nom]; d.personnes.push({ ...n, id: "p" + Date.now().toString(36) }); }
+        const o = d.operateurs.find(x => x.v === nom); if (o) o.actif = op && n.actif ? 1 : 0; else if (op && n.actif) d.operateurs.push({ v: nom, actif: 1 });
+      });
+      return ok === false ? "L'enregistrement a échoué sur cet appareil." : "";
     },
     opBascule(v) { this.modifier(d => { const o = d.operateurs.find(x => x.v === v); if (o) o.actif = o.actif ? 0 : 1; }); },
     departCave() { const c = copie(DEPART); return { apports: [], mises: c.mises }; },

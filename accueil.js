@@ -1,7 +1,7 @@
 /* Accueil commun : ce qui attend dans chaque logiciel, et la recherche par numéro de lot. */
 "use strict";
 Domaine.barre(null);
-const { esc } = Domaine, u = Domaine.utilisateur();
+const { esc } = Domaine; let u = Domaine.utilisateur();
 const lire = (cle, defaut) => { try { const d = JSON.parse(localStorage.getItem(cle)); if (d && d.version === defaut.version) return d; } catch (e) { /* jamais ouvert ici */ } return defaut; };
 const V = lire("cf-vigne-v1", DONNEES_VIGNE), C = lire("cf-cave-v1", DONNEES_CAVE);
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -60,15 +60,18 @@ function choixEcran() {
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-ecran]"); if (!b) return; Domaine.modifier(d => { d.ecran = b.dataset.ecran; }); location.href = Domaine.ECRANS[b.dataset.ecran].url; });
 function rendre() {
+  u = Domaine.utilisateur();
   if (u.affichage) return choixEcran();
+  if (location.hash === "#/admin") return espaceAdmin();
   const f = faits(); const [p, qs] = location.hash.replace(/^#\/?/, "").split("?"); const q = p === "lot" ? new URLSearchParams(qs).get("n") || "" : "";
   document.getElementById("page").innerHTML = `<div class="tete"><img src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon"><div><h1>Bonjour ${esc(u.nom)}</h1><p>${esc(u.role)}</p></div></div>
     <div class="apps">${u.apps.map(k => { const a = Domaine.APPS[k], url = u.tablette ? "commandes.html#tab" : a.url; return `<section class="app" style="--c:${f[k][0]}"><svg class="ico" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg><h2><a href="${url}">${a.nom}</a></h2><ul>${f[k][1]}</ul></section>`; }).join("")}</div>
+    ${u.droit === "Administrateur" ? `<section class="admin-acces"><div><h2>Espace des admins</h2><p>Les personnes du domaine, leurs droits et les logiciels qu'elles ouvrent.</p></div><a class="btn b2" href="#/admin">Gérer les droits</a></section>` : ""}
     ${blocInstaller()}
     <section class="lot" id="lot"><h2>Retrouver un lot</h2><p>Tapez le numéro inscrit sur la bouteille ou le carton. On remonte jusqu'à la mise, aux cuves, aux parcelles et à leurs traitements.</p><form><input name="n" value="${esc(q)}" placeholder="Ex. : L26-021" aria-label="Numéro de lot" autocomplete="off"><button class="btn">Chercher</button></form><p class="essais">À essayer : ${lienLot("L26-021")} (une commande), ${lienLot("M26-01")} (une mise).</p>${q ? trace(q) : ""}</section><section class="affichage"><h2>Affichage</h2>${Mode.boutons()}</section>`;
   if (q) document.getElementById("lot").scrollIntoView();
 }
-document.addEventListener("submit", e => { e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const h = "#/lot?n=" + encodeURIComponent(n); if (location.hash === h) rendre(); else location.hash = h; });
+document.addEventListener("submit", e => { if (!e.target.n) return; e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const h = "#/lot?n=" + encodeURIComponent(n); if (location.hash === h) rendre(); else location.hash = h; });
 document.addEventListener("click", e => { if (e.target.id !== "zero" || !confirm("Tout remettre à zéro ? Vos essais seront effacés. Les commandes le seront sur tous les appareils.")) return;
   const qui = u.id; Domaine.remettreAZero(); Domaine.modifier(d => { d.utilisateur = qui; });
   const ev = [{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), t: Date.now(), d: "accueil", type: "reset", p: {} }]; try { localStorage.setItem("rossi2-ev-principale", JSON.stringify(ev)); localStorage.setItem("rossi2-out-principale", JSON.stringify(ev)); } catch (err) { /* stockage refusé */ }

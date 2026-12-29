@@ -1,0 +1,20 @@
+/* Espace des admins, et son accès depuis l'accueil */
+.admin-acces { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding: 18px 20px; border: 1px solid var(--trait); border-radius: 8px; }
+.admin-acces h2 { font-size: 18px; line-height: 26px; font-weight: 600; margin: 0; } .admin-acces p { margin: 2px 0 0; color: var(--encre-2); }
+.admin h1 { margin-bottom: 10px; } .admin > p { max-width: 720px; color: var(--encre-2); margin: 0 0 8px; } .admin h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 32px 0 10px; }
+.admin a { color: inherit; } .admin .avis { min-height: 24px; color: var(--encre); font-weight: 600; } .admin .avis.err { padding: 10px 14px; }
+.admin input:not([type="checkbox"]), .admin select, .admin textarea { font: inherit; font-size: 15px; line-height: 20px; color: var(--encre, #1E1E1E); background: var(--fond, #FFFFFF); border: 1px solid var(--trait-champ, #8F887C); border-radius: 5px; padding: 8px 9px; width: 100%; }
+.admin textarea { resize: vertical; } .admin input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--encre, #1E1E1E); margin: 0; }
+.droits td { vertical-align: middle; padding: 8px 10px 8px 0; } .droits th { padding-right: 10px; } .droits .c { text-align: center; } .droits td.c label { display: inline-flex; padding: 8px; cursor: pointer; }
+.droits td.nom { width: 140px; } .droits td.nom input { font-weight: 600; } .droits td.droit { width: 200px; } .droits td.role { min-width: 200px; }
+.admin .lien { font: inherit; font-size: 14px; background: none; border: 0; padding: 8px 0; color: var(--encre-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ajout { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; } .ajout label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--encre-3); flex: 1 1 200px; }
+.retires { list-style: none; padding: 0; margin: 0; } .retires li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--trait); padding: 4px 0; align-items: center; }
+/* Téléphone et tablette en hauteur : une fiche par personne */
+@media (max-width: 1040px) {
+  .droits, .droits tbody { display: block; } .droits thead { display: none; }
+  .droits tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 6px; padding: 14px 0; border-top: 1px solid var(--trait); }
+  .droits td { display: block; border: 0; padding: 0; min-width: 0; width: auto !important; }
+  .droits td.nom, .droits td.droit, .droits td.role, .droits td.fin { grid-column: 1 / -1; }
+  .droits td.c::before { content: attr(data-t); display: block; font-size: 11px; color: var(--encre-3); white-space: nowrap; }
+}
