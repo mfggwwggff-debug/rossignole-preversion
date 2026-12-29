@@ -39,6 +39,7 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 
 /* Menu de gauche : rubriques groupées, tout tient sur un écran courant */
 .cf-nav .cf-app, .cf-nav .cf-utilisateur { display: none !important; } .cf-nav .cf-logo { width: 118px !important; margin: 0 0 14px 10px !important; } .cf-nav { padding: 16px 14px !important; gap: 2px !important; } .cf-nav a { padding: 7px 12px !important; line-height: 22px; font-size: 15px; }
+.cf-nav .cf-logo { aspect-ratio: 393 / 267; } .cf-nav a { -webkit-tap-highlight-color: transparent; }
 .cf-nav .grp { margin: 14px 12px 3px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--encre-3); } .cf-nav label.societe { margin: 0 0 10px !important; gap: 3px; }
 @media (max-height: 830px) and (min-width: 861px) { .cf-nav .cf-logo { width: 86px !important; margin-bottom: 8px !important; } .cf-nav { padding-top: 10px !important; gap: 0 !important; } .cf-nav a { padding: 5px 12px !important; } .cf-nav .grp { margin-top: 9px; margin-bottom: 1px; } }
 .m-seul, .m-bureau { display: none; }
@@ -53,7 +54,7 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 .cf-statut.cf-statut-attention { color: var(--orange-texte); } .cf-statut.cf-statut-attention::before { background: var(--orange-point); }
 .cf-alerte.cf-alerte-info { background: var(--fond-alt); border: 1px solid var(--trait); } .cf-alerte.cf-alerte-info strong { color: var(--encre); }
 @media (min-width: 761px) and (max-width: 1040px) { #suite #sync span, #suite .s-qui > span { display: none; } #suite .s-fin, #suite .s-fin button { white-space: nowrap; } }
-@media (min-width: 761px) and (max-width: 900px) { .cf-nav { width: auto !important; display: flex !important; flex-direction: row !important; align-items: center; overflow-x: auto; white-space: nowrap; } .cf-nav > * { flex: none; } .cf-nav .grp { display: none; } #suite { padding: 0 12px; } #suite nav a { padding: 0 9px; } #suite .s-fin { gap: 8px; } }
+@media (min-width: 761px) and (max-width: 900px) { .cf-nav { width: auto !important; display: flex !important; flex-direction: row !important; align-items: center; overflow-x: auto; white-space: nowrap; } .cf-nav > * { flex: none; } .cf-nav .grp { display: none; } .cf-nav a[aria-current="page"] { font-weight: 500; } #suite { padding: 0 12px; } #suite nav a { padding: 0 9px; } #suite .s-fin { gap: 8px; } }
 
 /* Choisir avant de remplir : liste sous le bouton (ordinateur), page de choix (travail, engin, opération) */
 .s-menu { position: fixed; z-index: 60; min-width: 250px; background: var(--releve, #FFFFFF); border-radius: 8px; padding: 6px; box-shadow: 0 12px 34px rgb(0 0 0 / .22), 0 2px 8px rgb(0 0 0 / .1); display: flex; flex-direction: column; animation: s-menu 150ms cubic-bezier(.23, 1, .32, 1); } @keyframes s-menu { from { opacity: 0; transform: scale(.96); } }

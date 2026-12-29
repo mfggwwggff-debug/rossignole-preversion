@@ -677,7 +677,7 @@ function rendre() {
   const vues = { accueil: vAccueil, saisie: vSaisie, travaux: vTravaux, frise: vFrise, prestataires: vPrestataires, pieds: vPieds, traitements: vTraitements, nouveau: vSaisie, parcelles: vParcelles, contour: vContour, contours: vContours, signalement: vSignalement, signalements: vSignalements, carte: vCarte, suivi: vSuivi, registres: vRegistres, referentiels: vReferentiels, sauvegardes: vSauvegardes };
   const v = (vues[page] || vAccueil)(q);
   if (window.__carte) { try { window.__carte.remove(); } catch (e) { /* carte déjà retirée */ } window.__carte = null; }
-  document.getElementById("app").innerHTML = joli(nav(/^contour/.test(page) ? "parcelles" : page === "signalement" ? "saisie" : vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`);
+  Domaine.poser(document.getElementById("app"), joli(nav(/^contour/.test(page) ? "parcelles" : page === "signalement" ? "saisie" : vues[page] ? page : "accueil") + `<main class="contenu">${v.barre || ""}${messages(page)}${v.contenu}</main>`));
   if (v.apres) v.apres();
   document.title = (v.titre || "Vigne") + " — Domaine, préversion";
 }

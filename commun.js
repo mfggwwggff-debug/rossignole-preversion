@@ -146,6 +146,23 @@ const Domaine = (() => {
     return html.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(re, titre) + "<");
   }
 
+  /* Dessine une page sans refaire le menu de gauche. Sur tablette, un menu refait à chaque appui recharge son logo, perd son défilement, et tout tressaute.
+     On ne touche qu'à ce qui change dans le menu (rubrique choisie, compteurs) ; le reste de la page est remplacé. Sur téléphone, mobile.js range le menu ailleurs : tout est redessiné. */
+  let menuDe = null; const petit = matchMedia("(max-width: 760px)");
+  function poser(el, html) {
+    const t = document.createElement("template"); t.innerHTML = html; const neuf = t.content.querySelector(".cf-nav"), nav = el.querySelector(".cf-nav");
+    const src = neuf ? [...neuf.children].map(x => x.cloneNode(true)) : null, avant = menuDe && menuDe.nav === nav ? menuDe.src : null;
+    if (petit.matches || !nav || !neuf || !avant || avant.length !== src.length || nav.children.length !== src.length || src.some((x, i) => x.tagName !== nav.children[i].tagName)) { el.replaceChildren(t.content); menuDe = neuf ? { nav: neuf, src } : null; return; }
+    [...nav.children].forEach((x, i) => {
+      const n = src[i], a = avant[i], s = x.querySelector("select");
+      if (n.isEqualNode(a) && !(s && s.value !== neuf.children[i].querySelector("select").value)) return;
+      if (n.tagName !== "A") { x.replaceWith(n.cloneNode(true)); return; }
+      [...x.attributes].forEach(y => { if (!n.hasAttribute(y.name)) x.removeAttribute(y.name); }); [...n.attributes].forEach(y => { if (x.getAttribute(y.name) !== y.value) x.setAttribute(y.name, y.value); });
+      if (n.innerHTML !== a.innerHTML) x.innerHTML = n.innerHTML;
+    });
+    menuDe = { nav, src }; const suite = [...neuf.parentNode.childNodes].filter(x => x !== neuf); [...nav.parentNode.childNodes].forEach(x => { if (x !== nav) x.remove(); }); nav.after(...suite);
+  }
+
   /* Changement d'adresse : une autre page s'ouvre en haut ; une fiche ouverte ou fermée dans la même page laisse la liste en place, centrée sur l'élément choisi */
   function naviguer(dessiner) {
     let page = location.hash.split("?")[0], choisi = ""; const calme = matchMedia("(prefers-reduced-motion: reduce)"), tel = matchMedia("(max-width: 860px)"), adresse = e => e.dataset.href || e.getAttribute("href") || "";
@@ -172,7 +189,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, UTILISATEURS, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
+    APPS, UTILISATEURS, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, poser, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,

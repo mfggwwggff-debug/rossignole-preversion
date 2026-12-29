@@ -534,7 +534,7 @@ function render(force) {
   document.body.classList.toggle("tvmode", ui.view === "tv");
   const v = ui.view;
   if (v === "tv") { rendreTv(); return; }
-  $("#app").innerHTML = v === "pres" ? vPres() : v === "pc" ? vPC() : vTab();
+  Domaine.poser($("#app"), v === "pres" ? vPres() : v === "pc" ? vPC() : vTab());
   if (key) { const el = document.querySelector('[data-k="' + key + '"]'); if (el) el.focus(); }
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 30));

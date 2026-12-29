@@ -746,7 +746,7 @@ function rendre() {
   const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
-  document.getElementById("app").innerHTML = nav(p) + `<main class="contenu">${v.barre || ""}${messages()}${v.contenu}</main>`;
+  Domaine.poser(document.getElementById("app"), nav(p) + `<main class="contenu">${v.barre || ""}${messages()}${v.contenu}</main>`);
   if (v.apres) v.apres();
   griserDoubles();
   document.title = (v.titre || "Cave") + " — Domaine, préversion";

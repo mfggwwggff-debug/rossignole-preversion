@@ -133,7 +133,7 @@
   let filtresDe = ""; const ICO = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg>`;
   function tete() {
     const b = document.querySelector("#app .cf-barre"); if (!b) return; const nav = document.querySelector("#app .cf-nav"), soc = document.querySelector("#app label.societe"); const page = APP + location.hash.split("?")[0] + (APP === "commandes" ? "" : "");
-    if (!mq.matches) { if (soc && nav && !nav.contains(soc)) { soc.classList.remove("m-soc"); (nav.querySelector(".cf-app") || nav.firstElementChild).after(soc); } return; }
+    if (!mq.matches) { if (soc && nav && !nav.contains(soc)) { soc.classList.remove("m-soc"); soc.querySelectorAll(".m-soc-n").forEach(x => x.remove()); (nav.querySelector(".cf-app") || nav.firstElementChild).after(soc); } return; }
     if (soc && nav && nav.contains(soc)) { const sel = soc.querySelector("select"), n = document.createElement("span"); n.className = "m-soc-n"; n.innerHTML = `${esc((sel.selectedOptions[0] || {}).textContent.split(",")[0])}${ICO("m7 10 5 5 5-5")}`; soc.classList.add("m-soc"); soc.prepend(n); b.firstElementChild.after(soc); }
     const F = document.querySelector("#app div.filtres"); let ac = b.querySelector(".cf-actions"); const utile = F && F.querySelector("select, input"); if (filtresDe && filtresDe !== page) filtresDe = ""; corps.classList.toggle("m-filtres", !!filtresDe);
     if (!ac && utile) { ac = document.createElement("div"); ac.className = "cf-actions"; b.appendChild(ac); } if (!ac || ac.dataset.m) return; ac.dataset.m = "1";
