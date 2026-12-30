@@ -20,7 +20,8 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 ## Fonctionnement
 - `admin.js`, `admin.css` : espace des admins (accueil, `#/admin`), tableau des personnes, des droits et des logiciels, modifiable.
 - `commun.js` : utilisateurs et droits, barre du haut, données partagées (engins, mises, lots).
-- Les saisies restent dans le navigateur (localStorage). Seul Commandes se synchronise entre appareils, par un canal public ntfy.sh. Salle à part : `commandes.html?salle=xxxx`.
+- Les saisies restent dans le navigateur (localStorage). Commandes, et dans Cave les mesures, états, transferts, produits et tags, se synchronisent entre appareils par un canal public ntfy.sh. Salle à part : `?salle=xxxx`.
+- Tags NFC des cuves (`cave-tags.js`) : chaque tag porte le lien `cave.html#/tag?n=12` ; on attribue la cuve au premier scan. Liste dans Cave › Paramètres › Tags NFC.
 - Le choix de la personne est une simulation : il n'y a ni mot de passe ni protection dans la préversion.
 - Traçabilité : lot de commande → mise → cuves → parcelles → traitements.
 - Téléphone (`mobile.css`, `mobile.js`) : onglets en bas, panneaux à glisser, tableaux en fiches.

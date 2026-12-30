@@ -70,7 +70,7 @@ function mesureEc(c) {
 /* Changer l'état : l'état, puis la cuvée une fois la malolactique passée */
 const opEtatEc = () => { const e = ETAT.E[EC.sel], cu = avantCuvee(EC.etat) ? "" : EC.cuvee; return { type: "etat", date: auj(), heure: heureAct(), qui: EC.qui, cuve: EC.sel, etat: EC.etat, ...(cu && cu !== (codeCuvee(e) || "non") ? { cuvee: cu } : {}), ...(EC.nom.trim() !== e.nom ? { nomVin: EC.nom.trim() } : {}) }; };
 function etatEc(c) {
-  const e = ETAT.E[c.id], cu = cuveesPour("S", e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
+  const e = ETAT.E[c.id], cu = cuveesPour(c.app, e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
   return `<header><div><h2>État, cuve ${esc(c.nom)}</h2><p>${esc(nomVin(e))}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
   <label class="ec-nom"><span>Nom du vin (facultatif)</span><input data-ec-nom maxlength="30" autocomplete="off" enterkeyhint="done" value="${esc(EC.nom)}" placeholder="${esc(e.lot)}"></label>
   <div class="ec-etats" role="group" aria-label="État">${liste("etat").map(x => boutonEc("etat", x, esc(x), EC.etat === x)).join("")}</div>
@@ -162,7 +162,7 @@ document.addEventListener("click", ev => {
     const e = ETAT.E[EC.sel], o = opEtatEc(); EC.err = o.etat === e.etat && !o.cuvee && o.nomVin === undefined ? "Changez l'état, la cuvée ou le nom." : !EC.qui ? "Touchez votre nom." : "";
     if (!EC.err && enregistrerOp(o)) { ui.flash = [{ txt: `Cuve ${esc(cuveParId(EC.sel).nom)} : ${esc(o.etat)}${o.cuvee && o.cuvee !== "non" ? `, ${o.cuvee}` : ""}${o.nomVin ? `, « ${esc(o.nomVin)} »` : ""}.`, cat: "ok" }]; EC.mode = "fiche"; }
   }
-  else if (a === "saisir") { EC.retour = true; aller("saisie", v === "transfert" && !(ETAT.E[EC.sel].vol > 0) ? { type: v, vers: EC.sel } : { type: v, cuve: EC.sel }); return; }
+  else if (a === "saisir") { EC.retour = route().page === "tag" ? location.hash : true; aller("saisie", v === "transfert" && !(ETAT.E[EC.sel].vol > 0) ? { type: v, vers: EC.sel } : { type: v, cuve: EC.sel }); return; }
   else if (a === "enregistrer") {
     const densite = num(EC.densite), temp = num(EC.temp);
     EC.err = densite === null && temp === null ? "Tapez la densité ou la température." : densite !== null && (densite < 980 || densite > 1150) ? `Densité ${nb(densite)} : elle doit être entre 980 et 1150.` : temp !== null && temp > 45 ? `Température ${nb(temp)} °C : vérifiez le chiffre.` : !EC.qui ? "Touchez votre nom." : "";

@@ -383,7 +383,7 @@ table.fiche.bloc td, table.fiche.bloc th { height: 17px; }
 @media (max-width: 860px) { .vend { grid-template-columns: 1fr; gap: 14px; } .bloc-m { padding-left: 14px; padding-right: 14px; } .cf-nav { flex-wrap: nowrap !important; overflow-x: auto; } .cf-nav a { white-space: nowrap; flex: none; } .cf-nav a svg, .cf-nav .cf-app { display: none; } .cf-nav label.societe { flex: 0 0 160px !important; } }
 </style>
 <link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="affichages.css">
-<script>try { if (!sessionStorage.getItem("intro-vue")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
+<script>try { if (!sessionStorage.getItem("intro-vue") && !location.hash.startsWith("#/tag")) document.documentElement.classList.add("avec-intro"); } catch (e) { /* stockage indisponible : pas d'animation */ }</script>
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
@@ -630,8 +630,8 @@ function charger() {
   try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version >= DONNEES_CAVE.version || (d.version === 12 && d.operations.length > 473) || (d.version === 10 && d.operations.length > 451) || (d.version === 11 && d.operations.length > 457)) return avecPlans(avecChai(d)); } } catch (e) {}
   return JSON.parse(JSON.stringify(DONNEES_CAVE));
 }
-function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
-function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_CAVE)); init(); }
+function sauver() { if (typeof partagerSaisies === "function") partagerSaisies(); try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
+function reinitialiser() { try { localStorage.setItem("domaine-cave-depuis", Date.now()); localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_CAVE)); init(); }
 /* Demande du 29/12/2026 : dans la préversion, toute cuve ou tout fût qui contient du vin est rempli jusqu'à sa contenance, une seule fois, à la suite du journal. Les cuves vides le restent. */
 function cuvesRemplies() {
   if (S.version >= 14) return; S.version = 14;
@@ -741,8 +741,8 @@ function rendre() {
   const { page: demande, q } = route(), page = demande === "parametres" ? "referentiels" : demande;
   Domaine.relire(); S.operations.forEach(o => { if (o.qui) o.qui = Domaine.alias(o.qui); }); ETAT = calculerEtat();
   /* L'écran tactile de la cuverie, et le retour vers lui après une saisie */
-  if (page !== "ecran" && page !== "saisie" && (affichage() || (EC.retour && page === "cuverie"))) { EC.retour = false; if (q.get("cuve")) EC.sel = q.get("cuve"); location.replace("#/ecran"); return; }
-  const ecran = page === "ecran"; document.body.classList.toggle("ecran", ecran); document.body.classList.toggle("ecran-saisie", affichage() && !ecran); if (page !== "saisie") EC.retour = false; if (ecran) { rendreEcran(); return; }
+  if (page !== "ecran" && page !== "saisie" && page !== "tag" && (affichage() || (EC.retour && page === "cuverie"))) { const vers = typeof EC.retour === "string" ? EC.retour : "#/ecran"; EC.retour = false; if (q.get("cuve")) EC.sel = q.get("cuve"); location.replace(vers); return; }
+  const ecran = page === "ecran"; document.body.classList.toggle("ecran", ecran); document.body.classList.toggle("ecran-saisie", affichage() && !ecran); if (page !== "saisie") EC.retour = false; document.body.classList.toggle("tag", page === "tag"); if (ecran) { rendreEcran(); return; } if (page === "tag") { rendreTag(q); return; }
   const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
@@ -1335,7 +1335,7 @@ function noterMotif(l, avant, v) {
 }
 function vReferentiels(q) {
   const onglet = q.get("o") || "cuves";
-  const barre = `<div class="cf-barre"><h1>Paramètres</h1></div><nav class="cf-onglets" aria-label="Paramètres">${[["cuves", "Cuves et emplacements"], ["lieux", "Lieux du chai"], ["listes", "Motifs et états"], ["produits", "Produits de cave"], ["operateurs", "Opérateurs"], ["reglages", "Réglages"]].map(([k, lib]) => `<a href="${lien("referentiels", { o: k })}" ${onglet === k ? 'aria-current="page"' : ""}>${lib}</a>`).join("")}</nav>`;
+  const barre = `<div class="cf-barre"><h1>Paramètres</h1></div><nav class="cf-onglets" aria-label="Paramètres">${[["cuves", "Cuves et emplacements"], ["lieux", "Lieux du chai"], ["listes", "Motifs et états"], ["produits", "Produits de cave"], ["operateurs", "Opérateurs"], ["tags", "Tags NFC"], ["reglages", "Réglages"]].map(([k, lib]) => `<a href="${lien("referentiels", { o: k })}" ${onglet === k ? 'aria-current="page"' : ""}>${lib}</a>`).join("")}</nav>`;
   let contenu = "";
   if (onglet === "cuves") {
     const l = cuvesApp(null, true); const id = q.get("id"); const sel = id === "nouveau" ? { id: "", nom: "", cap: null, type: "Inox", loc: "", actif: 1 } : cuveParId(id);
@@ -1354,6 +1354,7 @@ function vReferentiels(q) {
           ${sel.id && ETAT.E[sel.id] && ETAT.E[sel.id].vol > 0 ? `<p class="cf-aide">Contient actuellement ${hl(ETAT.E[sel.id].vol)} : elle ne peut pas être mise hors service.</p>` : ""}
           <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form></section>` : ""}</div>`;
   } else if (onglet === "lieux") { contenu = parLieux(q);
+  } else if (onglet === "tags") { contenu = parTags();
   } else if (onglet === "produits") {
     const id = q.get("id"); const sel = id === "nouveau" ? { id: 0, nom: "", categorie: "", unite: "g/hL", dose: null, solution: null, actif: 1 } : S.produits.find(p => p.id === +id);
     contenu = `<div class="zone"><div class="principal"><div class="ligne-form" style="padding:14px var(--espace-7)"><a class="cf-btn cf-btn-principal" href="${lien("referentiels", { o: onglet, id: "nouveau" })}">Ajouter un produit</a></div>
@@ -1526,9 +1527,9 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-degres.js"></script>
+<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script>
 <script>
-init(); rendre();
+init(); brancherPartage(); rendre();
 
 </script>
 <script>

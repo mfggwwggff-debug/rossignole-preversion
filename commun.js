@@ -143,7 +143,7 @@ const Domaine = (() => {
   let appCourante = null;
   function preversion() {
     let d = document.getElementById("s-notes"); if (!d) { d = document.createElement("dialog"); d.id = "s-notes"; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d || e.target.closest(".s-ok, .s-zero")) d.close(); }); }
-    d.innerHTML = `<div class="s-boite"><h2>Vous êtes sur la préversion</h2><ul>${NOTES[appCourante || "accueil"].map(x => `<li>${x}</li>`).join("")}</ul><p>${appCourante === "commandes" ? "Cette page est publique." : "Vos essais restent dans ce navigateur. Cette page est publique : pas de vraies données de clients."}</p><div class="s-actions">${appCourante ? `<button type="button" class="s-zero" data-act="reinit">Remettre ${APPS[appCourante].nom} à zéro</button>` : `<button type="button" class="s-zero" id="zero">Tout remettre à zéro</button>`}<button type="button" class="s-ok" autofocus>Fermer</button></div></div>`;
+    d.innerHTML = `<div class="s-boite"><h2>Vous êtes sur la préversion</h2><ul>${NOTES[appCourante || "accueil"].map(x => `<li>${x}</li>`).join("")}</ul><p>${appCourante === "commandes" ? "Cette page est publique." : appCourante === "cave" ? "Vos essais restent dans ce navigateur, sauf les mesures, états, transferts, produits et tags, partagés entre appareils par un service public. Cette page est publique : pas de vraies données." : "Vos essais restent dans ce navigateur. Cette page est publique : pas de vraies données de clients."}</p><div class="s-actions">${appCourante ? `<button type="button" class="s-zero" data-act="reinit">Remettre ${APPS[appCourante].nom} à zéro</button>` : `<button type="button" class="s-zero" id="zero">Tout remettre à zéro</button>`}<button type="button" class="s-ok" autofocus>Fermer</button></div></div>`;
     d.showModal();
   }
   document.addEventListener("click", e => { if (e.target.closest(".s-pre")) preversion(); });
@@ -231,7 +231,7 @@ const Domaine = (() => {
     },
     opBascule(v) { this.modifier(d => { const o = d.operateurs.find(x => x.v === v); if (o) o.actif = o.actif ? 0 : 1; }); },
     departCave() { const c = copie(DEPART); return { apports: [], mises: c.mises }; },
-    remettreAZero() { try { Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
+    remettreAZero() { try { localStorage.setItem("domaine-cave-depuis", Date.now()); Object.keys(localStorage).filter(k => /^(cf-|rossi)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* rien à effacer */ } D = copie(DEPART); },
   };
 })();
 

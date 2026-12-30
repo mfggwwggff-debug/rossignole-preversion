@@ -72,3 +72,27 @@ body.ecran-saisie .contenu { font-size: 19px; } body.ecran-saisie :is(input, sel
 .ec-f:has(.ec-qui button:nth-child(7)) .ec-pave button { height: 74px; }
 .ec-etats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ec-etats button { min-height: 66px; padding: 6px 10px; } .ec-etats button:last-child:nth-child(odd) { grid-column: 1 / -1; } .ec-cuv h3 { margin: 0 0 10px; font-size: 21px; line-height: 27px; font-weight: 400; color: var(--encre-2); } .ec-cuv > div { display: flex; flex-wrap: wrap; gap: 10px; } .ec-cuv button { flex: 1 1 28%; min-height: 64px; padding: 0 8px; } .ec .ec-etats [aria-pressed="true"], .ec .ec-cuv [aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--fond); }
 .ec-avis { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 18px 30px; border-radius: 8px; background: var(--vert-pale); color: var(--vert-texte); font-size: 26px; font-weight: 600; box-shadow: 0 6px 24px rgb(0 0 0 / .18); z-index: 2; animation: ec-avis .36s cubic-bezier(.32, .72, 0, 1) backwards; } .ec-avis.sort { opacity: 0; transform: translate(-50%, 40px); transition: opacity .24s cubic-bezier(.23, 1, .32, 1), transform .24s cubic-bezier(.23, 1, .32, 1); } @keyframes ec-avis { from { opacity: 0; transform: translate(-50%, 80px); } } .ec-avis.non { background: var(--rouge-pale); color: var(--rouge-texte); }
+/* Page ouverte par le scan d'un tag NFC (cave-tags.js) : la fiche de l'écran de la cuverie, à la taille d'un téléphone */
+body.tag #suite, body.tag .m-tab { display: none !important; } body.tag { padding: 0; } body.tag #app { display: block; }
+.ec.tg { display: block; max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--fond); }
+.ec.tg button { font-size: 18px; line-height: 24px; }
+.tg-tete { display: flex; justify-content: space-between; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 18px 12px; background: #1E1E1E; color: #FFFFFF; font-size: 16px; }
+.ec.tg > aside { position: static; overflow: visible; border: 0; background: none; }
+.ec.tg .ec-f { position: static; padding: 18px; gap: 16px; overflow: visible; touch-action: auto; user-select: auto; }
+.ec.tg aside h2 { font-size: 30px; line-height: 36px; } .ec.tg aside header p { font-size: 18px; line-height: 24px; }
+.ec.tg .ec-f > header .x[data-ec="fermer"] { display: none; }
+.ec.tg .ec-vol b { font-size: 48px; line-height: 50px; } .ec.tg .ec-vol span { font-size: 17px; }
+.ec.tg .ec-etat { font-size: 24px; line-height: 30px; padding: 8px 14px; }
+.ec.tg .ec-m svg { max-width: 100%; height: auto; }
+.ec.tg .ec-act { margin-top: 0; gap: 10px; } .ec.tg .ec-act button { min-height: 60px; } .ec.tg .p { min-height: 68px; font-size: 21px; }
+.ec.tg .ec-pave button { height: 60px; font-size: 26px; }
+.ec.tg .ec-ch span { font-size: 16px; }
+.ec.tg .ec-qui { flex-wrap: wrap; } .ec.tg .ec-qui button { flex: 1 1 28%; min-height: 48px; font-size: 17px; }
+.ec.tg h3 { font-size: 17px; margin: 0; }
+.tg-hist p { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--trait); font-size: 16px; line-height: 22px; } .tg-hist span { color: var(--encre-2); }
+.tg-cuves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .ec.tg .tg-cuves button { min-height: 56px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; } .tg-cuves i { font-style: normal; font-size: 12px; line-height: 14px; color: var(--encre-2); }
+.tg-pied { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 8px 18px calc(24px + env(safe-area-inset-bottom)); }
+.tg-pied a, .ec.tg .tg-pied button { font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: none; padding: 0; color: var(--accent-texte); font-weight: 600; text-decoration: underline; }
+.ec.tg .ec-avis { position: fixed; bottom: 20px; width: max-content; max-width: calc(100% - 32px); font-size: 18px; padding: 12px 18px; }
+.tg-ajout { padding: 16px var(--espace-7); } .tg-ajout h2 { font-size: 18px; margin: 0 0 8px; } .tg-ajout li { margin-bottom: 10px; } .tg-ajout code { display: block; margin: 6px 0; overflow-wrap: anywhere; user-select: all; } .tg-ajout .cf-actions { display: flex; flex-wrap: wrap; gap: 8px; } .tg-compte { padding: 0 var(--espace-7); font-weight: 600; }
+.ec.tg h2, .ec.tg h3, .ec.tg p { margin: 0; }
