@@ -133,7 +133,7 @@ main.contenu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .plan .mur { fill: none; stroke: var(--dessin, #6B665D); stroke-width: 2; } .plan .cadre { fill: none; stroke: var(--dessin-vide, #A39C8F); stroke-width: 1.5; }
 .plan text { text-anchor: middle; fill: currentColor; } .plan .lib { font-size: 14px; opacity: .75; } .pc .n { font-size: 15px; font-weight: 700; } .pc .t { font-size: 13px; }
 .pc { color: inherit; } .pc .fond { fill: var(--verre-vide, #FFFFFF); stroke: var(--dessin-vide, #A39C8F); stroke-width: 1.6; } .pc .fond.fl { stroke-dasharray: 5 3; } .pc .niv { fill: none; stroke-width: 7; }
-.pc.v text { opacity: .7; } .pc.hors { opacity: .25; } .pc[aria-current] .fond { stroke: currentColor; stroke-width: 12; } .pc:focus-visible { outline: none; } .pc:focus-visible .fond { stroke: currentColor; stroke-width: 12; }
+.pc.v text { opacity: .7; } .pc.hors { opacity: .25; } .pc[aria-current] .fond { fill: color-mix(in srgb, var(--vin) 38%, var(--fond)); stroke: currentColor; stroke-width: 12; } .pc:focus-visible { outline: none; } .pc:focus-visible .fond { stroke: currentColor; stroke-width: 12; }
 .plan .al { fill: #D9730D; } .cv-leg i.al { background: #D9730D; border-radius: 50%; } .plan .fut { stroke: var(--dessin, #6B665D); stroke-width: 1.2; fill: var(--verre, #F1EEE8); }
 .zone { display: flex; flex: 1; min-height: 0; align-items: stretch; }
 .zone > .principal { flex: 1; min-width: 0; overflow: auto; }
@@ -253,7 +253,7 @@ body { margin: 0; }
 .cuverie { padding: 16px var(--espace-7) 48px; } .cuverie section { padding: 22px 0 6px; border-top: 1px solid var(--trait); } .cuverie section:first-of-type { border-top: 0; padding-top: 8px; } .cuverie h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 12px; }
 .cv-leg { margin: 0 0 8px; font-size: 13px; color: var(--encre-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .cv-leg { column-gap: 16px !important; } .cv-leg span { display: inline-flex; align-items: center; gap: 6px; } .cv-leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; box-sizing: border-box; } .cv-leg .fl { border: 1.6px dashed #6B665D; }
 .cvg { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 18px 10px; align-items: end; } .cv { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--encre); text-decoration: none; font-size: 13px; line-height: 18px; border-radius: 6px; padding: 8px 4px; align-self: end; } .cv strong { font-size: 15px; line-height: 21px; margin-top: 4px; } .cv span:not(.cf-statut) { color: var(--encre-2); } .cv .cf-statut { white-space: normal; display: block; line-height: 17px; font-weight: 600; color: var(--encre) !important; } .cv .cf-statut::before { display: inline-block; margin-right: 5px; vertical-align: 1px; } .cv .lot { max-width: 100%; overflow-wrap: anywhere; } .cv.v strong { font-weight: 500; }
-.cv[aria-current] { background: var(--accent-pale); } .cv:focus-visible { outline: 2px solid var(--accent-texte); } .cv:active svg { transform: scale(.97); } .cv svg { transition: transform .14s cubic-bezier(.23, 1, .32, 1); } @media (hover: hover) and (pointer: fine) { .cv:not([aria-current]):hover { background: var(--fond-alt); } }
+.cv[aria-current] { background: color-mix(in srgb, var(--vin, var(--accent)) 30%, var(--fond)); } .cv[aria-current] span:not(.cf-statut) { color: var(--encre); } .cv:focus-visible { outline: 2px solid var(--accent-texte); } .cv:active svg { transform: scale(.97); } .cv svg { transition: transform .14s cubic-bezier(.23, 1, .32, 1); } @media (hover: hover) and (pointer: fine) { .cv:not([aria-current]):hover { background: var(--fond-alt); } }
 .cvs { margin-top: 12px; } .cvs summary { cursor: pointer; font-size: 15px; color: var(--encre-2); padding: 8px 0; } .cvs[open] summary { margin-bottom: 4px; } .cvs .cvg { align-items: end; }
 .suite { margin: 0; padding: 18px var(--espace-7) 34px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tableau-mois tr.groupe th { background: var(--fond); color: var(--encre); font-size: 15px; padding-top: 20px; }
 @media (max-width: 760px) { .cuverie { padding: 12px 16px 30px; } .cvg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; } .suite { padding: 16px 16px 26px; } }
@@ -261,7 +261,8 @@ body { margin: 0; }
 .tableau-cuves tr.vide-l td { color: var(--encre-3); }
 .tableau-cuves .type { display: block; font-size: 13px; font-weight: 400; }
 .remp { display: flex; align-items: center; gap: 10px; min-width: 190px; }
-.remp .cf-progression { flex: 1; max-width: 120px; }
+.remp .cf-progression { flex: 1; max-width: 120px; } .remp .cf-progression > span { background: var(--vin, var(--accent)); }
+.etat-vin { display: inline-block; padding: 4px 12px; border-radius: 6px; background: color-mix(in srgb, var(--vin) 38%, var(--fond)); color: var(--encre); font-size: 18px; line-height: 26px; font-weight: 600; }
 .remp .n { font-size: 15px; white-space: nowrap; }
 .cf-detail .remp .cf-progression { max-width: none; }
 .cf-detail .actions-fiche { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -778,7 +779,9 @@ function courbe(mesures, l, h, opt = {}) {
     <text x="${g}" y="${h - 4}" class="ax">${dateC(new Date(t0).toISOString())}</text><text x="${l - gd}" y="${h - 4}" class="ax" text-anchor="end">${dateC(new Date(t1).toISOString())}</text>${axeT}
   </svg><div class="legende-graphe"><span><i style="background:var(--accent-texte)"></i>Densité</span>${tl ? '<span><i class="tirets"></i>Température</span>' : ""}</div>`;
 }
-const barreRemp = (vol, cap) => cap ? `<div class="remp"><div class="cf-progression"><span style="width:${Math.min(100, vol / cap * 100).toFixed(1)}%"></span></div><span class="n">${nb(vol)} / ${nb(cap)} HL</span></div>` : `<div class="remp"><span class="n">${vol > 0 ? hl(vol) : "—"}</span><span class="texte-3" style="font-size:13px">plafond mobile</span></div>`;
+/* La couleur du vin d'une cuve, posée en variable ; gris quand elle est vide */
+const styleVin = e => `--vin:${e && e.vol > 0 && (VINS[e.couleur] || [])[0] || "#BDB6A9"}`;
+const barreRemp = (vol, cap, e) => cap ? `<div class="remp" style="${styleVin(e)}"><div class="cf-progression"><span style="width:${Math.min(100, vol / cap * 100).toFixed(1)}%"></span></div><span class="n">${nb(vol)} / ${nb(cap)} HL</span></div>` : `<div class="remp"><span class="n">${vol > 0 ? hl(vol) : "—"}</span><span class="texte-3" style="font-size:13px">plafond mobile</span></div>`;
 
 /* ---------- Cuverie */
 function vCuverie(q) {
@@ -821,7 +824,7 @@ function vCuverie(q) {
       <td class="cf-principal"><a class="ligne" href="${h}">${esc(c.nom)}</a><span class="texte-3 type">${esc(c.type || "")}</span></td>
       <td>${e.vol > 0 ? `${codeAn(e) ? `<strong class="code-v">${esc(codeAn(e))}</strong> ` : ""}<strong>${esc(nomOuLot(e))}</strong><br><span class="texte-3" style="font-size:13px">${esc([e.couleur, e.mill].filter(Boolean).join(" · "))}</span>` : '<span class="texte-3">—</span>'}</td>
       <td>${statutEtat(e.etat, e.vol)}${manqueCuve(c, e) ? ' <span class="cf-statut cf-statut-attention">À compléter</span>' : ""}</td>
-      <td>${barreRemp(e.vol, c.cap)}</td>
+      <td>${barreRemp(e.vol, c.cap, e)}</td>
       <td class="masquer-mobile">${e.vol > 0 && m ? `${nb(m.densite, 1)}${m.temp ? ` · ${nb(m.temp, 1)} °C` : ""}<br><span class="texte-3" style="font-size:13px">${dateC(m.date)}</span>` : '<span class="texte-3">—</span>'}</td>
       <td class="masquer-mobile">${der ? `${TYPES[der.type]}<br><span class="texte-3" style="font-size:13px">${dateC(der.date)}</span>` : '<span class="texte-3">—</span>'}</td></tr>`;
   }).join("")).join("");
@@ -840,7 +843,7 @@ function dessinCuve(c, e) {
 }
 function dessinCuverie(l, sel, base) {
   const E = ETAT.E, pleine = c => E[c.id].vol > 0; if (!l.length) return '<p class="vide">Aucune cuve pour ce filtre.</p>';
-  const carte = c => { const e = E[c.id], p = pleine(c), mq = manqueCuve(c, e), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "plafond mobile"}</span>${p ? `${codeAn(e) ? `<span class="code-v">${esc(codeAn(e))}</span>` : ""}<span class="lot">${esc(nomOuLot(e))}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}${mq ? `<span class="cf-statut cf-statut-attention">À compléter</span>` : ""}</a>`; };
+  const carte = c => { const e = E[c.id], p = pleine(c), mq = manqueCuve(c, e), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" style="${styleVin(e)}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "plafond mobile"}</span>${p ? `${codeAn(e) ? `<span class="code-v">${esc(codeAn(e))}</span>` : ""}<span class="lot">${esc(nomOuLot(e))}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}${mq ? `<span class="cf-statut cf-statut-attention">À compléter</span>` : ""}</a>`; };
   const L2 = [...new Set(l.map(c => c.loc || ""))].map(n => { const g = l.filter(c => (c.loc || "") === n); return { n, p: g.filter(pleine), v: g.filter(c => !pleine(c)) }; }).sort((a, b) => b.p.length - a.p.length); const tel = matchMedia("(max-width: 760px)").matches;
   const vides = (g, seul) => { const cap = g.reduce((a, c) => a + (c.cap || 0), 0); return `<details class="cvs" ${seul || !tel ? "open" : ""}><summary>${g.length} cuve${g.length > 1 ? "s" : ""} vide${g.length > 1 ? "s" : ""}${cap ? `, ${hl(cap)} de place` : ""}</summary><div class="cvg">${g.map(carte).join("")}</div></details>`; };
   return `<div class="cuverie"><p class="cv-leg">${Object.entries(VINS).map(([n, [f]]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}<span><i class="fl"></i>Cuve à plafond mobile${l.some(c => !c.cap) ? ", niveau indicatif" : ""}</span></p>${L2.map(({ n, p, v }) => `<section><h2>${esc(n || "Sans emplacement")}</h2>${p.length ? `<div class="cvg">${p.map(carte).join("")}</div>` : ""}${v.length ? vides(v, base.f === "vides") : ""}</section>`).join("")}</div>`;
@@ -854,8 +857,8 @@ function detailCuve(c, fermer) {
   return `<section class="cf-detail" aria-label="Détail de la cuve">
     <div style="display:flex;align-items:flex-start"><div><div class="cf-meta">${esc(APP[c.app])} · ${esc(c.loc || "")}</div><h2>Cuve ${esc(c.nom)}</h2></div>
       <a class="fermer" href="${fermer}" aria-label="Fermer">×</a></div>
-    <div>${statutEtat(e.etat, e.vol)}</div>
-    ${barreRemp(e.vol, c.cap)}
+    <div>${e.vol > 0 && e.etat ? `<span class="etat-vin" style="${styleVin(e)}">${esc(e.etat)}</span>` : statutEtat(e.etat, e.vol)}</div>
+    ${barreRemp(e.vol, c.cap, e)}
     ${manqueCuve(c, e) ? `<p class="cf-alerte"><strong>Il manque ${hl(manqueCuve(c, e))}.</strong> <a href="${lien("saisie", { type: "transfert", vers: c.id })}">Compléter la cuve</a></p>` : ""}
     <ul class="nu">${e.vol > 0 ? `${cuveeDe(e) ? `<li><strong class="code-v">${esc(codeAn(e))}</strong></li>` : ""}<li><strong>${esc(nomOuLot(e))}</strong></li>${e.nom ? `<li>${esc(e.lot)}</li>` : ""}${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
     <div class="actions-fiche">${e.vol > 0 ? act("transfert", "Soutirer, transférer", true) + act("mesure", "Mesure") + act("apport", "Apport") + `<a class="cf-btn" href="${lien("mises", { nouvelle: 1, cuve: c.id })}">Mettre en bouteille</a>` + act("sortie", "Sortie") + act("etat", "État") : act("entree", "Entrée de vendange", true) + act("transfert", "Recevoir un transfert")}</div>
