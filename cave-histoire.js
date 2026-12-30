@@ -21,7 +21,7 @@ function schemaEh(c, e, dates) {
   let parcelles = Object.keys(poids).sort((a, b) => poids[b] - poids[a]); const cachees = parcelles.length > 7 ? parcelles.splice(6) : [];
   const nomP = o => cachees.includes(o) ? "autres" : o; if (cachees.length) parcelles.push("autres");
   const L = 1150, n = Math.max(parcelles.length, sources.length, 1), H = Math.min(470, Math.max(200, n * 82)), hb = Math.min(82, H / n - 8);
-  const place = (l, k) => H / l * (k + .5), XP = sources.length ? 0 : 160, LP = 290, XS = 430, LS = 290, XM = 870, LM = 280;
+  const place = (l, k) => H / l * (k + .5), XP = sources.length ? 0 : 160, LP = 330, XS = 455, LS = 280, XM = 875, LM = 270;
   const yP = o => place(parcelles.length, parcelles.indexOf(o)), yM = (k, l) => H / 2 + (l > 1 ? (k / (l - 1) - .5) * Math.min(150, H * .5) : 0);
   const lien = (x1, y1, x2, y2, part) => `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" fill="none" stroke="${teinte}" stroke-opacity=".7" stroke-width="${(3 + part * 18).toFixed(1)}"/>`;
   const boite = (x, y, l, h, titre, sous, cls = "") => `<div class="eh-b ${cls}" style="left:${x}px;top:${y - h / 2}px;width:${l}px;height:${h}px;box-sizing:border-box"><b>${titre}</b>${h >= 54 && sous ? `<span>${sous}</span>` : ""}</div>`;
@@ -48,8 +48,45 @@ function histoireEc(c) {
   const ligne = o => `<div class="eh-op ${o.type === "entree" && o.apport ? "vendange" : o.type}"><span>${jourEh(o.date)}</span><div><b>${o.type === "entree" && o.apport ? "Vendange" : TYPES[o.type]}</b><p>${resumeOp(o)}</p><small>${[o.qui && esc(o.qui), o.note && esc(o.note)].filter(Boolean).join(" · ")}</small></div></div>`;
   return `<header class="ec-tete"><h1>Cuve ${esc(c.nom)}, l'histoire du vin</h1><span>${esc(nomVin(e))}</span>${boutonEc("fiche", "", "Fermer ×")}</header>
   <div class="eh-corps" style="${styleVin(e)};--vin:${(VINS[e.couleur] || ["#BDB6A9"])[0]}"><section class="eh-g"><h3>Historique du vin</h3>${schemaEh(c, e, dates)}
-    <h3>Au total, par parcelle</h3><div class="eh-barre">${compo.map(([, v], i) => `<i style="width:${v / tot * 100}%;opacity:${1 - (i % 4) * .2}"></i>`).join("")}</div>
+    <div class="eh-titre"><h3>Au total, par parcelle</h3><div role="group" aria-label="Affichage">${boutonEc("graphique", "", ICONE_BARRE + "Graphique", !EC.carte)}${boutonEc("carte", "", ICONE_CARTE + "Carte", !!EC.carte)}</div></div>
+    ${EC.carte ? `<div id="eh-carte"></div><p class="eh-hors" id="eh-hors" hidden></p>` : `<div class="eh-barre">${compo.map(([, v], i) => `<i style="width:${v / tot * 100}%;opacity:${1 - (i % 4) * .2}"></i>`).join("")}</div>`}
     <div class="eh-leg">${compo.slice(0, 10).map(([o, v]) => `<p><b>${pcEh(v / tot)}</b>${esc(o)} <span>${hl(r2(v))}</span></p>`).join("")}${compo.length > 10 ? `<p><span>${compo.length - 10} autres origines</span></p>` : ""}</div></section>
   <aside class="eh-d"><h3>Densité et température</h3><div class="eh-courbe">${courbe(mesuresEc(e), 440, 190)}</div>
     <h3>Historique des actions</h3><div class="eh-liste">${ops.slice().reverse().map(ligne).join("") || "<p>Rien de noté.</p>"}</div></aside></div>`;
+}
+
+/* ---------- La carte des parcelles d'où vient le vin. Les contours sont ceux de Vigne ; la photo aérienne (IGN) demande internet,
+   sans elle les contours restent affichés sur fond uni. */
+const ICONE_BARRE = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 8h18v6H2z M9 8v6 M15 8v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const ICONE_CARTE = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5l6-2 6 2 6-2v14l-6 2-6-2-6 2z M8 3v14 M14 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+function donneesVigne() {
+  try { return (typeof CF !== "undefined" && CF.lire ? CF.lire("vigne") : JSON.parse(localStorage.getItem("cf-vigne-v1")) || DONNEES_VIGNE) || {}; } catch (e) { return typeof DONNEES_VIGNE !== "undefined" ? DONNEES_VIGNE : {}; }
+}
+const memeNom = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+let carteEh = null;
+function dessinerCarte(c) {
+  if (carteEh) { carteEh.remove(); carteEh = null; }
+  const el = document.getElementById("eh-carte"); if (!el) return;
+  if (typeof L === "undefined") { el.textContent = "La carte n'a pas pu se charger."; return; }
+  const v = donneesVigne(), parcelles = v.parcelles || [], e = ETAT.E[c.id], compo = Object.entries(e.compo).filter(([, x]) => x > .005), tot = compo.reduce((a, [, x]) => a + x, 0) || 1;
+  const contour = p => (v.contours && p.id in v.contours ? v.contours[p.id] : typeof CONTOURS !== "undefined" ? CONTOURS[p.id] : null) || null;
+  const point = p => { const g = String(p.gps || "").split(",").map(Number); return g.length === 2 && g.every(Number.isFinite) && g[0] ? g : null; };
+  const map = carteEh = L.map(el, { zoomSnap: .5, maxZoom: 19, zoomControl: false }).setView([47.352, 2.806], 13); L.control.zoom({ zoomInTitle: "Rapprocher", zoomOutTitle: "Éloigner" }).addTo(map); map.attributionControl.setPrefix(false);
+  L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg", { maxNativeZoom: 19, maxZoom: 19, attribution: "© IGN" }).addTo(map);
+  const cadre = L.latLngBounds([]), hors = [], vues = new Set();
+  compo.sort((a, b) => b[1] - a[1]).forEach(([nom, x]) => {
+    const trouvees = parcelles.filter(p => memeNom(p.nom) === memeNom(nom)), texte = `${esc(nom)} · ${pcEh(x / tot)}`; let posee = false;
+    trouvees.forEach(p => {
+      vues.add(p.id); const parts = contour(p), pt = point(p), style = { color: "#FFCB3D", weight: 4, fillColor: "#FFCB3D", fillOpacity: .4 };
+      const forme = parts && parts.length ? L.featureGroup(parts.map(([, r]) => L.polygon(r, style))) : pt ? L.featureGroup([L.circleMarker(pt, { ...style, radius: 11 })]) : null;
+      if (!forme) return; forme.addTo(map); cadre.extend(forme.getBounds());
+      if (!posee) L.tooltip({ permanent: true, direction: "top", className: "eh-etiq" }).setLatLng(forme.getBounds().getCenter()).setContent(texte).addTo(map);
+      posee = true;
+    });
+    if (!posee) hors.push(texte);
+  });
+  /* Les autres parcelles du domaine, en pointillés, pour se repérer même sans la photo */
+  parcelles.filter(p => !vues.has(p.id) && p.actif !== 0).forEach(p => (contour(p) || []).forEach(([, r]) => L.polygon(r, { color: "#8F887C", weight: 1.5, dashArray: "4 4", fill: false, interactive: false }).addTo(map)));
+  if (cadre.isValid()) map.fitBounds(cadre.pad(.35), { maxZoom: 17, animate: false });
+  const z = document.getElementById("eh-hors"); if (z && hors.length) { z.hidden = false; z.innerHTML = `Pas sur la carte : ${hors.join(", ")}.`; }
 }

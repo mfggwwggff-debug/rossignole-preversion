@@ -113,7 +113,7 @@ function rendreEcran() {
   S.app = "S"; const c = EC.sel && cuveParId(EC.sel), avis = ui.flash.splice(0).slice(-1)[0], d = new Date();
   /* Les panneaux sont empilés : « À regarder », la fiche par-dessus, puis la mesure ou l'état. Fermer découvre celui du dessous. */
   const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "apport" ? [apportEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : [])], avant = avantEc();
-  if (c && EC.mode === "histoire" && ETAT.E[c.id].vol > 0) { document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec eh">${histoireEc(c)}</div></div>`; return; }
+  if (c && EC.mode === "histoire" && ETAT.E[c.id].vol > 0) { document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec eh">${histoireEc(c)}</div></div>`; dessinerCarte(c); return; }
   document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec"><header class="ec-tete"><h1>Cuverie de Sancerre</h1><span id="ec-h">${JOURS[d.getDay()]} ${dateC(auj())}, ${heure(heureAct())}</span><nav>${affichage() ? '<a href="./#ecran">Changer d\'écran</a>' : `<a href="${lien("cuverie")}">Quitter cet écran</a>`}</nav></header>
     <main><nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav><div class="ec-scene" data-lieu="${esc(EC.lieu)}" data-vue="${EC.vue}">${EC.vue === "plan" ? planEc() : listeEc()}</div></main>
     <aside aria-live="polite" data-cuve="${c ? esc(c.id) : ""}">${volets.map((v, i) => `<div class="ec-f" ${i < volets.length - 1 ? "inert" : ""}>${v}</div>`).join("")}</aside>${avis ? `<p class="ec-avis ${avis.cat === "erreur" ? "non" : ""}" role="status">${avis.txt}</p>` : ""}</div></div>`;
@@ -182,7 +182,7 @@ document.addEventListener("click", ev => {
   if (a === "lieu") Object.assign(EC, { lieu: v, sel: null }); else if (a === "vue") EC.vue = v;
   else if (a === "cuve") Object.assign(EC, { sel: v, mode: "fiche", densite: "", temp: "" });
   else if (a === "aller") Object.assign(EC, { sel: v, mode: "fiche", lieu: Object.keys(LIEUX_EC).find(k => LIEUX_EC[k] === cuveParId(v).loc) || EC.lieu });
-  else if (a === "histoire") EC.mode = "histoire"; else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
+  else if (a === "histoire") Object.assign(EC, { mode: "histoire", carte: false }); else if (a === "carte") EC.carte = true; else if (a === "graphique") EC.carte = false; else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
   else if (a === "noter") Object.assign(EC, { mode: "mesure", champ: "densite", densite: "", temp: "", corrige: null, neuf: {} });
   else if (a === "corriger") {
     const o = S.operations.find(x => x.id === +v), t = x => x === null || x === undefined ? "" : String(x).replace(".", ",");
