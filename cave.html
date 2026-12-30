@@ -401,15 +401,17 @@ const r2 = v => Math.round((+v || 0) * 100) / 100;
 const cuveParId = id => S.cuves.find(c => c.id === id);
 const nomCuve = id => { const c = cuveParId(id); return c ? c.genre ? nomFut(c) : c.nom : String(id || "").replace(/^[SM]:/, ""); };
 const APP = { S: "Sancerre", M: "Menetou-Salon" };
-const ordreOps = (a, b) => (a.date + (a.heure || "") + String(a.id).padStart(7)).localeCompare(b.date + (b.heure || "") + String(b.id).padStart(7));
+const cleOp = o => o.date + (o.heure || "") + String(o.rang || o.id).padStart(7);
+const ordreOps = (a, b) => cleOp(a).localeCompare(cleOp(b));
 
-function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", cuvee: "", nom: "", compo: {}, mesures: [], ops: [], vins: [], depuis: null, inst: null }; }
+function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", cuvee: "", nom: "", compo: {}, mesures: [], parts: [], hist: [], ops: [], vins: [], depuis: null, inst: null }; }
 
 /* Retire v HL d'une cuve ; renvoie la composition retirée (au prorata). */
 function retirer(e, v) {
   const out = {}; const k = e.vol > 0 ? Math.min(1, v / e.vol) : 0;
   Object.entries(e.compo).forEach(([o, x]) => { const q = x * k; out[o] = q; e.compo[o] = x - q; if (e.compo[o] < 1e-6) delete e.compo[o]; });
   e.vol = r2(e.vol - v);
+  e.parts = e.parts.map(p => ({ ...p, vol: p.vol * (1 - k), compo: Object.fromEntries(Object.entries(p.compo).map(([o, x]) => [o, x * (1 - k)])) }));
   if (e.vol <= 0.005) { const m = e.mesures; Object.assign(e, etatVide(), { mesures: m, ops: e.ops, vins: e.vins }); e.vol = 0; e.compo = {}; }
   return out;
 }
@@ -417,8 +419,17 @@ function ajouter(e, v, compo, infos) {
   const vide = e.vol <= 0.005;
   e.vol = r2(e.vol + v);
   Object.entries(compo).forEach(([o, x]) => { e.compo[o] = (e.compo[o] || 0) + x; });
-  if (vide) { Object.assign(e, { lot: infos.lot || "", couleur: infos.couleur || "", mill: infos.mill || "", etat: infos.etat || "", cuvee: infos.cuvee || "", nom: infos.nomVin || "", depuis: infos.date, inst: infos.inst || null }); e.mesures = (infos.mesures || []).slice(); e.vins.push({ vin: infos.lot || "", an: infos.mill || "" }); }
+  if (vide) { Object.assign(e, { lot: infos.lot || "", couleur: infos.couleur || "", mill: infos.mill || "", etat: infos.etat || "", cuvee: infos.cuvee || "", nom: infos.nomVin || "", depuis: infos.date, inst: infos.inst || null }); e.mesures = (infos.mesures || []).slice(); e.parts = []; e.hist = []; e.vins.push({ vin: infos.lot || "", an: infos.mill || "" }); }
+  /* Pour la fiche « i » : de quelles cuves vient le vin, et tout ce qui lui est arrivé */
+  (infos.parts || [{ de: null, vol: v, compo, avant: [] }]).forEach(n => {
+    const p = e.parts.find(x => x.de === n.de);
+    if (!p) return e.parts.push({ de: n.de, vol: n.vol, compo: { ...n.compo }, avant: n.avant.slice() });
+    p.vol += n.vol; p.avant = [...new Set([...p.avant, ...n.avant])]; Object.entries(n.compo).forEach(([o, x]) => { p.compo[o] = (p.compo[o] || 0) + x; });
+  });
+  e.hist = [...new Set([...e.hist, ...(infos.hist || [])])];
 }
+/* Ce qu'une cuve cède à une autre : sa part, son passé et les cuves traversées avant elle (lu avant de la vider) */
+const passe = (e, id) => ({ de: id, avant: [...new Set(e.parts.flatMap(p => p.de ? [...p.avant, p.de] : []))].filter(x => x !== id), hist: e.hist.slice() });
 
 /* Répartition d'un assemblage : reprise fidèle de la macro CalculerRepartitionCuves
    (chaque source est répartie au prorata de la place des cibles, méthode des plus forts restes), avec une correction :
@@ -508,14 +519,15 @@ function calculerEtat(ops, jusqua) {
     if (o.type === "entree") {
       const e = get(o.cuve); trace(o.cuve);
       const dc = e.vol > .005 && deuxCouleurs([e.couleur, o.couleur]); if (dc) pb(refusCouleur(o.cuve, e.couleur, o.couleur));
-      ajouter(e, +o.vol, { [o.origine || o.lot || "?"]: +o.vol }, { ...o, inst: "e" + o.id });
+      ajouter(e, +o.vol, { [o.origine || o.lot || "?"]: +o.vol }, { ...o, inst: "e" + o.id, parts: null, mesures: null, hist: [o.id] });
     } else if (o.type === "transfert") {
       o.lignes.forEach(l => {
         const a = get(l.de), b = get(l.vers); trace(l.de); trace(l.vers);
         if (+l.vol > a.vol + 0.005) pb(`${nomCuve(l.de)} : ${l.vol} HL demandés, ${a.vol} HL dans la cuve.`);
         /* Les mesures suivent le vin (la liste est prise avant de vider la cuve de départ) */
         const infos = { mesures: a.mesures, lot: a.lot, couleur: a.couleur, mill: a.mill, etat: a.etat, cuvee: a.cuvee, nomVin: a.nom, date: o.date, inst: a.inst };
-        const c = retirer(a, Math.min(+l.vol, a.vol));
+        const p = passe(a, l.de), pris = Math.min(+l.vol, a.vol), c = retirer(a, pris); if (a.vol > 0) a.hist.push(o.id);
+        Object.assign(infos, { parts: [{ ...p, vol: pris, compo: c }], hist: [...p.hist, o.id] });
         const dc = b.vol > .005 && deuxCouleurs([b.couleur, infos.couleur]); if (dc) pb(refusCouleur(l.vers, b.couleur, infos.couleur));
         ajouter(b, Math.min(+l.vol, +l.vol), c, infos);
       });
@@ -523,30 +535,32 @@ function calculerEtat(ops, jusqua) {
       const r = resoudreAssemblage(o, E);
       if (r.erreur) { pb(r.erreur); continue; }
       const origine = new Set(r.sources.map(s => s.cuve)), suivies = origine.size === 1 ? get(r.sources[0].cuve).mesures.slice() : [];
-      const pool = {}; let couleurs = new Set(), mills = new Set(), etats = [], cuvs = new Set();
+      const pool = {}, apports = []; let couleurs = new Set(), mills = new Set(), etats = [], cuvs = new Set();
       r.sources.forEach(s => { const e = get(s.cuve); trace(s.cuve); couleurs.add(e.couleur); mills.add(e.mill); etats.push(e.etat); cuvs.add(e.cuvee);
         if (s.vol > e.vol + 0.005) pb(`${nomCuve(s.cuve)} : ${s.vol} HL demandés, ${e.vol} HL dans la cuve.`);
-        Object.entries(retirer(e, Math.min(s.vol, e.vol))).forEach(([k, x]) => { pool[k] = (pool[k] || 0) + x; }); });
+        const p = passe(e, s.cuve), pris = Math.min(s.vol, e.vol), c = retirer(e, pris); apports.push({ ...p, vol: pris, compo: c }); if (e.vol > 0) e.hist.push(o.id);
+        Object.entries(c).forEach(([k, x]) => { pool[k] = (pool[k] || 0) + x; }); });
       const dc = deuxCouleurs([...couleurs, ...r.cibles.map(x => get(x.cuve)).filter(e => e.vol > .005).map(e => e.couleur)]); if (dc) pb(msgCouleurs(dc));
       const tot = Object.values(pool).reduce((x, y) => x + y, 0) || 1;
       r.cibles.forEach((c, j) => { const e = get(c.cuve); trace(c.cuve); const v = r.totCol[j];
         const part = Object.fromEntries(Object.entries(pool).map(([k, x]) => [k, x * v / tot]));
         const etat = etats.includes("En fermentation") ? "En fermentation" : etats[0] || "Vin – élevage";
-        ajouter(e, v, part, { lot: o.lot || o.nom, couleur: [...couleurs].filter(Boolean).join(" / "), mill: [...mills].filter(Boolean).join(" / "), etat, cuvee: cuvs.size === 1 ? [...cuvs][0] : "", date: o.date, inst: "a" + o.id, mesures: suivies });
+        ajouter(e, v, part, { lot: o.lot || o.nom, couleur: [...couleurs].filter(Boolean).join(" / "), mill: [...mills].filter(Boolean).join(" / "), etat, cuvee: cuvs.size === 1 ? [...cuvs][0] : "", date: o.date, inst: "a" + o.id, mesures: suivies,
+          parts: apports.map(a => ({ ...a, vol: a.vol * v / tot, compo: Object.fromEntries(Object.entries(a.compo).map(([k, x]) => [k, x * v / tot])) })), hist: [...apports.flatMap(a => a.hist), o.id] });
         e.lot = o.lot || o.nom || e.lot; e.nom = ""; /* nouvel assemblage : l'ancien nom ne vaut plus */
         const cu = cuveParId(c.cuve); if (cu && cu.cap && e.vol > cu.cap + 0.005) pb(`${cu.nom} : ${e.vol} HL pour ${cu.cap} HL de capacité.`); });
       RES[o.id] = r;
     } else if (o.type === "sortie") {
       const e = get(o.cuve); trace(o.cuve);
       if (+o.vol > e.vol + 0.005) pb(`${nomCuve(o.cuve)} : ${o.vol} HL à sortir, ${e.vol} HL dans la cuve.`);
-      retirer(e, Math.min(+o.vol, e.vol));
+      retirer(e, Math.min(+o.vol, e.vol)); if (e.vol > 0) e.hist.push(o.id);
     } else if (o.type === "mesure") {
-      const e = get(o.cuve); trace(o.cuve); e.mesures.push(o);
+      const e = get(o.cuve); trace(o.cuve); e.mesures.push(o); if (e.vol > 0) e.hist.push(o.id);
       if (e.vol > 0) { const k = e.inst || o.cuve; const s = SUIVIS[k] = SUIVIS[k] || { cle: k, lot: e.lot || nomCuve(o.cuve), couleur: e.couleur, app: o.app, mesures: [] }; s.lot = e.lot || s.lot; s.inst = e.inst; s.mesures.push(o); }
     } else if (o.type === "apport") {
-      o.cuves.forEach(id => { trace(id); const e = get(id); APPORTS.push({ op: o, cuve: id, vol: e.vol, lot: e.lot }); });
+      o.cuves.forEach(id => { trace(id); const e = get(id); APPORTS.push({ op: o, cuve: id, vol: e.vol, lot: e.lot }); if (e.vol > 0) e.hist.push(o.id); });
     } else if (o.type === "etat") {
-      const e = get(o.cuve); trace(o.cuve); if (e.vol > 0) { e.etat = o.etat; if (o.cuvee !== undefined) e.cuvee = o.cuvee; if (o.nomVin !== undefined) e.nom = o.nomVin; }
+      const e = get(o.cuve); trace(o.cuve); if (e.vol > 0) { e.hist.push(o.id); e.etat = o.etat; if (o.cuvee !== undefined) e.cuvee = o.cuvee; if (o.nomVin !== undefined) e.nom = o.nomVin; }
     }
     if (o.type === "entree" || o.type === "transfert") {
       const ids = o.type === "entree" ? [o.cuve] : o.lignes.map(l => l.vers);
@@ -851,6 +865,7 @@ function dessinCuverie(l, sel, base) {
   return `<div class="cuverie"><p class="cv-leg">${Object.entries(VINS).map(([n, [f]]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}<span><i class="fl"></i>Cuve à plafond mobile${l.some(c => !c.cap) ? ", niveau indicatif" : ""}</span></p>${L2.map(({ n, p, v }) => `<section><h2>${esc(n || "Sans emplacement")}</h2>${p.length ? `<div class="cvg">${p.map(carte).join("")}</div>` : ""}${v.length ? vides(v, base.f === "vides") : ""}</section>`).join("")}</div>`;
 }
 const texteMesure = (c, m) => `${[m.densite && `Densité ${nb(m.densite, 1)}`, num(m.temp) !== null && `${nb(m.temp, 1)} °C`].filter(Boolean).join(", ")} ${quandEc(m)}${venueDe(c, m)}`;
+const lienCorriger = o => `<a href="${lien("journal", { id: o.id, corriger: 1 })}">Modifier</a>`;
 function detailCuve(c, fermer) {
   const e = ETAT.E[c.id];
   const compo = Object.entries(e.compo).sort((a, b) => b[1] - a[1]); const tot = compo.reduce((x, [, v]) => x + v, 0) || 1;
@@ -863,11 +878,11 @@ function detailCuve(c, fermer) {
     <div>${e.vol > 0 && e.etat ? `<span class="etat-vin" style="${styleVin(e)}">${esc(e.etat)}</span>` : statutEtat(e.etat, e.vol)}</div>
     ${barreRemp(e.vol, c.cap, e)}
     ${manqueCuve(c, e) ? `<p class="cf-alerte"><strong>Il manque ${hl(manqueCuve(c, e))}.</strong> <a href="${lien("saisie", { type: "transfert", vers: c.id })}">Compléter la cuve</a></p>` : ""}
-    <ul class="nu">${e.vol > 0 ? `${cuveeDe(e) ? `<li><strong class="code-v">${esc(codeAn(e))}</strong></li>` : ""}<li><strong>${esc(nomOuLot(e))}</strong></li>${e.nom ? `<li>${esc(e.lot)}</li>` : ""}${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>${mes.length ? `<li>${texteMesure(c, mes[mes.length - 1])}</li>` : ""}` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
+    <ul class="nu">${e.vol > 0 ? `${cuveeDe(e) ? `<li><strong class="code-v">${esc(codeAn(e))}</strong></li>` : ""}<li><strong>${esc(nomOuLot(e))}</strong></li>${e.nom ? `<li>${esc(e.lot)}</li>` : ""}${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>${mes.length ? `<li>${texteMesure(c, mes[mes.length - 1])} · ${lienCorriger(mes[mes.length - 1])}</li>` : ""}` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
     <div class="actions-fiche">${e.vol > 0 ? act("transfert", "Soutirer, transférer", true) + act("mesure", "Mesure") + act("apport", "Apport") + `<a class="cf-btn" href="${lien("mises", { nouvelle: 1, cuve: c.id })}">Mettre en bouteille</a>` + act("sortie", "Sortie") + act("etat", "État") : act("entree", "Entrée de vendange", true) + act("transfert", "Recevoir un transfert")}</div>
     ${compo.length ? `<div><h3>Composition (traçabilité)</h3><table>${compo.slice(0, 8).map(([o, v]) => `<tr><td>${esc(o)}</td><td class="n">${nb(v, 1)} HL</td><td class="n">${nb(v / tot * 100, 0)} %</td></tr>`).join("")}${compo.length > 8 ? `<tr><td class="texte-3">${compo.length - 8} autres origines</td><td></td><td></td></tr>` : ""}</table></div>` : ""}
     ${mes.length > 1 ? `<div><h3>Densité depuis l'encuvage</h3>${courbe(mes, 340, 170)}</div>` : ""}
-    ${hist.length ? `<div><h3>Dernières opérations</h3><table>${hist.map(o => `<tr><td style="white-space:nowrap">${dateC(o.date)}</td><td><a href="${lien("journal", { id: o.id })}">${TYPES[o.type]}</a><br><span class="texte-3" style="font-size:13px">${resumeOp(o)}</span></td></tr>`).join("")}</table></div>` : ""}
+    ${hist.length ? `<div><h3>Dernières opérations</h3><table>${hist.map(o => `<tr><td style="white-space:nowrap">${dateC(o.date)}</td><td><a href="${lien("journal", { id: o.id })}">${TYPES[o.type]}</a><br><span class="texte-3" style="font-size:13px">${resumeOp(o)}</span>${corrigeable(o) ? `<br>${lienCorriger(o)}` : ""}</td></tr>`).join("")}</table></div>` : ""}
   </section>`;
 }
 
@@ -982,6 +997,27 @@ function enregistrerOp(o, retour) {
   if (nouv.length || test.anomalies.length > avant) { flash(esc((nouv[0] || test.anomalies[test.anomalies.length - 1]).msg) + (nouv.length ? "" : " (une opération plus récente ne serait plus possible)"), "erreur"); return false; }
   S.operations.push(o); if (o.qui && !Domaine.d.operateurs.some(x => x.v === o.qui)) Domaine.opNote("", o.qui);
   sauver(); flash(`${TYPES[o.type]} ${["entree", "mesure", "sortie"].includes(o.type) ? "enregistrée" : "enregistré"} (n° ${o.id}).`); if (retour) aller(...retour); return true;
+}
+
+/* Une saisie ne se réécrit pas : on annule l'ancienne et on enregistre la bonne à sa place (même date, même heure, même auteur). */
+const annulation = (o, par, motif) => Object.assign(o, { statut: "annule", annule_le: maintenant(), annule_par: par, motif_annulation: motif });
+function corrigerOp(ancien, champs, par) {
+  const neuf = { ...ancien, ...champs, rang: ancien.rang || ancien.id, corrige: ancien.id, corrige_par: par };
+  /* Partagée entre appareils, la correction est une nouvelle saisie qui désigne l'ancienne */
+  if (ancien.u && ancien.u !== "local") neuf.corrige_u = ancien.u; delete neuf.u; delete neuf.ua;
+  annulation(ancien, par, "Saisie corrigée");
+  if (!enregistrerOp(neuf)) { ancien.statut = "actif"; delete ancien.annule_le; delete ancien.annule_par; delete ancien.motif_annulation; return false; }
+  flash("Saisie corrigée. L'ancienne valeur reste au journal."); ui.flash.splice(0, ui.flash.length - 1); return true;
+}
+function effacerOp(o, par) { annulation(o, par, "Saisie par erreur"); if (!sauver()) return false; flash("Saisie effacée. Elle reste au journal, barrée."); return true; }
+const corrigeable = o => o && o.statut === "actif" && (o.type === "mesure" || o.type === "apport");
+function formCorriger(o, ouvert) {
+  const ch = (lib, html) => `<label class="cf-label">${lib}<span class="cf-champ">${html}</span></label>`, n = (nom, lib) => ch(lib, `<input name="${nom}" inputmode="decimal" autocomplete="off" value="${o[nom] === null || o[nom] === undefined ? "" : String(o[nom]).replace(".", ",")}">`);
+  const champs = o.type === "mesure" ? n("densite", "Densité") + n("temp", "Température (°C)") + n("tchap", "T° chapeau (°C)") + n("remontage", "Remontage (min)")
+    : ch("Produit", `<select name="produit">${opts([...new Set([...S.produits.filter(p => p.actif).map(p => p.nom), o.produit])], o.produit)}</select>`) + n("dose", "Dose");
+  return `<details ${ouvert ? "open" : ""}><summary class="cf-btn cf-btn-lien" style="padding-left:0">Modifier cette saisie</summary>
+    <form data-form="corriger-op" data-id="${o.id}" class="form-detail" autocomplete="off" style="margin-top:12px">${champs}${ch("Corrigé par", choixQui())}
+      <p class="cf-aide">L'ancienne valeur reste au journal, barrée.</p><div><button class="cf-btn cf-btn-principal">Enregistrer la correction</button></div></form></details>`;
 }
 
 /* ---------- Fermentations */
@@ -1214,6 +1250,9 @@ function detailOp(o, fermer) {
     ${o.type === "assemblage" && r ? `<div class="defile">${htmlMatrice(r)}</div><div><button class="cf-btn" data-act="imprimer-op" data-id="${o.id}">Imprimer la répartition</button></div>` : ""}
     ${o.type === "apport" ? `<div><h3>Quantités</h3><table>${APPORTS.filter(a => a.op.id === o.id).map(a => { const x = quantiteApport(prodParNom(o.produit), o.dose, a.vol); return `<tr><td>${esc(nomCuve(a.cuve))}</td><td class="n">${hl(a.vol)}</td><td class="n">${nb(x.q, 1)} ${esc(x.u)}</td></tr>`; }).join("")}</table></div>` : ""}
     ${o.note ? `<ul class="nu"><li class="note">${esc(o.note)}</li></ul>` : ""}
+    ${o.corrige ? `<p class="cf-aide">Corrigée par ${esc(o.corrige_par || "—")}. <a href="${lien("journal", { id: o.corrige, statut: "tous" })}">Voir l'ancienne saisie (n° ${o.corrige})</a></p>` : ""}
+    ${(n => n ? `<p class="cf-aide"><a href="${lien("journal", { id: n.id })}">Voir la saisie corrigée (n° ${n.id})</a></p>` : "")(S.operations.find(x => x.corrige === o.id))}
+    ${corrigeable(o) ? formCorriger(o, location.hash.includes("corriger=1")) : ""}
     <div><h3>Cuves concernées</h3><p style="margin:0">${cuvesOp(o).map(id => `<a href="${lien("cuverie", { cuve: id })}">${esc(nomCuve(id))}</a>`).join(", ")}</p></div>
     ${o.statut === "actif" ? `<details><summary class="cf-btn cf-btn-lien" style="padding-left:0">Annuler cette opération</summary>
       <form data-form="annuler-op" data-id="${o.id}" class="form-detail" style="margin-top:12px">
@@ -1465,7 +1504,14 @@ document.addEventListener("submit", ev => {
   const typ = f.dataset.form; const d = Object.fromEntries(new FormData(f)); const g = k => (d[k] ?? "").toString().trim();
   if (g("qui")) S.utilisateur = g("qui");
   const commun = { date: g("date") || auj(), heure: g("heure"), qui: g("qui") || S.utilisateur, note: g("note") || undefined };
-  if (typ === "op") {
+  if (typ === "corriger-op") {
+    const o = S.operations.find(x => x.id === +f.dataset.id); if (!corrigeable(o)) { flash("Cette saisie n'est plus modifiable.", "erreur"); rendre(); return; }
+    let champs;
+    if (o.type === "mesure") { champs = { densite: num(g("densite")), temp: num(g("temp")), tchap: num(g("tchap")), remontage: num(g("remontage")) };
+      const pb = champs.densite === null && champs.temp === null ? "Indiquez au moins la densité ou la température." : champs.densite !== null && (champs.densite < 980 || champs.densite > 1150) ? `Densité ${nb(champs.densite)} hors plage (980 à 1150).` : ""; if (pb) { flash(pb, "erreur"); rendre(); return; } }
+    else { champs = { produit: g("produit"), dose: num(g("dose")) }; if (!(champs.dose > 0)) { flash("Indiquez la dose.", "erreur"); rendre(); return; } }
+    if (corrigerOp(o, champs, g("qui"))) aller("journal", { id: nouvelId(S.operations) - 1 }); else rendre();
+  } else if (typ === "op") {
     const t = f.dataset.type; let o = null;
     if (t === "entree") { const v = num(g("vol")); if (!g("cuve") || !v || v <= 0) { flash("Indiquez la cuve et un volume positif.", "erreur"); rendre(); return; }
       o = { type: t, ...commun, cuve: g("cuve"), vol: v, origine: g("origine"), lot: g("lot") || g("origine"), couleur: g("couleur"), mill: g("mill"), etat: g("etat"), motif: g("motif") }; }
@@ -1534,7 +1580,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script>
+<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-histoire.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script>
 <script>
 init(); brancherPartage(); rendre();
 

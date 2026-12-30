@@ -161,3 +161,20 @@ body.tag #suite, body.tag .m-tab { display: none !important; } body.tag { paddin
 /* Les noms changent de couleur au rythme de la pastille */
 .ec.tg[data-anim="appellation"] .tg-app button[aria-pressed="true"] { animation: tg-encre 280ms cubic-bezier(.77, 0, .175, 1) both; }
 @keyframes tg-encre { from { color: var(--encre); } }
+
+/* Corriger une saisie depuis la fiche */
+.ec .ec-mod { min-height: 48px; margin-left: 10px; padding: 0 18px; font-size: 19px; vertical-align: middle; } .ec-nom select { width: 100%; height: 64px; padding: 0 14px; border: 2px solid var(--trait-champ); border-radius: 8px; background: var(--fond); color: var(--encre); font: 600 24px/32px Urbanist, "Segoe UI", Arial, sans-serif; }
+
+/* La fiche « i » : toute l'histoire du vin, en plein écran */
+.ec .x.ec-i { border-radius: 32px; border: 3px solid var(--encre); font: italic 700 36px/1 Georgia, serif; } .ec.tg .ec-i { display: none; }
+.sc.ec.eh { display: flex; flex-direction: column; } .eh .ec-tete { height: 96px; flex: none; } .eh .ec-tete button { margin-left: auto; }
+.eh-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 700px; } .eh-g { padding: 22px 32px; min-width: 0; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; } .eh-d { border-left: 1px solid var(--trait); padding: 22px 30px; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.sc .eh-corps h3 { font-size: 28px; line-height: 34px; margin: 0; }
+.eh-schema { position: relative; flex: none; } .eh-schema svg { position: absolute; left: 0; top: 0; } .eh-b { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border: 2px solid var(--trait-champ); border-radius: 10px; background: var(--fond); white-space: nowrap; overflow: hidden; }
+.eh-b b, .eh-b span { overflow: hidden; text-overflow: ellipsis; flex: none; } .eh-b b { font-size: 26px; line-height: 30px; } .eh-b span { font-size: 18px; line-height: 23px; color: var(--encre-2); } .eh-b.moi { border: 4px solid var(--encre); background: color-mix(in srgb, var(--vin) 38%, var(--fond)); } .eh-b.moi b { font-size: 38px; line-height: 46px; }
+.eh-pc { position: absolute; transform: translate(-50%, -50%); padding: 1px 11px; border: 2px solid var(--trait-champ); border-radius: 20px; background: var(--fond); font-size: 20px; line-height: 26px; font-weight: 700; white-space: nowrap; }
+.eh-barre { display: flex; height: 40px; border-radius: 8px; overflow: hidden; flex: none; } .eh-barre i { display: block; background: var(--vin); border-right: 3px solid var(--fond); }
+.eh-leg { display: flex; flex-wrap: wrap; gap: 8px 30px; flex: none; } .eh-leg p { font-size: 20px; line-height: 26px; } .eh-leg b { font-size: 28px; line-height: 32px; margin-right: 8px; } .eh-leg span { color: var(--encre-2); }
+.eh-courbe .graphe { display: block; width: 100%; height: auto; } .eh-courbe .graphe text { font-size: 11px; } .eh-courbe .legende-graphe { font-size: 18px; } .eh-courbe > p { font-size: 20px; color: var(--encre-2); }
+.eh-liste { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; } .eh-op { display: grid; grid-template-columns: 104px 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--trait); } .eh-op > span { font-size: 19px; line-height: 26px; color: var(--encre-2); } .eh-op b { font-size: 21px; line-height: 27px; } .eh-op p { font-size: 21px; line-height: 27px; } .eh-op small { display: block; font-size: 17px; line-height: 22px; color: var(--encre-2); }
+.eh-op.vendange b { color: var(--vert-texte); } .eh-op.apport b { color: var(--orange-texte); } .eh-op.transfert b, .eh-op.assemblage b { color: var(--accent-texte); }

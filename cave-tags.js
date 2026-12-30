@@ -38,7 +38,7 @@ function rendreTag(q) {
     const e = ETAT.E[c.id];
     if (EC.mode === "etat" && !(e.vol > 0)) EC.mode = "fiche";
     const dernieres = S.operations.filter(o => o.statut === "actif" && cuvesOp(o).includes(c.id)).sort(ordreOps).slice(-4).reverse();
-    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "etat" ? etatEc(c) : `${ficheEc(c)}
+    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "apport" ? apportEc(c) : EC.mode === "etat" ? etatEc(c) : `${ficheEc(c)}
       <section class="tg-hist"><h3>Dernières opérations</h3>${dernieres.map(o => `<p><b>${esc(TYPES[o.type])}</b> <span>${dateC(o.date)}${o.qui ? `, ${esc(o.qui)}` : ""}</span><br>${resumeOp(o)}</p>`).join("") || "<p>Aucune.</p>"}</section>`}</div>`;
   }
   const vue = !c || TG.changer ? TG.choix ? "confirme" : "choix-" + TG.app : EC.mode, avant = TG.vue; TG.vue = vue;
@@ -127,7 +127,8 @@ function recevoir(m) {
   if (!m || !(m.t > depuis)) return;
   const recent = Date.now() - m.t < 60000; let txt = "";
   if (m.k === "op" && opOk(m.op) && !S.operations.some(o => o.u === m.op.u)) {
-    const o = { ...m.op, id: nouvelId(S.operations), statut: "actif" }; delete o.ua;
+    const o = { ...m.op, id: nouvelId(S.operations), statut: "actif" }; delete o.ua; delete o.rang; delete o.corrige;
+    const orig = o.corrige_u && S.operations.find(x => x.u === o.corrige_u); if (orig) Object.assign(o, { rang: orig.rang || orig.id, corrige: orig.id });
     const test = calculerEtat([...S.operations, o]); if (test.anomalies.length > calculerEtat().anomalies.length) return;
     S.operations.push(o); txt = `Reçu${o.qui ? " de " + esc(o.qui) : ""} : ${resumeOp(o)}`;
   } else if (m.k === "annule") { const o = S.operations.find(x => x.u === m.u && x.statut === "actif"); if (!o) return; Object.assign(o, { statut: "annule", ua: 1, annule_par: m.par, motif_annulation: m.motif, annule_le: maintenant() }); }
