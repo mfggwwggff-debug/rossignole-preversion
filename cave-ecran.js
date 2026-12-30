@@ -11,6 +11,16 @@ const SALLES = {
   "Réception vendange": { plan: 0, x0: 0, w: 1000, h: 236, L: 1360, R: 62, rang: { P11: 80, P10: 216, P9: 367, F2: 503, F1: 639, P8: 790, P7: 926, P6: 1062, P5: 1198, P12: 80, P13: 80, F7: 790, F8: 926, T2: 1062, T3: 1198 }, murs: [[[190, 0], [0, 0], [0, 236], [1000, 236], [1000, 0], [280, 0]]], mots: [] },
   "Cave fûts": { plan: 1, x0: 777, w: 223, h: 226, L: 652, R: 74, murs: [[[777, 92], [777, 0], [1000, 0], [1000, 226], [777, 226], [777, 128]]], mots: [["Vers la cuverie", 783, 106], ["6 fûts", 936, 78]], futs: true },
 };
+/* L'écran garde la forme de la fenêtre, pour ne laisser aucune bande : 1920 × 1080 au moins, plus large ou plus haut si la fenêtre l'est.
+   Le plan prend la place gagnée. Au-delà de ces limites (téléphone debout, fenêtre très étroite), on centre comme avant. */
+const TAILLE_EC = { l: 1920, h: 1080 };
+function taillerEc() {
+  const ech = Math.min(innerWidth / 1920, innerHeight / 1080) || 1, l = Math.min(2640, innerWidth / ech), h = Math.min(1440, innerHeight / ech), st = document.documentElement.style;
+  st.setProperty("--ec-l", l + "px"); st.setProperty("--ec-h", h + "px"); if (Math.abs(l - TAILLE_EC.l) < 1 && Math.abs(h - TAILLE_EC.h) < 1) return;
+  Object.assign(TAILLE_EC, { l, h });
+  /* Seul le plan est redessiné : la fiche ouverte et ce qui est en train d'être tapé ne bougent pas */
+  document.querySelectorAll(".ec-scene.part").forEach(n => n.remove()); const s = document.querySelector('.ec-scene[data-vue="plan"]'); if (s) s.innerHTML = planEc();
+}
 const cuvesEc = l => cuvesApp("S").filter(c => c.loc === LIEUX_EC[l]);
 const boutonEc = (acte, v, texte, oui, plus = "") => `<button type="button" data-ec="${acte}" data-v="${esc(v)}" ${oui !== undefined ? `aria-pressed="${!!oui}"` : ""} ${plus}>${texte}</button>`;
 const quandEc = m => m.date === auj() ? `aujourd'hui${m.heure ? " à " + heure(m.heure) : ""}` : `le ${dateC(m.date)}`;
@@ -36,9 +46,9 @@ function cuveEc(c, g) {
 function planEc(l) {
   const P = SALLES[EC.lieu], cuves = cuvesEc(EC.lieu), placees = new Set(); let html = "";
   if (P) {
-    const sx = (P.L - 12) / P.w, sy = 640 / P.h, px = x => 6 + (x - P.x0) * sx, py = y => 6 + y * sy, piece = PLANS[P.plan];
-    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); return cuveEc(c, b ? { x: px(x) + 3, y: py(y), l: a * sx - 6, h: b * sy, carre: true } : { x: (P.rang && P.rang[nom] || px(x)) - P.R, y: py(y) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
-    html = `<div class="ec-salle" style="width:${P.L}px"><svg width="${P.L}" height="652" viewBox="0 0 ${P.L} 652" aria-hidden="true"><path d="${P.murs.map(t => t.map(([x, y], i) => `${i ? "L" : "M"}${px(x)} ${py(y)}`).join("")).join("")}"/></svg>${P.mots.map(([t, x, y]) => `<span class="mot" style="left:${Math.round(px(x))}px;top:${Math.round(py(y) - 8)}px">${t}</span>`).join("")}${P.futs ? piece.futs.map(([x, y]) => `<i class="fut" style="left:${Math.round(px(x) - 13)}px;top:${Math.round(py(y + 6) - 23)}px"></i>`).join("") : ""}${dessins}</div>`;
+    const k = (TAILLE_EC.l - 556) / 1364, L = Math.round(P.L * k), H = Math.round(652 * (TAILLE_EC.h - 206) / 874), sx = (L - 12) / P.w, sy = (H - 12) / P.h, px = x => 6 + (x - P.x0) * sx, py = y => 6 + y * sy, piece = PLANS[P.plan];
+    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); return cuveEc(c, b ? { x: px(x) + 3, y: py(y), l: a * sx - 6, h: b * sy, carre: true } : { x: (P.rang && P.rang[nom] * k || px(x)) - P.R, y: py(y) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
+    html = `<div class="ec-salle" style="width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path d="${P.murs.map(t => t.map(([x, y], i) => `${i ? "L" : "M"}${px(x)} ${py(y)}`).join("")).join("")}"/></svg>${P.mots.map(([t, x, y]) => `<span class="mot" style="left:${Math.round(px(x))}px;top:${Math.round(py(y) - 8)}px">${t}</span>`).join("")}${P.futs ? piece.futs.map(([x, y]) => `<i class="fut" style="left:${Math.round(px(x) - 13)}px;top:${Math.round(py(y + 6) - 23)}px"></i>`).join("") : ""}${dessins}</div>`;
   }
   const autres = cuves.filter(c => !placees.has(c.id)); if (autres.length) html += `<div class="ec-rang">${autres.map(c => cuveEc(c, { l: 130, h: P ? 112 : 190, carre: true })).join("")}</div>`;
   return html;
@@ -79,6 +89,7 @@ function etatEc(c) {
   <div class="ec-qui" role="group" aria-label="Qui change l'état">${Domaine.operateurs().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>
   <p class="ec-err" role="alert">${esc(EC.err)}</p>${boutonEc("etatok", "", "Enregistrer", undefined, 'class="p"')}`;
 }
+taillerEc(); addEventListener("resize", taillerEc);
 let minuteurEc = null;
 function rendreEcran() {
   S.app = "S"; const c = EC.sel && cuveParId(EC.sel), avis = ui.flash.splice(0).slice(-1)[0], d = new Date();
