@@ -48,7 +48,7 @@ function histoireEc(c) {
   const ligne = o => `<div class="eh-op ${o.type === "entree" && o.apport ? "vendange" : o.type}"><span>${jourEh(o.date)}</span><div><b>${o.type === "entree" && o.apport ? "Vendange" : TYPES[o.type]}</b><p>${resumeOp(o)}</p><small>${[o.qui && esc(o.qui), o.note && esc(o.note)].filter(Boolean).join(" · ")}</small></div></div>`;
   return `<header class="ec-tete"><h1>Cuve ${esc(c.nom)}, l'histoire du vin</h1><span>${esc(nomVin(e))}</span>${boutonEc("fiche", "", "Fermer ×")}</header>
   <div class="eh-corps" style="${styleVin(e)};--vin:${(VINS[e.couleur] || ["#BDB6A9"])[0]}"><section class="eh-g"><h3>Historique du vin</h3>${schemaEh(c, e, dates)}
-    <div class="eh-titre"><h3>Au total, par parcelle</h3><div role="group" aria-label="Affichage">${boutonEc("graphique", "", ICONE_BARRE + "Graphique", !EC.carte)}${boutonEc("carte", "", ICONE_CARTE + "Carte", !!EC.carte)}</div></div>
+    <div class="eh-titre"><h3>Au total, par parcelle</h3><div role="group" aria-label="Affichage">${boutonEc("graphique", "", ICONE_BARRE, !EC.carte, 'aria-label="Graphique" title="Graphique"')}${boutonEc("carte", "", ICONE_CARTE, !!EC.carte, 'aria-label="Carte" title="Carte"')}</div></div>
     ${EC.carte ? `<div id="eh-carte"></div><p class="eh-hors" id="eh-hors" hidden></p>` : `<div class="eh-barre">${compo.map(([, v], i) => `<i style="width:${v / tot * 100}%;opacity:${1 - (i % 4) * .2}"></i>`).join("")}</div>`}
     <div class="eh-leg">${compo.slice(0, 10).map(([o, v]) => `<p><b>${pcEh(v / tot)}</b>${esc(o)} <span>${hl(r2(v))}</span></p>`).join("")}${compo.length > 10 ? `<p><span>${compo.length - 10} autres origines</span></p>` : ""}</div></section>
   <aside class="eh-d"><h3>Densité et température</h3><div class="eh-courbe">${courbe(mesuresEc(e), 440, 190)}</div>
@@ -57,8 +57,8 @@ function histoireEc(c) {
 
 /* ---------- La carte des parcelles d'où vient le vin. Les contours sont ceux de Vigne ; la photo aérienne (IGN) demande internet,
    sans elle les contours restent affichés sur fond uni. */
-const ICONE_BARRE = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 8h18v6H2z M9 8v6 M15 8v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const ICONE_CARTE = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5l6-2 6 2 6-2v14l-6 2-6-2-6 2z M8 3v14 M14 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+const ICONE_BARRE = '<svg width="30" height="30" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 8h18v6H2z M9 8v6 M15 8v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const ICONE_CARTE = '<svg width="30" height="30" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5l6-2 6 2 6-2v14l-6 2-6-2-6 2z M8 3v14 M14 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function donneesVigne() {
   try { return (typeof CF !== "undefined" && CF.lire ? CF.lire("vigne") : JSON.parse(localStorage.getItem("cf-vigne-v1")) || DONNEES_VIGNE) || {}; } catch (e) { return typeof DONNEES_VIGNE !== "undefined" ? DONNEES_VIGNE : {}; }
 }
