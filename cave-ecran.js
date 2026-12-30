@@ -24,8 +24,9 @@ function taillerEc() {
 const cuvesEc = l => cuvesApp("S").filter(c => c.loc === LIEUX_EC[l]);
 const boutonEc = (acte, v, texte, oui, plus = "") => `<button type="button" data-ec="${acte}" data-v="${esc(v)}" ${oui !== undefined ? `aria-pressed="${!!oui}"` : ""} ${plus}>${texte}</button>`;
 const quandEc = m => m.date === auj() ? `aujourd'hui${m.heure ? " à " + heure(m.heure) : ""}` : `le ${dateC(m.date)}`;
-/* Une cuve vide garde ses mesures dans le journal, mais n'en montre plus */
-const mesuresEc = e => e.vol > 0 ? e.mesures.filter(m => !e.depuis || m.date >= e.depuis) : [];
+/* Les mesures du vin qui est dans la cuve, y compris celles prises avant un transfert. Une cuve vide les garde dans le journal, mais n'en montre plus. */
+const mesuresEc = e => e.vol > 0 ? e.mesures : [];
+const venueDe = (c, m) => m.cuve !== c.id ? `, dans la cuve ${esc(nomCuve(m.cuve))}` : "";
 /* « SB 26 Saint-Satur » s'écrit sur deux lignes dans la cuve ; les noms longs sont raccourcis */
 function lotCourt(lot) { const t = String(lot || "").replace(/^Sancerre (blanc|rosé|rouge)/, (_, c) => ({ blanc: "Blanc", rosé: "Rosé", rouge: "Rouge" }[c])).replace(/\b20(\d\d)\b/, "$1").replace("Saint-", "St-").split(" "); const a = t.length > 1 && /^\d+$/.test(t[1]) ? t.splice(0, 2).join(" ") : t.shift(); const b = t.join(" "); return [a, b.length > 9 ? b.slice(0, 8) + "…" : b]; }
 
@@ -66,7 +67,7 @@ function ficheEc(c) {
   const e = ETAT.E[c.id], p = e.vol > 0, mes = mesuresEc(e), m = mes.slice(-1)[0], mq = manqueCuve(c, e);
   return `<header><div><h2>Cuve ${esc(c.nom)}</h2><p>${p ? `${codeAn(e) ? `<b>${esc(codeAn(e))}</b>, ` : ""}${e.nom ? `<b>${esc(e.nom)}</b><br>` : ""}${esc(e.lot)}` : "Vide"}${c.flexible ? ", plafond mobile" : ""}</p></div>${boutonEc("fermer", "", "×", undefined, 'class="x" aria-label="Fermer"')}</header>
   <div class="ec-vol"><b>${p ? hl(e.vol) : c.cap ? hl(c.cap) : ""}</b><span>${p ? `${c.cap ? `sur ${hl(c.cap)}` : ""}` : "de place"}</span></div>${p && e.etat ? `<p class="ec-etat" style="${styleVin(e)}">${esc(e.etat)}</p>` : ""}${mq ? `<p class="ec-mq">Il manque ${hl(mq)} pour que la cuve soit pleine.</p>` : ""}
-  ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}</p>${mes.length > 1 ? courbe(mes, 440, mq ? 150 : e.nom ? 200 : 230) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
+  ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}${venueDe(c, m)}</p>${mes.length > 1 ? courbe(mes, 440, mq ? 150 : e.nom ? 200 : 230) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
   <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}</div>`;
 }
 function mesureEc(c) {
