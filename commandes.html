@@ -202,7 +202,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 @media (max-width:760px){.app{flex-direction:column}.app .cf-nav{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px}.app .cf-nav a{white-space:nowrap;flex:none}.app .cf-nav .cf-logo,.app .cf-nav .cf-app,.app .cf-nav .cf-utilisateur{display:none}.liste{overflow-x:auto}}
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
-<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="commandes-ajout.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
 <body>
@@ -308,17 +308,7 @@ function SEED() {
       { id: "k7", nom: "Hôtel du Lac", ville: "Annecy", email: "sommelier@hoteldulac.example", hab: false, pro: true }
     ],
     transp: [{ id: "x1", nom: "DSV" }, { id: "x2", nom: "Enlèvement par le client" }],
-    mails: [
-      { id: "m1", client: "k7", sujet: "Commande pour fin de mois", recu: ago(48), lu: false, traite: false, souhaitee: plusJ(7),
-        corps: "Bonjour,\n\nPour notre carte d'hiver, pourriez-vous nous préparer :\n- 120 bouteilles de Sancerre blanc 2025\n- 60 bouteilles de Sancerre rouge Grand Picot 2023\n\nEn cartons de 6 s'il vous plaît, pour une livraison avant le " + fmtD(plusJ(7)) + ".\n\nBien cordialement,\nLe sommelier — Hôtel du Lac",
-        lignes: [{ cuvee: "c1", hab: "h1", qte: 120, carton: 6 }, { cuvee: "c9", hab: "h1", qte: 60, carton: 6 }] },
-      { id: "m2", client: "k4", sujet: "Réassort Nuit d’Hector", recu: ago(95), lu: false, traite: false, souhaitee: plusJ(4),
-        corps: "Bonjour,\n\nLes Nuit d’Hector partent très bien, je voudrais 360 bouteilles (cartons de 12) et 60 bouteilles de L’Essentiel en cartons de 6.\n\nMerci de me dire ce qui est possible.\n\nThomas — Vins & Co",
-        lignes: [{ cuvee: "c2", hab: "h1", qte: 360, carton: 12 }, { cuvee: "c3", hab: "h1", qte: 60, carton: 6 }] },
-      { id: "m3", client: "k6", sujet: "Vin pour une fête de famille", recu: ago(240), lu: true, traite: false, souhaitee: plusJ(10),
-        corps: "Bonjour,\n\nNous fêtons les 60 ans de mon mari. Je souhaiterais 12 bouteilles de Menetou-Salon rouge et 6 bouteilles de Sancerre rosé.\nJe peux passer les chercher au domaine.\n\nMerci beaucoup,\nCatherine Martin",
-        lignes: [{ cuvee: "c7", hab: "h1", qte: 12, carton: 6 }, { cuvee: "c5", hab: "h1", qte: 6, carton: 6 }] }
-    ],
+    mails: [],
     orders: [
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"] }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"] }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
@@ -339,8 +329,8 @@ function mkOrder(id, num, client, statut, souhaitee, recu, lignes, notes, x = {}
 function normLine(l) { return { cuvee: l.cuvee, hab: l.hab || "h1", qte: +l.qte || 0, carton: +l.carton || 6, alloc: l.alloc != null ? +l.alloc : (+l.qte || 0), ce: false, et: false, ca: false, faits: 0, ...(l.imp !== undefined ? { imp: l.imp } : {}), ...(l.type ? { type: l.type } : {}) }; }
 
 const ST = {
-  nouvelle:   { lib: "Reçue — à vérifier", court: "Reçue", c: "#3D3F3A", bg: "#ECEBE6" },
-  attente:    { lib: "Réponse envoyée — à confirmer par le client", court: "À confirmer", c: "#1F4E8C", bg: "#E3ECF8" },
+  nouvelle:   { lib: "Au bureau", court: "Au bureau", c: "#3D3F3A", bg: "#ECEBE6" },
+  attente:    { lib: "Au bureau", court: "Au bureau", c: "#1F4E8C", bg: "#E3ECF8" },
   etiquetage: { lib: "À étiqueter", court: "À étiqueter", c: "#7A4E2D", bg: "#F3E9DF" },
   encours:    { lib: "En atelier", court: "En atelier", c: "#4F3590", bg: "#ECE7F7" },
   prete:      { lib: "Prête — enlèvement à réserver", court: "Prête à enlever", c: "#1E6B33", bg: "#E1F0E3" },
@@ -385,9 +375,11 @@ function apply(S, e) {
     case "mail_lu": { const m = S.mails.find(x => x.id === p.id); if (m) m.lu = true; break; }
     case "order_create": {
       const src = p.order;
-      const o2 = mkOrder(src.id, S.nextNum++, src.client, "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "");
+      const direct = src.statut === "etiquetage";
+      const o2 = mkOrder(src.id, S.nextNum++, src.client, direct ? "etiquetage" : "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "", { ...(src.transp ? { transp: src.transp } : {}), ...(src.via ? { via: src.via } : {}) });
       o2.hist = []; S.orders.push(o2);
-      hist(o2, src.mail ? "Commande créée depuis un mail" : "Commande saisie au bureau");
+      if (direct && totBt(o2) >= S.reglages.lotMin) donnerLot(S, o2, e.t);
+      hist(o2, direct ? "Commande saisie au bureau — envoyée à l'étiquetage" : "Commande saisie au bureau");
       if (src.mail) { const m = S.mails.find(x => x.id === src.mail); if (m) { m.traite = true; m.lu = true; m.order = o2.id; } }
       break;
     }
@@ -552,9 +544,9 @@ const qteTxt = (n, carton) => (carton && n % carton === 0 ? `${n / carton} × ${
 function statutDe(o) {
   if (o.pb && ACTIVE_ST.includes(o.statut)) return ["erreur", "Problème signalé"];
   switch (o.statut) {
-    case "nouvelle": return worst(verdict(o)) !== "ok" ? ["attention", "À arbitrer"] : ["info", "Reçue"];
-    case "attente": return ["neutre", "Attente client"];
-    case "etiquetage": return ["neutre", "Confirmée"];
+    case "nouvelle": return worst(verdict(o)) !== "ok" ? ["attention", "À arbitrer"] : ["neutre", "Au bureau"];
+    case "attente": return ["neutre", "Au bureau"];
+    case "etiquetage": return ["neutre", "À étiqueter"];
     case "encours": return ["encours", "En étiquetage"];
     case "prete": return ["ok", "Prête"];
     case "enlevement": return ["ok", "Enlèvement réservé"];
@@ -582,9 +574,7 @@ function baseLink(view) { return location.origin + location.pathname + (SALLE !=
 function vPres() {
   const tabLink = baseLink("tab");
   const etapes = [
-    ["Le mail du client arrive", "Ordinateur", "Boîte mail relevée dans Outlook"],
-    ["Le stock est vérifié", "Ordinateur", "Disponibilité calculée, arbitrage si le stock est juste"],
-    ["Réponse au client", "Ordinateur", "Mail prérempli, à relire et envoyer"],
+    ["La commande est saisie au bureau", "Ordinateur", "Bouton « Ajouter une commande » : stock, cartons et impression affichés"],
     ["Étiquetage et cartons", "Tablette", "Contre-étiquettes, étiquetage, mise en cartons"],
     ["Suivi à l'atelier", "TV", "Ce qu'on prépare maintenant, et ensuite"],
     ["Enlèvement réservé", "Ordinateur", "Message au transporteur, référence notée"],
@@ -595,7 +585,7 @@ function vPres() {
     <div>
       <div class="meta">Mode d'emploi</div>
       <h1>Commandes</h1>
-      <p>Les commandes arrivent par mail. Le bureau vérifie le stock et répond au client, puis le poste d'étiquetage reçoit la commande sur sa tablette. La TV de l'atelier montre le vin en cours, ce qui attend et les messages du bureau.</p>
+      <p>Le bureau saisit la commande, et le poste d'étiquetage la reçoit aussitôt sur sa tablette. La TV de l'atelier montre le vin en cours, ce qui attend et les messages du bureau.</p>
       <div class="actions" style="margin:18px 0 16px">
         <button class="btn p" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button>
         <button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button>
@@ -621,7 +611,7 @@ function vPres() {
   <section>
     <h2>Trois écrans, une seule liste de commandes</h2>
     <div class="ecrans">
-      <div><h3>Ordinateur — le bureau</h3><ul><li>Mails reçus et création de la commande</li><li>Disponibilité selon le stock et la réserve des clients habituels</li><li>Réponses, transporteur et avis d'expédition préremplis</li></ul><div><button class="btn" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button></div></div>
+      <div><h3>Ordinateur — le bureau</h3><ul><li>Saisie de la commande en une fois</li><li>Disponibilité selon le stock et la réserve des clients habituels</li><li>Transporteur et avis d'expédition préremplis</li></ul><div><button class="btn" data-act="view" data-v="pc">Ouvrir l'écran du bureau</button></div></div>
       <div><h3>Tablette — poste d'étiquetage</h3><ul><li>Trois étapes : choisir, étiqueter vin par vin, terminer</li><li>On touche ce qui est fini, ça passe en vert</li><li>Consignes du bureau, signalement d'un problème</li></ul><div><button class="btn" data-act="view" data-v="tab">Ouvrir la tablette</button></div></div>
       <div><h3>TV — atelier</h3><ul><li>Le vin en cours, comme sur la tablette</li><li>Les commandes en attente et les messages du bureau</li><li>Se met à jour seule</li></ul><div><button class="btn" data-act="view" data-v="tv">Ouvrir la TV</button></div></div>
     </div>
@@ -631,12 +621,11 @@ function vPres() {
     <h2>Comment tester</h2>
     <div class="essai">
       <ol>
-        <li>Sur l'<b>ordinateur</b>, ouvrez l'écran du bureau, rubrique <b>Boîte mail</b>.</li>
+        <li>Sur l'<b>ordinateur</b>, ouvrez l'écran du bureau.</li>
         <li>Sur la <b>tablette</b>, ouvrez ce même lien (ou scannez le code), puis choisissez <b>Tablette</b> en haut.</li>
-        <li>Au bureau, ouvrez un mail, cliquez sur <b>Créer la commande</b>, regardez la disponibilité, puis <b>Répondre au client</b> et <b>Confirmer la commande</b>.</li>
+        <li>Au bureau : <b>Ajouter une commande</b>, choisissez le client et les vins, puis <b>Créer la commande</b>.</li>
         <li>La commande arrive <b>en direct</b> sur la tablette : choisissez-la, touchez chaque vin fini, puis <b>Prête</b>.</li>
         <li>Au bureau : <b>Réserver l'enlèvement</b>, puis <b>Prévenir le client</b>.</li>
-        <li><b>Simuler un mail</b> ajoute une nouvelle commande quand vous voulez.</li>
       </ol>
       <div>
         <div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(tabLink)}" alt="Code QR vers l'écran tablette" onerror="this.remove()">
@@ -649,7 +638,6 @@ function vPres() {
   <section>
     <h2>Ce que la version installée fera en plus</h2>
     <ul class="plus">
-      <li>Lire les vrais mails reçus dans Outlook, sans changer d'adresse</li>
       <li>Reprendre vos vrais formats de numéros de lot</li>
       <li>Tourner sur l'ordinateur du domaine</li>
       <li>Garder l'historique des commandes et des clients</li>
@@ -661,23 +649,21 @@ function vPres() {
 }
 function presStats() {
   const c = s => S.orders.filter(o => o.statut === s).length;
-  const rows = [["Mails à traiter", S.mails.filter(m => !m.traite).length], ["Commandes reçues", c("nouvelle")], ["En attente du client", c("attente")], ["À étiqueter ou en étiquetage", c("etiquetage") + c("encours")], ["Prêtes ou enlèvement réservé", c("prete") + c("enlevement")], ["Enlevées", c("expediee")]];
+  const rows = [["Au bureau", c("nouvelle") + c("attente")], ["À étiqueter ou en étiquetage", c("etiquetage") + c("encours")], ["Prêtes ou enlèvement réservé", c("prete") + c("enlevement")], ["Enlevées", c("expediee")]];
   return `<table class="cf-tableau"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="cf-nombre cf-principal">${r[1]}</td></tr>`).join("")}</tbody></table>
   <p class="meta" style="margin-top:10px">Dernière action : ${esc(lastLog())}</p>`;
 }
 
 /* ===== Ordinateur ===== */
 function vPC() {
-  const nm = S.mails.filter(m => !m.traite).length;
   const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
   const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge${id === "cmd" ? " urgent" : ""}">${n}</span>` : ""}</a>`;
-  const corps = ui.pcTab === "mails" ? pcMails() : ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "imps" ? pcImps() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
+  const corps = ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "imps" ? pcImps() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
   return `<div class="app">
     <aside class="cf-nav">
       ${LOGO}<div class="cf-app">Commandes</div>
       ${lien("cmd", "Commandes", "cmd", na)}
-      ${lien("mails", "Boîte mail", "mail", nm)}
       ${lien("stock", "Stock", "stock", 0)}
       ${lien("habs", "Habillages", "hab", 0)}
       ${lien("imps", "Impressions carton", "imp", 0)}
@@ -691,41 +677,14 @@ function vPC() {
   </div>`;
 }
 
-function pcMails() {
-  const mails = S.mails.slice().sort((a, b) => b.recu - a.recu);
-  if (!ui.mail || !mails.find(m => m.id === ui.mail)) ui.mail = (mails.find(m => !m.traite) || mails[0] || {}).id;
-  const m = mails.find(x => x.id === ui.mail);
-  return `<div class="cf-barre"><h1>Boîte mail</h1><div class="cf-actions"><button class="btn p" data-act="simmail">Simuler un mail</button></div></div>
-  <div class="corps">
-    <div class="liste"><table class="cf-tableau"><thead><tr><th>Reçu</th><th>De</th><th>Objet</th><th>État</th></tr></thead><tbody>
-    ${mails.map(x => { const c = cli(x.client); return `<tr data-act="mail" data-id="${x.id}" ${x.id === ui.mail ? 'aria-selected="true"' : ""}>
-      <td class="cf-ref">${fmtDT(x.recu)}</td><td class="cf-principal ${x.lu ? "lu" : ""}">${esc(c.nom)}</td><td class="wrap ${x.lu ? "muted" : "cf-principal"}">${esc(x.sujet)}</td>
-      <td>${x.traite ? `<span class="cf-statut cf-statut-ok">Commande créée</span>` : x.lu ? `<span class="cf-statut cf-statut-neutre">À traiter</span>` : `<span class="cf-statut cf-statut-info">Nouveau</span>`}</td></tr>`; }).join("")}
-    </tbody></table>${mails.length ? "" : `<div class="empty">Aucun mail.</div>`}</div>
-    <section class="cf-detail">${m ? mailPane(m) : `<div class="meta">Sélectionnez un mail.</div>`}</section>
-  </div>`;
-}
-function mailPane(m) {
-  const c = cli(m.client);
-  const o = m.order ? ord(m.order) : null;
-  return `<div><div class="cf-meta">Reçu ${quand(m.recu)} · ${esc(c.email)}</div><h2>${esc(m.sujet)}</h2><div class="muted" style="font-size:15px;margin-top:2px">${esc(c.nom)} — ${esc(c.ville)} · ${c.hab ? "client habituel" : "client occasionnel"}</div></div>
-  <pre class="mailtxt">${esc(m.corps)}</pre>
-  ${o ? `<p class="cf-alerte cf-alerte-ok"><strong>Commande ${o.num} créée.</strong> ${stat(o)}</p><div class="actions"><button class="btn" data-act="goorder" data-id="${o.id}">Voir la commande</button></div>` : `
-  <div><div style="font-weight:600;margin-bottom:4px">Lignes repérées dans le mail</div>
-  <table class="lignes"><tr><th>Cuvée · habillage</th><th class="n">Demandé</th></tr>
-  ${m.lignes.map(l => `<tr><td>${cuvLib(l.cuvee)}<br><span class="sous">${esc(hab(l.hab).nom)}</span></td><td class="n">${qteTxt(l.qte, l.carton)}</td></tr>`).join("")}</table>
-  <div class="cf-aide" style="margin-top:8px">Livraison souhaitée avant le ${fmtD(m.souhaitee)}. Vous pourrez tout corriger dans la commande.</div></div>
-  <div class="actions"><button class="btn p" data-act="mkorder" data-id="${m.id}">Créer la commande</button></div>`}`;
-}
-
 function pcCmd() {
-  const F = { actives: o => ACTIVE_ST.includes(o.statut), nouvelle: o => o.statut === "nouvelle", attente: o => o.statut === "attente", atelier: o => ["etiquetage", "encours"].includes(o.statut), depart: o => ["prete", "enlevement"].includes(o.statut), expediee: o => ["expediee", "annulee"].includes(o.statut), toutes: () => true };
+  const F = { actives: o => ACTIVE_ST.includes(o.statut), bureau: o => ["nouvelle", "attente"].includes(o.statut), atelier: o => ["etiquetage", "encours"].includes(o.statut), depart: o => ["prete", "enlevement"].includes(o.statut), expediee: o => ["expediee", "annulee"].includes(o.statut), toutes: () => true };
   const list = S.orders.filter(F[ui.filtre]).sort((a, b) => FLOW.indexOf(a.statut) - FLOW.indexOf(b.statut) || (a.souhaitee < b.souhaitee ? -1 : 1));
   if (!ui.order || !ord(ui.order)) ui.order = (list[0] || {}).id;
   const o = ord(ui.order);
   const onglet = (id, lib, att) => { const n = S.orders.filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
-  return `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions"><button class="btn" data-act="pctab" data-v="mails">Relever les mails</button><button class="btn" data-act="msgnew">Message à l'atelier</button><button class="btn p" data-act="neworder">Nouvelle commande</button></div></div>
-  <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("nouvelle", "À vérifier", true)}${onglet("attente", "Attente client")}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
+  return `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions"><button class="btn" data-act="msgnew">Message à l'atelier</button><button class="btn p" data-act="neworder">Ajouter une commande</button></div></div>
+  <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("bureau", "Au bureau", true)}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
   <div class="corps">
     <div class="liste"><table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th>Reçue</th><th>Pour le</th><th class="cf-nombre">Cartons</th><th>Statut</th></tr></thead><tbody>
     ${list.map(x => `<tr data-act="order" data-id="${x.id}" ${x.id === ui.order ? 'aria-selected="true"' : ""} class="${flashIds.has(x.id) ? "flash" : ""}">
@@ -757,16 +716,15 @@ function orderPane(o) {
     <button class="btn s plein" data-act="addline" data-id="${o.id}">Ajouter la ligne</button></div>` : "";
   let act = "";
   switch (o.statut) {
-    case "nouvelle": act = `<button class="btn p" data-act="reply" data-id="${o.id}">Répondre au client</button><button class="btn" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Confirmée sans attendre (client habituel) — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
-    case "attente": act = `<button class="btn p" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Le client a confirmé — envoyée à l'étiquetage">Confirmer la commande</button><button class="btn" data-act="reply" data-id="${o.id}">Revoir la réponse</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler</button>`; break;
+    case "nouvelle": case "attente": act = `<button class="btn p" data-act="st" data-id="${o.id}" data-v="etiquetage" data-txt="Envoyée à l'étiquetage">Envoyer à l'étiquetage</button><button class="btn cf-btn-lien" data-act="cancel" data-id="${o.id}">Annuler la commande</button>`; break;
     case "etiquetage": case "encours": act = `<div style="width:100%"><div class="row" style="font-size:15px;margin-bottom:6px"><span class="muted">Au poste d'étiquetage</span><span class="sp"></span><b>${Math.round(progress(o) * 100)} %</b></div><div class="cf-progression"><span style="width:${progress(o) * 100}%"></span></div></div><button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Reprise au bureau">Reprendre au bureau</button>`; break;
     case "prete": act = `<button class="btn p" data-act="enl" data-id="${o.id}">Réserver l'enlèvement</button><span class="meta">${o.colis || totCartons(o)} colis · ${nbPal(o)} palette(s) · ${poids(o)} kg environ</span>`; break;
     case "enlevement": act = `<div class="muted" style="width:100%;font-size:15px">${esc(o.enl?.tr || "")}, ${fmtD(o.enl?.date)}${o.enl?.ref ? ` · réf. ${esc(o.enl.ref)}` : ""}</div><button class="btn p" data-act="ship" data-id="${o.id}">Prévenir le client</button><button class="btn" data-act="enl" data-id="${o.id}">Modifier l'enlèvement</button>`; break;
     case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
-    case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="nouvelle" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
+    case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
   return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(c.ville)}</h2>
-    <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· livraison souhaitée avant le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
+    <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· pour le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
   <table class="lignes"><tr><th>Vin, habillage, impression</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
   ${ajout}${arb}
@@ -795,7 +753,7 @@ function pcEnl() {
   const a = S.orders.filter(o => o.statut === "prete");
   const b = S.orders.filter(o => o.statut === "enlevement").sort((x, y) => (x.enl?.date || "") < (y.enl?.date || "") ? -1 : 1);
   const head = `<thead><tr><th>Réf.</th><th>Client</th><th class="cf-nombre">Colis</th><th class="cf-nombre">Palettes</th><th class="cf-nombre">Poids</th><th>Transport</th><th></th></tr></thead>`;
-  const row = (o, btn) => `<tr><td class="cf-ref">${o.num}</td><td class="cf-principal">${esc(cli(o.client).nom)} <span class="cf-ref" style="font-weight:400">— ${esc(cli(o.client).ville)}</span></td><td class="cf-nombre">${o.colis || totCartons(o)}</td><td class="cf-nombre">${nbPal(o)}</td><td class="cf-nombre">${poids(o)} kg</td><td class="muted">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") : "pour le " + fmtD(o.souhaitee)}</td><td class="cf-nombre">${btn}</td></tr>`;
+  const row = (o, btn) => `<tr><td class="cf-ref">${o.num}</td><td class="cf-principal">${esc(cli(o.client).nom)} <span class="cf-ref" style="font-weight:400">— ${esc(cli(o.client).ville)}</span></td><td class="cf-nombre">${o.colis || totCartons(o)}</td><td class="cf-nombre">${nbPal(o)}</td><td class="cf-nombre">${poids(o)} kg</td><td class="muted">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") : (o.transp ? esc(o.transp) + ", " : "") + "pour le " + fmtD(o.souhaitee)}</td><td class="cf-nombre">${btn}</td></tr>`;
   return `<div class="cf-barre"><h1>Enlèvements</h1><span class="meta">On réserve chez DSV, puis on note ici la date et la référence.</span></div>
   <div class="liste">
   <h2 class="titre-sec">À réserver <span class="cf-ref" style="font-weight:400">${a.length}</span></h2>
@@ -857,22 +815,15 @@ document.addEventListener("click", e => {
     case "view": setView(v); break;
     case "copy": copy(b.dataset.txt); break;
     case "pctab": ui.pcTab = v; render(true); break;
-    case "mail": ui.mail = id; { const m = S.mails.find(x => x.id === id); if (m && !m.lu) emit("mail_lu", { id }); else render(true); } break;
     case "goorder": ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
     case "filtre": ui.filtre = v; ui.order = null; render(true); break;
     case "order": ui.order = id; render(true); break;
-    case "simmail": { const m = genMail(); emit("mail_new", { mail: m }); ui.pcTab = "mails"; ui.mail = m.id; render(true); toast("Nouveau mail reçu de " + cli(m.client).nom); break; }
-    case "mkorder": { const m = S.mails.find(x => x.id === id); if (!m) break; const oid = "o" + uid(); emit("order_create", { order: { id: oid, client: m.client, souhaitee: m.souhaitee, lignes: m.lignes, mail: m.id } }); ui.pcTab = "cmd"; ui.filtre = "actives"; ui.order = oid; render(true); toast("Commande créée — vérifiez la disponibilité"); break; }
     case "neworder": newOrderModal(); break;
     case "delline": emit("line_del", { id, i }); break;
     case "addline": if (!+ui.add.qte) { toast("Indiquez une quantité"); break; } emit("line_add", { id, line: Object.assign({}, ui.add) }); break;
     case "maxalloc": { const vv = verdict(o); const left = {}; for (const k in vv) left[k] = vv[k].max;
       o.lignes.forEach((l, j) => { const a = Math.min(l.qte, Math.max(0, left[l.cuvee])); const ar = Math.floor(a / l.carton) * l.carton || a; left[l.cuvee] -= ar; if (ar !== alloc(l)) emit("line_patch", { id, i: j, patch: { alloc: ar } }); });
       emit("order_patch", { id, patch: {}, txt: "Arbitrage : quantités accordées ajustées au disponible" }); break; }
-    case "reply": { const c = cli(o.client); const full = o.lignes.every(l => alloc(l) >= l.qte);
-      mailModal("Réponse au client", c.email, `Votre commande n°${o.num} — disponibilités`,
-        `Bonjour,\n\nMerci pour votre commande. ${full ? "Tout est disponible :" : "Voici ce que nous pouvons vous proposer :"}\n\n${lignesTxt(o, true)}\n\nLa commande pourra être prête pour le ${fmtD(o.souhaitee)}.\nMerci de nous confirmer ${full ? "votre commande" : "si cette proposition vous convient"}.` + SIGN,
-        o.statut === "nouvelle" ? "J'ai envoyé la réponse" : "OK", () => { if (o.statut === "nouvelle") { emit("mailout", { id, kind: "réponse au client" }); emit("statut", { id, statut: "attente", txt: "Réponse envoyée au client — en attente de confirmation" }); } }); break; }
     case "st": emit("statut", { id, statut: v, txt: b.dataset.txt }); if (v === "etiquetage") toast("Envoyée au poste d'étiquetage"); break;
     case "cancel": modal(`<h3>Annuler la commande ${o.num} ?</h3><p>Les bouteilles réservées redeviennent disponibles.</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Non</button><button class="btn p" data-act="mok">Oui, annuler</button></div>`); modalOk = () => emit("statut", { id, statut: "annulee", txt: "Commande annulée" }); break;
     case "lot": lotModal(o); break;
@@ -908,7 +859,7 @@ document.addEventListener("click", e => {
     case "tcopy": copy($("#tBody").value); break;
     /* présentation */
     case "salle": { const s = Math.random().toString(36).slice(2, 7); location.href = location.pathname + "?salle=" + s + "#pres"; break; }
-    case "reinit": case "reset": modal(`<h3>Remettre les commandes à zéro ?</h3><p>Toutes les commandes et mails ajoutés seront effacés, sur <b>tous les appareils</b> de la salle « ${esc(SALLE)} ».</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Remettre à zéro</button></div>`); modalOk = () => { emit("reset", {}); toast("Commandes remises à zéro"); }; break;
+    case "reinit": case "reset": modal(`<h3>Remettre les commandes à zéro ?</h3><p>Toutes les commandes ajoutées seront effacées, sur <b>tous les appareils</b> de la salle « ${esc(SALLE)} ».</p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Remettre à zéro</button></div>`); modalOk = () => { emit("reset", {}); toast("Commandes remises à zéro"); }; break;
   }
 });
 document.addEventListener("change", e => {
@@ -929,7 +880,7 @@ document.addEventListener("change", e => {
 });
 
 function enlModal(o) {
-  const c = cli(o.client); const e0 = o.enl || {}; const colis = o.colis || totCartons(o);
+  const c = cli(o.client); const e0 = o.enl || (o.transp ? { tr: o.transp } : {}); const colis = o.colis || totCartons(o);
   const txt = () => `Bonjour,\n\nNous avons une expédition prête chez Cherrier Frères (Domaine de la Rossignole) :\n\n- Commande : n°${o.num}\n- Destinataire : ${c.nom}, ${c.ville}\n- Colis : ${colis} cartons${nbPal(o) ? `, sur ${nbPal(o)} palette(s)` : ""}\n- Poids estimé : ${poids(o)} kg\n- Enlèvement souhaité : ${fmtD($("#eDate") ? $("#eDate").value : e0.date || plusJ(1))}\n\nMerci de nous confirmer le passage.` + SIGN;
   modal(`<h3>Réserver l’enlèvement — commande ${o.num}</h3>
     <div class="grid2">
@@ -946,35 +897,13 @@ function enlModal(o) {
     emit("order_patch", { id: o.id, patch: { enl, colis }, txt: `Enlèvement : ${enl.tr.split(" — ")[0]} le ${fmtD(enl.date)}${enl.ref ? " (réf. " + enl.ref + ")" : ""}` });
     if (o.statut === "prete") emit("statut", { id: o.id, statut: "enlevement", txt: "Enlèvement réservé" }); };
 }
-function newOrderModal() {
-  modal(`<h3>Saisir une commande (reçue par téléphone, sur un salon…)</h3>
-    <div class="grid2"><div><label>Client</label><select id="nCli">${actifs("clients").map(c => `<option value="${c.id}">${esc(c.nom)} — ${esc(c.ville)}</option>`).join("")}</select></div>
-    <div><label>Pour le</label><input type="date" id="nDate" value="${plusJ(5)}"></div></div>
-    <p class="muted" style="font-size:13px">Vous ajouterez les lignes de commande juste après.</p>
-    <div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Créer</button></div>`);
-  modalOk = () => { const oid = "o" + uid(); emit("order_create", { order: { id: oid, client: $("#nCli").value, souhaitee: $("#nDate").value, lignes: [] } }); ui.pcTab = "cmd"; ui.filtre = "actives"; ui.order = oid; render(true); };
-}
-
-/* ---------- mails simulés ---------- */
-function genMail() {
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  const k = pick(S.clients);
-  const n = 1 + Math.floor(Math.random() * 3);
-  const cuvs = S.cuvees.slice().sort(() => Math.random() - .5).slice(0, n);
-  const habFor = { k1: "h3", k2: "h4", k3: "h5", k5: "h2" };
-  const lignes = cuvs.map(c => { const carton = k.pro ? pick([6, 12, 12]) : 6; const qte = carton * (k.pro ? pick([2, 4, 5, 10, 20]) : pick([1, 2])); return { cuvee: c.id, hab: habFor[k.id] || "h1", qte, carton }; });
-  const j = 3 + Math.floor(Math.random() * 8);
-  const intro = pick(["Bonjour,\n\nPouvez-vous nous préparer :", "Bonjour,\n\nJe souhaiterais commander :", "Bonjour,\n\nVoici notre commande :", "Bonjour,\n\nPour notre prochain réassort, il nous faudrait :"]);
-  const corps = `${intro}\n${lignes.map(l => `- ${l.qte} bouteilles de ${cuv(l.cuvee).nom} ${cuv(l.cuvee).mill} (cartons de ${l.carton})`).join("\n")}\n\nIdéalement pour le ${fmtD(plusJ(j))}.\n\nMerci d'avance,\n${k.nom}`;
-  return { id: "m" + uid(), client: k.id, sujet: pick(["Commande", "Nouvelle commande", "Réassort", "Demande de disponibilité"]) + " — " + k.nom, corps, lignes, souhaitee: plusJ(j) };
-}
-
 </script>
 <script src="commandes-lots.js"></script>
 <script src="commandes-habillages.js"></script>
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-serie.js"></script>
+<script src="commandes-ajout.js"></script>
 <script src="commandes-tv.js"></script>
 <script>
 /* ---------- démarrage ---------- */

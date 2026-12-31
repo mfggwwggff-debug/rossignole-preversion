@@ -3,7 +3,7 @@
 (() => {
   const APP = document.querySelector("#suite nav [aria-current]") ? [...document.querySelector("#suite nav [aria-current]").classList].find(c => c.startsWith("s-")).slice(2) : "";
   const mq = matchMedia("(max-width: 760px)"), esc = Domaine.esc, corps = document.body;
-  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces" }, cave: { cuverie: "Cuverie", chai: "Chai", saisie: "Saisir", mises: "Mises" }, commandes: { cmd: "Liste", mails: "Mails", stock: "Stock", habs: "Habillages" } }[APP] || {};
+  const ONGLETS = { vigne: { accueil: "Accueil", saisie: "Ajouter", travaux: "Travaux", carte: "Carte" }, atelier: { garage: "Garage", entretien: "Intervention", pieces: "Pièces" }, cave: { cuverie: "Cuverie", chai: "Chai", saisie: "Saisir", mises: "Mises" }, commandes: { cmd: "Liste", stock: "Stock", habs: "Habillages" } }[APP] || {};
   const cle = a => a.dataset.v || (a.getAttribute("href") || "").replace(/^#\/?/, "").split("?")[0];
   const liens = () => [...document.querySelectorAll(".cf-nav a")];
   document.addEventListener("touchstart", () => {}, { passive: true }); // sans écouteur, Safari n'applique pas :active

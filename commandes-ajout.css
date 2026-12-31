@@ -1,0 +1,37 @@
+/* « Ajouter une commande » : une ligne par vin sur ordinateur, une fiche par vin sur téléphone */
+#mbox.large.aj{max-width:1180px;width:96vw}
+#modal .aj input,#modal .aj select,.aj textarea{width:100%;box-sizing:border-box;margin:0;font:inherit;font-size:15px}
+#modal .aj input,#modal .aj select{height:42px}
+.aj textarea{padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}
+#modal .aj label.aj-c{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;min-width:0}
+.aj-tete{display:grid;grid-template-columns:2fr auto 1fr;gap:0 16px;align-items:end}
+.aj-tete .btn{height:42px}
+.aj-nv{display:grid;grid-template-columns:3fr 2fr;gap:0 16px}
+.aj-lignes{margin:20px 0 12px}
+.aj-titres,.aj-l{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.7fr) 92px minmax(0,1.2fr) minmax(0,2.2fr) 60px 32px;gap:0 10px}
+.aj-titres{font-size:13px;font-weight:600;color:var(--encre-3);padding-bottom:8px;border-bottom:1px solid var(--trait)}
+.aj-titres span:first-child{padding-left:28px}.aj-titres span:nth-child(6){text-align:right}
+.aj-l{padding:10px 0;border-bottom:1px solid var(--trait);align-items:start}
+#modal .aj .aj-l label{display:block;margin:0;min-width:0}
+.aj-l label>span,.aj-n>span{display:none}
+.aj-vin{display:flex;gap:10px;min-width:0}.aj-vin>div{flex:1;min-width:0}
+.aj-vin small{display:block;font-size:13px;color:var(--encre-3);margin-top:4px}
+.aj-btl{width:18px;flex:none;display:flex;justify-content:center}
+.aj-n{text-align:right;font-size:18px;line-height:42px}
+.aj-x{height:42px;border:0;background:none;font-size:22px;color:var(--encre-3);cursor:pointer}
+.aj-x:disabled{visibility:hidden}
+.aj-bas2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.aj-ic{display:flex;align-items:center;gap:8px}
+.aj-ic svg{fill:none;stroke:currentColor;flex:none}
+#modal .aj .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ajTot{font-size:15px}
+@media (max-width:900px){
+  .aj-tete{grid-template-columns:1fr}.aj-tete .btn{margin-top:10px;justify-self:start}.aj-nv,.aj-bas2{grid-template-columns:1fr}
+  .aj-titres{display:none}.aj-lignes{border-top:1px solid var(--trait)}
+  .aj-l{grid-template-columns:1fr 1fr;gap:10px}
+  .aj-vin,.aj-imp{grid-column:1/-1}
+  .aj-l label>span,.aj-n>span{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--encre-3);margin-bottom:4px}
+  .aj-n{text-align:left;line-height:28px}
+  .aj-x{justify-self:end;align-self:end;width:44px}
+  #ajTot{width:100%}
+}

@@ -4,7 +4,7 @@ const PAR = { clients: ["Clients", "Ajouter un client"], cuvees: ["Vins", "Ajout
 /* Évènement « par » : enregistre une fiche ; un transporteur renommé suit dans les enlèvements */
 function appliquerPar(S, p, t) {
   if (!PAR[p.liste] || !p.fiche || !p.fiche.id) return; const l = S[p.liste], x = l.find(y => y.id === p.fiche.id), avant = x && x.nom; if (x) Object.assign(x, p.fiche); else l.push({ ...(p.liste === "cuvees" ? { stock: 0, res: 0, kg: 1.3, coul: "blanc" } : {}), ...p.fiche });
-  if (p.liste === "transp" && avant && avant !== p.fiche.nom) S.orders.forEach(o => { if (o.enl && o.enl.tr === avant) o.enl.tr = p.fiche.nom; }); S.log.push({ t, txt: "Paramètres : " + (p.fiche.nom || avant) });
+  if (p.liste === "transp" && avant && avant !== p.fiche.nom) S.orders.forEach(o => { if (o.enl && o.enl.tr === avant) o.enl.tr = p.fiche.nom; if (o.transp === avant) o.transp = p.fiche.nom; }); S.log.push({ t, txt: "Paramètres : " + (p.fiche.nom || avant) });
 }
 const actifs = (l, garde) => S[l].filter(x => !x.off || x.id === garde);
 function pcPar() {

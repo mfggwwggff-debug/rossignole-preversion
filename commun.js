@@ -138,7 +138,7 @@ const Domaine = (() => {
     vigne: ["<strong>Vrais :</strong> parcelles et traitements phyto, repris de vos cahiers 2025 et 2026.", "<strong>Inventés :</strong> les autres travaux, les prestataires et les pieds morts.", "Les SIRET sont remplacés par des numéros fictifs.", "Les sauvegardes et l'import Excel sont simulés. Dans la version installée, les registres s'enregistrent seuls sur le serveur."],
     atelier: ["<strong>Vrais :</strong> les noms G4 et GS4, repris de vos cahiers, l'Expert et le Berlingo.", "<strong>Inventés :</strong> les autres engins, les heures, les entretiens et les pièces.", "Les photos ajoutées restent sur cet appareil."],
     cave: ["<strong>Vraies :</strong> les cuves, leurs capacités et leurs emplacements.", "<strong>Inventés :</strong> les fûts, le contenu des cuves, les opérations, les mises et les numéros de lot. Le format des numéros sera le vôtre."],
-    commandes: ["<strong>Inventés :</strong> mails, clients, commandes, stocks, lots et dimensions des cartons.", "Les essais sont partagés en direct entre les appareils par un service public. N'entrez pas de vraies données de clients."],
+    commandes: ["<strong>Inventés :</strong> clients, commandes, stocks, lots et dimensions des cartons.", "Les essais sont partagés en direct entre les appareils par un service public. N'entrez pas de vraies données de clients."],
   };
   let appCourante = null;
   function preversion() {

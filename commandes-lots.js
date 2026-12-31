@@ -36,7 +36,7 @@ function recevoirMise(S, p, t) {
 /* L'accueil et la recherche par lot lisent ce résumé */
 function publierResume() {
   const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [] })) }));
-  const n = (...s) => S.orders.filter(o => s.includes(o.statut)).length; const resume = { mails: S.mails.filter(m => !m.traite).length, averifier: n("nouvelle"), etiquetage: n("etiquetage", "encours"), pretes: n("prete"), enlevement: n("enlevement") };
+  const n = (...s) => S.orders.filter(o => s.includes(o.statut)).length; const resume = { averifier: n("nouvelle"), etiquetage: n("etiquetage", "encours"), pretes: n("prete"), enlevement: n("enlevement") };
   const t = JSON.stringify([lots, resume]); if (t !== publierResume.t) { publierResume.t = t; Domaine.modifier(d => { d.lots = lots; d.resume = resume; }); }
 }
 
