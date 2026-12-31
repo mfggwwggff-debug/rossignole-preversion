@@ -30,9 +30,11 @@ const ROBES = { blanc: "#DCC765", rouge: "#8A2438", rose: "#E8A598" };
 /* Une demie est dessinée plus petite, un magnum plus grand */
 const dessin = (cid, h) => { const c = cuv(cid), k = +c.cl === 37.5 ? .7 : +c.cl === 150 ? 1.15 : 1, y = Math.round(h * k); return `<svg class="tb-btl" width="${Math.round(y * .375)}" height="${y}" viewBox="0 0 24 64" aria-hidden="true"><path d="M9 1h6v18c0 5 5 7 5 14v27a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V33c0-7 5-9 5-14z" fill="${ROBES[c.coul] || ROBES.blanc}" stroke="currentColor"/><path d="M4.5 38h15v14h-15z" fill="#FFFFFF"/></svg>`; };
 const coche = (ok, t) => `<svg class="tb-coche ${ok ? "on" : ""}" width="${t}" height="${t}" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="3.5" stroke-width="2"/>${ok ? `<path d="M7 13.5l4 4L19 9" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
+/* « 10 cartons Manu 6 » ; pour un type nommé d'un seul chiffre, « 10 cartons de 6 » */
+const cartonsNommes = (t, k) => `${pluriel(k, "carton")}${/^\d+$/.test(t.nom) ? " de" : ""} ${esc(t.nom)}`;
 function cartonsTxt(o, l) {
-  const n = alloc(l), p = Math.floor(n / l.carton), r = n % l.carton, a = p ? `${pluriel(p, "carton")} de ${l.carton}` : "";
-  return !r ? a : o.mix ? `${a ? a + " + " : ""}${r} à mélanger` : `${a ? a + " + " : ""}1 de ${r}`;
+  const n = alloc(l), p = Math.floor(n / l.carton), r = n % l.carton, t = typeDe(l), a = p ? cartonsNommes(t, p) : "";
+  return !r ? a : o.mix ? `${a ? a + " + " : ""}${r} à mélanger` : a ? `${a} + 1 de ${r}` : `${cartonsNommes(t, 1)} (${r} bouteilles)`;
 }
 const cartonsDe = o => `${enPalette(o) ? "Palette" : "Vrac"}, ${pluriel(totCartons(o), "carton")}`;
 const remarques = (o, notes = true) => `${o.pb ? `<span class="tb-rem pb">Problème signalé</span>` : ""}${presse(o) ? `<span class="tb-rem">Urgent</span>` : ""}${o.via ? `<span class="tb-rem">Livrer chez ${esc(o.via)}</span>` : ""}${notes && o.notes ? `<span class="tb-rem note">${esc(o.notes)}</span>` : ""}`;
@@ -74,7 +76,7 @@ function tbEtiqueter(serie) {
 /* ---------- 3. Terminer : l'écran se remplit avec ce qui est coché à l'étape 2 */
 function tbTerminer(serie) {
   const dans = new Set(serie.map(o => o.id)), autres = S.orders.filter(o => o.statut === "prete" && !dans.has(o.id)).slice(-4);
-  const tuile = (o, l, i) => alloc(l) ? `<button class="tb-tuile ${ligneFinie(l) ? "fait" : ""}" role="checkbox" aria-checked="${ligneFinie(l)}" data-act="tfait" data-id="${o.id}" data-i="${i}" ${fige(o) ? "disabled" : ""}><span class="tb-fl">${dessin(l.cuvee, 56)}</span><span><b>${alloc(l)}</b><strong>${esc(cuv(l.cuvee).nom)}</strong><small>${esc(hab(l.hab).nom)}</small></span></button>` : "";
+  const tuile = (o, l, i) => alloc(l) ? `<button class="tb-tuile ${ligneFinie(l) ? "fait" : ""}" role="checkbox" aria-checked="${ligneFinie(l)}" data-act="tfait" data-id="${o.id}" data-i="${i}" ${fige(o) ? "disabled" : ""}><span class="tb-fl">${dessin(l.cuvee, 56)}</span><span><b>${alloc(l)}</b><strong>${esc(cuv(l.cuvee).nom)}</strong><small>${esc(hab(l.hab).nom)}</small><small class="tb-tc">${cartonsTxt(o, l)}</small></span></button>` : "";
   const bloc = o => { const ok = estPrete(o); return `<section class="tb-fin ${ok ? "fait" : ""} ${flashIds.has(o.id) ? "flash" : ""}"><button class="tb-qui" data-act="torder" data-id="${o.id}"><b>${esc(cli(o.client).nom)} ›</b><span>${cartonsDe(o)}</span>${remarques(o)}</button><div class="tb-tuiles">${o.lignes.map((l, i) => tuile(o, l, i)).join("")}</div><button class="tb-prete ${ok ? "on" : ""}" role="checkbox" aria-checked="${ok}" aria-label="Commande prête, ${esc(cli(o.client).nom)}" data-act="tfin" data-id="${o.id}" ${fige(o) ? "disabled" : ""}>${ok ? "✓ Prête" : "Prête ?"}</button></section>`; };
   return `<div class="tb-corps">${serie.length ? serie.map(bloc).join("") : `<p class="tb-vide">Choisissez d'abord les commandes à préparer.</p>`}
     ${autres.length ? `<h2 class="tb-h">Déjà prêtes</h2>${autres.map(bloc).join("")}` : ""}</div>

@@ -311,7 +311,7 @@ function SEED() {
     mails: [],
     orders: [
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
-      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"] }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"] }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
+      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
       mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),

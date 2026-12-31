@@ -20,14 +20,14 @@ const reste = (caches, plus, f = "", mot = "fait", fini = false) => caches || pl
 
 /* ---------- à gauche : les vins de la série et les impressions carton */
 function impTv(serie) {
-  const m = new Map(), plus = (p, q, n, ok) => { if (!n || p === null) return; const k = `${p ? p.id : "?"}|${q}`; if (!m.has(k)) m.set(k, { p, q, n: 0, ok: true }); const x = m.get(k); x.n += n; x.ok = x.ok && ok; };
-  serie.forEach(o => { o.lignes.forEach(l => plus(impDe(o, l), +l.carton, o.mix ? Math.floor(alloc(l) / l.carton) : nbCartons(l), ligneFinie(l) || estPrete(o))); melanges(o).forEach(x => plus(impAuto(o, "mix", x.q) || undefined, x.q, 1, estPrete(o))); });
+  const m = new Map(), plus = (p, q, n, ok, t = String(q)) => { if (!n || p === null) return; const k = `${p ? p.id : "?"}|${q}|${t}`; if (!m.has(k)) m.set(k, { p, t, n: 0, ok: true }); const x = m.get(k); x.n += n; x.ok = x.ok && ok; };
+  serie.forEach(o => { o.lignes.forEach(l => plus(impDe(o, l), +l.carton, o.mix ? Math.floor(alloc(l) / l.carton) : nbCartons(l), ligneFinie(l) || estPrete(o), typeDe(l).nom)); melanges(o).forEach(x => plus(impAuto(o, "mix", x.q) || undefined, x.q, 1, estPrete(o))); });
   return [...m.values()];
 }
 function gaucheTv(P, p, imps, n) {
   const pf = P.filter(x => !x.reste).length, [v, vc, vp] = court(n && p ? [p, ...P.filter(x => x !== p)] : P, x => p && !x.reste && x !== p, n), [i, ic, ip] = court(imps, x => p && x.ok, n);
   return `<section><header><h2>Les vins</h2><span>${pf} sur ${P.length} fini${pf > 1 ? "s" : ""}</span></header><ul>${v.map(x => `<li class="tv-v ${x.reste ? "" : "fait"} ${x === p ? "ici" : ""}">${dessin(x.id, 72)}<span><b>${esc(cuv(x.id).nom)}</b><small>${x.n} pour ${x.cmds > 1 ? `${x.cmds} commandes` : esc(cli(x.l[0].o.client).nom)}</small></span>${x.l.some(y => !ligneFinie(y.l) && presse(y.o)) ? '<em class="tv-u">Urgent</em>' : ""}${x.reste ? "" : cocheTv(true, 42)}</li>`).join("")}${reste(vc, vp, "", "fait", !p)}</ul></section>
-  ${imps.length ? `<section><header><h2>Impressions carton</h2><span>${pluriel(imps.reduce((a, x) => a + x.n, 0), "carton")}</span></header><ul>${i.map(x => `<li class="tv-i ${x.ok ? "fait" : ""}">${cocheTv(x.ok, 34)}<b class="${x.p ? "" : "achoisir"}">${x.p ? esc(x.p.nom) : "À choisir au bureau"}</b><span>${x.n} × ${x.q}</span></li>`).join("")}${reste(ic, ip, "e", "fait", !p)}</ul></section>` : ""}`;
+  ${imps.length ? `<section><header><h2>Impressions carton</h2><span>${pluriel(imps.reduce((a, x) => a + x.n, 0), "carton")}</span></header><ul>${i.map(x => `<li class="tv-i ${x.ok ? "fait" : ""}">${cocheTv(x.ok, 34)}<b class="${x.p ? "" : "achoisir"}">${x.p ? esc(x.p.nom) : "À choisir au bureau"}</b><span>${x.n} × ${esc(x.t)}</span></li>`).join("")}${reste(ic, ip, "e", "fait", !p)}</ul></section>` : ""}`;
 }
 
 /* ---------- à droite : le vin en cours, les commandes par habillage */
@@ -45,7 +45,7 @@ function vinTv(p, neufs, n) {
 function finTv(serie, n) {
   const pr = serie.filter(estPrete).length, [l, caches, plus] = court(serie, o => pr < serie.length && estPrete(o), n);
   return `<header class="tv-t fin"><div><h1>${pr === serie.length ? "Tout est prêt" : "Terminer les commandes"}</h1></div><b>${pr} sur ${serie.length} prête${pr > 1 ? "s" : ""}</b></header>
-  ${l.map(o => `<section class="tv-o ${estPrete(o) ? "fait" : ""}"><div><span><h2>${esc(cli(o.client).nom)}</h2><p>${cartonsDe(o)}, pour ${pourQuand(o).replace(/^[AD]/, c => c.toLowerCase())}${o.via ? `, livrer chez ${esc(o.via)}` : ""}</p></span>${estPrete(o) ? `<b class="ok">${cocheTv(true, 54)}Prête</b>` : '<b class="tv-u">À terminer</b>'}</div><ul>${o.lignes.filter(alloc).map(x => `<li>${dessin(x.cuvee, 76)}<span><b>${alloc(x)}</b><strong>${esc(cuv(x.cuvee).nom)}</strong><small>${esc(hab(x.hab).nom)}</small></span></li>`).join("")}</ul></section>`).join("")}
+  ${l.map(o => `<section class="tv-o ${estPrete(o) ? "fait" : ""}"><div><span><h2>${esc(cli(o.client).nom)}</h2><p>${cartonsDe(o)}, pour ${pourQuand(o).replace(/^[AD]/, c => c.toLowerCase())}${o.via ? `, livrer chez ${esc(o.via)}` : ""}</p></span>${estPrete(o) ? `<b class="ok">${cocheTv(true, 54)}Prête</b>` : '<b class="tv-u">À terminer</b>'}</div><ul>${o.lignes.filter(alloc).map(x => `<li>${dessin(x.cuvee, 76)}<span><b>${alloc(x)}</b><strong>${esc(cuv(x.cuvee).nom)}</strong><small>${esc(hab(x.hab).nom)}</small><small>${cartonsTxt(o, x)}</small></span></li>`).join("")}</ul></section>`).join("")}
   ${reste(caches, plus, "", "prête").replace(/li/g, "p")}`;
 }
 const videTv = att => `<header class="tv-t fin"><div><h1>Rien en cours</h1><p>${att.length ? `${pluriel(att.length, "commande")} en attente. Choisissez celles à préparer sur la tablette.` : "Aucune commande à préparer pour le moment."}</p></div></header>`;
