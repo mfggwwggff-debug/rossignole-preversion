@@ -27,5 +27,6 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Téléphone (`mobile.css`, `mobile.js`) : onglets en bas, panneaux à glisser, tableaux en fiches.
 - Application installable : `manifest.webmanifest`, `sw.js` (réseau d'abord, copie locale sans réseau), icônes dans `img/app/`.
 - Saisie d'une commande (`commandes-ajout.js`) : bouton « Ajouter une commande », tout en une fois ; la commande part directement à l'étiquetage. Les mails ne sont pas suivis.
+- Adresses des clients (`commandes-adresses.js`) : suggestions de la Base Adresse Nationale (IGN), plusieurs adresses par client, adresse de livraison choisie par commande.
 - Tablette de l'étiquetage (`commandes-serie.js`, `commandes-tablette.css`) : choisir les commandes, étiqueter vin par vin, terminer. Message du bureau affiché jusqu'à « Vu ».
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.

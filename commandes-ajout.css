@@ -4,8 +4,8 @@
 #modal .aj input,#modal .aj select{height:42px}
 .aj textarea{padding:9px 12px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF);color:var(--encre);resize:vertical}
 #modal .aj label.aj-c{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;min-width:0}
-.aj-tete{display:grid;grid-template-columns:2fr auto 1fr;gap:0 16px;align-items:end}
-.aj-tete .btn{height:42px}
+.aj-tete{display:grid;grid-template-columns:2fr auto 1fr;gap:0 16px;align-items:start}
+.aj-tete .btn{height:42px;margin-top:39px}
 .aj-nv{display:grid;grid-template-columns:3fr 2fr;gap:0 16px}
 .aj-lignes{margin:20px 0 12px}
 .aj-titres,.aj-l{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.7fr) 92px minmax(0,1.2fr) minmax(0,2.2fr) 60px 32px;gap:0 10px}
@@ -35,3 +35,16 @@
   .aj-x{justify-self:end;align-self:end;width:44px}
   #ajTot{width:100%}
 }
+/* Adresses : suggestions sous le champ, plusieurs adresses par client */
+.adr-sugg{display:flex;flex-direction:column;max-height:260px;overflow-y:auto;margin-top:4px;border:1px solid var(--trait-champ);border-radius:4px;background:var(--fond, #FFFFFF)}
+.adr-sugg button{display:flex;flex-direction:column;align-items:flex-start;flex:none;width:100%;min-height:44px;padding:6px 12px;border:0;border-top:1px solid var(--trait);background:none;font:inherit;font-size:15px;font-weight:400;text-align:left;color:var(--encre);cursor:pointer}
+.adr-sugg button:first-child{border-top:0}.adr-sugg button b{font-weight:600}.adr-sugg button span{font-size:13px;color:var(--encre-3)}
+.adr-sugg button.vise,.adr-sugg button:active{background:var(--fond-alt, #FAF8F5)}
+@media (hover:hover){.adr-sugg button:hover{background:var(--fond-alt, #FAF8F5)}}
+.adr-sugg p{margin:0;padding:10px 12px;font-size:13px;font-weight:400}
+.adr-liste{display:flex;flex-direction:column;gap:8px}.adr-l{display:flex;gap:6px;align-items:flex-start}.adr-l>div{flex:1;min-width:0}
+.adr-x{flex:none;width:36px;height:42px;border:0;background:none;font-size:22px;color:var(--encre-3);cursor:pointer}
+.adr-plus{align-self:flex-start}
+.fhab small{font-size:13px;font-weight:400;color:var(--encre-3)}
+.aj-adr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+@media (max-width:900px){.aj-adr{grid-template-columns:1fr}}

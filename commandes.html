@@ -362,6 +362,7 @@ function persist() {
 function ord(id) { return S.orders.find(o => o.id === id); }
 function cuv(id) { return S.cuvees.find(c => c.id === id) || { nom: "?", coul: "blanc", stock: 0, res: 0, kg: 1.3 }; }
 function hab(id) { return S.habs.find(h => h.id === id) || { nom: "?" }; }
+const villeDe = o => o.adresse ? o.adresse.ville : cli(o.client).ville;
 function cli(id) { return S.clients.find(c => c.id === id) || { nom: "?", ville: "", email: "" }; }
 const alloc = l => (l.alloc != null ? l.alloc : l.qte);
 const nbCartons = l => Math.ceil(alloc(l) / (l.carton || 6));
@@ -376,7 +377,7 @@ function apply(S, e) {
     case "order_create": {
       const src = p.order;
       const direct = src.statut === "etiquetage";
-      const o2 = mkOrder(src.id, S.nextNum++, src.client, direct ? "etiquetage" : "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "", { ...(src.transp ? { transp: src.transp } : {}), ...(src.via ? { via: src.via } : {}) });
+      const o2 = mkOrder(src.id, S.nextNum++, src.client, direct ? "etiquetage" : "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "", { ...(src.transp ? { transp: src.transp } : {}), ...(src.via ? { via: src.via } : {}), ...(src.adresse ? { adresse: src.adresse } : {}) });
       o2.hist = []; S.orders.push(o2);
       if (direct && totBt(o2) >= S.reglages.lotMin) donnerLot(S, o2, e.t);
       hist(o2, direct ? "Commande saisie au bureau — envoyée à l'étiquetage" : "Commande saisie au bureau");
@@ -723,7 +724,7 @@ function orderPane(o) {
     case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
     case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
-  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(c.ville)}</h2>
+  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(villeDe(o))}</h2>${o.adresse && o.adresse.rue ? `<div class="muted" style="font-size:15px">${esc(adrTxt(o.adresse))}</div>` : ""}
     <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· pour le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
   <table class="lignes"><tr><th>Vin, habillage, impression</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
@@ -753,7 +754,7 @@ function pcEnl() {
   const a = S.orders.filter(o => o.statut === "prete");
   const b = S.orders.filter(o => o.statut === "enlevement").sort((x, y) => (x.enl?.date || "") < (y.enl?.date || "") ? -1 : 1);
   const head = `<thead><tr><th>Réf.</th><th>Client</th><th class="cf-nombre">Colis</th><th class="cf-nombre">Palettes</th><th class="cf-nombre">Poids</th><th>Transport</th><th></th></tr></thead>`;
-  const row = (o, btn) => `<tr><td class="cf-ref">${o.num}</td><td class="cf-principal">${esc(cli(o.client).nom)} <span class="cf-ref" style="font-weight:400">— ${esc(cli(o.client).ville)}</span></td><td class="cf-nombre">${o.colis || totCartons(o)}</td><td class="cf-nombre">${nbPal(o)}</td><td class="cf-nombre">${poids(o)} kg</td><td class="muted">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") : (o.transp ? esc(o.transp) + ", " : "") + "pour le " + fmtD(o.souhaitee)}</td><td class="cf-nombre">${btn}</td></tr>`;
+  const row = (o, btn) => `<tr><td class="cf-ref">${o.num}</td><td class="cf-principal">${esc(cli(o.client).nom)} <span class="cf-ref" style="font-weight:400">— ${esc(villeDe(o))}</span></td><td class="cf-nombre">${o.colis || totCartons(o)}</td><td class="cf-nombre">${nbPal(o)}</td><td class="cf-nombre">${poids(o)} kg</td><td class="muted">${o.enl ? esc(o.enl.tr.split(" — ")[0]) + ", " + fmtD(o.enl.date) + (o.enl.ref ? " · réf. " + esc(o.enl.ref) : "") : (o.transp ? esc(o.transp) + ", " : "") + "pour le " + fmtD(o.souhaitee)}</td><td class="cf-nombre">${btn}</td></tr>`;
   return `<div class="cf-barre"><h1>Enlèvements</h1><span class="meta">On réserve chez DSV, puis on note ici la date et la référence.</span></div>
   <div class="liste">
   <h2 class="titre-sec">À réserver <span class="cf-ref" style="font-weight:400">${a.length}</span></h2>
@@ -881,7 +882,7 @@ document.addEventListener("change", e => {
 
 function enlModal(o) {
   const c = cli(o.client); const e0 = o.enl || (o.transp ? { tr: o.transp } : {}); const colis = o.colis || totCartons(o);
-  const txt = () => `Bonjour,\n\nNous avons une expédition prête chez Cherrier Frères (Domaine de la Rossignole) :\n\n- Commande : n°${o.num}\n- Destinataire : ${c.nom}, ${c.ville}\n- Colis : ${colis} cartons${nbPal(o) ? `, sur ${nbPal(o)} palette(s)` : ""}\n- Poids estimé : ${poids(o)} kg\n- Enlèvement souhaité : ${fmtD($("#eDate") ? $("#eDate").value : e0.date || plusJ(1))}\n\nMerci de nous confirmer le passage.` + SIGN;
+  const txt = () => `Bonjour,\n\nNous avons une expédition prête chez Cherrier Frères (Domaine de la Rossignole) :\n\n- Commande : n°${o.num}\n- Destinataire : ${c.nom}, ${adrTxt(o.adresse || adressesDe(c)[0])}\n- Colis : ${colis} cartons${nbPal(o) ? `, sur ${nbPal(o)} palette(s)` : ""}\n- Poids estimé : ${poids(o)} kg\n- Enlèvement souhaité : ${fmtD($("#eDate") ? $("#eDate").value : e0.date || plusJ(1))}\n\nMerci de nous confirmer le passage.` + SIGN;
   modal(`<h3>Réserver l’enlèvement — commande ${o.num}</h3>
     <div class="grid2">
       <div><label>Transporteur</label><select id="eTr">${S.transp.filter(t => !t.off || t.nom === e0.tr).map(t => `<option ${e0.tr === t.nom ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></div>
@@ -898,6 +899,7 @@ function enlModal(o) {
     if (o.statut === "prete") emit("statut", { id: o.id, statut: "enlevement", txt: "Enlèvement réservé" }); };
 }
 </script>
+<script src="commandes-adresses.js"></script>
 <script src="commandes-lots.js"></script>
 <script src="commandes-habillages.js"></script>
 <script src="commandes-impressions.js"></script>
