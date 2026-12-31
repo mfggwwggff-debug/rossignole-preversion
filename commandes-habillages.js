@@ -4,6 +4,7 @@ const habsPour = (client, garde) => S.habs.filter(h => h.id === garde || (!h.off
 const optHabs = (client, sel) => { const l = habsPour(client, sel), o = h => `<option value="${esc(h.id)}" ${h.id === sel ? "selected" : ""}>${esc(h.nom)}</option>`, siens = l.filter(h => h.client), tous = l.filter(h => !h.client); return (siens.length ? `<optgroup label="Propres au client">${siens.map(o).join("")}</optgroup>` : "") + `<optgroup label="Pour tous">${tous.map(o).join("")}</optgroup>`; };
 const habModifiable = o => ["nouvelle", "attente", "etiquetage"].includes(o.statut);
 function celluleHab(o, l, i) { return habModifiable(o) ? `<div class="chab"><select data-ch="hab" data-k="hb-${o.id}-${i}" data-id="${o.id}" data-i="${i}" aria-label="Habillage">${optHabs(o.client, l.hab)}</select>${alloc(l) > 1 ? `<button class="btn s" data-act="partager" data-id="${o.id}" data-i="${i}">Partager</button>` : ""}</div>` : `<span class="sous">${esc(hab(l.hab).nom)}</span>`; }
+const celluleType = (o, l, i) => habModifiable(o) ? `<div class="chab"><select data-ch="type" data-k="ty-${o.id}-${i}" data-id="${o.id}" data-i="${i}" aria-label="Type de carton">${optTypes(typeDe(l).id)}</select></div>` : "";
 /* ---------- Photos : étiquette, contre-étiquette et, rarement, macaron ou collerette.
    Elles restent dans cet appareil : le canal d'essai est public et n'accepte pas d'images. */
 const VUES = [["etq", "Étiquette"], ["contre", "Contre-étiquette"], ["plus", "Macaron ou collerette"]];

@@ -42,10 +42,15 @@ function tbChoisir(att, serie) {
   const sel = att.filter(o => ui.sel.has(o.id)), enc = serie.some(o => o.statut === "encours");
   if (!att.length) return `<p class="tb-vide">Aucune commande en attente. Les commandes confirmées au bureau arrivent ici.</p>`;
   return `<div class="tb-corps">${att.map(o => { const ok = ui.sel.has(o.id); return `<button class="tb-cmd ${ok ? "on" : ""} ${flashIds.has(o.id) ? "flash" : ""}" role="checkbox" aria-checked="${ok}" data-act="tsel" data-id="${o.id}">${coche(ok, 38)}<span class="tb-qui"><b>${esc(cli(o.client).nom)}</b>${remarques(o)}</span>
-    <span class="tb-vins">${vinsDe(o).map(([cid, n]) => `<span><i style="background:${ROBES[cuv(cid).coul] || ROBES.blanc}"></i><b>${n}</b> ${esc(cuv(cid).nom)}</span>`).join("")}</span><span class="tb-date">${pourQuand(o)}</span></button>`; }).join("")}</div>
+    <span class="tb-cases">${o.lignes.filter(l => alloc(l)).map(l => caseLigne(o, l)).join("")}</span><span class="tb-date">${pourQuand(o)}</span></button>`; }).join("")}</div>
   <div class="tb-bas">${sel.length ? "" : `<span>Touchez les commandes à préparer.</span>`}${sel.length ? `<button class="btn p tb-go" data-act="serie">${enc ? "Ajouter" : "Préparer"} ${sel.length > 1 ? `ces ${sel.length} commandes` : "cette commande"}</button>` : ""}</div>`;
 }
-function vinsDe(o) { const m = new Map(); o.lignes.forEach(l => { const n = alloc(l); if (n) m.set(l.cuvee, (m.get(l.cuvee) || 0) + n); }); return [...m]; }
+/* Une case par ligne : le vin, son habillage, son type de carton */
+function caseLigne(o, l) {
+  const n = alloc(l), q = +l.carton || 6, p = Math.floor(n / q), r = n % q;
+  const nb = !r ? pluriel(p, "carton") : `${p ? `${pluriel(p, "carton")} + ` : ""}${o.mix ? `${r} à mélanger` : `1 de ${r}`}`;
+  return `<span class="tb-case"><span class="tb-cv"><i style="background:${ROBES[cuv(l.cuvee).coul] || ROBES.blanc}"></i><b>${n}</b><span>${esc(cuv(l.cuvee).nom)}</span></span><span class="tb-ch">${esc(hab(l.hab).nom)}</span><strong>${esc(nomType(typeDe(l)))}</strong><small>${nb}</small></span>`;
+}
 
 /* ---------- 2. Étiqueter : un passage par vin, les commandes pressées en tête, regroupées par habillage */
 function passages(l) {

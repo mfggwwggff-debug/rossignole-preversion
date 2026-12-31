@@ -285,6 +285,10 @@ function SEED() {
       { id: "h5", nom: "Le Bouchon", client: "k3", etq: "Personnalisée Le Bouchon", contre: "Française", caps: "Classique" },
       { id: "h6", nom: "Coffret cadeau", etq: "Cherrier Frères classique", contre: "Française", caps: "Cire", note: "Mettre en coffret" }
     ],
+    types: [
+      { id: "t1", nom: "Manu 12 export", q: 12 }, { id: "t2", nom: "Manu 6", q: 6 }, { id: "t3", nom: "6", q: 6 },
+      { id: "t4", nom: "12", q: 12 }, { id: "t5", nom: "24 demi", q: 24 }
+    ],
     imps: [
       { id: "imp1", nom: "Sancerre blanc, carton de 6", vin: "c1", carton: 6, client: "", texte: "SANCERRE BLANC 2025\nCherrier Frères\n6 x 75 cl", prog: "Exemple 01" },
       { id: "imp2", nom: "Sancerre blanc, carton de 12", vin: "c1", carton: 12, client: "", texte: "SANCERRE BLANC 2025\nCherrier Frères\n12 x 75 cl", prog: "Exemple 02" },
@@ -316,13 +320,13 @@ function SEED() {
         lignes: [{ cuvee: "c7", hab: "h1", qte: 12, carton: 6 }, { cuvee: "c5", hab: "h1", qte: 6, carton: 6 }] }
     ],
     orders: [
-      mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [L("c1", "h3", 60, 6), L("c1", "h7", 60, 6), L("c4", "h1", 60, 6)], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
+      mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"] }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"] }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
       mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),
       mkOrder("o6", 1046, "k3", "etiquetage", TODAY(), ago(60 * 5), [L("c1", "h1", 24, 12), L("c7", "h1", 12, 12)], ""),
-      mkOrder("o7", 1047, "k2", "etiquetage", plusJ(1), ago(60 * 4), [L("c1", "h1", 36, 12), L("c10", "h1", 24, 12), L("c11", "h1", 6, 6), L("c4", "h1", 12, 12)], "", { vue: true })
+      mkOrder("o7", 1047, "k2", "etiquetage", plusJ(1), ago(60 * 4), [{ ...L("c1", "h1", 36, 12), type: "t1" }, L("c10", "h1", 24, 24), L("c11", "h1", 6, 6), L("c4", "h1", 12, 12)], "", { vue: true })
     ],
     msgs: [{ id: "g1", txt: "Le Bouchon est pressé, à préparer aujourd'hui.", qui: "Delphine", t: ago(20) }],
     log: []
@@ -332,7 +336,7 @@ function L(cuvee, hab, qte, carton, ce = false, et = false, ca = false, faits = 
 function mkOrder(id, num, client, statut, souhaitee, recu, lignes, notes, x = {}) {
   return Object.assign({ id, num, client, statut, souhaitee, recu, lignes, notes, palettes: null, lot: null, colis: 0, enl: null, pb: null, hist: [{ t: recu, txt: "Commande créée" }] }, x);
 }
-function normLine(l) { return { cuvee: l.cuvee, hab: l.hab || "h1", qte: +l.qte || 0, carton: +l.carton || 6, alloc: l.alloc != null ? +l.alloc : (+l.qte || 0), ce: false, et: false, ca: false, faits: 0, ...(l.imp !== undefined ? { imp: l.imp } : {}) }; }
+function normLine(l) { return { cuvee: l.cuvee, hab: l.hab || "h1", qte: +l.qte || 0, carton: +l.carton || 6, alloc: l.alloc != null ? +l.alloc : (+l.qte || 0), ce: false, et: false, ca: false, faits: 0, ...(l.imp !== undefined ? { imp: l.imp } : {}), ...(l.type ? { type: l.type } : {}) }; }
 
 const ST = {
   nouvelle:   { lib: "Reçue — à vérifier", court: "Reçue", c: "#3D3F3A", bg: "#ECEBE6" },
@@ -736,7 +740,7 @@ function orderPane(o) {
   const v = verdict(o);
   const rows = o.lignes.map((l, i) => {
     const vv = v[l.cuvee]; const cls = !edit ? "" : vv.level === "rupture" ? "ko" : vv.level === "tendu" ? "warn" : "";
-    return `<tr><td>${cuvLib(l.cuvee)}<br>${celluleHab(o, l, i)}${celluleImp(o, l, i)}${o.statut === "nouvelle" ? `<button class="cf-btn-lien btn s" style="padding:0;border:0;font-size:13px" data-act="delline" data-id="${o.id}" data-i="${i}">retirer</button>` : ""}</td>
+    return `<tr><td>${cuvLib(l.cuvee)}<br>${celluleHab(o, l, i)}${celluleType(o, l, i)}${celluleImp(o, l, i)}${o.statut === "nouvelle" ? `<button class="cf-btn-lien btn s" style="padding:0;border:0;font-size:13px" data-act="delline" data-id="${o.id}" data-i="${i}">retirer</button>` : ""}</td>
       <td class="n">${qteTxt(l.qte, l.carton)}</td>
       <td class="n ${cls}">${edit ? `<input type="number" min="0" step="${l.carton}" value="${alloc(l)}" data-k="al-${o.id}-${i}" data-ch="alloc" data-id="${o.id}" data-i="${i}" title="Bouteilles accordées"><br><span class="sous">${Math.max(0, vv.dispo)} dispo</span>` : qteTxt(alloc(l), l.carton)}</td></tr>`;
   }).join("");
@@ -748,7 +752,7 @@ function orderPane(o) {
     <select class="plein" data-ch="add" data-f="cuvee">${actifs("cuvees", ui.add.cuvee).map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select>
     <select class="plein" data-ch="add" data-f="hab">${optHabs(o.client, ui.add.hab)}</select>
     <input type="number" min="1" value="${ui.add.qte}" data-ch="add" data-f="qte" title="Bouteilles">
-    <select data-ch="add" data-f="carton">${[6, 12, 24].map(n => `<option value="${n}" ${+ui.add.carton === n ? "selected" : ""}>cartons de ${n}</option>`).join("")}</select>
+    <select data-ch="add" data-f="type" aria-label="Type de carton">${optTypes(typeDe(ui.add).id)}</select>
     <button class="btn s plein" data-act="addline" data-id="${o.id}">Ajouter la ligne</button></div>` : "";
   let act = "";
   switch (o.statut) {
@@ -912,7 +916,8 @@ document.addEventListener("change", e => {
     case "souhaitee": emit("order_patch", { id, patch: { souhaitee: el.value }, txt: "Date souhaitée : " + fmtD(el.value) }); break;
     case "notes": emit("order_patch", { id, patch: { notes: el.value }, txt: "Consignes modifiées" }); break;
     case "stock": { const val = Math.max(0, Math.round(+el.value || 0)); emit("stock", { id, patch: { [el.dataset.f]: val } }); break; }
-    case "add": ui.add[el.dataset.f] = el.value; if (el.dataset.f === "carton" || el.dataset.f === "qte") ui.add[el.dataset.f] = +el.value; break;
+    case "type": { const t = S.types.find(x => x.id === el.value); if (t) emit("line_patch", { id, i: +el.dataset.i, patch: { type: t.id, carton: +t.q } }); break; }
+    case "add": ui.add[el.dataset.f] = el.value; if (el.dataset.f === "type") { const t = S.types.find(x => x.id === el.value); if (t) ui.add.carton = +t.q; render(true); } if (el.dataset.f === "carton" || el.dataset.f === "qte") ui.add[el.dataset.f] = +el.value; break;
   }
 });
 
