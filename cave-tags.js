@@ -38,7 +38,7 @@ function rendreTag(q) {
     const e = ETAT.E[c.id];
     if (EC.mode === "etat" && !(e.vol > 0)) EC.mode = "fiche";
     const dernieres = S.operations.filter(o => o.statut === "actif" && cuvesOp(o).includes(c.id)).sort(ordreOps).slice(-4).reverse();
-    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "apport" ? apportEc(c) : EC.mode === "etat" ? etatEc(c) : `${ficheEc(c)}
+    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "apport" ? apportEc(c) : EC.mode === "etat" ? etatEc(c) : EC.mode === "actions" ? actionsEc(c) : `${ficheEc(c)}
       <section class="tg-hist"><h3>Dernières opérations</h3>${dernieres.map(o => `<p><b>${esc(TYPES[o.type])}</b> <span>${dateC(o.date)}${o.qui ? `, ${esc(o.qui)}` : ""}</span><br>${resumeOp(o)}</p>`).join("") || "<p>Aucune.</p>"}</section>`}</div>`;
   }
   const vue = !c || TG.changer ? TG.choix ? "confirme" : "choix-" + TG.app : EC.mode, avant = TG.vue; TG.vue = vue;
@@ -98,7 +98,8 @@ function parTags() {
 }
 
 /* ---------- Partage entre appareils (préversion) : même service public que Commandes (ntfy.sh, gardé environ 12 h).
-   Sont partagés : mesures, changements d'état, transferts, produits ajoutés, leurs annulations et les tags. */
+   Sont partagés : mesures, changements d'état, transferts, produits ajoutés, leurs annulations et les tags,
+   ainsi que le stock de départ et la remise à zéro de la cuverie. */
 const salleCave = ((new URLSearchParams(location.search).get("salle") || "principale").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24)) || "principale";
 const CANAL = "https://ntfy.sh/rossignole-cave-m8x4-" + salleCave, FILE = "cf-cave-out-" + salleCave, DEPUIS = "domaine-cave-depuis";
 const PARTAGES = ["mesure", "etat", "transfert", "apport"];
@@ -115,13 +116,15 @@ async function envoyer() {
 function partagerSaisies() {
   if (!pret) return;
   S.operations.forEach(o => {
-    if (!o.u) { o.u = uidOp(); if (PARTAGES.includes(o.type)) partager({ k: "op", op: o }); else o.u = "local"; }
+    if (!o.u) { o.u = uidOp(); if (PARTAGES.includes(o.type) || o.motif === "Stock initial") partager({ k: "op", op: o }); else o.u = "local"; }
     else if (o.statut === "annule" && !o.ua && o.u !== "local") { o.ua = 1; partager({ k: "annule", u: o.u, par: o.annule_par || "", motif: o.motif_annulation || "" }); }
   });
 }
 const cuveOk = id => typeof id === "string" && !!cuveParId(id);
-const opOk = o => o && PARTAGES.includes(o.type) && typeof o.u === "string" && /^\d{4}-\d\d-\d\d$/.test(o.date) && (o.type === "transfert" ? Array.isArray(o.lignes) && o.lignes.every(l => cuveOk(l.de) && cuveOk(l.vers) && l.vol > 0)
-  : o.type === "apport" ? Array.isArray(o.cuves) && o.cuves.every(cuveOk) : cuveOk(o.cuve) && ["densite", "temp", "tchap", "remontage"].every(k => o[k] === undefined || o[k] === null || Number.isFinite(o[k])));
+const avantOk = l => l === undefined || (Array.isArray(l) && l.every(a => a && typeof a.action === "string" && typeof a.texte === "string" && /^(\d{4}-\d\d-\d\d)?$/.test(a.date)));
+const stockOk = o => o.type === "entree" && o.motif === "Stock initial" && cuveOk(o.cuve) && o.vol > 0 && typeof o.origine === "string" && (o.venu === undefined || (Array.isArray(o.venu) && o.venu.every(cuveOk))) && avantOk(o.avant);
+const opOk = o => o && (PARTAGES.includes(o.type) || stockOk(o)) && typeof o.u === "string" && /^\d{4}-\d\d-\d\d$/.test(o.date) && (o.type === "transfert" ? Array.isArray(o.lignes) && o.lignes.every(l => cuveOk(l.de) && cuveOk(l.vers) && l.vol > 0)
+  : o.type === "entree" ? stockOk(o) : o.type === "apport" ? Array.isArray(o.cuves) && o.cuves.every(cuveOk) : cuveOk(o.cuve) && ["densite", "temp", "tchap", "remontage"].every(k => o[k] === undefined || o[k] === null || Number.isFinite(o[k])));
 function recevoir(m) {
   let depuis = 0; try { depuis = +localStorage.getItem(DEPUIS) || 0; } catch (e) { /* rien */ }
   if (!m || !(m.t > depuis)) return;
@@ -133,6 +136,10 @@ function recevoir(m) {
     S.operations.push(o); txt = `Reçu${o.qui ? " de " + esc(o.qui) : ""} : ${resumeOp(o)}`;
   } else if (m.k === "annule") { const o = S.operations.find(x => x.u === m.u && x.statut === "actif"); if (!o) return; Object.assign(o, { statut: "annule", ua: 1, annule_par: m.par, motif_annulation: m.motif, annule_le: maintenant() }); }
   else if (m.k === "tag" && Number.isInteger(m.n) && m.n > 0 && (m.cuve === null || cuveOk(m.cuve))) { const t = tagsCave(); if ((t[m.n] || null) === m.cuve) return; if (m.cuve) t[m.n] = m.cuve; else delete t[m.n]; }
+  else if (m.k === "zero") {
+    if (!garderSauvegarde(String(m.qui || ""))) return; pret = false; viderCave(); pret = true; try { localStorage.setItem(DEPUIS, m.t); } catch (e) { /* rien */ }
+    txt = `Cuverie remise à zéro${m.qui ? " par " + esc(m.qui) : ""}.`;
+  }
   else return;
   pret = false; sauver(); pret = true;
   if (recent && txt) flash(txt);

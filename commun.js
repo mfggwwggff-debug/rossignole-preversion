@@ -93,7 +93,7 @@ const Domaine = (() => {
     journal: [],
   };
   /* Engins : une image par type, teintée à la couleur choisie dans Atelier › Paramètres */
-  const compteur = t => (["fourgon", "ludospace"].includes((t || {}).type) ? "km" : "h"); const ENGINS = { vendangeuse: { nom: "Machine à vendanger", couleur: "#E9AE12" }, enjambeur: { nom: "Enjambeur", couleur: "#E9AE12" }, vigneron: { nom: "Tracteur vigneron", couleur: "#1F5FA8" }, chariot: { nom: "Chariot élévateur", couleur: "#C8451B" }, fourgon: { nom: "Fourgon", couleur: "#565C64" }, ludospace: { nom: "Petit utilitaire", couleur: "#A81214" }, quad: { nom: "Quad", couleur: "#2C6B3F" } };
+  const compteur = t => (["fourgon", "grandfourgon", "ludospace"].includes((t || {}).type) ? "km" : "h"); const ENGINS = { vendangeuse: { nom: "Machine à vendanger", couleur: "#E9AE12" }, enjambeur: { nom: "Enjambeur", couleur: "#E9AE12" }, vigneron: { nom: "Tracteur vigneron", couleur: "#1F5FA8" }, chariot: { nom: "Chariot élévateur", couleur: "#C8451B" }, fourgon: { nom: "Fourgon", couleur: "#565C64" }, ludospace: { nom: "Petit utilitaire", couleur: "#A81214" }, quad: { nom: "Quad", couleur: "#2C6B3F" }, agricole: { nom: "Tracteur agricole", couleur: "#2C6B3F" }, grandtracteur: { nom: "Grand tracteur", couleur: "#2C6B3F" }, minitracteur: { nom: "Mini-tracteur", couleur: "#D9661A" }, tractopelle: { nom: "Mini-tractopelle", couleur: "#E9AE12" }, grandfourgon: { nom: "Grand fourgon", couleur: "#FFFFFF" }, minipelle: { nom: "Mini-pelle", couleur: "#D9661A" } };
   const COULEURS = { "#E9AE12": "Jaune", "#D9661A": "Orange", "#C8451B": "Rouge orangé", "#A81214": "Rouge", "#2C6B3F": "Vert", "#1F5FA8": "Bleu", "#FFFFFF": "Blanc", "#B9BDC1": "Gris clair", "#565C64": "Gris foncé", "#26282B": "Noir" };
   const engin = t => { const k = ENGINS[t.type] ? t.type : "vigneron", c = /^#[0-9a-f]{6}$/i.test(t.couleur || "") ? t.couleur : ENGINS[k].couleur; return `<span class="engin" style="--teinte:${c};--forme:url(img/engins/${k}-peinture.webp)"><img src="img/engins/${k}.webp" alt="" width="640" height="459" decoding="async"><i></i><img class="eclat" src="img/engins/${k}-reflet.webp" alt="" decoding="async"></span>`; };
   const copie = o => JSON.parse(JSON.stringify(o));
@@ -110,6 +110,8 @@ const Domaine = (() => {
   const comptes = () => [...D.personnes.filter(p => p.actif).map(compte), AFFICHAGE];
   const utilisateur = () => { const l = comptes(); return l.find(x => x.id === D.utilisateur) || l.find(x => x.id === "matthias") || l[0]; };
   const operateurs = garde => [...new Set([...(D.operateurs || []).filter(o => o.actif).map(o => o.v), ...(garde || [])])];
+  /* Cave : seules les personnes à qui la Cave est ouverte (Espace des admins) sont proposées */
+  const quiCave = garde => [...new Set([...D.personnes.filter(p => p.actif && p.droit !== "Consultation" && p.apps.includes("cave")).map(p => alias(p.nom)), ...(garde || [])])];
   const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   /* Barre du haut, identique dans tous les logiciels */
@@ -151,7 +153,7 @@ const Domaine = (() => {
   /* Noms de vignes et de communes : lisibles à l'écran, inchangés dans les registres */
   const ACCENTS = { derriere: "derrière", pre: "pré", huitriere: "huîtrière", cornee: "cornée", legere: "légère", carriere: "carrière", chandeliere: "chandelière" }, PETITS = ["le", "la", "les", "de", "du", "des", "aux", "et", "au"];
   const titre = s => String(s || "").toLowerCase().split(/([\s-]+)/).map((m, i) => { const x = ACCENTS[m] || m; return i && PETITS.includes(x) ? x : x.charAt(0).toUpperCase() + x.slice(1); }).join("");
-  const societe = n => /CHERRIER PIERRE/i.test(n) ? "Sancerre, SCEV Cherrier" : /CHEZEAUX/i.test(n) ? "Menetou-Salon, Les Chezeaux" : n === String(n).toUpperCase() ? titre(n) : n;
+  const societe = n => /CHERRIER PIERRE/i.test(n) ? "Sancerre, SCEV Cherrier" : /CHEZEAUX/i.test(n) ? "Menetou-Salon, Les Chezeaux" : /CARPENTIER/i.test(n) ? "Bensi, De Carpentier" : n === String(n).toUpperCase() ? titre(n) : n;
   /* Remplace, dans le texte affiché seulement, chaque nom connu écrit en majuscules */
   function lisible(html, noms) {
     const l = [...new Set(noms)].filter(n => n && n.length > 2 && n === n.toUpperCase() && /[A-Z]/.test(n)).sort((a, b) => b.length - a.length); if (!l.length) return html;
@@ -202,7 +204,7 @@ const Domaine = (() => {
     return null;
   }
   return {
-    APPS, DROITS, comptes, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, poser, ENGINS, COULEURS, engin, compteur, alias, operateurs, ouvrirChoix: null,
+    APPS, DROITS, comptes, ECRANS, barre, chercherLot, esc, jourIso, utilisateur, titre, societe, lisible, preversion, naviguer, poser, ENGINS, COULEURS, engin, compteur, alias, operateurs, quiCave, ouvrirChoix: null,
     get d() { return D; }, relire() { D = charger(); return D; },
     modifier(f) { D = charger(); const r = f(D); const ok = sauver(); return ok === false ? false : r; },
     id: l => l.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1,
@@ -248,4 +250,15 @@ const Domaine = (() => {
   const appli = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; document.documentElement.classList.toggle("appli", appli); if (!appli) return;
   /* Laissée ouverte plus d'une heure : on recharge, sauf si une saisie est en cours */
   let cache = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { cache = Date.now(); return; } if (cache && Date.now() - cache > 36e5 && navigator.onLine && !document.querySelector("form.saisie, .recap, #modal.on, .m-panneau form")) location.reload(); });
+})();
+
+/* Logo du domaine en tête de tout ce qui s'imprime ou part en PDF (demande du 01/01/2027) */
+(() => {
+  const logo = new Image(); logo.src = "img/logo.png"; logo.alt = "Cherrier Frères"; logo.className = "logo-imprime";
+  const style = document.createElement("style"); style.textContent = ".logo-imprime { display: none; } @media print { .logo-imprime { display: block; width: 38mm; height: auto; margin: 0 auto 4mm; } }"; document.head.appendChild(style);
+  addEventListener("beforeprint", () => {
+    const cible = document.body.classList.contains("en-impression") ? document.getElementById("impression") : document.querySelector("#modal.on #mbox") || document.body;
+    if (cible && !cible.querySelector(".asm-tete img, :scope > .logo-imprime")) cible.prepend(logo);
+  });
+  addEventListener("afterprint", () => logo.remove());
 })();

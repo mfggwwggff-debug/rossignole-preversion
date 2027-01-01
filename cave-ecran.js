@@ -42,13 +42,13 @@ function nomCourt(nom, carre, max) { const coupe = (t, n) => t.length > n ? t.sl
 function cuveEc(c, g) {
   const e = ETAT.E[c.id], p = e.vol > 0, L = Math.round(g.l), H = Math.round(g.h), m = 5, R = L / 2 - m, ici = EC.sel === c.id, petit = !g.carre && L < 110, [a, b] = lotCourt(e.lot), code = codeCuvee(e);
   const tour = g.carre ? `M${L / 2} ${H - m}H${m}V${m}H${L - m}V${H - m}Z` : `M${L / 2} ${L / 2 + R}A${R} ${R} 0 1 1 ${L / 2} ${L / 2 - R}A${R} ${R} 0 1 1 ${L / 2} ${L / 2 + R}Z`, n = p ? c.cap ? Math.min(100, Math.max(3, e.vol / c.cap * 100)) : 60 : 0;
-  return `<button type="button" class="ec-c ${!g.carre && L > 110 ? "g" : ""} ${p ? "" : "v"} ${ici ? "ici" : ""}" data-ec="cuve" data-v="${esc(c.id)}" aria-pressed="${ici}" aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(nomOuLot(e))}, ${nb(e.vol)} hectolitres` : "vide"}" style="${styleVin(e)};${g.x !== undefined ? `position:absolute;left:${Math.round(g.x)}px;top:${Math.round(g.y)}px;` : ""}width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path class="bord${c.flexible ? " fl" : ""}" d="${tour}"/>${p ? `<path class="creux" d="${tour}"/><path class="jauge" d="${tour}" pathLength="100" stroke="${(VINS[e.couleur] || ["#BDB6A9"])[0]}" stroke-dasharray="${n} 100"/>${enFermentation(e) ? bullesEc(L, H, g.carre, n, (VINS[e.couleur] || ["#BDB6A9"])[0], c.id) : ""}` : ""}</svg><b>${esc(c.nom)}</b>${p ? `<strong>${nb(e.vol, 0)} HL</strong>${code ? `<span class="cd${code.length > 5 ? g.carre ? " l" : " l r" : ""}">${code}</span>` : e.nom ? nomCourt(e.nom, g.carre, g.carre ? Math.max(6, Math.floor((L - 26) / 7.6)) : petit ? 7 : 9).map(t => `<span class="nm">${esc(t)}</span>`).join("") : `<span>${esc(petit ? a.split(" ")[0].slice(0, 6) : a)}</span>${g.carre && b ? `<span>${esc(b)}</span>` : ""}`}` : `<span>vide</span>${c.cap ? `<span>${nb(c.cap, 0)} HL</span>` : ""}`}</button>`;
+  return `<button type="button" class="ec-c ${!g.carre && L > 110 ? "g" : ""} ${p ? "" : "v"} ${ici ? "ici" : ""}" data-ec="cuve" data-v="${esc(c.id)}" data-forme="${g.carre ? "carre" : "rond"}" aria-pressed="${ici}" aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(nomOuLot(e))}, ${nb(e.vol)} hectolitres` : "vide"}" style="${styleVin(e)};${g.x !== undefined ? `position:absolute;left:${Math.round(g.x)}px;top:${Math.round(g.y)}px;` : ""}width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path class="bord${c.flexible ? " fl" : ""}" d="${tour}"/>${p ? `<path class="creux" d="${tour}"/><path class="jauge" d="${tour}" pathLength="100" stroke="${(VINS[e.couleur] || ["#BDB6A9"])[0]}" stroke-dasharray="${n} 100"/>${enFermentation(e) ? bullesEc(L, H, g.carre, n, (VINS[e.couleur] || ["#BDB6A9"])[0], c.id) : ""}` : ""}</svg><b>${esc(c.nom)}</b>${p ? `<strong>${nb(e.vol, 0)} HL</strong>${anCourt(e) ? `<em class="an">${anneesDe(e).length > 1 ? anCourt(e) : e.mill}</em>` : ""}${code ? `<span class="cd${code.length > 5 ? g.carre ? " l" : " l r" : ""}">${code}</span>` : e.nom ? nomCourt(e.nom, g.carre, g.carre ? Math.max(6, Math.floor((L - 26) / 7.6)) : petit ? 7 : 9).map(t => `<span class="nm">${esc(t)}</span>`).join("") : `<span>${esc(petit ? a.split(" ")[0].slice(0, 6) : a)}</span>${g.carre && b ? `<span>${esc(b)}</span>` : ""}`}` : `<span>vide</span>${c.cap ? `<span>${nb(c.cap, 0)} HL</span>` : ""}`}</button>`;
 }
 function planEc(l) {
   const P = SALLES[EC.lieu], cuves = cuvesEc(EC.lieu), placees = new Set(); let html = "";
   if (P) {
     const k = (TAILLE_EC.l - 556) / 1364, L = Math.round(P.L * k), H = Math.round(652 * (TAILLE_EC.h - 206) / 874), sx = (L - 12) / P.w, sy = (H - 12) / P.h, px = x => 6 + (x - P.x0) * sx, py = y => 6 + y * sy, piece = PLANS[P.plan];
-    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); return cuveEc(c, b ? { x: px(x) + 3, y: py(y), l: a * sx - 6, h: b * sy, carre: true } : { x: (P.rang && P.rang[nom] * k || px(x)) - P.R, y: py(y) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
+    const dessins = piece.cuves.filter(([, x]) => x >= P.x0 && x < P.x0 + P.w).map(([nom, x, y, a, b]) => { const c = cuves.find(k => k.nom === nom); if (!c) return ""; placees.add(c.id); const q = placeCuve(c.id), [qx, qy] = q || [x, y]; return cuveEc(c, b ? { x: px(qx) + 3, y: py(qy), l: a * sx - 6, h: b * sy, carre: true } : { x: (!q && P.rang && P.rang[nom] * k || px(qx)) - P.R, y: py(qy) - P.R, l: P.R * 2, h: P.R * 2 }); }).join("");
     html = `<div class="ec-salle" style="width:${L}px;height:${H}px"><svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true"><path d="${P.murs.map(t => t.map(([x, y], i) => `${i ? "L" : "M"}${px(x)} ${py(y)}`).join("")).join("")}"/></svg>${P.mots.map(([t, x, y]) => `<span class="mot" style="left:${Math.round(px(x))}px;top:${Math.round(py(y) - 8)}px">${t}</span>`).join("")}${P.futs ? piece.futs.map(([x, y]) => `<i class="fut" style="left:${Math.round(px(x) - 13)}px;top:${Math.round(py(y + 6) - 23)}px"></i>`).join("") : ""}${dessins}</div>`;
   }
   const autres = cuves.filter(c => !placees.has(c.id)); if (autres.length) html += `<div class="ec-rang">${autres.map(c => cuveEc(c, { l: 130, h: P ? 112 : 190, carre: true })).join("")}</div>`;
@@ -65,18 +65,32 @@ function reposEc() {
 }
 function ficheEc(c) {
   const e = ETAT.E[c.id], p = e.vol > 0, mes = mesuresEc(e), m = mes.slice(-1)[0], mq = manqueCuve(c, e);
-  return `<header><div><h2>Cuve ${esc(c.nom)}</h2><p>${p ? `${codeAn(e) ? `<b>${esc(codeAn(e))}</b>, ` : ""}${e.nom ? `<b>${esc(e.nom)}</b><br>` : ""}${esc(e.lot)}` : "Vide"}${c.flexible ? ", plafond mobile" : ""}</p></div>${p ? boutonEc("histoire", "", "i", undefined, 'class="x ec-i" aria-label="Toute l’histoire du vin"') : ""}${boutonEc("fermer", "", "×", undefined, 'class="x" aria-label="Fermer"')}</header>
+  return `<header><div><h2>Cuve ${esc(c.nom)}</h2><p>${p ? `${codeAn(e) ? `<b>${esc(codeAn(e))}</b>, ` : ""}${e.nom ? `<b>${esc(e.nom)}</b><br>` : ""}${esc(e.lot)}${anneesDe(e).length ? `<br><b>${esc(partsAns(e) || "Millésime " + e.mill)}</b>` : ""}` : "Vide"}${c.flexible ? ", plafond mobile" : ""}</p></div>${p ? boutonEc("histoire", "", "i", undefined, 'class="x ec-i" aria-label="Toute l’histoire du vin"') : ""}${boutonEc("fermer", "", "×", undefined, 'class="x" aria-label="Fermer"')}</header>
   <div class="ec-vol"><b>${p ? hl(e.vol) : c.cap ? hl(c.cap) : ""}</b><span>${p ? `${c.cap ? `sur ${hl(c.cap)}` : ""}` : "de place"}</span></div>${p && e.etat ? `<p class="ec-etat" style="${styleVin(e)}">${esc(e.etat)}</p>` : ""}${mq ? `<p class="ec-mq">Il manque ${hl(mq)} pour que la cuve soit pleine.</p>` : ""}
   ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}${venueDe(c, m)} ${boutonEc("corriger", m.id, "Modifier", undefined, 'class="ec-mod"')}</p>${mes.length > 1 ? courbe(mes, 440, mq ? 150 : e.nom ? 200 : 230) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
   ${p ? ajoutEc(e) : ""}
-  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}</div>`;
+  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}${boutonEc("actions", "", "Liste des actions", undefined, 'class="large"')}</div>`;
+}
+/* Tout ce qui a été fait sur une cuve, avec un tri par type. Ce qui a été noté avant le logiciel suit le vin. */
+const GENRES = { mesure: "Mesures", apport: "Apports", transfert: "Transferts", assemblage: "Assemblages", entree: "Entrées", sortie: "Sorties", etat: "États", avant: "Avant le logiciel" };
+function actionsCuve(c) {
+  const e = ETAT.E[c.id], ops = S.operations.filter(o => o.statut === "actif" && cuvesOp(o).includes(c.id)).sort(ordreOps).reverse();
+  const suit = S.operations.filter(o => o.statut === "actif" && o.avant && (e.vol > 0 ? e.hist.includes(o.id) : o.cuve === c.id));
+  return [...ops.map(o => ({ genre: o.type, titre: TYPES[o.type], quand: `${dateC(o.date)}${o.qui ? `, ${esc(o.qui)}` : ""}`, texte: resumeOp(o) })),
+    ...suit.flatMap(o => o.avant).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(a => ({ genre: "avant", titre: "Avant le logiciel", quand: dateAvant(a), texte: texteAvant(a) }))];
+}
+function actionsEc(c) {
+  const l = actionsCuve(c), la = Object.keys(GENRES).filter(g => l.some(x => x.genre === g)), f = la.includes(EC.filtre) ? EC.filtre : "", vu = l.filter(x => !f || x.genre === f);
+  return `<header><div><h2>Actions, cuve ${esc(c.nom)}</h2><p>${ETAT.E[c.id].vol > 0 ? esc(nomVin(ETAT.E[c.id])) : "Vide"}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
+  <div class="ec-tri" role="group" aria-label="Type d'action">${boutonEc("filtre", "", `Tout (${l.length})`, !f)}${la.map(g => boutonEc("filtre", g, GENRES[g], f === g)).join("")}</div>
+  <div class="ec-liste-act">${vu.map(x => `<p><b>${esc(x.titre)}</b> <span>${x.quand}</span><br>${x.texte}</p>`).join("") || "<p>Rien de noté sur cette cuve.</p>"}</div>`;
 }
 /* Le dernier produit ajouté à ce vin dans cette cuve, avec de quoi le corriger */
 function ajoutEc(e) {
   const o = S.operations.filter(x => corrigeable(x) && x.type === "apport" && e.ops.includes(x.id) && x.date >= e.depuis).sort(ordreOps).pop();
   return o ? `<div class="ec-m"><p>Ajouté ${quandEc(o)} : <b>${esc(o.produit)}</b> ${nb(o.dose)} ${esc((prodParNom(o.produit) || {}).unite || "")} ${boutonEc("corriger", o.id, "Modifier", undefined, 'class="ec-mod"')}</p></div>` : "";
 }
-const quiEc = titre => `<div class="ec-qui" role="group" aria-label="${titre}">${Domaine.operateurs().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>`;
+const quiEc = titre => `<div class="ec-qui" role="group" aria-label="${titre}">${Domaine.quiCave().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>`;
 const champEc = (k, nom, u) => `<button type="button" class="ec-ch ${EC.champ === k ? "ici" : ""}" data-ec="champ" data-v="${k}" aria-pressed="${EC.champ === k}"><span>${nom}</span><b>${esc(EC[k])}${EC[k] && u ? " " + u : ""}</b></button>`;
 const paveEc = () => `<div class="ec-pave">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "x"].map(k => boutonEc("touche", k, k === "x" ? "⌫" : k, undefined, k === "x" ? 'aria-label="Effacer"' : k === "," ? 'aria-label="Virgule"' : "")).join("")}</div>`;
 function apportEc(c) {
@@ -98,13 +112,13 @@ function mesureEc(c) {
 /* Changer l'état : l'état, puis la cuvée une fois la malolactique passée */
 const opEtatEc = () => { const e = ETAT.E[EC.sel], cu = avantCuvee(EC.etat) ? "" : EC.cuvee; return { type: "etat", date: auj(), heure: heureAct(), qui: EC.qui, cuve: EC.sel, etat: EC.etat, ...(cu && cu !== (codeCuvee(e) || "non") ? { cuvee: cu } : {}), ...(EC.nom.trim() !== e.nom ? { nomVin: EC.nom.trim() } : {}) }; };
 function etatEc(c) {
-  const e = ETAT.E[c.id], cu = cuveesPour(c.app, e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
+  const e = ETAT.E[c.id], cu = cuveesPour(e.appel || c.app, e.couleur), mq = EC.etat && EC.etat !== e.etat ? incompletesApres(opEtatEc())[0] : null, choisi = EC.cuvee || "non", nom = cu.find(x => x[3] === choisi);
   return `<header><div><h2>État, cuve ${esc(c.nom)}</h2><p>${esc(nomVin(e))}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
   <label class="ec-nom"><span>Nom du vin (facultatif)</span><input data-ec-nom maxlength="30" autocomplete="off" enterkeyhint="done" value="${esc(EC.nom)}" placeholder="${esc(e.lot)}"></label>
   <div class="ec-etats" role="group" aria-label="État">${liste("etat").map(x => boutonEc("etat", x, esc(x), EC.etat === x)).join("")}</div>
   ${avantCuvee(EC.etat) ? "" : `<div class="ec-cuv"><h3>Cuvée${nom ? ` : ${esc(nom[1])}` : ""}</h3><div role="group" aria-label="Cuvée">${cu.map(x => boutonEc("cuvee", x[3], x[3], choisi === x[3], `title="${esc(x[1])}"`)).join("")}${boutonEc("cuvee", "non", "Pas encore", choisi === "non")}</div></div>`}
   ${(m => m.length ? `<p class="ec-mq">${m.join("<br>")}</p>` : "")([EC.etat === "Prêt à la mise" && choisi === "non" ? "La cuvée n'est pas encore choisie." : "", mq ? `La cuve doit être pleine, il manque ${hl(mq.m)}.` : ""].filter(Boolean))}
-  <div class="ec-qui" role="group" aria-label="Qui change l'état">${Domaine.operateurs().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>
+  <div class="ec-qui" role="group" aria-label="Qui change l'état">${Domaine.quiCave().map(n => boutonEc("qui", n, esc(n), EC.qui === n)).join("")}</div>
   <p class="ec-err" role="alert">${esc(EC.err)}</p>${boutonEc("etatok", "", "Enregistrer", undefined, 'class="p"')}`;
 }
 taillerEc(); addEventListener("resize", taillerEc);
@@ -112,10 +126,10 @@ let minuteurEc = null;
 function rendreEcran() {
   S.app = "S"; const c = EC.sel && cuveParId(EC.sel), avis = ui.flash.splice(0).slice(-1)[0], d = new Date();
   /* Les panneaux sont empilés : « À regarder », la fiche par-dessus, puis la mesure ou l'état. Fermer découvre celui du dessous. */
-  const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "apport" ? [apportEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : [])], avant = avantEc();
+  const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "apport" ? [apportEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : c && EC.mode === "actions" ? [actionsEc(c)] : [])], avant = avantEc();
   if (c && EC.mode === "histoire" && ETAT.E[c.id].vol > 0) { document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec eh">${histoireEc(c)}</div></div>`; dessinerCarte(c); return; }
-  document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec"><header class="ec-tete"><h1>Cuverie de Sancerre</h1><span id="ec-h">${JOURS[d.getDay()]} ${dateC(auj())}, ${heure(heureAct())}</span><nav>${affichage() ? '<a href="./#ecran">Changer d\'écran</a>' : `<a href="${lien("cuverie")}">Quitter cet écran</a>`}</nav></header>
-    <main><nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav><div class="ec-scene" data-lieu="${esc(EC.lieu)}" data-vue="${EC.vue}">${EC.vue === "plan" ? planEc() : listeEc()}</div></main>
+  document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec${EC.edit ? " edit" : ""}"><header class="ec-tete"><h1>Cuverie de Sancerre</h1><span id="ec-h">${JOURS[d.getDay()]} ${dateC(auj())}, ${heure(heureAct())}</span><nav>${affichage() ? '<a href="./#ecran">Changer d\'écran</a>' : `<a href="${lien("cuverie")}">Quitter cet écran</a>`}</nav></header>
+    <main>${EC.edit ? barreEdition() : `<nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav>`}<div class="ec-scene" data-lieu="${esc(EC.lieu)}" data-vue="${EC.vue}">${EC.vue === "plan" ? planEc() : listeEc()}</div></main>
     <aside aria-live="polite" data-cuve="${c ? esc(c.id) : ""}">${volets.map((v, i) => `<div class="ec-f" ${i < volets.length - 1 ? "inert" : ""}>${v}</div>`).join("")}</aside>${avis ? `<p class="ec-avis ${avis.cat === "erreur" ? "non" : ""}" role="status">${avis.txt}</p>` : ""}</div></div>`;
   document.title = "Écran de la cuverie — Domaine, préversion"; const a = document.querySelector(".ec-avis"); if (a) setTimeout(() => { a.classList.add("sort"); setTimeout(() => a.remove(), 260); }, 4000);
   if (avant) glisserEc(avant);
@@ -172,17 +186,18 @@ document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target
 /* Le clic qui suit un glissé ne doit rien déclencher */
 document.addEventListener("click", ev => { if (pousse) { pousse = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 function reposer() { clearTimeout(minuteurEc); minuteurEc = setTimeout(() => {
-  const { page } = route(); if (page === "ecran") { Object.assign(EC, { sel: null, mode: "fiche", vue: "plan", lieu: "Cuverie", densite: "", temp: "", qui: "", err: "", repos: true }); rendre(); } else if (affichage()) { EC.sel = null; EC.qui = ""; location.hash = "#/ecran"; }
+  const { page } = route(); if (page === "ecran") { Object.assign(EC, { edit: null, sel: null, mode: "fiche", vue: "plan", lieu: "Cuverie", densite: "", temp: "", qui: "", err: "", repos: true }); rendre(); } else if (affichage()) { EC.sel = null; EC.qui = ""; location.hash = "#/ecran"; }
 }, route().page === "ecran" ? REPOS : REPOS * 3); }
 ["pointerdown", "keydown", "input"].forEach(t => document.addEventListener(t, () => { if (document.body.classList.contains("ecran") || affichage()) reposer(); }));
 setInterval(() => { const h = document.getElementById("ec-h"); if (h) h.textContent = `${JOURS[new Date().getDay()]} ${dateC(auj())}, ${heure(heureAct())}`; }, 10000);
 
 document.addEventListener("click", ev => {
-  const b = ev.target.closest("[data-ec]"); if (!b) return; const a = b.dataset.ec, v = b.dataset.v; EC.err = "";
+  const b = ev.target.closest("[data-ec]"); if (!b || (EC.edit && b.dataset.ec !== "sortir")) return; const a = b.dataset.ec, v = b.dataset.v; EC.err = "";
   if (a === "lieu") Object.assign(EC, { lieu: v, sel: null }); else if (a === "vue") EC.vue = v;
   else if (a === "cuve") Object.assign(EC, { sel: v, mode: "fiche", densite: "", temp: "" });
   else if (a === "aller") Object.assign(EC, { sel: v, mode: "fiche", lieu: Object.keys(LIEUX_EC).find(k => LIEUX_EC[k] === cuveParId(v).loc) || EC.lieu });
   else if (a === "histoire") Object.assign(EC, { mode: "histoire", carte: false }); else if (a === "carte") EC.carte = true; else if (a === "graphique") EC.carte = false; else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
+  else if (a === "actions") Object.assign(EC, { mode: "actions", filtre: "" }); else if (a === "filtre") EC.filtre = v;
   else if (a === "noter") Object.assign(EC, { mode: "mesure", champ: "densite", densite: "", temp: "", corrige: null, neuf: {} });
   else if (a === "corriger") {
     const o = S.operations.find(x => x.id === +v), t = x => x === null || x === undefined ? "" : String(x).replace(".", ",");

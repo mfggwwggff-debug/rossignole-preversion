@@ -17,6 +17,9 @@ function schemaEh(c, e, dates) {
   let sources = e.parts.filter(p => p.de && p.de !== c.id && p.vol > .005).sort((a, b) => b.vol - a.vol);
   const reste = {}; e.parts.filter(p => !p.de || p.de === c.id).forEach(p => Object.entries(p.compo).forEach(([o, x]) => { reste[o] = (reste[o] || 0) + x; }));
   if (sources.length > 6) { const autres = sources.splice(5), compo = {}; autres.forEach(p => Object.entries(p.compo).forEach(([o, x]) => { compo[o] = (compo[o] || 0) + x; })); sources.push({ de: "", n: autres.length, vol: autres.reduce((a, p) => a + p.vol, 0), compo, avant: [] }); }
+  const direct = sources.length && Object.values(reste).some(x => x > .005);
+  if (direct) sources.push({ direct: 1, vol: Object.values(reste).reduce((a, x) => a + x, 0), compo: { ...reste }, avant: [] });
+  if (direct) Object.keys(reste).forEach(o => delete reste[o]);
   const poids = {}; [...sources.map(p => p.compo), reste].forEach(m => Object.entries(m).forEach(([o, x]) => { if (x > .005) poids[o] = (poids[o] || 0) + x; }));
   let parcelles = Object.keys(poids).sort((a, b) => poids[b] - poids[a]); const cachees = parcelles.length > 7 ? parcelles.splice(6) : [];
   const nomP = o => cachees.includes(o) ? "autres" : o; if (cachees.length) parcelles.push("autres");
@@ -36,23 +39,24 @@ function schemaEh(c, e, dates) {
     traits += lien(XS + LS, ys, XM, ym, s.vol / total); pastilles += pct((XS + LS + XM) / 2, (ys + ym) / 2, pcEh(s.vol / total));
   });
   Object.entries(directs).forEach(([o, x]) => { const ym = yM(k++, nbEntrees), x1 = XP + LP; traits += lien(x1, yP(o), XM, ym, x / total); pastilles += pct((x1 + XM) / 2 + (sources.length ? 90 : 0), (yP(o) + ym) / 2, pcEh(x / total)); });
+  const ailleurs = id => { const k = cuveParId(id); return k && k.app !== c.app ? ` (${APP[k.app]})` : ""; };
   const sousS = s => s.de ? `${hl(r2(s.vol))} ici${s.avant.length ? ` · avant : ${esc(s.avant.slice(-3).map(nomCuve).join(", "))}` : ""}` : `${hl(r2(s.vol))} ici`;
   return `<div class="eh-schema" style="width:${L}px;height:${H}px"><svg width="${L}" height="${H}" aria-hidden="true">${traits}</svg>
     ${parcelles.map(o => boite(XP, yP(o), LP, hb, o === "autres" ? `${cachees.length} autres origines` : esc(o), o === "autres" ? "" : esc(dates[o] || ""))).join("")}
-    ${sources.map((s, i) => boite(XS, place(sources.length, i), LS, hb, s.de ? `${cuveParId(s.de) && cuveParId(s.de).genre ? "" : "Cuve "}${esc(nomCuve(s.de))}` : `${s.n} autres cuves`, sousS(s))).join("")}
+    ${sources.map((s, i) => boite(XS, place(sources.length, i), LS, hb, s.de ? `${cuveParId(s.de) && cuveParId(s.de).genre ? "" : "Cuve "}${esc(nomCuve(s.de))}${ailleurs(s.de)}` : s.direct ? "Entré directement" : `${s.n} autres cuves`, sousS(s), s.direct ? "direct" : "")).join("")}
     ${boite(XM, H / 2, LM, Math.min(170, H), `Cuve ${esc(c.nom)}`, `${hl(e.vol)}${c.cap ? ` sur ${nb(c.cap)}` : ""}${e.etat ? `<br>${esc(e.etat)}` : ""}`, "moi")}${pastilles}</div>`;
 }
 function histoireEc(c) {
   const e = ETAT.E[c.id], ids = new Set(e.hist), ops = S.operations.filter(o => ids.has(o.id) && o.statut === "actif").sort(ordreOps), dates = vendangesEh(ops);
   const compo = Object.entries(e.compo).filter(([, v]) => v > .005).sort((a, b) => b[1] - a[1]), tot = compo.reduce((a, [, v]) => a + v, 0) || 1;
   const ligne = o => `<div class="eh-op ${o.type === "entree" && o.apport ? "vendange" : o.type}"><span>${jourEh(o.date)}</span><div><b>${o.type === "entree" && o.apport ? "Vendange" : TYPES[o.type]}</b><p>${resumeOp(o)}</p><small>${[o.qui && esc(o.qui), o.note && esc(o.note)].filter(Boolean).join(" · ")}</small></div></div>`;
-  return `<header class="ec-tete"><h1>Cuve ${esc(c.nom)}, l'histoire du vin</h1><span>${esc(nomVin(e))}</span>${boutonEc("fiche", "", "Fermer ×")}</header>
+  return `<header class="ec-tete"><h1>Cuve ${esc(c.nom)}, l'histoire du vin</h1><span>${esc([nomVin(e), partsAns(e) || (codeAn(e) ? "" : e.mill)].filter(Boolean).join(" · "))}</span>${boutonEc("fiche", "", "Fermer ×")}</header>
   <div class="eh-corps" style="${styleVin(e)};--vin:${(VINS[e.couleur] || ["#BDB6A9"])[0]}"><section class="eh-g"><h3>Historique du vin</h3>${schemaEh(c, e, dates)}
     <div class="eh-titre"><h3>Au total, par parcelle</h3><div role="group" aria-label="Affichage">${boutonEc("graphique", "", ICONE_BARRE, !EC.carte, 'aria-label="Graphique" title="Graphique"')}${boutonEc("carte", "", ICONE_CARTE, !!EC.carte, 'aria-label="Carte" title="Carte"')}</div></div>
     ${EC.carte ? `<div id="eh-carte"></div><p class="eh-hors" id="eh-hors" hidden></p>` : `<div class="eh-barre">${compo.map(([, v], i) => `<i style="width:${v / tot * 100}%;opacity:${1 - (i % 4) * .2}"></i>`).join("")}</div>`}
     <div class="eh-leg">${compo.slice(0, 10).map(([o, v]) => `<p><b>${pcEh(v / tot)}</b>${esc(o)} <span>${hl(r2(v))}</span></p>`).join("")}${compo.length > 10 ? `<p><span>${compo.length - 10} autres origines</span></p>` : ""}</div></section>
   <aside class="eh-d"><h3>Densité et température</h3><div class="eh-courbe">${courbe(mesuresEc(e), 440, 190)}</div>
-    <h3>Historique des actions</h3><div class="eh-liste">${ops.slice().reverse().map(ligne).join("") || "<p>Rien de noté.</p>"}</div></aside></div>`;
+    <h3>Historique des actions</h3><div class="eh-liste">${ops.slice().reverse().map(ligne).join("")}${ops.flatMap(o => o.avant || []).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(a => `<div class="eh-op avant"><span>${dateAvant(a)}</span><div><b>Avant le logiciel</b><p>${texteAvant(a)}</p></div></div>`).join("") || (ops.length ? "" : "<p>Rien de noté.</p>")}</div></aside></div>`;
 }
 
 /* ---------- La carte des parcelles d'où vient le vin. Les contours sont ceux de Vigne ; la photo aérienne (IGN) demande internet,
@@ -75,7 +79,7 @@ function dessinerCarte(c) {
   L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg", { maxNativeZoom: 19, maxZoom: 19, attribution: "© IGN" }).addTo(map);
   const cadre = L.latLngBounds([]), hors = [], vues = new Set();
   compo.sort((a, b) => b[1] - a[1]).forEach(([nom, x]) => {
-    const trouvees = parcelles.filter(p => memeNom(p.nom) === memeNom(nom)), texte = `${esc(nom)} · ${pcEh(x / tot)}`; let posee = false;
+    const noms = nom.split(" + "), trouvees = parcelles.filter(p => noms.some(n => memeNom(p.nom) === memeNom(n))), texte = `${esc(nom)} · ${pcEh(x / tot)}`; let posee = false;
     trouvees.forEach(p => {
       vues.add(p.id); const parts = contour(p), pt = point(p), style = { color: "#FFCB3D", weight: 4, fillColor: "#FFCB3D", fillOpacity: .4 };
       const forme = parts && parts.length ? L.featureGroup(parts.map(([, r]) => L.polygon(r, style))) : pt ? L.featureGroup([L.circleMarker(pt, { ...style, radius: 11 })]) : null;

@@ -404,13 +404,14 @@ const APP = { S: "Sancerre", M: "Menetou-Salon" };
 const cleOp = o => o.date + (o.heure || "") + String(o.rang || o.id).padStart(7);
 const ordreOps = (a, b) => cleOp(a).localeCompare(cleOp(b));
 
-function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", cuvee: "", nom: "", compo: {}, mesures: [], parts: [], hist: [], ops: [], vins: [], depuis: null, inst: null }; }
+function etatVide() { return { vol: 0, lot: "", couleur: "", mill: "", etat: "", cuvee: "", nom: "", ans: {}, appel: "", compo: {}, mesures: [], parts: [], hist: [], ops: [], vins: [], depuis: null, inst: null }; }
 
 /* Retire v HL d'une cuve ; renvoie la composition retirée (au prorata). */
 function retirer(e, v) {
   const out = {}; const k = e.vol > 0 ? Math.min(1, v / e.vol) : 0;
   Object.entries(e.compo).forEach(([o, x]) => { const q = x * k; out[o] = q; e.compo[o] = x - q; if (e.compo[o] < 1e-6) delete e.compo[o]; });
   e.vol = r2(e.vol - v);
+  Object.keys(e.ans).forEach(a => { e.ans[a] *= 1 - k; });
   e.parts = e.parts.map(p => ({ ...p, vol: p.vol * (1 - k), compo: Object.fromEntries(Object.entries(p.compo).map(([o, x]) => [o, x * (1 - k)])) }));
   if (e.vol <= 0.005) { const m = e.mesures; Object.assign(e, etatVide(), { mesures: m, ops: e.ops, vins: e.vins }); e.vol = 0; e.compo = {}; }
   return out;
@@ -427,7 +428,26 @@ function ajouter(e, v, compo, infos) {
     p.vol += n.vol; p.avant = [...new Set([...p.avant, ...n.avant])]; Object.entries(n.compo).forEach(([o, x]) => { p.compo[o] = (p.compo[o] || 0) + x; });
   });
   e.hist = [...new Set([...e.hist, ...(infos.hist || [])])];
+  Object.entries(infos.ans || { [infos.mill || ""]: v }).forEach(([a, x]) => { e.ans[a] = (e.ans[a] || 0) + x; });
+  e.mill = anneesDe(e).join(" / ");
+  if (!e.appel) e.appel = infos.appel || "";
 }
+/* Les millésimes présents dans la cuve, et la part de chacun */
+const anneesDe = e => Object.keys(e.ans || {}).filter(a => a && e.ans[a] > .005).sort();
+const anCourt = e => anneesDe(e).map(a => a.slice(-2)).join("+");
+function partsAns(e) {
+  const l = Object.keys(e.ans || {}).filter(a => e.ans[a] > .005).sort(), t = l.reduce((x, a) => x + e.ans[a], 0) || 1;
+  return l.length < 2 ? "" : l.map(a => { const p = e.ans[a] / t * 100; return `${a || "année inconnue"} ${p < 1 ? "< 1" : Math.round(p)} %`; }).join(" · ");
+}
+/* La part des millésimes emportée avec v HL, lue avant de vider la cuve */
+const ansPris = (e, v) => Object.fromEntries(Object.entries(e.ans).map(([a, x]) => [a, x * (e.vol > 0 ? Math.min(1, v / e.vol) : 0)]));
+/* L'appellation du vin lui-même : elle reste la sienne quand il change de cuverie */
+function appelDe(o) {
+  const cu = CUVEES.find(c => c[3] === o.cuvee); if (cu) return cu[2];
+  return /menetou/i.test(o.lot || "") ? "M" : /sancerre/i.test(o.lot || "") ? "S" : (cuveParId(o.cuve) || {}).app || o.app || "";
+}
+const deuxAppels = (a, b) => a && b && a !== b;
+const msgAppels = "Mélange impossible : Sancerre et Menetou-Salon.";
 /* Ce qu'une cuve cède à une autre : sa part, son passé et les cuves traversées avant elle (lu avant de la vider) */
 const passe = (e, id) => ({ de: id, avant: [...new Set(e.parts.flatMap(p => p.de ? [...p.avant, p.de] : []))].filter(x => x !== id), hist: e.hist.slice() });
 
@@ -519,15 +539,17 @@ function calculerEtat(ops, jusqua) {
     if (o.type === "entree") {
       const e = get(o.cuve); trace(o.cuve);
       const dc = e.vol > .005 && deuxCouleurs([e.couleur, o.couleur]); if (dc) pb(refusCouleur(o.cuve, e.couleur, o.couleur));
-      ajouter(e, +o.vol, { [o.origine || o.lot || "?"]: +o.vol }, { ...o, inst: "e" + o.id, parts: null, mesures: null, hist: [o.id] });
+      const ap = appelDe(o); if (e.vol > .005 && deuxAppels(e.appel, ap)) pb(msgAppels);
+      ajouter(e, +o.vol, { [o.origine || o.lot || "?"]: +o.vol }, { ...o, appel: ap, ans: null, inst: "e" + o.id, parts: null, mesures: null, hist: [o.id] });
     } else if (o.type === "transfert") {
       o.lignes.forEach(l => {
         const a = get(l.de), b = get(l.vers); trace(l.de); trace(l.vers);
         if (+l.vol > a.vol + 0.005) pb(`${nomCuve(l.de)} : ${l.vol} HL demandés, ${a.vol} HL dans la cuve.`);
         /* Les mesures suivent le vin (la liste est prise avant de vider la cuve de départ) */
-        const infos = { mesures: a.mesures, lot: a.lot, couleur: a.couleur, mill: a.mill, etat: a.etat, cuvee: a.cuvee, nomVin: a.nom, date: o.date, inst: a.inst };
-        const p = passe(a, l.de), pris = Math.min(+l.vol, a.vol), c = retirer(a, pris); if (a.vol > 0) a.hist.push(o.id);
+        const infos = { mesures: a.mesures, lot: a.lot, couleur: a.couleur, mill: a.mill, etat: a.etat, cuvee: a.cuvee, nomVin: a.nom, date: o.date, inst: a.inst, appel: a.appel };
+        const p = passe(a, l.de), pris = Math.min(+l.vol, a.vol); infos.ans = ansPris(a, pris); const c = retirer(a, pris); if (a.vol > 0) a.hist.push(o.id);
         Object.assign(infos, { parts: [{ ...p, vol: pris, compo: c }], hist: [...p.hist, o.id] });
+        if (b.vol > .005 && deuxAppels(b.appel, infos.appel)) pb(msgAppels);
         const dc = b.vol > .005 && deuxCouleurs([b.couleur, infos.couleur]); if (dc) pb(refusCouleur(l.vers, b.couleur, infos.couleur));
         ajouter(b, Math.min(+l.vol, +l.vol), c, infos);
       });
@@ -535,17 +557,18 @@ function calculerEtat(ops, jusqua) {
       const r = resoudreAssemblage(o, E);
       if (r.erreur) { pb(r.erreur); continue; }
       const origine = new Set(r.sources.map(s => s.cuve)), suivies = origine.size === 1 ? get(r.sources[0].cuve).mesures.slice() : [];
-      const pool = {}, apports = []; let couleurs = new Set(), mills = new Set(), etats = [], cuvs = new Set();
-      r.sources.forEach(s => { const e = get(s.cuve); trace(s.cuve); couleurs.add(e.couleur); mills.add(e.mill); etats.push(e.etat); cuvs.add(e.cuvee);
+      const pool = {}, poolAns = {}, apports = []; let couleurs = new Set(), appels = new Set(), etats = [], cuvs = new Set();
+      r.sources.forEach(s => { const e = get(s.cuve); trace(s.cuve); couleurs.add(e.couleur); appels.add(e.appel); etats.push(e.etat); cuvs.add(e.cuvee);
         if (s.vol > e.vol + 0.005) pb(`${nomCuve(s.cuve)} : ${s.vol} HL demandés, ${e.vol} HL dans la cuve.`);
-        const p = passe(e, s.cuve), pris = Math.min(s.vol, e.vol), c = retirer(e, pris); apports.push({ ...p, vol: pris, compo: c }); if (e.vol > 0) e.hist.push(o.id);
+        const p = passe(e, s.cuve), pris = Math.min(s.vol, e.vol); Object.entries(ansPris(e, pris)).forEach(([a, x]) => { poolAns[a] = (poolAns[a] || 0) + x; }); const c = retirer(e, pris); apports.push({ ...p, vol: pris, compo: c }); if (e.vol > 0) e.hist.push(o.id);
         Object.entries(c).forEach(([k, x]) => { pool[k] = (pool[k] || 0) + x; }); });
       const dc = deuxCouleurs([...couleurs, ...r.cibles.map(x => get(x.cuve)).filter(e => e.vol > .005).map(e => e.couleur)]); if (dc) pb(msgCouleurs(dc));
       const tot = Object.values(pool).reduce((x, y) => x + y, 0) || 1;
+      if ([...appels].filter(Boolean).length > 1) pb(msgAppels);
       r.cibles.forEach((c, j) => { const e = get(c.cuve); trace(c.cuve); const v = r.totCol[j];
         const part = Object.fromEntries(Object.entries(pool).map(([k, x]) => [k, x * v / tot]));
         const etat = etats.includes("En fermentation") ? "En fermentation" : etats[0] || "Vin – élevage";
-        ajouter(e, v, part, { lot: o.lot || o.nom, couleur: [...couleurs].filter(Boolean).join(" / "), mill: [...mills].filter(Boolean).join(" / "), etat, cuvee: cuvs.size === 1 ? [...cuvs][0] : "", date: o.date, inst: "a" + o.id, mesures: suivies,
+        ajouter(e, v, part, { lot: o.lot || o.nom, couleur: [...couleurs].filter(Boolean).join(" / "), appel: [...appels][0], ans: Object.fromEntries(Object.entries(poolAns).map(([a, x]) => [a, x * v / tot])), etat, cuvee: cuvs.size === 1 ? [...cuvs][0] : "", date: o.date, inst: "a" + o.id, mesures: suivies,
           parts: apports.map(a => ({ ...a, vol: a.vol * v / tot, compo: Object.fromEntries(Object.entries(a.compo).map(([k, x]) => [k, x * v / tot])) })), hist: [...apports.flatMap(a => a.hist), o.id] });
         e.lot = o.lot || o.nom || e.lot; e.nom = ""; /* nouvel assemblage : l'ancien nom ne vaut plus */
         const cu = cuveParId(c.cuve); if (cu && cu.cap && e.vol > cu.cap + 0.005) pb(`${cu.nom} : ${e.vol} HL pour ${cu.cap} HL de capacité.`); });
@@ -647,7 +670,14 @@ function charger() {
   try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version >= DONNEES_CAVE.version || (d.version === 12 && d.operations.length > 473) || (d.version === 10 && d.operations.length > 451) || (d.version === 11 && d.operations.length > 457)) return avecPlans(avecChai(d)); } } catch (e) {}
   return JSON.parse(JSON.stringify(DONNEES_CAVE));
 }
-function sauver() { if (typeof partagerSaisies === "function") partagerSaisies(); try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
+/* Plusieurs opérations d'un coup (stock de départ) : tout passe, ou rien n'est gardé */
+let gel = false;
+function enUneFois(faire) {
+  const avant = JSON.stringify(S); gel = true; let ok = false;
+  try { ok = faire(); } finally { gel = false; if (!ok) { S = JSON.parse(avant); ETAT = calculerEtat(); } }
+  if (ok) sauver(); return ok;
+}
+function sauver() { if (gel) return true; if (typeof partagerSaisies === "function") partagerSaisies(); try { localStorage.setItem(CLE, JSON.stringify(S)); return true; } catch (e) { return false; } }
 function reinitialiser() { try { localStorage.setItem("domaine-cave-depuis", Date.now()); localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_CAVE)); init(); }
 /* Demande du 29/12/2026 : dans la préversion, toute cuve ou tout fût qui contient du vin est rempli jusqu'à sa contenance, une seule fois, à la suite du journal. Les cuves vides le restent. */
 function cuvesRemplies() {
@@ -698,8 +728,8 @@ const optCuve = (c, e) => [c.id, `${nomCuve(c.id)}${e && e.vol > 0 ? ` — ${nom
 function resumeOp(o) {
   const n = nomCuve;
   switch (o.type) {
-    case "entree": return `${hl(o.vol)} en ${n(o.cuve)} · ${esc(o.origine || o.lot)}${o.motif ? ` · ${esc(o.motif)}` : ""}`;
-    case "transfert": return o.lignes.map(l => `${n(l.de)} → ${n(l.vers)} : ${hl(l.vol)}`).join(" ; ") + (o.motif ? ` · ${esc(o.motif)}` : "");
+    case "entree": return `${hl(o.vol)} en ${n(o.cuve)} · ${esc(o.origine || o.lot)}${o.venu ? ` · vient de ${o.venu.map(n).map(esc).join(", ")}` : ""}${o.motif ? ` · ${esc(o.motif)}` : ""}${o.avant ? ` · ${o.avant.length} action${o.avant.length > 1 ? "s" : ""} avant le logiciel` : ""}`;
+    case "transfert": { const ap = id => (cuveParId(id) || {}).app, deux = o.lignes.some(l => ap(l.de) !== ap(l.vers)), nc = id => n(id) + (deux ? ` (${APP[ap(id)]})` : ""); return o.lignes.map(l => `${nc(l.de)} → ${nc(l.vers)} : ${hl(l.vol)}`).join(" ; ") + (o.motif ? ` · ${esc(o.motif)}` : ""); }
     case "assemblage": { const r = RES[o.id]; return `${esc(o.nom || o.lot)} : ${o.sources.map(s => n(s.cuve)).join(", ")} → ${o.cibles.map(c => n(c.cuve)).join(", ")}${r ? ` · ${hl(r.total)}` : ""}`; }
     case "apport": return `${esc(o.produit)} ${nb(o.dose)} ${esc((prodParNom(o.produit) || {}).unite || "")} · ${o.cuves.map(n).join(", ")}`;
     case "mesure": return `${n(o.cuve)} : ${o.densite ? "densité " + nb(o.densite, 1) : ""}${o.temp !== null && o.temp !== undefined && o.temp !== "" ? ` · ${nb(o.temp, 1)} °C` : ""}${o.tchap ? ` · chapeau ${nb(o.tchap, 1)} °C` : ""}${o.remontage ? ` · ${esc(o.mode || "remontage")} ${o.remontage} min` : ""}`;
@@ -708,6 +738,10 @@ function resumeOp(o) {
   }
   return "";
 }
+/* Ce qui a été fait sur un vin avant son entrée dans le logiciel (noté avec son stock de départ) */
+const texteAvant = a => `${esc(a.action)}${a.texte ? ` · ${esc(a.texte)}` : ""}`;
+const dateAvant = a => a.date ? dateC(a.date) : "Sans date";
+const listeAvant = o => o.avant ? `<div><h3>Avant le logiciel</h3><table>${o.avant.map(a => `<tr><td style="white-space:nowrap">${dateAvant(a)}</td><td>${texteAvant(a)}</td></tr>`).join("")}</table></div>` : "";
 const cuvesOp = o => o.type === "transfert" ? [...new Set(o.lignes.flatMap(l => [l.de, l.vers]))] : o.type === "assemblage" ? [...new Set([...o.sources, ...o.cibles].map(x => x.cuve))] : o.type === "apport" ? o.cuves : [o.cuve];
 
 /* ------------------------------------------------------------- routage */
@@ -720,6 +754,7 @@ function aller(page, params) { const h = lien(page, params); if (location.hash =
 const ICONES = {
   vendanges: '<path d="M4 9h16l-2 11H6z M8 9l4-6 4 6"/>',
   mises: '<path d="M10 2h4v5l2 4v10H8V11l2-4z M8 14h8"/>',
+  stock: '<path d="M4 4h16v16H4z M4 10h16 M10 10v10"/>',
   cuverie: '<path d="M6 3h12v4a6 6 0 0 1 0 0v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7z M6 9h12"/>',
   saisie: '<path d="M12 5v14M5 12h14"/>',
   chai: '<circle cx="12" cy="12" r="9"/><path d="M8.5 4v16M15.5 4v16M3 12h5.5M15.5 12H21"/><circle cx="12" cy="12" r="1.2"/>',
@@ -740,16 +775,18 @@ function nav(page) {
     <img class="cf-logo" src="img/logo.png" alt="Cherrier Frères — Sancerre, Menetou-Salon">
     <div class="cf-app">Cave ${esc(S.campagne)}</div>
     <label class="cf-label societe"><span class="cf-aide">Appellation</span><span class="cf-champ"><select data-ch="app" aria-label="Appellation">${opts([["S", "Sancerre"], ["M", "Menetou-Salon"]], S.app)}</select></span></label>
-    ${a("cuverie", "Cuverie")}${a("chai", "Chai")}
+    ${a("cuverie", "Cuverie")}${a("chai", "Chai")}${a("stock", "Stock de départ")}
     <p class="grp">Au quotidien</p>${a("saisie", "Saisir une opération")}${a("vendanges", "Vendanges à encuver", apportsEnAttente(S.app).length ? `<span class="cf-badge urgent">${apportsEnAttente(S.app).length}</span>` : "")}${a("fermentations", "Fermentations", enFerm ? `<span class="cf-badge" title="Cuves en fermentation">${enFerm}</span>` : "")}${a("degres", "Degrés")}${a("mises", "Mises en bouteille")}${a("journal", "Journal de cave")}
     <p class="grp">Assemblages et calculs</p>${a("essais", "Essais d'assemblage")}${a("assemblage", "Répartition d'assemblage")}${a("outils", "Outils de calcul")}
     <p class="grp">Documents et réglages</p>${a("imprimables", "Fiches à imprimer")}${a("archives", "Archives")}${a("referentiels", "Paramètres")}
     <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong></div>
   </nav>`;
 }
+/* Un transfert entre les deux cuveries figure dans les deux journaux */
+const opDe = (o, app) => o.app === app || cuvesOp(o).some(id => (cuveParId(id) || {}).app === app);
 function messages() {
   const f = ui.flash.splice(0);
-  const an = ETAT.anomalies.filter(a => a.op.app === S.app);
+  const an = ETAT.anomalies.filter(a => opDe(a.op, S.app));
   const html = f.map(m => `<p class="cf-alerte ${m.cat === "erreur" ? "cf-alerte-erreur" : m.cat === "ok" ? "cf-alerte-ok" : ""}" role="${m.cat === "erreur" ? "alert" : "status"}">${m.cat === "erreur" ? "<strong>Impossible :</strong> " : ""}${m.txt}</p>`).join("")
     + (an.length ? `<p class="cf-alerte cf-alerte-erreur" role="alert"><strong>Journal incohérent :</strong> ${an.slice(0, 3).map(a => `opération <a href="${lien("journal", { id: a.op.id })}">n° ${a.op.id}</a> — ${esc(a.msg)}`).join(" ; ")}${an.length > 3 ? ` (et ${an.length - 3} autres)` : ""}.</p>` : "");
   return html ? `<div class="messages">${html}</div>` : "";
@@ -760,7 +797,7 @@ function rendre() {
   /* L'écran tactile de la cuverie, et le retour vers lui après une saisie */
   if (page !== "ecran" && page !== "saisie" && page !== "tag" && (affichage() || (EC.retour && page === "cuverie"))) { const vers = typeof EC.retour === "string" ? EC.retour : "#/ecran"; EC.retour = false; if (q.get("cuve")) EC.sel = q.get("cuve"); location.replace(vers); return; }
   const ecran = page === "ecran"; document.body.classList.toggle("ecran", ecran); document.body.classList.toggle("ecran-saisie", affichage() && !ecran); if (page !== "saisie") EC.retour = false; document.body.classList.toggle("tag", page === "tag"); if (ecran) { rendreEcran(); return; } if (page === "tag") { rendreTag(q); return; }
-  const vues = { cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
+  const vues = { stock: vStock, cuverie: vCuverie, chai: vChai, vendanges: vVendanges, mises: vMises, saisie: vSaisie, fermentations: vFermentations, degres: vDegres, assemblage: vAssemblage, essais: vEssais, journal: vJournal, outils: vOutils, imprimables: vImprimables, archives: vArchives, referentiels: vReferentiels };
   const p = vues[page] ? page : "cuverie";
   const v = vues[p](q);
   Domaine.poser(document.getElementById("app"), nav(p) + `<main class="contenu">${v.barre || ""}${messages()}${v.contenu}</main>`);
@@ -859,7 +896,7 @@ function dessinCuve(c, e) {
 }
 function dessinCuverie(l, sel, base) {
   const E = ETAT.E, pleine = c => E[c.id].vol > 0; if (!l.length) return '<p class="vide">Aucune cuve pour ce filtre.</p>';
-  const carte = c => { const e = E[c.id], p = pleine(c), mq = manqueCuve(c, e), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" style="${styleVin(e)}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "plafond mobile"}</span>${p ? `${codeAn(e) ? `<span class="code-v">${esc(codeAn(e))}</span>` : ""}<span class="lot">${esc(nomOuLot(e))}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}${mq ? `<span class="cf-statut cf-statut-attention">À compléter</span>` : ""}</a>`; };
+  const carte = c => { const e = E[c.id], p = pleine(c), mq = manqueCuve(c, e), ord = !p || /élevage/.test(e.etat); return `<a class="cv ${p ? "" : "v"}" style="${styleVin(e)}" href="${lien("cuverie", { ...base, cuve: c.id })}" ${sel && sel.id === c.id ? 'aria-current="true"' : ""} aria-label="Cuve ${esc(c.nom)}, ${p ? `${esc(e.lot)}, ${nb(e.vol)} hectolitres` : "vide"}">${dessinCuve(c, e)}<strong>${esc(c.nom)}</strong><span>${p ? c.cap ? `${nb(e.vol)} / ${nb(c.cap)} HL` : hl(e.vol) : c.cap ? hl(c.cap) : "plafond mobile"}</span>${p ? `${codeAn(e) ? `<span class="code-v">${esc(codeAn(e))}</span>` : ""}${!codeAn(e) && e.mill ? `<span class="code-v">${esc(e.mill)}</span>` : ""}<span class="lot">${esc(nomOuLot(e))}</span>` : ""}${ord ? "" : statutEtat(e.etat, e.vol)}${mq ? `<span class="cf-statut cf-statut-attention">À compléter</span>` : ""}</a>`; };
   const L2 = [...new Set(l.map(c => c.loc || ""))].map(n => { const g = l.filter(c => (c.loc || "") === n); return { n, p: g.filter(pleine), v: g.filter(c => !pleine(c)) }; }).sort((a, b) => b.p.length - a.p.length); const tel = matchMedia("(max-width: 760px)").matches;
   const vides = (g, seul) => { const cap = g.reduce((a, c) => a + (c.cap || 0), 0); return `<details class="cvs" ${seul || !tel ? "open" : ""}><summary>${g.length} cuve${g.length > 1 ? "s" : ""} vide${g.length > 1 ? "s" : ""}${cap ? `, ${hl(cap)} de place` : ""}</summary><div class="cvg">${g.map(carte).join("")}</div></details>`; };
   return `<div class="cuverie"><p class="cv-leg">${Object.entries(VINS).map(([n, [f]]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}<span><i class="fl"></i>Cuve à plafond mobile${l.some(c => !c.cap) ? ", niveau indicatif" : ""}</span></p>${L2.map(({ n, p, v }) => `<section><h2>${esc(n || "Sans emplacement")}</h2>${p.length ? `<div class="cvg">${p.map(carte).join("")}</div>` : ""}${v.length ? vides(v, base.f === "vides") : ""}</section>`).join("")}</div>`;
@@ -878,16 +915,17 @@ function detailCuve(c, fermer) {
     <div>${e.vol > 0 && e.etat ? `<span class="etat-vin" style="${styleVin(e)}">${esc(e.etat)}</span>` : statutEtat(e.etat, e.vol)}</div>
     ${barreRemp(e.vol, c.cap, e)}
     ${manqueCuve(c, e) ? `<p class="cf-alerte"><strong>Il manque ${hl(manqueCuve(c, e))}.</strong> <a href="${lien("saisie", { type: "transfert", vers: c.id })}">Compléter la cuve</a></p>` : ""}
-    <ul class="nu">${e.vol > 0 ? `${cuveeDe(e) ? `<li><strong class="code-v">${esc(codeAn(e))}</strong></li>` : ""}<li><strong>${esc(nomOuLot(e))}</strong></li>${e.nom ? `<li>${esc(e.lot)}</li>` : ""}${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>${mes.length ? `<li>${texteMesure(c, mes[mes.length - 1])} · ${lienCorriger(mes[mes.length - 1])}</li>` : ""}` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
-    <div class="actions-fiche">${e.vol > 0 ? act("transfert", "Soutirer, transférer", true) + act("mesure", "Mesure") + act("apport", "Apport") + `<a class="cf-btn" href="${lien("mises", { nouvelle: 1, cuve: c.id })}">Mettre en bouteille</a>` + act("sortie", "Sortie") + act("etat", "État") : act("entree", "Entrée de vendange", true) + act("transfert", "Recevoir un transfert")}</div>
+    <ul class="nu">${e.vol > 0 ? `${cuveeDe(e) ? `<li><strong class="code-v">${esc(codeAn(e))}</strong></li>` : ""}<li><strong>${esc(nomOuLot(e))}</strong></li>${e.nom ? `<li>${esc(e.lot)}</li>` : ""}${[e.couleur, e.mill].some(Boolean) ? `<li>${esc([e.couleur, partsAns(e) || e.mill].filter(Boolean).join(" "))}</li>` : ""}<li>Depuis le ${dateC(e.depuis)}</li>${mes.length ? `<li>${texteMesure(c, mes[mes.length - 1])} · ${lienCorriger(mes[mes.length - 1])}</li>` : ""}` : `<li class="vide-l">Cuve vide</li>`}<li>${c.cap ? c.flexible ? `Plafond mobile, ${hl(c.cap)} au plus` : `Capacité de ${hl(c.cap)}` : "Plafond mobile, maximum à renseigner"}</li>${c.type ? `<li>${esc(c.type)}</li>` : ""}</ul>
+    <div class="actions-fiche">${e.vol > 0 ? act("transfert", "Soutirer, transférer", true) + act("mesure", "Mesure") + act("apport", "Apport") + `<a class="cf-btn" href="${lien("mises", { nouvelle: 1, cuve: c.id })}">Mettre en bouteille</a>` + act("sortie", "Sortie") + act("etat", "État") : act("entree", "Entrée de vendange", true) + `<a class="cf-btn" href="${lien("stock")}">Noter son contenu de départ</a>` + act("transfert", "Recevoir un transfert")}</div>
     ${compo.length ? `<div><h3>Composition (traçabilité)</h3><table>${compo.slice(0, 8).map(([o, v]) => `<tr><td>${esc(o)}</td><td class="n">${nb(v, 1)} HL</td><td class="n">${nb(v / tot * 100, 0)} %</td></tr>`).join("")}${compo.length > 8 ? `<tr><td class="texte-3">${compo.length - 8} autres origines</td><td></td><td></td></tr>` : ""}</table></div>` : ""}
     ${mes.length > 1 ? `<div><h3>Densité depuis l'encuvage</h3>${courbe(mes, 340, 170)}</div>` : ""}
+    ${e.hist.map(id => S.operations.find(o => o.id === id)).filter(o => o && o.avant).map(listeAvant).join("")}
     ${hist.length ? `<div><h3>Dernières opérations</h3><table>${hist.map(o => `<tr><td style="white-space:nowrap">${dateC(o.date)}</td><td><a href="${lien("journal", { id: o.id })}">${TYPES[o.type]}</a><br><span class="texte-3" style="font-size:13px">${resumeOp(o)}</span>${corrigeable(o) ? `<br>${lienCorriger(o)}` : ""}</td></tr>`).join("")}</table></div>` : ""}
   </section>`;
 }
 
 /* « Par » : on choisit dans la liste des personnes, jamais en texte libre. Sur l'écran de la cuverie, le nom déjà touché est repris. */
-const choixQui = () => { const u = affichage() ? EC.qui : S.utilisateur || ""; return `<select name="qui" required>${u ? "" : '<option value="">Choisir…</option>'}${Domaine.operateurs(u ? [u] : []).map(n => `<option value="${esc(n)}" ${n === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`; };
+const choixQui = () => { const u = affichage() ? EC.qui : S.utilisateur || ""; return `<select name="qui" required>${u && (affichage() || Domaine.quiCave().includes(u)) ? "" : '<option value="">Choisir…</option>'}${Domaine.quiCave(affichage() && u ? [u] : []).map(n => `<option value="${esc(n)}" ${n === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`; };
 /* ---------- Saisie d'une opération */
 const TYPES_SAISIE = [["transfert", "Soutirage, transfert", "M4 8h14 M14 4l4 4-4 4 M20 17H6 M10 13l-4 4 4 4"], ["apport", "Apport", "M12 4v11 M8 11l4 4 4-4 M5 20h14"], ["mesure", "Mesure", "M10 5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0z M12 9v7"], ["sortie", "Sortie", "M12 15V4 M8 8l4-4 4 4 M5 20h14"], ["etat", "Changement d'état", "M5 11a7 7 0 0 1 12-4l2 2 M19 4v5h-5 M19 13a7 7 0 0 1-12 4l-2-2 M5 20v-5h5"], ["entree", "Entrée de vendange", "M4 9h16l-2 11H6z M8 9l4-6 4 6"]];
 /* Le choix s'ouvre en bulles sur téléphone et en liste sous le bouton sur ordinateur (mobile.js) */
@@ -897,6 +935,9 @@ function vSaisie(q) {
   const type = q.get("type"), choisi = TYPES_SAISIE.find(x => x[0] === type); if (!choisi) return vQuelleOp(q); const cuve = q.get("cuve") || ""; const E = ETAT.E;
   const cu0 = cuveParId(cuve); if (cu0 && cu0.app !== S.app) S.app = cu0.app;
   const cuves = [...cuvesApp(), ...(["mesure", "apport", "sortie", "etat"].includes(type) ? chaiApp(S.app) : [])]; const occ = cuves.filter(c => E[c.id].vol > 0);
+  /* Transfert : l'autre cuverie est proposée à la suite (le vin fait le trajet en cuve mobile, vidée à l'arrivée) */
+  const autre = S.app === "S" ? "M" : "S", deux = (ici, la, sel) => `<option value="">—</option><optgroup label="Cuverie de ${APP[S.app]}">${opts(ici, sel)}</optgroup><optgroup label="Cuverie de ${APP[autre]}">${opts(la, sel)}</optgroup>`;
+  const la = cuvesApp(autre).map(c => optCuve(c, E[c.id])), laPleins = cuvesApp(autre).filter(c => E[c.id].vol > 0).map(c => optCuve(c, E[c.id]));
   const tous = cuves.map(c => optCuve(c, E[c.id])); const pleins = occ.map(c => optCuve(c, E[c.id]));
   const champ = (lib, html, cls) => `<label class="cf-label ${cls || ""}">${lib}<span class="cf-champ">${html}</span></label>`;
   const qui = `<label class="cf-label">Par<span class="cf-champ">${choixQui()}</span></label>`;
@@ -919,8 +960,8 @@ function vSaisie(q) {
       <datalist id="dl-lots">${lots.map(p => `<option value="${esc(p)}">`).join("")}</datalist>
       <p class="cf-aide" style="margin-top:10px">Dans une cuve déjà occupée, le volume s'ajoute au lot en place et la parcelle entre dans sa composition.</p></fieldset>`;
   } else if (type === "transfert") {
-    const ligne = i => `<div class="ligne-transfert">${champ(i ? "" : "De la cuve", `<select name="de">${opts(pleins, i === 0 ? cuve : "", "—")}</select>`)}
-      ${champ(i ? "" : "Vers la cuve", `<select name="vers">${opts(tous, i === 0 ? q.get("vers") || "" : "", "—")}</select>`)}
+    const ligne = i => `<div class="ligne-transfert">${champ(i ? "" : "De la cuve", `<select name="de">${deux(pleins, laPleins, i === 0 ? cuve : "")}</select>`)}
+      ${champ(i ? "" : "Vers la cuve", `<select name="vers">${deux(tous, la, i === 0 ? q.get("vers") || "" : "")}</select>`)}
       ${champ(i ? "" : "Volume (HL)", `<input name="vol" inputmode="decimal">`)}
       <button type="button" class="cf-btn cf-btn-lien" data-act="tout">Tout</button></div>`;
     corps = `<fieldset><legend>Quand, pourquoi</legend><div class="grille">${quand}${champ("Motif", `<select name="motif">${opts(liste("motif_transfert"), "Soutirage")}</select>`)}${qui}${note}</div></fieldset>
@@ -1216,8 +1257,8 @@ function vJournal(q) {
   const ans = annees(); const annee = +q.get("annee") || ans[0]; const type = q.get("type") || ""; const cuve = q.get("cuve") || ""; const statut = q.get("statut") || "actif";
   const idSel = +q.get("id") || 0; const selOp = S.operations.find(o => o.id === idSel);
   const base = { annee, type, cuve, statut };
-  let l = S.operations.filter(o => o.app === S.app && o.date.startsWith(String(annee)));
-  if (selOp && !l.includes(selOp) && selOp.app === S.app) l.push(selOp);
+  let l = S.operations.filter(o => opDe(o, S.app) && o.date.startsWith(String(annee)));
+  if (selOp && !l.includes(selOp) && opDe(selOp, S.app)) l.push(selOp);
   const comptes = {}; l.filter(o => statut === "tous" || o.statut === statut).forEach(o => { comptes[o.type] = (comptes[o.type] || 0) + 1; });
   if (statut !== "tous") l = l.filter(o => o.statut === statut || o.id === idSel);
   if (cuve) l = l.filter(o => cuvesOp(o).includes(cuve));
@@ -1249,7 +1290,7 @@ function detailOp(o, fermer) {
     <p style="margin:0">${resumeOp(o)}</p>
     ${o.type === "assemblage" && r ? `<div class="defile">${htmlMatrice(r)}</div><div><button class="cf-btn" data-act="imprimer-op" data-id="${o.id}">Imprimer la répartition</button></div>` : ""}
     ${o.type === "apport" ? `<div><h3>Quantités</h3><table>${APPORTS.filter(a => a.op.id === o.id).map(a => { const x = quantiteApport(prodParNom(o.produit), o.dose, a.vol); return `<tr><td>${esc(nomCuve(a.cuve))}</td><td class="n">${hl(a.vol)}</td><td class="n">${nb(x.q, 1)} ${esc(x.u)}</td></tr>`; }).join("")}</table></div>` : ""}
-    ${o.note ? `<ul class="nu"><li class="note">${esc(o.note)}</li></ul>` : ""}
+    ${o.note ? `<ul class="nu"><li class="note">${esc(o.note)}</li></ul>` : ""}${listeAvant(o)}
     ${o.corrige ? `<p class="cf-aide">Corrigée par ${esc(o.corrige_par || "—")}. <a href="${lien("journal", { id: o.corrige, statut: "tous" })}">Voir l'ancienne saisie (n° ${o.corrige})</a></p>` : ""}
     ${(n => n ? `<p class="cf-aide"><a href="${lien("journal", { id: n.id })}">Voir la saisie corrigée (n° ${n.id})</a></p>` : "")(S.operations.find(x => x.corrige === o.id))}
     ${corrigeable(o) ? formCorriger(o, location.hash.includes("corriger=1")) : ""}
@@ -1427,7 +1468,7 @@ function vReferentiels(q) {
       <label class="cf-label">Degré visé après ajout de sucre (% vol.)<span class="cf-champ"><input name="objectif" inputmode="decimal" value="${nb(r.objectif_degre || 12.5)}"></span></label>
       <label class="cf-label">Arrondi des répartitions<span class="cf-champ"><select name="pas">${opts([["1", "1 HL"], ["0.1", "0,1 HL"]], String(r.pas))}</select></span></label>
       <label class="cf-label">Échantillon des essais (cl)<span class="cf-champ"><input name="ech" inputmode="decimal" value="${nb(r.echantillon_cl)}"></span></label></div></fieldset>
-      <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form>`;
+      <div><button class="cf-btn cf-btn-principal">Enregistrer</button></div></form>${blocZero()}`;
   }
   return { titre: "Paramètres", barre, contenu };
 }
@@ -1580,7 +1621,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-histoire.js"></script><link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="contours-vigne.js"></script><script src="donnees-vigne.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script>
+<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-plan-edit.js"></script><script src="cave-histoire.js"></script><link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="contours-vigne.js"></script><script src="donnees-vigne.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script><script src="cave-stock.js"></script>
 <script>
 init(); brancherPartage(); rendre();
 

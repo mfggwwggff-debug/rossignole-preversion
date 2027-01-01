@@ -444,8 +444,25 @@ let S = charger();
 const ui = { flash: [] };
 
 function charger() {
-  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_VIGNE.version) return d; } } catch (e) {}
-  return JSON.parse(JSON.stringify(DONNEES_VIGNE));
+  try { const t = localStorage.getItem(CLE); if (t) { const d = JSON.parse(t); if (d.version === DONNEES_VIGNE.version) return troisCarnets(d); } } catch (e) {}
+  return troisCarnets(JSON.parse(JSON.stringify(DONNEES_VIGNE)));
+}
+/* Un carnet de traitement par société, comme la version installée : Bensi appartient à De Carpentier et se saisit avec Sancerre ;
+   les parcelles de Sarry se saisissent aussi depuis Menetou. Appliqué une seule fois ; chaque ligne déjà saisie garde le carnet de sa parcelle. */
+function troisCarnets(d) {
+  if (d.carnets) return d;
+  const cherche = mot => (d.societes.find(s => (s.nom || "").toUpperCase().includes(mot)) || {}).id;
+  const bensi = d.parcelles.filter(p => (p.nom || "").trim().toUpperCase() === "BENSI");
+  if (bensi.length) {
+    let c = cherche("CARPENTIER");
+    if (!c) { c = Math.max(0, ...d.societes.map(s => s.id)) + 1; d.societes.push({ id: c, nom: "DE CARPENTIER", siret: "00000000000003", culture: "Vigne", label_ab: 0, systeme: "Plein Champs", actif: 1 }); }
+    bensi.forEach(p => { if (p.societe_id !== c) { p.saisie = [p.societe_id]; p.societe_id = c; } });
+  }
+  const menetou = cherche("CHEZEAUX");
+  if (menetou) d.parcelles.forEach(p => { if ((p.ilot || "").trim().toLowerCase() === "sarry" && p.societe_id !== menetou) p.saisie = [...new Set([...(p.saisie || []), menetou])]; });
+  const proprio = Object.fromEntries(d.parcelles.map(p => [p.id, p.societe_id]));
+  (d.traitements || []).forEach(t => (t.parcelles || []).forEach(pa => { pa.societe_id = proprio[pa.parcelle_id] || t.societe_id; }));
+  d.carnets = 1; return d;
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
 function reinitialiser() { try { localStorage.removeItem(CLE); } catch (e) {} S = JSON.parse(JSON.stringify(DONNEES_VIGNE)); harmoniser(); viderPhotosSig(); }
@@ -476,8 +493,16 @@ const liste = (t, tout) => (S.listes[t] || []).filter(x => tout || x.actif).map(
 const prodParId = id => S.produits.find(p => p.id === +id);
 const nouvelId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
 function journal(qui, action, objet) { S.journal.unshift({ quand: maintenant(), qui: qui || "", action, objet: objet || "" }); }
+/* Trois carnets : une ligne de registre suit la société propriétaire de la parcelle (carnetDe). Une parcelle peut
+   en plus se saisir depuis d'autres sociétés (p.saisie) : Bensi avec Sancerre, Sarry aussi avec Menetou. */
+const carnetDe = (pa, t) => pa.societe_id ?? S.parcelles.find(p => p.id === pa.parcelle_id)?.societe_id ?? t.societe_id;
+const saisissable = (p, sid) => p.societe_id === sid || (p.saisie || []).includes(sid);
+const auCarnet = (t, sid) => t.parcelles.some(pa => carnetDe(pa, t) === sid);
+const concerne = (t, sid) => t.societe_id === sid || auCarnet(t, sid);
+const travailConcerne = (t, sid) => t.societe_id === sid || t.parcelles.some(x => S.parcelles.find(p => p.id === x.parcelle_id)?.societe_id === sid);
+const nomSociete = sid => { const s = S.societes.find(x => x.id === sid); return s ? Domaine.societe(s.nom) : "?"; };
 function annees(sid) {
-  const a = new Set(S.traitements.filter(t => t.societe_id === sid).map(t => +t.date.slice(0, 4)));
+  const a = new Set(S.traitements.filter(t => concerne(t, sid)).map(t => +t.date.slice(0, 4)));
   a.add(new Date().getFullYear()); return [...a].sort((x, y) => y - x);
 }
 function ajouterListe(t, v) {
@@ -588,9 +613,9 @@ function flash(txt, cat = "ok") { ui.flash.push({ txt, cat }); }
 const part = (s, sp) => !sp ? 1 : Math.min(1, (s || 0) / sp);
 function lignesRegistre(sid, annee, avecAnnules) {
   const s = S.societes.find(x => x.id === sid); const out = [];
-  S.traitements.filter(t => t.societe_id === sid && t.date.startsWith(String(annee)) && (avecAnnules || t.statut === "actif"))
+  S.traitements.filter(t => t.date.startsWith(String(annee)) && (avecAnnules || t.statut === "actif"))
     .sort((a, b) => (a.date + (a.heure_debut || "") + String(a.id).padStart(6)).localeCompare(b.date + (b.heure_debut || "") + String(b.id).padStart(6)))
-    .forEach(t => t.parcelles.forEach(pa => t.produits.forEach(pr => {
+    .forEach(t => t.parcelles.filter(pa => carnetDe(pa, t) === sid).forEach(pa => t.produits.forEach(pr => {
       const pd = prodParId(pr.produit_id);
       out.push({ t, s, pa, pr, unite: pr.unite || pd?.unite || "", dose_ref: pr.dose_ref_ha ?? pd?.dose_ref_ha ?? null, categorie: pd?.categorie || "", ilot: S.parcelles.find(x => x.id === pa.parcelle_id)?.ilot || "" });
     })));
@@ -598,8 +623,8 @@ function lignesRegistre(sid, annee, avecAnnules) {
 }
 function suivi(sid, annee) {
   const res = new Map(S.parcelles.filter(p => p.societe_id === sid).map(p => [p.id, { p, jours: new Set(), cuAn: 0, cu7: 0, ift: 0, iftBio: 0, iftInc: false, dernier: null }]));
-  S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && +t.date.slice(0, 4) >= annee - 6 && +t.date.slice(0, 4) <= annee)
-    .forEach(t => t.parcelles.forEach(pa => t.produits.forEach(pr => {
+  S.traitements.filter(t => t.statut === "actif" && +t.date.slice(0, 4) >= annee - 6 && +t.date.slice(0, 4) <= annee)
+    .forEach(t => t.parcelles.filter(pa => carnetDe(pa, t) === sid).forEach(pa => t.produits.forEach(pr => {
       const r = res.get(pa.parcelle_id); if (!r) return;
       const k = part(pa.surface_ares, pa.surface_parcelle_ares); const cu = (pr.cuivre_g_ha || 0) * k / 1000;
       r.cu7 += cu;
@@ -616,7 +641,7 @@ function suivi(sid, annee) {
 }
 const CATEGORIES_IFT = ["Fongicide", "Insecticide", "Herbicide", "Biocontrôle", "Hors IFT"];
 function manqueRef(sid, annee) {
-  return [...new Set(S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && t.date.startsWith(String(annee)))
+  return [...new Set(S.traitements.filter(t => auCarnet(t, sid) && t.statut === "actif" && t.date.startsWith(String(annee)))
     .flatMap(t => t.produits.filter(p => { const pd = prodParId(p.produit_id); return p.dose > 0 && pd?.categorie !== "Hors IFT" && !(p.dose_ref_ha ?? pd?.dose_ref_ha); }).map(p => p.produit_nom)))].sort();
 }
 
@@ -687,15 +712,15 @@ function vTraitements(q) {
   const s = soc(); const ans = annees(s.id); const annee = +q.get("annee") || ans[0];
   const statut = q.get("statut") || "actif"; const pid = +q.get("parcelle") || 0; const produit = q.get("produit") || "";
   const base = { annee, parcelle: pid || "", produit };
-  let l = S.traitements.filter(t => t.societe_id === s.id && t.date.startsWith(String(annee)));
+  let l = S.traitements.filter(t => concerne(t, s.id) && t.date.startsWith(String(annee)));
   const comptes = { actif: l.filter(t => t.statut === "actif").length, annule: l.filter(t => t.statut === "annule").length };
   if (statut !== "tous") l = l.filter(t => t.statut === statut);
   if (pid) l = l.filter(t => t.parcelles.some(p => p.parcelle_id === pid));
   if (produit) l = l.filter(t => t.produits.some(p => p.produit_nom === produit));
   l.sort((a, b) => (b.date + (b.heure_debut || "")).localeCompare(a.date + (a.heure_debut || "")) || b.id - a.id);
-  const sel = S.traitements.find(t => t.id === +q.get("id") && t.societe_id === s.id);
-  const parcelles = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => a.nom.localeCompare(b.nom));
-  const produits = [...new Set(S.traitements.filter(t => t.societe_id === s.id).flatMap(t => t.produits.map(p => p.produit_nom)))].sort();
+  const sel = S.traitements.find(t => t.id === +q.get("id") && concerne(t, s.id));
+  const parcelles = S.parcelles.filter(p => saisissable(p, s.id)).sort((a, b) => a.nom.localeCompare(b.nom));
+  const produits = [...new Set(S.traitements.filter(t => concerne(t, s.id)).flatMap(t => t.produits.map(p => p.produit_nom)))].sort();
   const barre = `<div class="cf-barre"><h1>Traitements ${annee}</h1><div class="cf-actions">
       <button class="cf-btn" data-act="dl-registre" data-annee="${annee}">Télécharger le registre</button>
       <a class="cf-btn cf-btn-principal" href="${lien("saisie", { type: "Traitements" })}">Nouveau traitement</a></div></div>
@@ -734,7 +759,7 @@ function detailTraitement(t, fermer) {
     <div><h3>Produits</h3><table>${t.produits.map(p => `<tr><td><strong>${esc(p.produit_nom)}</strong><br><span class="texte-3" style="font-size:13px">AMM ${esc(p.amm || "—")} · lot ${esc(p.lot || "—")} · ${esc(p.cible)}${p.cuivre_g_ha ? ` · ${nb(p.cuivre_g_ha)} g Cu/ha` : ""}</span></td>
       <td class="n">${nb(p.dose)} ${esc(p.unite || prodParId(p.produit_id)?.unite || "")}/ha</td></tr>`).join("")}</table></div>
     ${t.groupe ? `<p class="cf-alerte cf-alerte-info">Traitement fait en plusieurs jours : ${S.traitements.filter(x => x.groupe === t.groupe && (x.statut === "actif" || x.id === t.id)).map(x => x.id === t.id ? `<strong>${dateC(x.date)}</strong>` : `<a href="${lien("traitements", { annee: x.date.slice(0, 4), id: x.id })}">${dateC(x.date)}</a>`).join(", ")}. Une ligne par jour au registre.</p>` : ""}<ul class="nu"><li>${t.stade ? esc(stadeLib(t.stade)) : '<span class="vide-l">Aucun stade noté</span>'}</li>${t.rentree_delai ? `<li>Rentrée anticipée après ${esc(t.rentree_delai.replace(":", " h "))} : ${esc(t.rentree_motif || "")}</li>` : ""}<li>${esc(t.applicateur || "Aucun applicateur")}</li><li>${esc(t.materiel || "Aucun matériel")}</li>${t.mode ? `<li>${esc(t.mode)}</li>` : ""}${t.observation ? `<li class="note">${esc(t.observation)}</li>` : ""}</ul>
-    <div><h3>${t.parcelles.length} parcelle${t.parcelles.length > 1 ? "s" : ""} · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)}${p.partie ? " (" + esc(p.partie) + ")" : ""} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}</span></td>
+    <div><h3>${t.parcelles.length} parcelle${t.parcelles.length > 1 ? "s" : ""} · ${ha(surf)}</h3><table>${t.parcelles.map(p => `<tr><td>${esc(p.parcelle_nom)}${p.partie ? " (" + esc(p.partie) + ")" : ""} <span class="texte-3" style="font-size:13px">${esc(p.appellation || "")}${carnetDe(p, t) !== t.societe_id || t.parcelles.some(x => carnetDe(x, t) !== t.societe_id) ? ` · carnet ${esc(nomSociete(carnetDe(p, t)))}` : ""}</span></td>
       <td class="n">${nb(p.surface_ares)} a${p.surface_parcelle_ares && p.surface_ares < p.surface_parcelle_ares ? ` <span class="texte-3">/ ${nb(p.surface_parcelle_ares)}</span>` : ""}</td></tr>`).join("")}</table></div>
     ${t.statut === "actif" ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { corriger: t.id })}">Corriger</a><a class="cf-btn" href="${lien("saisie", { copier: t.id })}">Refaire à une autre date</a></div>
     <details><summary class="cf-btn cf-btn-lien" style="padding-left:0">Annuler ce traitement</summary>
@@ -784,7 +809,7 @@ function validerEtEnregistrer(sa, essai) {
   if (!sa.heure_debut) err.push("Indiquez l'heure de début.");
   if (sa.heure_debut && sa.heure_fin && sa.heure_fin <= sa.heure_debut) err.push("L'heure de fin doit être après l'heure de début.");
   [["stade", "le stade phénologique"], ["applicateur", "l'applicateur"], ["mode", "le mode d'application"], ["saisi_par", "qui fait la saisie"]].forEach(([k, l]) => { if (!sa[k]) err.push(`Indiquez ${l}.`); });
-  const parcelles = Object.entries(sa.parcelles).map(([id, v]) => { const p = S.parcelles.find(x => x.id === +id && x.societe_id === s.id); const surf = num(v);
+  const parcelles = Object.entries(sa.parcelles).map(([id, v]) => { const p = S.parcelles.find(x => x.id === +id && saisissable(x, s.id)); const surf = num(v);
     if (p) { if (surf === null || surf <= 0) err.push(`${p.nom} : la surface traitée doit être supérieure à 0.`); else if (surf > p.surface_ares + 1e-9) err.push(`${p.nom} : ${nb(surf)} ares traités, plus que la parcelle (${nb(p.surface_ares)} ares).`); }
     return [p, surf]; }).filter(([p]) => p);
   if (!parcelles.length) err.push("Cochez au moins une parcelle.");
@@ -808,7 +833,7 @@ function validerEtEnregistrer(sa, essai) {
     materiel: sa.materiel || null, mode: sa.mode, observation: sa.observation || null, rentree_delai: rentree, rentree_motif: sa.rentree_motif || null, saisi_par: sa.saisi_par, cree_le: maintenant(), statut: "actif",
     annule_le: null, annule_par: null, motif: null, remplace_id: sa.remplace_id,
     produits: produits.map(({ p, dose, cible, lot }) => ({ produit_id: p.id, produit_nom: p.nom, amm: p.amm, lot, dose, unite: p.unite, cible, dre_h: p.dre_h, cuivre_g_ha: Math.round(dose * (p.cuivre_g_par_unite || 0) * 10) / 10, dose_ref_ha: p.dose_ref_ha })),
-    parcelles: parcelles.map(([p, surf]) => ({ parcelle_id: p.id, parcelle_nom: p.nom, surface_ares: surf, surface_parcelle_ares: p.surface_ares, partie: (sa.parties || {})[p.id] || null, gps: p.gps, code_insee: p.code_insee, appellation: p.appellation, cepage: (sa.parties || {})[p.id] || p.cepage })) };
+    parcelles: parcelles.map(([p, surf]) => ({ parcelle_id: p.id, societe_id: p.societe_id, parcelle_nom: p.nom, surface_ares: surf, surface_parcelle_ares: p.surface_ares, partie: (sa.parties || {})[p.id] || null, gps: p.gps, code_insee: p.code_insee, appellation: p.appellation, cepage: (sa.parties || {})[p.id] || p.cepage })) };
   S.traitements.push(t); produits.forEach(x => ajouterListe("cible", x.cible));
   journal(sa.saisi_par, "saisie traitement", "traitement " + id);
   if (sa.remplace_id) { const a = S.traitements.find(x => x.id === sa.remplace_id && x.statut === "actif"); if (a) { Object.assign(a, { statut: "annule", annule_le: maintenant(), annule_par: sa.saisi_par, motif: `Corrigé : remplacé par le n° ${id}` }); journal(sa.saisi_par, "correction", "traitement " + a.id); } }
@@ -820,25 +845,28 @@ function validerEtEnregistrer(sa, essai) {
 /* On lit d'abord ; « Modifier » ouvre le formulaire */
 function fichePar(p, s) {
   const dit = (p.parties || []).length ? p.parties.map(z => `${esc(z.cepage)}, ${nb(z.surface_ares)} ares${z.rangs ? `, ${nb(z.rangs)} rangs` : ""}${z.plantation ? `, planté en ${esc(z.plantation)}` : ""}`) : [esc(p.cepage || "Cépage à renseigner")];
-  const ev = evenements(s.id).filter(e => e.pid === p.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const ev = evenements().filter(e => e.pid === p.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   return `<section class="cf-detail"><div style="display:flex"><div><h2>${esc(p.nom)}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
-      <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${p.nb_rangs ? `<li>${nb(p.nb_rangs)} rangs</li>` : ""}${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}</ul>
+      <ul class="nu"><li><strong>${nb(p.surface_ares)} ares</strong></li>${p.nb_rangs ? `<li>${nb(p.nb_rangs)} rangs</li>` : ""}${dit.map(x => `<li>${x}</li>`).join("")}${p.plantation ? `<li>Plantée en ${esc(p.plantation)}</li>` : ""}${[p.appellation, p.commune, p.ilot && "Îlot " + p.ilot].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}${gpsLL(p.gps) ? "" : `<li class="vide-l">Pas encore placée sur la carte</li>`}${p.actif ? "" : `<li>${RETIRE("Retirée")}</li>`}<li>Carnet de traitement : ${esc(nomSociete(p.societe_id))}</li>${(p.saisie || []).length ? `<li>Se saisit aussi depuis : ${p.saisie.map(i => esc(nomSociete(i))).join(", ")}</li>` : ""}</ul>
       <div><h3>Derniers travaux</h3>${ev.length ? `<ul class="fil">${ev.map(e => `<li><a href="${e.lien}">${puceType(e.type)}<span><strong>${esc(e.nom)}</strong><small>${dateC(e.date, true)} · ${nb(e.s)} a${e.det ? " · " + esc(e.det) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="cf-aide">Aucun travail noté.</p>`}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cf-btn cf-btn-principal" href="${lien("saisie", { parcelle: p.id })}">Ajouter un travail</a><a class="cf-btn" href="${lien("parcelles", { id: p.id, mod: 1 })}">Modifier</a><a class="cf-btn" href="${lien("contour", { id: p.id })}">${contourDe(p.id) ? "Corriger le contour" : "Dessiner le contour"}</a></div></section>`;
 }
 function vParcelles(q) {
-  const s = soc(); const l = S.parcelles.filter(p => p.societe_id === s.id).sort((a, b) => b.actif - a.actif || (a.appellation || "").localeCompare(b.appellation || "") || (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
+  const s = soc(); const l = S.parcelles.filter(p => saisissable(p, s.id)).sort((a, b) => b.actif - a.actif || (a.appellation || "").localeCompare(b.appellation || "") || (a.ilot || "").localeCompare(b.ilot || "") || a.nom.localeCompare(b.nom));
   const nbL = id => S.traitements.filter(t => t.statut === "actif" && t.parcelles.some(p => p.parcelle_id === id)).length;
   const sel = l.find(p => p.id === +q.get("id")); const nouvelle = q.get("nouvelle");
-  const total = l.filter(p => p.actif).reduce((x, p) => x + p.surface_ares, 0);
-  const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${l.filter(p => p.actif).length} parcelles · ${ha(total)}</span><a class="cf-btn" href="${lien("contours")}">Contours</a><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
+  const aNous = l.filter(p => p.actif && p.societe_id === s.id), autres = l.filter(p => p.actif).length - aNous.length;
+  const total = aNous.reduce((x, p) => x + p.surface_ares, 0);
+  const barre = `<div class="cf-barre"><h1>Parcelles</h1><div class="cf-actions"><span class="texte-3">${aNous.length} parcelles · ${ha(total)}${autres ? ` · ${autres} d'un autre carnet` : ""}</span><a class="cf-btn" href="${lien("contours")}">Contours</a><a class="cf-btn cf-btn-principal" href="${lien("parcelles", { nouvelle: 1 })}">Ajouter une parcelle</a></div></div>`;
   const p = sel || {};
   const contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Parcelle</th><th>Îlot</th><th class="masquer-mobile">Commune</th><th class="masquer-mobile">Cépage</th><th>Appellation</th><th class="cf-nombre">Surface</th><th class="cf-nombre masquer-mobile">Traitements</th></tr></thead><tbody>
-    ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retirée")}</td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td></tr>`; }).join("")
+    ${l.map(x => { const h = lien("parcelles", { id: x.id }); return `<tr data-href="${h}" class="${x.actif ? "" : "annule"}" ${sel && sel.id === x.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(x.nom)}</a>${x.actif ? "" : RETIRE("Retirée")}${x.societe_id === s.id ? "" : `<br><span class="texte-3" style="font-size:13px">carnet ${esc(nomSociete(x.societe_id))}</span>`}</td><td>${esc(x.ilot || "")}</td><td class="masquer-mobile">${esc(x.commune || "")}</td><td class="masquer-mobile">${esc(x.cepage || "")}</td><td>${esc(x.appellation || "")}</td><td class="cf-nombre">${nb(x.surface_ares)} a</td><td class="cf-nombre masquer-mobile">${nbL(x.id)}</td></tr>`; }).join("")
       || `<tr><td colspan="7" class="vide">Aucune parcelle.</td></tr>`}</tbody></table></div>
-    ${sel && !q.get("mod") ? fichePar(p, s) : sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(Domaine.societe(s.nom))}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
+    ${sel && !q.get("mod") ? fichePar(p, s) : sel || nouvelle ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">${esc(nomSociete(p.societe_id || s.id))}</div><h2>${esc(p.nom || "Nouvelle parcelle")}</h2></div><a class="fermer" href="${lien("parcelles")}" aria-label="Fermer">×</a></div>
       <form data-form="parcelle" class="form-detail">${p.id ? `<input type="hidden" name="id" value="${p.id}">` : ""}
         <label class="cf-label">Nom<span class="cf-champ"><input name="nom" value="${esc(p.nom || "")}"></span></label>
+        <label class="cf-label">Carnet de traitement<span class="cf-champ"><select name="carnet">${S.societes.filter(x => x.actif || x.id === p.societe_id).map(x => `<option value="${x.id}" ${x.id === (p.societe_id || s.id) ? "selected" : ""}>${esc(Domaine.societe(x.nom))}</option>`).join("")}</select></span><span class="cf-aide">La société propriétaire : les traitements de la parcelle vont dans son registre.</span></label>
+        <fieldset class="hve-groupe"><legend>Se saisit aussi depuis</legend>${S.societes.filter(x => x.actif).map(x => `<label class="cases"><input type="checkbox" name="saisie${x.id}" ${(p.saisie || []).includes(x.id) ? "checked" : ""}> ${esc(Domaine.societe(x.nom))}</label>`).join("")}</fieldset>
         <div class="deux"><label class="cf-label">Surface (ares)<span class="cf-champ"><input name="surface_ares" inputmode="decimal" value="${p.surface_ares ? nb(p.surface_ares) : ""}"></span></label>
           <label class="cf-label">Cépage<span class="cf-champ"><input name="cepage" value="${esc(p.cepage || "")}" list="cepages"></span></label></div>
         <datalist id="cepages"><option value="Sauvignon"><option value="Pinot Noir"></datalist>
@@ -871,7 +899,7 @@ function donneesCarte(annee) {
   const socs = S.societes.filter(s => s.actif).sort((a, b) => a.nom.localeCompare(b.nom));
   const parcelles = [], sans_gps = [];
   socs.forEach(s => {
-    const ts = S.traitements.filter(t => t.societe_id === s.id && t.statut === "actif" && t.date.startsWith(String(annee)))
+    const ts = S.traitements.filter(t => auCarnet(t, s.id) && t.statut === "actif" && t.date.startsWith(String(annee)))
       .sort((a, b) => (b.date + (b.heure_debut || "")).localeCompare(a.date + (a.heure_debut || "")));
     suivi(s.id, annee).forEach(r => {
       const p = r.p; if (!p.actif) return;
@@ -1386,8 +1414,8 @@ const pointsSauNt = p => p > 95 ? 10 : p <= 5 ? 0 : Math.min(9, Math.ceil((p - 5
 const pointsPaliers = (p, paliers) => paliers.reduce((r, [s, v]) => (p !== null && p >= s - 1e-9 ? v : r), 0);
 function lignesHve(sid, annee, parcelles) {
   const out = [];
-  S.traitements.filter(t => t.societe_id === sid && t.statut === "actif" && t.date.startsWith(String(annee))).forEach(t =>
-    t.parcelles.forEach(pa => { if (!(pa.parcelle_id in parcelles)) return; t.produits.forEach(pr => { const pd = prodParId(pr.produit_id);
+  S.traitements.filter(t => t.statut === "actif" && t.date.startsWith(String(annee))).forEach(t =>
+    t.parcelles.filter(pa => carnetDe(pa, t) === sid).forEach(pa => { if (!(pa.parcelle_id in parcelles)) return; t.produits.forEach(pr => { const pd = prodParId(pr.produit_id);
       out.push({ t, pa, pr, cat: pd?.categorie || "", cmr: pd?.cmr || "", ref: pr.dose_ref_ha ?? pd?.dose_ref_ha ?? null, k: part(pa.surface_ares, pa.surface_parcelle_ares) }); }); }));
   return out;
 }
@@ -1431,7 +1459,7 @@ function evaluerHve(sid, annee) {
 
   let { h, hh, manque } = iftCampagneHve(sid, annee, parcelles, sau); let libIft = `campagne ${annee}`;
   if (decl.ift_triennal) {
-    const aDonnees = a => S.traitements.some(t => t.societe_id === sid && t.date.startsWith(String(a)));
+    const aDonnees = a => S.traitements.some(t => auCarnet(t, sid) && t.date.startsWith(String(a)));
     if (aDonnees(annee - 2) && aDonnees(annee - 1)) {
       const v = [annee - 2, annee - 1, annee].map(a => iftCampagneHve(sid, a, parcelles, sau));
       h = v.reduce((x, r) => x + r.h, 0) / 3; hh = v.reduce((x, r) => x + r.hh, 0) / 3; manque = [...new Set(v.flatMap(r => r.manque))].sort(); libIft = `moyenne ${annee - 2}-${annee}`;
@@ -1502,7 +1530,7 @@ function sectionHve(sid, annee) {
             <span class="cf-aide">Avec moins de 3 cépages, la diversité se compte en clones (ou sélections massales).</span></label>
           <label class="cf-label">Inter-rang couvert (%)<span class="cf-champ"><input name="couvert_pct" inputmode="decimal" value="${v(d.couvert_pct)}"></span>
             <span class="cf-aide">Couvert présent toute la campagne, sans destruction chimique.</span></label></div>
-        <fieldset class="hve-groupe"><legend>Références IFT du bassin (communes aux deux sociétés)</legend>
+        <fieldset class="hve-groupe"><legend>Références IFT du bassin (communes aux sociétés)</legend>
           <label class="cf-label">Bassin viticole<span class="cf-champ"><input name="hve_bassin" value="${esc(r.hve_bassin)}"></span></label>
           <div class="deux"><label class="cf-label">Herbicides : Pf (plafond)<span class="cf-champ"><input name="hve_h_pf" inputmode="decimal" value="${v(r.hve_h_pf)}"></span></label>
             <label class="cf-label">Herbicides : Pc (plancher)<span class="cf-champ"><input name="hve_h_pc" inputmode="decimal" value="${v(r.hve_h_pc)}"></span></label>
@@ -1634,7 +1662,7 @@ function vReferentiels(q) {
   } else if (on === "societes") {
     const sel = S.societes.find(x => x.id === +q.get("id")); const x = sel || {};
     contenu = `<div class="zone"><div class="principal"><table class="cf-tableau"><thead><tr><th>Société</th><th>SIRET</th><th class="cf-nombre">Parcelles</th><th class="cf-nombre">Traitements</th></tr></thead><tbody>
-      ${S.societes.map(s => { const h = lien("referentiels", { onglet: "societes", id: s.id }); return `<tr data-href="${h}" ${sel && sel.id === s.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(s.nom)}</a></td><td>${s.siret ? `<span class="cf-ref">${esc(s.siret)}</span>` : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td class="cf-nombre">${S.parcelles.filter(p => p.societe_id === s.id).length}</td><td class="cf-nombre">${S.traitements.filter(t => t.societe_id === s.id).length}</td></tr>`; }).join("")}</tbody></table>
+      ${S.societes.map(s => { const h = lien("referentiels", { onglet: "societes", id: s.id }); return `<tr data-href="${h}" ${sel && sel.id === s.id ? 'aria-selected="true"' : ""}><td class="cf-principal"><a class="ligne" href="${h}">${esc(s.nom)}</a></td><td>${s.siret ? `<span class="cf-ref">${esc(s.siret)}</span>` : '<span class="cf-statut cf-statut-attention">À renseigner</span>'}</td><td class="cf-nombre">${S.parcelles.filter(p => p.societe_id === s.id).length}</td><td class="cf-nombre">${S.traitements.filter(t => auCarnet(t, s.id)).length}</td></tr>`; }).join("")}</tbody></table>
       </div>
       ${sel || q.get("nouvelle") ? `<section class="cf-detail"><div style="display:flex"><div><div class="cf-meta">Un registre par société (par SIRET)</div><h2>${esc(x.nom || "Nouvelle société")}</h2></div><a class="fermer" href="${lien("referentiels", { onglet: "societes" })}" aria-label="Fermer">×</a></div>
         <form data-form="societe" class="form-detail">${x.id ? `<input type="hidden" name="id" value="${x.id}">` : ""}
@@ -1712,19 +1740,21 @@ document.addEventListener("submit", e => {
   } else if (typ === "parcelle") {
     const s = soc(); const nom = g("nom").toUpperCase(); const surf = num(g("surface_ares"));
     if (!nom || !surf || surf <= 0) { flash("Indiquez le nom et la surface (en ares) de la parcelle.", "erreur"); rendre(); return; }
-    if (S.parcelles.some(p => p.societe_id === s.id && p.nom === nom && p.id !== +g("id"))) { flash(`Une parcelle « ${nom} » existe déjà pour cette société.`, "erreur"); rendre(); return; }
+    const carnet = +g("carnet") || s.id, saisie = S.societes.map(x => x.id).filter(i => i !== carnet && d["saisie" + i]);
+    if (S.parcelles.some(p => p.societe_id === carnet && p.nom === nom && p.id !== +g("id"))) { flash(`Une parcelle « ${nom} » existe déjà pour cette société.`, "erreur"); rendre(); return; }
     const gps = g("gps") ? normaliserGps(g("gps")) : null; const rangs = g("nb_rangs") ? num(g("nb_rangs")) : null;
     if (g("gps") && !gps) { flash(`Point GPS « ${g("gps")} » illisible. Exemples acceptés : 47.35351, 2.80732 · 47°21'12.6"N 2°48'26.4"E · N 47° 21.210' E 2° 48.440'.`, "erreur"); rendre(); return; }
     if (rangs !== null && !(Number.isInteger(rangs) && rangs >= 1 && rangs <= 999)) { flash("Indiquez un nombre de rangs entre 1 et 999.", "erreur"); rendre(); return; }
     if (g("code_insee") && !/^\d[\dAB]\d{3}$/.test(g("code_insee"))) { flash("Le code INSEE de la commune compte 5 caractères (ex. 18241).", "erreur"); rendre(); return; }
-    const champs = { nom, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, nb_rangs: rangs, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
+    const champs = { nom, societe_id: carnet, saisie, surface_ares: surf, commune: g("commune").toUpperCase() || null, code_insee: g("code_insee") || null, gps, nb_rangs: rangs, cepage: g("cepage") || null, appellation: g("appellation").toUpperCase() || null, ilot: g("ilot") || null };
     const parties = [0, 1, 2].map(i => ({ cepage: g("pc" + i), surface_ares: num(g("ps" + i)), rangs: num(g("pr" + i)) || null, plantation: g("pa" + i) || null })).filter(z => z.cepage || z.surface_ares);
     if (parties.some(z => !z.cepage || !(z.surface_ares > 0))) { flash("Chaque partie a besoin d'un cépage et d'une surface.", "erreur"); rendre(); return; }
     if (parties.length && Math.abs(parties.reduce((a, z) => a + z.surface_ares, 0) - surf) > .5) { flash(`Les parties font ${nb(parties.reduce((a, z) => a + z.surface_ares, 0))} ares, la parcelle ${nb(surf)}. Corrigez les surfaces.`, "erreur"); rendre(); return; }
     if (parties.length > 1 && rangs && parties.every(z => z.rangs) && parties.reduce((a, z) => a + z.rangs, 0) !== rangs) { flash(`Les parties font ${nb(parties.reduce((a, z) => a + z.rangs, 0))} rangs, la parcelle ${nb(rangs)}. Corrigez les rangs.`, "erreur"); rendre(); return; }
     champs.parties = parties.length > 1 ? parties : null; champs.plantation = g("plantation") || null; if (parties.length > 1) champs.cepage = [...new Set(parties.map(z => z.cepage))].join(" et ");
-    let p = S.parcelles.find(x => x.id === +g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.parcelles), societe_id: s.id, actif: 1, ...champs }; S.parcelles.push(p); }
-    journal(S.utilisateur, "parcelle enregistrée", nom); sauver(); flash(`Parcelle ${nom} enregistrée.`); aller("parcelles", { id: p.id });
+    let p = S.parcelles.find(x => x.id === +g("id")); if (p) Object.assign(p, champs); else { p = { id: nouvelId(S.parcelles), actif: 1, ...champs }; S.parcelles.push(p); }
+    journal(S.utilisateur, "parcelle enregistrée", nom); if (!saisissable(p, s.id)) S.societe_id = carnet;
+    sauver(); flash(`Parcelle ${nom} enregistrée.`); aller("parcelles", { id: p.id });
   } else if (typ === "produit") {
     const nom = g("nom"); if (!nom) { flash("Indiquez le nom commercial du produit.", "erreur"); rendre(); return; }
     if (S.produits.some(p => p.nom === nom && p.id !== +g("id"))) { flash(`Un produit « ${nom} » existe déjà.`, "erreur"); rendre(); return; }
