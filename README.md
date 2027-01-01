@@ -29,4 +29,6 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Saisie d'une commande (`commandes-ajout.js`) : bouton « Ajouter une commande », tout en une fois ; la commande part directement à l'étiquetage. Les mails ne sont pas suivis.
 - Adresses des clients (`commandes-adresses.js`) : suggestions de la Base Adresse Nationale (IGN), plusieurs adresses par client, adresse de livraison choisie par commande.
 - Tablette de l'étiquetage (`commandes-serie.js`, `commandes-tablette.css`) : choisir les commandes, étiqueter vin par vin, terminer. Message du bureau affiché jusqu'à « Vu ».
+- Export, étiquettes cartons (une face, 4 places), fiche « i », box et initiales à l'étiquetage (`commandes-fiche.js`). Étiquettes de `img/etiquettes/` : exemples, remplacés par les photos ajoutées dans Habillages.
+- Box : Cave note leur nombre à la mise ; l'étiquetage coche ceux utilisés ; la recherche par mise les liste.
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.

@@ -10,7 +10,7 @@ const lienLot = n => `<a href="./#/lot?n=${encodeURIComponent(n)}">${esc(n)}</a>
 function blocLot(o) {
   if (!apresConfirmation(o)) return totBt(o) >= S.reglages.lotMin ? `<p class="cf-aide">Un numéro de lot sera donné à la confirmation (${S.reglages.lotMin} bouteilles et plus).</p>` : "";
   if (!o.lot) return `<div class="blot"><strong>Sans lot de commande</strong><span class="meta">Moins de ${S.reglages.lotMin} bouteilles : les cartons portent le numéro de la mise.</span><button class="btn s" data-act="lot" data-id="${o.id}">Donner un numéro de lot</button></div>`;
-  return `<div class="blot"><div class="row"><span>Lot de la commande</span><span class="sp"></span><b class="num">${lienLot(o.lot.num)}</b></div><table class="lignes">${o.lignes.map((l, i) => `<tr><td>${cuvLib(l.cuvee)}</td><td class="n">${(l.mises || []).map(lienLot).join(", ") || `<span class="ko">mise à indiquer</span>`}</td></tr>`).join("")}</table>${o.statut === "expediee" ? "" : `<button class="btn s" data-act="lot" data-id="${o.id}">Changer les mises</button>`}</div>`;
+  return `<div class="blot"><div class="row"><span>Lot de la commande</span><span class="sp"></span><b class="num">${lienLot(o.lot.num)}</b></div><table class="lignes">${o.lignes.map((l, i) => `<tr><td>${cuvLib(l.cuvee)}</td><td class="n">${(l.mises || []).map(lienLot).join(", ") || `<span class="ko">mise à indiquer</span>`}${boxTxtCourt(l).map(g => `<br><span class="sous">Box ${g.ns.join(", ")}</span>`).join("")}</td></tr>`).join("")}</table>${o.statut === "expediee" ? "" : `<button class="btn s" data-act="lot" data-id="${o.id}">Changer les mises</button>`}</div>`;
 }
 function lotModal(o) {
   modal(`<h3>Lot de la commande ${o.num}</h3><p class="muted">Cochez la ou les mises d'où viennent les bouteilles. C'est ce qui permettra de remonter jusqu'aux cuves et aux parcelles.</p>${o.lignes.map((l, i) => { const ms = misesDe(S, l.cuvee); return `<fieldset class="choix-mises" data-ligne="${i}"><legend>${cuvLib(l.cuvee)}, ${alloc(l)} bouteilles</legend>${ms.map(m => `<label><input type="checkbox" value="${esc(m.num)}" ${(l.mises || []).includes(m.num) || (!(l.mises || []).length && m === ms[0]) ? "checked" : ""}> ${esc(m.num)} <span class="meta">du ${fmtD(m.date)}</span></label>`).join("") || `<p class="meta">Aucune mise connue pour ce vin. Elle se crée dans Cave.</p>`}</fieldset>`; }).join("")}<p id="lotErr" class="cf-alerte cf-alerte-erreur" hidden></p><div class="actions"><span class="sp"></span><button class="btn" data-act="mclose">Annuler</button><button class="btn p" data-act="mok">Enregistrer</button></div>`);
@@ -26,18 +26,20 @@ function pcLots() {
 function recevoirMises() {
   Domaine.relire(); let ops = null; try { ops = JSON.parse(localStorage.getItem("cf-cave-v1")).operations; } catch (e) { /* Cave jamais ouverte ici */ }
   const annulee = m => { const o = ops && m.op && ops.find(x => x.id === m.op); return !!(o && o.statut === "annule"); };
-  Domaine.d.mises.filter(m => m.nouvelle).forEach(m => { const c = S.mises.find(x => x.num === m.num), off = annulee(m); if (!c && !off) emit("mise", { num: m.num, base: m.cuvee, mill: +(m.lib.match(/(\d{4})$/) || [])[1] || null, bt: m.bouteilles, date: m.date }); else if (c && !c.off && off) emit("mise_off", { num: m.num }); });
+  Domaine.d.mises.filter(m => m.nouvelle).forEach(m => { const c = S.mises.find(x => x.num === m.num), off = annulee(m); if (!c && !off) emit("mise", { num: m.num, base: m.cuvee, mill: +(m.lib.match(/(\d{4})$/) || [])[1] || null, bt: m.bouteilles, date: m.date, box: m.box || 0 }); else if (c && !c.off && off) emit("mise_off", { num: m.num }); });
 }
 function recevoirMise(S, p, t) {
   if (S.mises.some(m => m.num === p.num)) return; const b = S.cuvees.find(c => c.id === p.base); if (!b) return; let c = S.cuvees.find(x => x.nom === b.nom && x.mill === p.mill);
   if (!c) { c = { ...b, id: `${p.base}-${+p.mill || 0}`, mill: +p.mill || b.mill, stock: 0, res: 0 }; S.cuvees.push(c); }
-  c.stock += +p.bt || 0; S.mises.push({ num: p.num, cuv: c.id, date: p.date, bt: +p.bt || 0 }); S.log.push({ t, txt: `Mise ${p.num} : ${+p.bt || 0} bouteilles au stock` });
+  c.stock += +p.bt || 0; S.mises.push({ num: p.num, cuv: c.id, date: p.date, bt: +p.bt || 0, box: Math.min(999, Math.max(0, Math.round(+p.box || 0))) }); S.log.push({ t, txt: `Mise ${p.num} : ${+p.bt || 0} bouteilles au stock` });
 }
 /* L'accueil et la recherche par lot lisent ce résumé */
 function publierResume() {
-  const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [] })) }));
+  const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [], ...((l.box || []).length ? { box: l.box } : {}) })) }));
+  /* Tous les box notés, même pour les commandes sans numéro de lot */
+  const box = S.orders.filter(o => o.statut !== "annulee").flatMap(o => o.lignes.flatMap(l => (l.box || []).map(b => ({ mise: b.split("/")[0], n: +b.split("/")[1], commande: o.num, client: cli(o.client).nom }))));
   const n = (...s) => S.orders.filter(o => s.includes(o.statut)).length; const resume = { averifier: n("nouvelle"), etiquetage: n("etiquetage", "encours"), pretes: n("prete"), enlevement: n("enlevement") };
-  const t = JSON.stringify([lots, resume]); if (t !== publierResume.t) { publierResume.t = t; Domaine.modifier(d => { d.lots = lots; d.resume = resume; }); }
+  const t = JSON.stringify([lots, resume, box]); if (t !== publierResume.t) { publierResume.t = t; Domaine.modifier(d => { d.lots = lots; d.resume = resume; d.box = box; }); }
 }
 
 /* ---------- Palettisation : couches de cartons identiques, les plus pleines en bas */

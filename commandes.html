@@ -242,7 +242,8 @@ body.kb-ouvert .cf-nav .cf-badge{position:absolute;top:0;right:0;font-size:11px;
 @media (max-width:760px){.app{flex-direction:column}.app .cf-nav{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px}.app .cf-nav a{white-space:nowrap;flex:none}.app .cf-nav .cf-logo,.app .cf-nav .cf-app,.app .cf-nav .cf-utilisateur{display:none}.liste{overflow-x:auto}}
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
-<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css"><link rel="stylesheet" href="commandes-ajout.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css">
+<link rel="stylesheet" href="commandes-fiche.css"><link rel="stylesheet" href="commandes-ajout.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
 <body>
@@ -302,7 +303,7 @@ function SEED() {
   return {
     nextNum: 1048, nextLot: 23, serie: ["o2"],
     reglages: { lotMin: 300, palMin: 10, cartons: { 6: { L: 27, l: 18, h: 32 }, 12: { L: 36, l: 27, h: 32 }, 24: { L: 54, l: 36, h: 32 } }, palette: { L: 120, l: 80, h: 160, kg: 900 } },
-    mises: [["M26-01", "c6", "2026-09-02", 8800], ["M26-02", "c1", "2026-10-05", 8000], ["M26-03", "c5", "2026-06-11", 2660], ["M25-07", "c2", "2025-06-24", 1060], ["M25-09", "c4", "2025-09-10", 3330], ["M26-04", "c3", "2026-06-12", 1330], ["M25-10", "c7", "2025-09-11", 2400], ["M25-11", "c8", "2025-09-12", 1600], ["M25-12", "c9", "2025-09-15", 1200]].map(([num, cuv, date, bt]) => ({ num, cuv, date, bt })),
+    mises: [["M26-01", "c6", "2026-09-02", 8800], ["M26-02", "c1", "2026-10-05", 8000], ["M26-03", "c5", "2026-06-11", 2660], ["M25-07", "c2", "2025-06-24", 1060], ["M25-09", "c4", "2025-09-10", 3330], ["M26-04", "c3", "2026-06-12", 1330], ["M25-10", "c7", "2025-09-11", 2400], ["M25-11", "c8", "2025-09-12", 1600], ["M25-12", "c9", "2025-09-15", 1200]].map(([num, cuv, date, bt]) => ({ num, cuv, date, bt, box: Math.ceil(bt / 550) })),
     cuvees: [
       { id: "c1", nom: "Sancerre blanc", mill: 2025, coul: "blanc", stock: 1800, res: 360, kg: 1.3 },
       { id: "c2", nom: "Sancerre blanc « Nuit d’Hector »", mill: 2022, coul: "blanc", stock: 300, res: 96, kg: 1.3 },
@@ -351,7 +352,7 @@ function SEED() {
     mails: [],
     orders: [
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
-      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) } }),
+      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) }, export: true, etc: [{ s: "etq", pos: 0 }, { s: "fragile", pos: 1 }, { s: "import", pos: 2 }, { s: "haut", pos: 3 }] }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
       mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),
@@ -417,7 +418,7 @@ function apply(S, e) {
     case "order_create": {
       const src = p.order;
       const direct = src.statut === "etiquetage";
-      const o2 = mkOrder(src.id, S.nextNum++, src.client, direct ? "etiquetage" : "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "", { ...(src.transp ? { transp: src.transp } : {}), ...(src.via ? { via: src.via } : {}), ...(src.adresse ? { adresse: src.adresse } : {}) });
+      const o2 = mkOrder(src.id, S.nextNum++, src.client, direct ? "etiquetage" : "nouvelle", src.souhaitee || plusJ(5), e.t, (src.lignes || []).map(normLine), src.notes || "", { ...(src.transp ? { transp: src.transp } : {}), ...(src.via ? { via: src.via } : {}), ...(src.adresse ? { adresse: src.adresse } : {}), ...(src.export ? { export: true } : {}), ...(src.etc ? { etc: propreEtc(src.etc) } : {}) });
       o2.hist = []; S.orders.push(o2);
       if (direct && totBt(o2) >= S.reglages.lotMin) donnerLot(S, o2, e.t);
       hist(o2, direct ? "Commande saisie au bureau — envoyée à l'étiquetage" : "Commande saisie au bureau");
@@ -425,7 +426,7 @@ function apply(S, e) {
       break;
     }
     case "order_patch": if (o) Object.assign(o, p.patch); if (o && p.txt) hist(o, p.txt); break;
-    case "line_patch": if (o && o.lignes[p.i]) Object.assign(o.lignes[p.i], p.patch); break;
+    case "line_patch": if (o && o.lignes[p.i] && p.patch) { const { box, qui, ...reste } = p.patch; Object.assign(o.lignes[p.i], reste); noterTrace(o.lignes[p.i], p.patch); } break;
     case "line_add": if (o) o.lignes.push(normLine(p.line)); break;
     case "line_del": if (o) o.lignes.splice(p.i, 1); break;
     case "serie": commencerSerie(S, (p.ids || []).map(String), e.t); break;
@@ -727,8 +728,8 @@ telephone.addEventListener("change", () => render(true));
 const ICONES_VUE = [["", "Vue ligne", '<path d="M4 6h16M4 12h16M4 18h16"/>'], ["1", "Vue tableau", '<path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z"/>']];
 const basculeVue = () => telephone.matches ? "" : `<span class="vues" role="group" aria-label="Affichage">${ICONES_VUE.map(([v, lib, d]) => `<button type="button" data-act="kvue" data-v="${v}" title="${lib}" aria-label="${lib}" aria-pressed="${enTableau() === !!v}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></button>`).join("")}</span>`;
 const COLONNES = [["Au bureau", ["nouvelle", "attente"]], ["À étiqueter", ["etiquetage"]], ["En étiquetage", ["encours"]], ["Prête", ["prete"]], ["Enlèvement réservé", ["enlevement"]], ["Enlevée", ["expediee"]]];
-const carteCmd = o => `<button type="button" class="kk ${flashIds.has(o.id) ? "flash" : ""}" data-act="order" data-id="${o.id}" aria-pressed="${o.id === ui.order}"><span class="nom">${esc(cli(o.client).nom)}</span>${["À arbitrer", "Problème signalé"].includes(statutDe(o)[1]) ? stat(o) : ""}
-  ${o.lignes.map(x => `<span class="ligne">${dessin(x.cuvee, 30)}<b>${alloc(x)}</b><span>${esc(cuv(x.cuvee).nom.replace("Menetou-Salon", "Menetou"))}</span></span>`).join("")}
+const carteCmd = o => `<button type="button" class="kk ${flashIds.has(o.id) ? "flash" : ""}" data-act="order" data-id="${o.id}" aria-pressed="${o.id === ui.order}"><span class="nom">${esc(cli(o.client).nom)}</span>${expo(o)}${["À arbitrer", "Problème signalé"].includes(statutDe(o)[1]) ? stat(o) : ""}
+  ${o.lignes.map(x => `<span class="ligne">${dessin(x.cuvee, 30, x.hab)}<b>${alloc(x)}</b><span>${esc(cuv(x.cuvee).nom.replace("Menetou-Salon", "Menetou"))}</span></span>`).join("")}
   ${o.statut === "encours" ? `<span class="cf-progression"><span style="width:${progress(o) * 100}%"></span></span>` : ""}
   ${o.statut === "enlevement" && o.enl ? `<span class="meta">${esc(o.enl.tr.split(" — ")[0])}, ${fmtD(o.enl.date)}</span>` : ""}
   <span class="bas"><span>${fmtD(o.souhaitee)}</span><span>${pluriel(totCartons(o), "carton")}</span></span></button>`;
@@ -801,7 +802,7 @@ function orderPane(o) {
     case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
     case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
-  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(villeDe(o))}</h2>${o.adresse && o.adresse.rue ? `<div class="muted" style="font-size:15px">${esc(adrTxt(o.adresse))}</div>` : ""}
+  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(villeDe(o))}</h2>${expo(o)}${o.adresse && o.adresse.rue ? `<div class="muted" style="font-size:15px">${esc(adrTxt(o.adresse))}</div>` : ""}
     <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· pour le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
   <table class="lignes"><tr><th>Vin, habillage, impression</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
@@ -983,6 +984,7 @@ function enlModal(o) {
 <script src="commandes-habillages.js"></script>
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
+<script src="commandes-fiche.js"></script>
 <script src="commandes-serie.js"></script>
 <script src="commandes-ajout.js"></script>
 <script src="commandes-tv.js"></script>

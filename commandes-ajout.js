@@ -2,7 +2,7 @@
    La saisie en cours est gardée si la fenêtre est fermée ; « Annuler » l'efface. */
 "use strict";
 const ligneNeuve = () => ({ cuvee: actifs("cuvees")[0].id, hab: "", qte: "", type: "", imp: undefined });
-const ajNeuve = () => ({ client: "", nouveau: false, nom: "", adr: "", adresse: 0, date: plusJ(5), transp: (actifs("transp")[0] || {}).nom || "", via: "", notes: "", lignes: [ligneNeuve()] });
+const ajNeuve = () => ({ client: "", nouveau: false, nom: "", adr: "", adresse: 0, date: plusJ(5), transp: (actifs("transp")[0] || {}).nom || "", via: "", notes: "", export: false, etc: [], brouillon: null, lignes: [ligneNeuve()] });
 const habDefaut = client => (habsPour(client).find(h => h.client === client && client) || habsPour(client).find(h => h.id === "h1") || habsPour(client)[0] || { id: "h1" }).id;
 /* La saisie devient une commande : habillage et type de carton par défaut tant qu'on n'a rien choisi */
 function ajCommande() {
@@ -29,7 +29,7 @@ function ajStock(o, cid) {
 function ajLigne(o, l, i) {
   const seule = o.lignes.length === 1, s = ui.aj.lignes[i];
   return `<div class="aj-l">
-    <div class="aj-vin"><span class="aj-btl">${dessin(l.cuvee, 44)}</span><div><select data-aj="cuvee" data-i="${i}" data-k="aj-cuvee-${i}" aria-label="Vin">${actifs("cuvees", l.cuvee).map(c => `<option value="${esc(c.id)}" ${c.id === l.cuvee ? "selected" : ""}>${esc(c.nom)} ${c.mill}</option>`).join("")}</select><small data-stock="${i}">${ajStock(o, l.cuvee)}</small></div></div>
+    <div class="aj-vin"><span class="aj-btl">${dessin(l.cuvee, 62, l.hab)}</span><div><select data-aj="cuvee" data-i="${i}" data-k="aj-cuvee-${i}" aria-label="Vin">${actifs("cuvees", l.cuvee).map(c => `<option value="${esc(c.id)}" ${c.id === l.cuvee ? "selected" : ""}>${esc(c.nom)} ${c.mill}</option>`).join("")}</select><small data-stock="${i}">${ajStock(o, l.cuvee)}</small></div></div>
     <label><span>Habillage</span><select data-aj="hab" data-i="${i}" data-k="aj-hab-${i}">${optHabs(o.client, l.hab)}</select></label>
     <label><span>Bouteilles</span><input type="number" min="1" inputmode="numeric" data-aj="qte" data-i="${i}" data-k="aj-qte-${i}" value="${esc(s.qte)}"></label>
     <label><span>Type de carton</span><select data-aj="type" data-i="${i}" data-k="aj-type-${i}">${optTypes(l.type)}</select></label>
@@ -44,12 +44,14 @@ function ajTotal(o) {
   return `<b>${pluriel(totBt(pleines), "bouteille")} · ${pluriel(totCartons(pleines), "carton")}</b> · ${enPalette(pleines) ? "palette" : "vrac"}`;
 }
 function ajContenu() {
+  if (ui.aj.brouillon) return panneauEtc();
   const a = ui.aj, o = ajCommande(), clients = actifs("clients").slice().sort((x, y) => x.nom.localeCompare(y.nom));
   const champ = (k, lib, val, plus = "") => `<label class="aj-c">${lib}<input data-aj="${k}" data-k="aj-${k}" value="${esc(val)}" ${plus}></label>`;
   return `<h3>Ajouter une commande</h3>
     <div class="aj-tete">${a.nouveau ? `<div class="aj-nv">${champ("nom", "Nom du client", a.nom, 'type="text" autocomplete="off"')}<label class="aj-c">Adresse${champAdresse('data-aj="adr" data-k="aj-adr"', a.adr)}</label></div>` : `<label class="aj-c">Client<select data-aj="client" data-k="aj-client"><option value="" disabled ${a.client ? "" : "selected"}>Choisir le client</option>${clients.map(c => `<option value="${esc(c.id)}" ${c.id === a.client ? "selected" : ""}>${esc(c.nom)} — ${esc(c.ville)}</option>`).join("")}</select></label>`}
       <button type="button" class="btn" data-act="ajnv">${a.nouveau ? "Client existant" : "Nouveau client"}</button>${champ("date", "Pour le", a.date, 'type="date"')}</div>
     ${ajAdresse()}
+    <div class="aj-exp"><label class="cx"><input type="checkbox" data-aj="export" data-k="aj-export" ${a.export ? "checked" : ""}> Export</label><button type="button" class="btn" data-act="etcouvrir">Étiquettes cartons${a.etc.length ? ` · ${a.etc.length}` : ""}</button></div>
     <div class="aj-lignes"><div class="aj-titres" aria-hidden="true"><span>Vin</span><span>Habillage</span><span>Bouteilles</span><span>Type de carton</span><span>Impression carton</span><span>Cartons</span></div>${o.lignes.map((l, i) => ajLigne(o, l, i)).join("")}</div>
     <button type="button" class="btn" data-act="ajplus">+ Ajouter un vin</button>
     <div class="aj-bas2"><label class="aj-c"><span class="aj-ic">${ico("enl", 22)} Transport</span><select data-aj="transp" data-k="aj-transp">${actifs("transp", "").map(t => `<option ${t.nom === a.transp ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></label>${champ("via", "À livrer chez (groupage)", a.via, `type="text" placeholder="Seulement si ce n'est pas chez le client"`)}</div>
@@ -89,12 +91,12 @@ function ajCreer() {
     else if (adresse) { const deja = l.find(x => adrTxt(x).toLowerCase() === adrTxt(adresse).toLowerCase()); if (deja) adresse = deja; else emit("par", { liste: "clients", fiche: { id: client, nom: fiche.nom, ville: (l[0] || adresse).ville, adresses: [...l, adresse] } }); }
   }
   const oid = "o" + uid();
-  emit("order_create", { order: { id: oid, client, souhaitee: a.date, lignes: o.lignes, notes: a.notes.trim(), transp: a.transp, via: a.via.trim(), ...(adresse ? { adresse } : {}), statut: "etiquetage" } });
+  emit("order_create", { order: { id: oid, client, souhaitee: a.date, lignes: o.lignes, notes: a.notes.trim(), transp: a.transp, via: a.via.trim(), ...(adresse ? { adresse } : {}), statut: "etiquetage", ...(a.export ? { export: true } : {}), ...(a.etc.length ? { etc: a.etc } : {}) } });
   ui.aj = null; ui.pcTab = "cmd"; ui.filtre = "actives"; ui.order = oid; render(true); toast("Commande envoyée à l'étiquetage");
 }
 const ajMaj = el => {
   const k = el.dataset.aj, a = ui.aj; if (!k || !a) return false;
-  if (el.dataset.i !== undefined) a.lignes[+el.dataset.i][k] = el.value; else a[k] = el.value;
+  if (el.dataset.i !== undefined) a.lignes[+el.dataset.i][k] = el.value; else a[k] = el.type === "checkbox" ? el.checked : el.value;
   return true;
 };
 /* Pendant la frappe, seuls le nombre de cartons, le stock et le total bougent */
