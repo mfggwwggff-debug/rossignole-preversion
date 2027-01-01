@@ -50,7 +50,9 @@ document.addEventListener("click", e => {
 
 /* ---------- Box et personnes, à l'étiquetage */
 const nn = n => String(n).padStart(2, "0");
-const boxTxtCourt = l => { const m = new Map(); (l.box || []).forEach(b => { const [num, n] = b.split("/"); if (!m.has(num)) m.set(num, []); m.get(num).push(nn(n)); }); return [...m].map(([num, ns]) => ({ num, ns: ns.sort() })); };
+/* « numéro de mise/numéro de box » : le numéro de mise est tapé à la main et peut contenir une barre */
+const deBox = b => { const k = b.lastIndexOf("/"); return [b.slice(0, k), b.slice(k + 1)]; };
+const boxTxtCourt = l => { const m = new Map(); (l.box || []).forEach(b => { const [num, n] = deBox(b); if (!m.has(num)) m.set(num, []); m.get(num).push(nn(n)); }); return [...m].map(([num, ns]) => ({ num, ns: ns.sort() })); };
 /* Initiales : la première lettre ; deux personnes qui commencent pareil gardent le début de leur nom (KMou, KMon) */
 const etiqueteurs = garde => [...new Set([...Domaine.personnes().filter(p => p.actif && p.droit !== "Consultation" && p.apps.includes("commandes")).map(p => p.nom), ...(garde || [])])];
 const courtes = n => { const m = n.split(/[\s-]+/).filter(Boolean); return m.map(x => x[0].toUpperCase()).join(""); };
@@ -67,12 +69,12 @@ function tracePanneau(o, x) {
   const [id, i, k] = (ui.pan || "").split(":"); if (id !== o.id || +i !== x.i) return "";
   const l = x.l, cx = (k, v, txt) => `<button type="button" role="checkbox" aria-checked="${(l[k] || []).includes(v)}" data-act="tcoche" data-id="${o.id}" data-i="${x.i}" data-k="${k}" data-v="${esc(v)}">${txt}</button>`;
   if (k === "qui") return `<div class="tb-pan">${etiqueteurs(l.qui).map(n => cx("qui", n, `<b>${esc(initiales(n))}</b> ${esc(n)}`)).join("")}</div>`;
-  const mises = misesDe(S, l.cuvee).filter(m => m.box > 0 || (l.box || []).some(b => b.startsWith(m.num + "/")));
-  return `<div class="tb-pan">${mises.map(m => `<div class="tb-pm"><span>Mise <b>${esc(m.num)}</b><small>${fmtD(m.date).replace(/^\S+\s/, "")}</small></span>${Array.from({ length: Math.max(m.box || 0, ...(l.box || []).filter(b => b.startsWith(m.num + "/")).map(b => +b.split("/")[1])) }, (_, n) => cx("box", `${m.num}/${n + 1}`, nn(n + 1))).join("")}</div>`).join("") || `<p>Aucun box connu pour ce vin : leur nombre se note dans Cave, à la mise en bouteille.</p>`}</div>`;
+  const mises = misesDe(S, l.cuvee).filter(m => m.box > 0 || (l.box || []).some(b => deBox(b)[0] === m.num));
+  return `<div class="tb-pan">${mises.map(m => `<div class="tb-pm"><span>Mise <b>${esc(m.num)}</b><small>${fmtD(m.date).replace(/^\S+\s/, "")}</small></span>${Array.from({ length: Math.max(m.box || 0, ...(l.box || []).filter(b => deBox(b)[0] === m.num).map(b => +deBox(b)[1])) }, (_, n) => cx("box", `${m.num}/${n + 1}`, nn(n + 1))).join("")}</div>`).join("") || `<p>Aucun box connu pour ce vin : leur nombre se note dans Cave, à la mise en bouteille.</p>`}</div>`;
 }
 /* Ce qui arrive par le canal : des textes courts, et les mises suivent les box cochés */
 function noterTrace(l, patch) {
-  if ("box" in patch) { l.box = (Array.isArray(patch.box) ? patch.box : []).map(String).filter(b => /^[^/]{1,20}\/\d{1,3}$/.test(b)).slice(0, 60); const m = [...new Set(l.box.map(b => b.split("/")[0]))]; if (m.length) l.mises = m; }
+  if ("box" in patch) { l.box = (Array.isArray(patch.box) ? patch.box : []).map(String).filter(b => /^.{1,40}\/\d{1,3}$/.test(b)).slice(0, 60); const m = [...new Set(l.box.map(b => deBox(b)[0]))]; if (m.length) l.mises = m; }
   if ("qui" in patch) l.qui = (Array.isArray(patch.qui) ? patch.qui : []).map(n => String(n).slice(0, 30)).slice(0, 12);
 }
 

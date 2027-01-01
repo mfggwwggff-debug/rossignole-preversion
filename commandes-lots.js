@@ -37,7 +37,7 @@ function recevoirMise(S, p, t) {
 function publierResume() {
   const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [], ...((l.box || []).length ? { box: l.box } : {}) })) }));
   /* Tous les box notés, même pour les commandes sans numéro de lot */
-  const box = S.orders.filter(o => o.statut !== "annulee").flatMap(o => o.lignes.flatMap(l => (l.box || []).map(b => ({ mise: b.split("/")[0], n: +b.split("/")[1], commande: o.num, client: cli(o.client).nom }))));
+  const box = S.orders.filter(o => o.statut !== "annulee").flatMap(o => o.lignes.flatMap(l => (l.box || []).map(b => ({ mise: deBox(b)[0], n: +deBox(b)[1], commande: o.num, client: cli(o.client).nom }))));
   const n = (...s) => S.orders.filter(o => s.includes(o.statut)).length; const resume = { averifier: n("nouvelle"), etiquetage: n("etiquetage", "encours"), pretes: n("prete"), enlevement: n("enlevement") };
   const t = JSON.stringify([lots, resume, box]); if (t !== publierResume.t) { publierResume.t = t; Domaine.modifier(d => { d.lots = lots; d.resume = resume; d.box = box; }); }
 }
