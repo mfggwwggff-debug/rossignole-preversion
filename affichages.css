@@ -199,8 +199,6 @@ body.tag #suite, body.tag .m-tab { display: none !important; } body.tag { paddin
 .stock-tab .sk-autre { width: 100%; } .sk-act { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .stock-tab .sk-act input[type="date"] { width: 150px; } .stock-tab .sk-act select { width: 170px; } .stock-tab .sk-act [name="a-texte"] { flex: 1 1 180px; width: auto; }
 @media (max-width: 760px) { .sk-detail:not([hidden]) { display: block; } .sk-detail > td { display: block; } }
 .ec-tri { display: flex; flex-wrap: wrap; gap: 8px; } .ec-tri button { min-height: 52px; padding: 0 16px; font-size: 18px; } .ec-tri button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--fond); }
-.ec-liste-act p { margin: 0; padding: 12px 0; border-top: 1px solid var(--trait); font-size: 20px; line-height: 27px; } .ec-liste-act span { color: var(--encre-2); }
-.ec.tg .ec-tri button { min-height: 44px; font-size: 16px; } .ec.tg .ec-liste-act p { font-size: 16px; line-height: 22px; }
 /* Sur tablette, le volet des origines reste à la largeur de l'écran quand le tableau défile */
 @media (max-width: 1180px) { .sk-blocs { position: sticky; left: 0; box-sizing: border-box; width: calc(100vw - 320px); } }
 @media (max-width: 820px) { .sk-blocs { width: calc(100vw - 44px); } }

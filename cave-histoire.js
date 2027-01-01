@@ -46,17 +46,22 @@ function schemaEh(c, e, dates) {
     ${sources.map((s, i) => boite(XS, place(sources.length, i), LS, hb, s.de ? `${cuveParId(s.de) && cuveParId(s.de).genre ? "" : "Cuve "}${esc(nomCuve(s.de))}${ailleurs(s.de)}` : s.direct ? "Entré directement" : `${s.n} autres cuves`, sousS(s), s.direct ? "direct" : "")).join("")}
     ${boite(XM, H / 2, LM, Math.min(170, H), `Cuve ${esc(c.nom)}`, `${hl(e.vol)}${c.cap ? ` sur ${nb(c.cap)}` : ""}${e.etat ? `<br>${esc(e.etat)}` : ""}`, "moi")}${pastilles}</div>`;
 }
+/* Boutons de tri de l'historique des actions (demande du 01/01/2027) : seuls les types présents sont proposés */
+const GENRES_EH = { mesure: "Mesures", apport: "Apports", transfert: "Transferts", assemblage: "Assemblages", entree: "Entrées", sortie: "Sorties", etat: "États", avant: "Avant le logiciel" };
 function histoireEc(c) {
   const e = ETAT.E[c.id], ids = new Set(e.hist), ops = S.operations.filter(o => ids.has(o.id) && o.statut === "actif").sort(ordreOps), dates = vendangesEh(ops);
   const compo = Object.entries(e.compo).filter(([, v]) => v > .005).sort((a, b) => b[1] - a[1]), tot = compo.reduce((a, [, v]) => a + v, 0) || 1;
   const ligne = o => `<div class="eh-op ${o.type === "entree" && o.apport ? "vendange" : o.type}"><span>${jourEh(o.date)}</span><div><b>${o.type === "entree" && o.apport ? "Vendange" : TYPES[o.type]}</b><p>${resumeOp(o)}</p><small>${[o.qui && esc(o.qui), o.note && esc(o.note)].filter(Boolean).join(" · ")}</small></div></div>`;
+  const avant = ops.flatMap(o => o.avant || []).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const genres = Object.keys(GENRES_EH).filter(g => g === "avant" ? avant.length : ops.some(o => o.type === g)), filtre = genres.includes(EC.filtre) ? EC.filtre : "";
   return `<header class="ec-tete"><h1>Cuve ${esc(c.nom)}, l'histoire du vin</h1><span>${esc([nomVin(e), partsAns(e) || (codeAn(e) ? "" : e.mill)].filter(Boolean).join(" · "))}</span>${boutonEc("fiche", "", "Fermer ×")}</header>
   <div class="eh-corps" style="${styleVin(e)};--vin:${(VINS[e.couleur] || ["#BDB6A9"])[0]}"><section class="eh-g"><h3>Historique du vin</h3>${schemaEh(c, e, dates)}
     <div class="eh-titre"><h3>Au total, par parcelle</h3><div role="group" aria-label="Affichage">${boutonEc("graphique", "", ICONE_BARRE, !EC.carte, 'aria-label="Graphique" title="Graphique"')}${boutonEc("carte", "", ICONE_CARTE, !!EC.carte, 'aria-label="Carte" title="Carte"')}</div></div>
     ${EC.carte ? `<div id="eh-carte"></div><p class="eh-hors" id="eh-hors" hidden></p>` : `<div class="eh-barre">${compo.map(([, v], i) => `<i style="width:${v / tot * 100}%;opacity:${1 - (i % 4) * .2}"></i>`).join("")}</div>`}
     <div class="eh-leg">${compo.slice(0, 10).map(([o, v]) => `<p><b>${pcEh(v / tot)}</b>${esc(o)} <span>${hl(r2(v))}</span></p>`).join("")}${compo.length > 10 ? `<p><span>${compo.length - 10} autres origines</span></p>` : ""}</div></section>
   <aside class="eh-d"><h3>Densité et température</h3><div class="eh-courbe">${courbe(mesuresEc(e), 440, 190)}</div>
-    <h3>Historique des actions</h3><div class="eh-liste">${ops.slice().reverse().map(ligne).join("")}${ops.flatMap(o => o.avant || []).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(a => `<div class="eh-op avant"><span>${dateAvant(a)}</span><div><b>Avant le logiciel</b><p>${texteAvant(a)}</p></div></div>`).join("") || (ops.length ? "" : "<p>Rien de noté.</p>")}</div></aside></div>`;
+    <h3>Historique des actions</h3><div class="ec-tri" role="group" aria-label="Type d'action">${boutonEc("filtre", "", "Tout", !filtre)}${genres.map(g => boutonEc("filtre", g, GENRES_EH[g], filtre === g)).join("")}</div>
+    <div class="eh-liste">${ops.slice().reverse().filter(o => !filtre || o.type === filtre).map(ligne).join("")}${!filtre || filtre === "avant" ? avant.map(a => `<div class="eh-op avant"><span>${dateAvant(a)}</span><div><b>Avant le logiciel</b><p>${texteAvant(a)}</p></div></div>`).join("") : ""}${ops.length || avant.length ? "" : "<p>Rien de noté.</p>"}</div></aside></div>`;
 }
 
 /* ---------- La carte des parcelles d'où vient le vin. Les contours sont ceux de Vigne ; la photo aérienne (IGN) demande internet,

@@ -69,21 +69,7 @@ function ficheEc(c) {
   <div class="ec-vol"><b>${p ? hl(e.vol) : c.cap ? hl(c.cap) : ""}</b><span>${p ? `${c.cap ? `sur ${hl(c.cap)}` : ""}` : "de place"}</span></div>${p && e.etat ? `<p class="ec-etat" style="${styleVin(e)}">${esc(e.etat)}</p>` : ""}${mq ? `<p class="ec-mq">Il manque ${hl(mq)} pour que la cuve soit pleine.</p>` : ""}
   ${m ? `<div class="ec-m"><p>${m.densite ? `<b>${nb(m.densite, 1)}</b> de densité` : ""}${num(m.temp) !== null ? `${m.densite ? ", " : ""}<b>${nb(m.temp, 1)} °C</b>` : ""}</p><p>Mesuré ${quandEc(m)}${m.qui ? ` par ${esc(m.qui)}` : ""}${venueDe(c, m)} ${boutonEc("corriger", m.id, "Modifier", undefined, 'class="ec-mod"')}</p>${mes.length > 1 ? courbe(mes, 440, mq ? 150 : e.nom ? 200 : 230) : ""}</div>` : p ? `<p class="ec-ok">Aucune mesure pour ce vin.</p>` : ""}
   ${p ? ajoutEc(e) : ""}
-  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}${boutonEc("actions", "", "Liste des actions", undefined, 'class="large"')}</div>`;
-}
-/* Tout ce qui a été fait sur une cuve, avec un tri par type. Ce qui a été noté avant le logiciel suit le vin. */
-const GENRES = { mesure: "Mesures", apport: "Apports", transfert: "Transferts", assemblage: "Assemblages", entree: "Entrées", sortie: "Sorties", etat: "États", avant: "Avant le logiciel" };
-function actionsCuve(c) {
-  const e = ETAT.E[c.id], ops = S.operations.filter(o => o.statut === "actif" && cuvesOp(o).includes(c.id)).sort(ordreOps).reverse();
-  const suit = S.operations.filter(o => o.statut === "actif" && o.avant && (e.vol > 0 ? e.hist.includes(o.id) : o.cuve === c.id));
-  return [...ops.map(o => ({ genre: o.type, titre: TYPES[o.type], quand: `${dateC(o.date)}${o.qui ? `, ${esc(o.qui)}` : ""}`, texte: resumeOp(o) })),
-    ...suit.flatMap(o => o.avant).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(a => ({ genre: "avant", titre: "Avant le logiciel", quand: dateAvant(a), texte: texteAvant(a) }))];
-}
-function actionsEc(c) {
-  const l = actionsCuve(c), la = Object.keys(GENRES).filter(g => l.some(x => x.genre === g)), f = la.includes(EC.filtre) ? EC.filtre : "", vu = l.filter(x => !f || x.genre === f);
-  return `<header><div><h2>Actions, cuve ${esc(c.nom)}</h2><p>${ETAT.E[c.id].vol > 0 ? esc(nomVin(ETAT.E[c.id])) : "Vide"}</p></div>${boutonEc("fiche", "", "×", undefined, 'class="x" aria-label="Revenir à la cuve"')}</header>
-  <div class="ec-tri" role="group" aria-label="Type d'action">${boutonEc("filtre", "", `Tout (${l.length})`, !f)}${la.map(g => boutonEc("filtre", g, GENRES[g], f === g)).join("")}</div>
-  <div class="ec-liste-act">${vu.map(x => `<p><b>${esc(x.titre)}</b> <span>${x.quand}</span><br>${x.texte}</p>`).join("") || "<p>Rien de noté sur cette cuve.</p>"}</div>`;
+  <div class="ec-act">${p ? boutonEc("noter", "", "Noter une mesure", undefined, 'class="p"') + boutonEc("etats", "", avantCuvee(e.etat) ? "État et nom" : "État et cuvée") + boutonEc("saisir", "transfert", "Transférer") + boutonEc("saisir", "apport", "Ajouter un produit", undefined, 'class="large"') : boutonEc("saisir", "transfert", "Recevoir un transfert", undefined, 'class="p"')}</div>`;
 }
 /* Le dernier produit ajouté à ce vin dans cette cuve, avec de quoi le corriger */
 function ajoutEc(e) {
@@ -126,7 +112,7 @@ let minuteurEc = null;
 function rendreEcran() {
   S.app = "S"; const c = EC.sel && cuveParId(EC.sel), avis = ui.flash.splice(0).slice(-1)[0], d = new Date();
   /* Les panneaux sont empilés : « À regarder », la fiche par-dessus, puis la mesure ou l'état. Fermer découvre celui du dessous. */
-  const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "apport" ? [apportEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : c && EC.mode === "actions" ? [actionsEc(c)] : [])], avant = avantEc();
+  const volets = [reposEc(), ...(c ? [ficheEc(c)] : []), ...(c && EC.mode === "mesure" ? [mesureEc(c)] : c && EC.mode === "apport" ? [apportEc(c)] : c && EC.mode === "etat" && ETAT.E[c.id].vol > 0 ? [etatEc(c)] : [])], avant = avantEc();
   if (c && EC.mode === "histoire" && ETAT.E[c.id].vol > 0) { document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec eh">${histoireEc(c)}</div></div>`; dessinerCarte(c); return; }
   document.getElementById("app").innerHTML = `<div class="sc-fond"><div class="sc ec${EC.edit ? " edit" : ""}"><header class="ec-tete"><h1>Cuverie de Sancerre</h1><span id="ec-h">${JOURS[d.getDay()]} ${dateC(auj())}, ${heure(heureAct())}</span><nav>${affichage() ? '<a href="./#ecran">Changer d\'écran</a>' : `<a href="${lien("cuverie")}">Quitter cet écran</a>`}</nav></header>
     <main>${EC.edit ? barreEdition() : `<nav aria-label="Emplacement">${Object.keys(LIEUX_EC).map(l => boutonEc("lieu", l, l, EC.lieu === l)).join("")}<div class="ec-vue" role="group" aria-label="Affichage">${boutonEc("vue", "liste", "Liste", EC.vue === "liste")}${boutonEc("vue", "plan", "Plan", EC.vue === "plan")}</div></nav>`}<div class="ec-scene" data-lieu="${esc(EC.lieu)}" data-vue="${EC.vue}">${EC.vue === "plan" ? planEc() : listeEc()}</div></main>
@@ -196,8 +182,8 @@ document.addEventListener("click", ev => {
   if (a === "lieu") Object.assign(EC, { lieu: v, sel: null }); else if (a === "vue") EC.vue = v;
   else if (a === "cuve") Object.assign(EC, { sel: v, mode: "fiche", densite: "", temp: "" });
   else if (a === "aller") Object.assign(EC, { sel: v, mode: "fiche", lieu: Object.keys(LIEUX_EC).find(k => LIEUX_EC[k] === cuveParId(v).loc) || EC.lieu });
-  else if (a === "histoire") Object.assign(EC, { mode: "histoire", carte: false }); else if (a === "carte") EC.carte = true; else if (a === "graphique") EC.carte = false; else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
-  else if (a === "actions") Object.assign(EC, { mode: "actions", filtre: "" }); else if (a === "filtre") EC.filtre = v;
+  else if (a === "histoire") Object.assign(EC, { mode: "histoire", carte: false, filtre: "" }); else if (a === "carte") EC.carte = true; else if (a === "graphique") EC.carte = false; else if (a === "fermer") EC.sel = null; else if (a === "fiche") EC.mode = "fiche";
+  else if (a === "filtre") EC.filtre = v;
   else if (a === "noter") Object.assign(EC, { mode: "mesure", champ: "densite", densite: "", temp: "", corrige: null, neuf: {} });
   else if (a === "corriger") {
     const o = S.operations.find(x => x.id === +v), t = x => x === null || x === undefined ? "" : String(x).replace(".", ",");

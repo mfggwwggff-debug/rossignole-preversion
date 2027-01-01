@@ -38,7 +38,7 @@ function rendreTag(q) {
     const e = ETAT.E[c.id];
     if (EC.mode === "etat" && !(e.vol > 0)) EC.mode = "fiche";
     const dernieres = S.operations.filter(o => o.statut === "actif" && cuvesOp(o).includes(c.id)).sort(ordreOps).slice(-4).reverse();
-    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "apport" ? apportEc(c) : EC.mode === "etat" ? etatEc(c) : EC.mode === "actions" ? actionsEc(c) : `${ficheEc(c)}
+    corps = `<div class="ec-f">${EC.mode === "mesure" ? mesureEc(c) : EC.mode === "apport" ? apportEc(c) : EC.mode === "etat" ? etatEc(c) : `${ficheEc(c)}
       <section class="tg-hist"><h3>Dernières opérations</h3>${dernieres.map(o => `<p><b>${esc(TYPES[o.type])}</b> <span>${dateC(o.date)}${o.qui ? `, ${esc(o.qui)}` : ""}</span><br>${resumeOp(o)}</p>`).join("") || "<p>Aucune.</p>"}</section>`}</div>`;
   }
   const vue = !c || TG.changer ? TG.choix ? "confirme" : "choix-" + TG.app : EC.mode, avant = TG.vue; TG.vue = vue;
