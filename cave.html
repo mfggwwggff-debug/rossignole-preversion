@@ -1480,7 +1480,7 @@ function vReferentiels(q) {
 let finImpression = () => {};
 function imprimer(html, nom) {
   let el = document.getElementById("impression"); if (!el) { el = document.createElement("div"); el.id = "impression"; document.body.appendChild(el); }
-  el.innerHTML = html; document.body.classList.add("en-impression");
+  el.innerHTML = html; if (SANS_IMPRESSION) { document.body.classList.remove("en-impression"); montrerPdf(el, nom); return; } document.body.classList.add("en-impression");
   /* La feuille reste prête jusqu'au geste suivant : sur iPad et iPhone, l'impression rend la main avant que la page soit lue,
      et « afterprint » arrive trop tôt. Elle ne se voit pas à l'écran. */
   finImpression(); const titre = document.title; if (nom) document.title = nom.replace(/[\\/:*?"<>|]+/g, " ").trim(); /* le nom proposé pour le PDF */
@@ -1510,7 +1510,7 @@ document.addEventListener("click", ev => {
   else if (a === "essai-vers-repartition") { const x = S.essais.find(y => y.id === +b.dataset.id); const bb = brouillon(); bb.nom = x.nom; const re = calcEssai(x.lignes, 0, x.voulu); bb.sources = x.lignes.map((l, i) => ({ cuve: l.cuve, vol: x.voulu || x.lignes.some(y => y.pct) ? r2(re.parts[i].vol) : l.vol ?? null })); sauver(); flash("Cuves de l'essai reprises comme origine : choisissez les cuves de destination."); aller("assemblage"); }
   else if (a === "dupliquer-essai") { const x = S.essais.find(y => y.id === +b.dataset.id); const n = { ...JSON.parse(JSON.stringify(x)), id: nouvelId(S.essais), nom: x.nom + " (copie)", date: auj() }; S.essais.push(n); sauver(); aller("essais", { id: n.id }); }
   else if (a === "supprimer-essai") { if (confirm("Supprimer cet essai ?")) { S.essais = S.essais.filter(y => y.id !== +b.dataset.id); sauver(); flash("Essai supprimé."); aller("essais"); } }
-  else if (a === "imprimer-fiche") { imprimer(document.querySelector(".feuille").innerHTML); }
+  else if (a === "imprimer-fiche") { imprimer(document.querySelector(".feuille").innerHTML, `Fiche ${FICHES[b.dataset.fiche].titre}`); }
   else if (a === "imprimer-outils") { window.print(); }
   else if (a === "suppr-liste") { const { l, v } = b.dataset; if (l === "op") Domaine.opBascule(v); else { S.listes[l].splice(S.listes[l].indexOf(v), 1); sauver(); flash(`${esc(v)} n'est plus proposé. Le journal ne change pas.`); aller("referentiels", { o: "listes" }); return; } rendre(); }
   else if (a === "xlsx-degres") exporterDegres();
@@ -1627,7 +1627,7 @@ document.addEventListener("submit", ev => {
 Domaine.naviguer(() => rendre());
 </script>
 <script src="cave-mises.js"></script>
-<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-plan-edit.js"></script><script src="cave-histoire.js"></script><link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="contours-vigne.js"></script><script src="donnees-vigne.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script><script src="cave-stock.js"></script>
+<script src="cave-assemblage.js"></script><script src="cave-chai.js"></script><script src="cave-plan.js"></script><script src="cave-ecran.js"></script><script src="cave-plan-edit.js"></script><script src="cave-histoire.js"></script><link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="contours-vigne.js"></script><script src="donnees-vigne.js"></script><script src="cave-tags.js"></script><script src="cave-degres.js"></script><script src="cave-stock.js"></script><script src="cave-pdf.js"></script>
 <script>
 init(); brancherPartage(); rendre();
 
