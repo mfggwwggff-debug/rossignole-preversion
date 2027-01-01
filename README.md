@@ -32,5 +32,5 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Export, étiquettes cartons (une face, 4 places), fiche « i », box et initiales à l'étiquetage (`commandes-fiche.js`). Étiquettes de `img/etiquettes/` : exemples, remplacés par les photos ajoutées dans Habillages.
 - Box : Cave note leur nombre à la mise ; l'étiquetage coche ceux utilisés ; la recherche par mise les liste.
 - Box vides : bouton « Box vide » dans le panneau des box (étape 2), défaisable ; la commande et la recherche par lot gardent le box (`commandes-archives.js`).
-- Archives : une commande enlevée quitte les listes 7 jours après, rangée par semaine de l'année (semaine ISO), export Excel par semaine ou par année.
+- Archives : une commande envoyée ou annulée quitte les listes 7 jours après, deux onglets, rangée par semaine d'envoi ou d'annulation (semaine ISO ; jour d'envoi demandé avec « Enlevée »), export Excel par semaine ou par année.
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.

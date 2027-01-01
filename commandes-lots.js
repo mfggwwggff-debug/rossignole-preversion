@@ -35,7 +35,7 @@ function recevoirMise(S, p, t) {
 }
 /* L'accueil et la recherche par lot lisent ce résumé */
 function publierResume() {
-  const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [], ...((l.box || []).length ? { box: l.box } : {}) })) }));
+  const lots = S.orders.filter(o => o.lot && o.statut !== "annulee").map(o => ({ num: o.lot.num, commande: o.num, client: cli(o.client).nom, date: o.statut === "expediee" ? jourEnl(o) : o.enl ? o.enl.date : o.souhaitee, lignes: o.lignes.map(l => ({ cuvee: cuv(l.cuvee).nom + " " + cuv(l.cuvee).mill, qte: alloc(l), mises: l.mises || [], ...((l.box || []).length ? { box: l.box } : {}) })) }));
   /* Tous les box notés, même pour les commandes sans numéro de lot */
   const box = S.orders.filter(o => o.statut !== "annulee").flatMap(o => o.lignes.flatMap(l => (l.box || []).map(b => ({ mise: deBox(b)[0], n: +deBox(b)[1], commande: o.num, client: cli(o.client).nom }))));
   const n = (...s) => S.orders.filter(o => s.includes(o.statut)).length; const resume = { averifier: n("nouvelle"), etiquetage: n("etiquetage", "encours"), pretes: n("prete"), enlevement: n("enlevement") };

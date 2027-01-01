@@ -157,7 +157,7 @@
   if (APP === "commandes") document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b || !mq.matches) return; const a = b.dataset.act;
     if (["order", "arch", "mail", "hab", "imp", "impcreer", "par", "goorder", "mkorder"].includes(a)) { corps.classList.add("m-det"); setTimeout(passer, 0); }
-    if (["filtre", "pctab", "parl"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
+    if (["filtre", "pctab", "archong", "parl"].includes(a)) { corps.classList.remove("m-det"); setTimeout(passer, 0); }
   });
   /* Bandeaux d'onglets : ils gardent leur place d'un écran à l'autre, puis glissent pour centrer l'onglet choisi */
   const BANDES = {};

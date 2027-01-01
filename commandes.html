@@ -351,8 +351,8 @@ function SEED() {
     transp: [{ id: "x1", nom: "DSV" }, { id: "x2", nom: "Enlèvement par le client" }],
     mails: [],
     orders: [
-      /* Commandes déjà enlevées, pour montrer les archives : il y a 3, 9, 16 et 17 jours */
-      ...[["a1", 1037, "k3", 17, [L("c5", "h5", 48, 6, true, true, true, 8)], "", {}], ["a2", 1038, "k2", 16, [{ ...L("c6", "h4", 360, 12, true, true, true, 30), mises: ["M26-01"], box: ["M26-01/1"] }], "L26-019", {}], ["a3", 1039, "k5", 9, [{ ...L("c1", "h2", 300, 12, true, true, true, 25), mises: ["M26-02"], box: ["M26-02/1"] }, L("c4", "h2", 60, 12, true, true, true, 5)], "L26-020", { export: true }], ["a4", 1040, "k4", 3, [L("c1", "h1", 36, 6, true, true, true, 6)], "", {}]]
+      /* Commandes déjà enlevées, pour montrer les archives : il y a 3, 9, 16 et 17 jours, une annulée il y a 12 jours */
+      ...[["a1", 1037, "k3", 17, [L("c5", "h5", 48, 6, true, true, true, 8)], "", {}], ["a2", 1038, "k2", 16, [{ ...L("c6", "h4", 360, 12, true, true, true, 30), mises: ["M26-01"], box: ["M26-01/1"] }], "L26-019", {}], ["a3", 1039, "k5", 9, [{ ...L("c1", "h2", 300, 12, true, true, true, 25), mises: ["M26-02"], box: ["M26-02/1"] }, L("c4", "h2", 60, 12, true, true, true, 5)], "L26-020", { export: true }], ["a5", 1036, "k6", 12, [L("c1", "h1", 12, 6)], "", { statut: "annulee", colis: 0, enl: null, parti: null, annuleeT: ago(1440 * 12), hist: [{ t: ago(1440 * 12), txt: "Commande annulée" }] }], ["a4", 1040, "k4", 3, [L("c1", "h1", 36, 6, true, true, true, 6)], "", {}]]
         .map(([id, num, k, j, l, lot, x]) => mkOrder(id, num, k, "expediee", plusJ(-j), ago(1440 * (j + 6)), l, "", { colis: l.reduce((a, y) => a + y.faits, 0), parti: ago(1440 * j), enl: { tr: "DSV", date: plusJ(-j), ref: "" }, ...(lot ? { lot: { num: lot, t: ago(1440 * (j + 4)) } } : {}), ...x })),
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) }, export: true, etc: [{ s: "etq", pos: 0 }, { s: "fragile", pos: 1 }, { s: "import", pos: 2 }, { s: "haut", pos: 3 }] }),
@@ -437,7 +437,7 @@ function apply(S, e) {
     case "hab_save": { const h = S.habs.find(x => x.id === p.hab.id); if (h) Object.assign(h, p.hab); else S.habs.push({ ...p.hab }); S.log.push({ t: e.t, txt: "Habillage enregistré : " + p.hab.nom }); break; }
     case "imp_save": { if (!p.imp || !p.imp.id) break; const x = S.imps.find(y => y.id === p.imp.id); if (x) Object.assign(x, p.imp); else S.imps.push({ ...p.imp }); S.log.push({ t: e.t, txt: "Impression carton enregistrée : " + p.imp.nom }); break; }
     case "statut": if (o) {
-      const from = o.statut; o.statut = p.statut; if (p.statut === "expediee" && from !== "expediee") o.parti = e.t;
+      const from = o.statut; o.statut = p.statut; if (p.statut === "expediee" && from !== "expediee") { o.parti = e.t; o.envoi = jourValide(p.envoi || (o.enl || {}).date, e.t); } if (p.statut === "annulee" && from !== "annulee") o.annuleeT = e.t;
       if (p.statut === "prete") o.lignes.forEach(l => { const x = impDe(o, l); if (l.imp === undefined && x) l.imp = x.id; }); // une commande prête garde son impression
       if (p.statut === "expediee" && from !== "expediee") o.lignes.forEach(l => { const c = S.cuvees.find(c => c.id === l.cuvee); if (c) c.stock = Math.max(0, c.stock - alloc(l)); });
       if (p.statut === "etiquetage" && !o.lot && totBt(o) >= S.reglages.lotMin) donnerLot(S, o, e.t);
@@ -871,8 +871,8 @@ function copy(t) {
 }
 function fallbackCopy(t, done) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
 
-function mailModal(title, to, subject, body, confirmLabel, onConfirm) {
-  modal(`<h3>${esc(title)}</h3>
+function mailModal(title, to, subject, body, confirmLabel, onConfirm, avant = "") {
+  modal(`<h3>${esc(title)}</h3>${avant}
     <label>À</label><input type="text" value="${esc(to)}" readonly style="width:100%">
     <label>Objet</label><input type="text" id="mSubj" value="${esc(subject)}" style="width:100%">
     <label>Message</label><textarea id="mBody" rows="12">${esc(body)}</textarea>
@@ -901,7 +901,7 @@ document.addEventListener("click", e => {
     case "view": setView(v); break;
     case "copy": copy(b.dataset.txt); break;
     case "pctab": ui.pcTab = v; render(true); break;
-    case "goorder": if (ord(id) && estArchivee(ord(id))) { const s = semaineDe(jourEnl(ord(id))); ui.pcTab = "arch"; ui.arch = id; ui.archAn = s.an; ui.archSem = { [`${s.an}-${nn(s.n)}`]: true }; render(true); break; } ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
+    case "goorder": if (ord(id) && estArchivee(ord(id))) { const s = semaineDe(jourEnl(ord(id))); ui.pcTab = "arch"; ui.arch = id; ui.archOng = ord(id).statut; ui.archAn = s.an; ui.archSem = { [`${s.an}-${nn(s.n)}`]: true }; render(true); break; } ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
     case "filtre": ui.filtre = v; ui.order = null; render(true); break;
     case "order": ui.order = id; render(true); centrerCarte(); break;
     case "kvue": lsSet("rossi2-tableau", v); ui.order = null; render(true); break;
@@ -925,10 +925,13 @@ document.addEventListener("click", e => {
     case "dims": $("#mbox").classList.remove("large"); dimsModal(); break;
     case "pbok": emit("pb", { id, txt: null }); break;
     case "enl": enlModal(o); break;
-    case "ship": { const c = cli(o.client);
+    case "ship": { const c = cli(o.client); let jour = jourValide((o.enl || {}).date, Date.now());
       mailModal("Prévenir le client de l'expédition", c.email, `Votre commande n°${o.num} est en route`,
-        `Bonjour,\n\nVotre commande n°${o.num} a été remise au transporteur (${(o.enl?.tr || "").split(" — ")[0]}) le ${fmtD(o.enl?.date || TODAY())}${o.enl?.ref ? `, référence ${o.enl.ref}` : ""}.\n\n${lignesTxt(o, false)}\n\nSoit ${o.colis || totCartons(o)} colis${nbPal(o) ? ` sur ${nbPal(o)} palette(s)` : ""}.` + SIGN,
-        "Enlevée et client prévenu", () => { emit("mailout", { id, kind: "avis d'expédition" }); emit("statut", { id, statut: "expediee", txt: "Enlevée par le transporteur — client prévenu" }); }); break; }
+        `Bonjour,\n\nVotre commande n°${o.num} a été remise au transporteur (${(o.enl?.tr || "").split(" — ")[0]}) le ${fmtD(jour)}${o.enl?.ref ? `, référence ${o.enl.ref}` : ""}.\n\n${lignesTxt(o, false)}\n\nSoit ${o.colis || totCartons(o)} colis${nbPal(o) ? ` sur ${nbPal(o)} palette(s)` : ""}.` + SIGN,
+        "Enlevée et client prévenu", () => { emit("mailout", { id, kind: "avis d'expédition" }); emit("statut", { id, statut: "expediee", envoi: jour, txt: "Enlevée par le transporteur — client prévenu" }); },
+        `<label for="mEnvoi">Commande envoyée le</label><input type="date" id="mEnvoi" value="${jour}" max="${TODAY()}">`);
+      /* Le jour corrigé ici passe aussi dans le message, et c'est lui qui donne la semaine des archives */
+      $("#mEnvoi").onchange = e => { const neuf = e.target.value ? jourValide(e.target.value, Date.now()) : jour; e.target.value = neuf; $("#mBody").value = $("#mBody").value.replace(fmtD(jour), fmtD(neuf)); $("#mBody").oninput(); jour = neuf; }; break; }
     /* tablette : les autres gestes sont dans commandes-serie.js */
     case "torder": ui.tabOrder = id; render(true); window.scrollTo(0, 0); break;
     case "tcnt": { const l = o.lignes[i]; const n = nbCartons(l); const f = Math.max(0, Math.min(n, l.faits + (+v))), tout = f === n;
