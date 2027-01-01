@@ -315,6 +315,7 @@ body { margin: 0; }
 .apercu-fiche { padding: 20px var(--espace-7); overflow-x: auto; background: var(--fond-alt); border-bottom: 1px solid var(--trait); }
 .feuille { background: #fff; width: 277mm; min-height: 190mm; padding: 8mm; box-shadow: 0 1px 3px rgba(0,0,0,.12); margin: 0 auto; }
 .fiche-entete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border: 1.5px solid #1E1E1E; padding: 6px 10px; font-size: 13px; }
+.fiche-entete span:first-child { display: flex; align-items: center; gap: 10px; } .logo-fiche { width: 22mm; height: auto; }
 .fiche-entete strong { font-size: 20px; letter-spacing: 1px; }
 .fiche-entete span:last-child { text-align: right; }
 .fiche-sous { font-size: 11px; color: #4A4740; margin: 4px 0 8px; }
@@ -1352,8 +1353,10 @@ const FICHES = {
   "densites-futs": { titre: "Densités fûts", code: "", grille: "Fût" },
   densites: { titre: "Densités", code: "", grille: "Cuve" },
 };
+/* Le logo fait partie de la fiche : on le voit dès l'aperçu, pas seulement sur le papier */
+const LOGO_FICHE = `<img class="logo-fiche" src="img/logo.png" alt="Cherrier Frères">`;
 function htmlFiche(k, opt) {
-  const f = FICHES[k]; const ent = `<div class="fiche-entete"><span>HACCP</span><strong>${esc(f.titre.toUpperCase())}</strong><span>${esc(f.code)}</span></div><div class="fiche-sous">Cherrier Frères · ${esc(APP[S.app])} · campagne ${esc(S.campagne)}${opt.date ? ` · ${dateC(opt.date)}` : ""}</div>`;
+  const f = FICHES[k]; const ent = `<div class="fiche-entete"><span>${LOGO_FICHE}HACCP</span><strong>${esc(f.titre.toUpperCase())}</strong><span>${esc(f.code)}</span></div><div class="fiche-sous">Cherrier Frères · ${esc(APP[S.app])} · campagne ${esc(S.campagne)}${opt.date ? ` · ${dateC(opt.date)}` : ""}</div>`;
   const vides = (n, c) => Array.from({ length: n }, () => `<tr>${"<td></td>".repeat(c)}</tr>`).join("");
   if (f.cols) {
     const nCol = f.cols.reduce((x, [, s, w]) => x + (s ? s.length : w || 1), 0);
@@ -1474,15 +1477,18 @@ function vReferentiels(q) {
 }
 
 /* ---------- Impression et exports */
+let finImpression = () => {};
 function imprimer(html, nom) {
   let el = document.getElementById("impression"); if (!el) { el = document.createElement("div"); el.id = "impression"; document.body.appendChild(el); }
   el.innerHTML = html; document.body.classList.add("en-impression");
-  const titre = document.title; if (nom) document.title = nom.replace(/[\\/:*?"<>|]+/g, " ").trim(); /* le nom proposé pour le PDF */
-  const fin = () => { document.body.classList.remove("en-impression"); if (nom) document.title = titre; window.removeEventListener("afterprint", fin); };
-  window.addEventListener("afterprint", fin); const lancer = () => { window.print(); setTimeout(fin, 60000); }, im = [...el.querySelectorAll("img")].filter(x => !x.complete);
+  /* La feuille reste prête jusqu'au geste suivant : sur iPad et iPhone, l'impression rend la main avant que la page soit lue,
+     et « afterprint » arrive trop tôt. Elle ne se voit pas à l'écran. */
+  finImpression(); const titre = document.title; if (nom) document.title = nom.replace(/[\\/:*?"<>|]+/g, " ").trim(); /* le nom proposé pour le PDF */
+  finImpression = () => { finImpression = () => {}; document.body.classList.remove("en-impression"); if (nom) document.title = titre; removeEventListener("pointerdown", finImpression, true); removeEventListener("hashchange", finImpression); };
+  const lancer = () => { addEventListener("pointerdown", finImpression, true); addEventListener("hashchange", finImpression); window.print(); }, im = [...el.querySelectorAll("img")].filter(x => !x.complete);
   if (im.length) Promise.race([Promise.all(im.map(x => x.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 2000))]).then(lancer); else lancer();
 }
-const enteteImp = (titre, sous) => `<div class="fiche-entete"><span>Cherrier Frères</span><strong>${esc(titre)}</strong><span>${esc(APP[S.app])}</span></div><div class="fiche-sous">${sous || ""}</div>`;
+const enteteImp = (titre, sous) => `<div class="fiche-entete"><span>${LOGO_FICHE}</span><strong>${esc(titre)}</strong><span>${esc(APP[S.app])}</span></div><div class="fiche-sous">${sous || ""}</div>`;
 function xlsx(nom, feuilles) {
   if (!window.XLSX) { flash("Le module Excel n'est pas encore chargé (connexion Internet nécessaire). Réessayez dans un instant.", "erreur"); rendre(); return; }
   const wb = XLSX.utils.book_new(); Object.entries(feuilles).forEach(([n, rows]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), n.slice(0, 31))); XLSX.writeFile(wb, nom);

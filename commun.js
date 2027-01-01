@@ -258,7 +258,7 @@ const Domaine = (() => {
   const style = document.createElement("style"); style.textContent = ".logo-imprime { display: none; } @media print { .logo-imprime { display: block; width: 38mm; height: auto; margin: 0 auto 4mm; } }"; document.head.appendChild(style);
   addEventListener("beforeprint", () => {
     const cible = document.body.classList.contains("en-impression") ? document.getElementById("impression") : document.querySelector("#modal.on #mbox") || document.body;
-    if (cible && !cible.querySelector(".asm-tete img, :scope > .logo-imprime")) cible.prepend(logo);
+    if (cible && !cible.querySelector(".asm-tete img, .logo-fiche, :scope > .logo-imprime")) cible.prepend(logo);
   });
   addEventListener("afterprint", () => logo.remove());
 })();
