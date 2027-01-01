@@ -31,4 +31,6 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Tablette de l'étiquetage (`commandes-serie.js`, `commandes-tablette.css`) : choisir les commandes, étiqueter vin par vin, terminer. Message du bureau affiché jusqu'à « Vu ».
 - Export, étiquettes cartons (une face, 4 places), fiche « i », box et initiales à l'étiquetage (`commandes-fiche.js`). Étiquettes de `img/etiquettes/` : exemples, remplacés par les photos ajoutées dans Habillages.
 - Box : Cave note leur nombre à la mise ; l'étiquetage coche ceux utilisés ; la recherche par mise les liste.
+- Box vides : bouton « Box vide » dans le panneau des box (étape 2), défaisable ; la commande et la recherche par lot gardent le box (`commandes-archives.js`).
+- Archives : une commande enlevée quitte les listes 7 jours après, rangée par semaine de l'année (semaine ISO), export Excel par semaine ou par année.
 - Leaflet et SheetJS sont chargés depuis cdn.jsdelivr.net.

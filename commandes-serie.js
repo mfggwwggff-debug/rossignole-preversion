@@ -16,7 +16,7 @@ const parDate = (a, b) => a.souhaitee < b.souhaitee ? -1 : a.souhaitee > b.souha
 /* La série garde ses commandes finies : les totaux ne bougent pas en route, et on voit que tout est prêt */
 function maSerie() {
   const enc = S.orders.some(o => o.statut === "encours");
-  return S.orders.filter(o => o.statut === "encours" || (S.serie.includes(o.id) && (enc ? FINIES.includes(o.statut) : o.statut === "prete"))).sort(parDate);
+  return S.orders.filter(o => o.statut === "encours" || (S.serie.includes(o.id) && !estArchivee(o) && (enc ? FINIES.includes(o.statut) : o.statut === "prete"))).sort(parDate);
 }
 const enAttente = () => S.orders.filter(o => o.statut === "etiquetage").sort(parDate);
 const ligneFinie = l => !!(l.ce && l.et && l.ca);
@@ -132,7 +132,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const a = b.dataset.act, id = b.dataset.id, o = id && ord(id), i = +b.dataset.i;
   if (a === "tfiche") { ui.fiche = id; ui.pan = null; ui.retourY = scrollY; render(true); haut(); }
   else if (a === "tfermer") { ui.fiche = null; render(true); window.scrollTo(0, ui.retourY || 0); }
-  else if (a === "tpan") { ui.pan = ui.pan === b.dataset.v ? null : b.dataset.v; render(true); const z = document.querySelector(".tb-pan"), bas = document.querySelector(".tb-bas"), d = z && bas ? z.getBoundingClientRect().bottom - bas.getBoundingClientRect().top : 0; if (d > 0) window.scrollBy(0, d); }
+  else if (a === "tpan") { ui.vides = false; ui.pan = ui.pan === b.dataset.v ? null : b.dataset.v; render(true); const z = document.querySelector(".tb-pan"), bas = document.querySelector(".tb-bas"), d = z && bas ? z.getBoundingClientRect().bottom - bas.getBoundingClientRect().top : 0; if (d > 0) window.scrollBy(0, d); }
   else if (a === "tcoche" && o) { const l = o.lignes[i], k = b.dataset.k, v = b.dataset.v; if (!l || !["box", "qui"].includes(k)) return; const av = l[k] || []; emit("line_patch", { id, i, patch: { [k]: av.includes(v) ? av.filter(x => x !== v) : [...av, v] } }); }
   else if (a === "tetape") { ui.pan = null; ui.tabE = b.dataset.v; ui.tabOrder = null; render(true); haut(); }
   else if (a === "tsel") { if (ui.sel.has(id)) ui.sel.delete(id); else ui.sel.add(id); if (o && !o.vue) emit("cmdvue", { id }); else render(true); }

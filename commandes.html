@@ -243,7 +243,7 @@ body.kb-ouvert .cf-nav .cf-badge{position:absolute;top:0;right:0;font-size:11px;
 @media print{body:has(#modal.on)>*:not(#modal){display:none!important}#modal{position:static!important;background:none}#modal .actions{display:none}}
 </style>
 <link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="commandes-tablette.css">
-<link rel="stylesheet" href="commandes-fiche.css"><link rel="stylesheet" href="commandes-ajout.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="commandes-fiche.css"><link rel="stylesheet" href="commandes-archives.css"><link rel="stylesheet" href="commandes-ajout.css"><link rel="stylesheet" href="affichages.css"><link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="sombre.css">
 </head>
 <body>
@@ -351,6 +351,9 @@ function SEED() {
     transp: [{ id: "x1", nom: "DSV" }, { id: "x2", nom: "Enlèvement par le client" }],
     mails: [],
     orders: [
+      /* Commandes déjà enlevées, pour montrer les archives : il y a 3, 9, 16 et 17 jours */
+      ...[["a1", 1037, "k3", 17, [L("c5", "h5", 48, 6, true, true, true, 8)], "", {}], ["a2", 1038, "k2", 16, [{ ...L("c6", "h4", 360, 12, true, true, true, 30), mises: ["M26-01"], box: ["M26-01/1"] }], "L26-019", {}], ["a3", 1039, "k5", 9, [{ ...L("c1", "h2", 300, 12, true, true, true, 25), mises: ["M26-02"], box: ["M26-02/1"] }, L("c4", "h2", 60, 12, true, true, true, 5)], "L26-020", { export: true }], ["a4", 1040, "k4", 3, [L("c1", "h1", 36, 6, true, true, true, 6)], "", {}]]
+        .map(([id, num, k, j, l, lot, x]) => mkOrder(id, num, k, "expediee", plusJ(-j), ago(1440 * (j + 6)), l, "", { colis: l.reduce((a, y) => a + y.faits, 0), parti: ago(1440 * j), enl: { tr: "DSV", date: plusJ(-j), ref: "" }, ...(lot ? { lot: { num: lot, t: ago(1440 * (j + 4)) } } : {}), ...x })),
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
       mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) }, export: true, etc: [{ s: "etq", pos: 0 }, { s: "fragile", pos: 1 }, { s: "import", pos: 2 }, { s: "haut", pos: 3 }] }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
@@ -398,7 +401,7 @@ function rebuild() {
 function persist() {
   let last = -1; events.forEach((e, i) => { if (e.type === "reset") last = i; });
   if (last > 0) { events = events.slice(last); }
-  lsSet(LSKEY, JSON.stringify(events.slice(-1500)));
+  lsSet(LSKEY, JSON.stringify(events.slice(-5000)));
 }
 function ord(id) { return S.orders.find(o => o.id === id); }
 function cuv(id) { return S.cuvees.find(c => c.id === id) || { nom: "?", coul: "blanc", stock: 0, res: 0, kg: 1.3 }; }
@@ -434,7 +437,7 @@ function apply(S, e) {
     case "hab_save": { const h = S.habs.find(x => x.id === p.hab.id); if (h) Object.assign(h, p.hab); else S.habs.push({ ...p.hab }); S.log.push({ t: e.t, txt: "Habillage enregistré : " + p.hab.nom }); break; }
     case "imp_save": { if (!p.imp || !p.imp.id) break; const x = S.imps.find(y => y.id === p.imp.id); if (x) Object.assign(x, p.imp); else S.imps.push({ ...p.imp }); S.log.push({ t: e.t, txt: "Impression carton enregistrée : " + p.imp.nom }); break; }
     case "statut": if (o) {
-      const from = o.statut; o.statut = p.statut;
+      const from = o.statut; o.statut = p.statut; if (p.statut === "expediee" && from !== "expediee") o.parti = e.t;
       if (p.statut === "prete") o.lignes.forEach(l => { const x = impDe(o, l); if (l.imp === undefined && x) l.imp = x.id; }); // une commande prête garde son impression
       if (p.statut === "expediee" && from !== "expediee") o.lignes.forEach(l => { const c = S.cuvees.find(c => c.id === l.cuvee); if (c) c.stock = Math.max(0, c.stock - alloc(l)); });
       if (p.statut === "etiquetage" && !o.lot && totBt(o) >= S.reglages.lotMin) donnerLot(S, o, e.t);
@@ -443,6 +446,7 @@ function apply(S, e) {
     case "stock": { const c = S.cuvees.find(x => x.id === p.id); if (c) Object.assign(c, p.patch); S.log.push({ t: e.t, txt: "Stock mis à jour : " + (c ? c.nom : "") }); break; }
     case "lot": if (o) { const neuf = !o.lot; o.lignes.forEach((l, i) => { if (Array.isArray((p.mises || [])[i])) l.mises = p.mises[i].map(String); }); donnerLot(S, o, e.t); hist(o, neuf ? "Lot " + o.lot.num + " donné" : "Mises du lot " + o.lot.num + " modifiées"); } break;
     case "mise": recevoirMise(S, p, e.t); break;
+    case "box_vide": noterBoxVide(S, p); break;
     case "mise_off": { const m = S.mises.find(x => x.num === p.num); if (m && !m.off) { m.off = true; const c = S.cuvees.find(x => x.id === m.cuv); if (c) c.stock = Math.max(0, c.stock - m.bt); S.log.push({ t: e.t, txt: "Mise " + m.num + " annulée dans Cave" }); } break; }
     case "reglages": for (const k of ["lotMin", "palMin", "cartons", "palette"]) if (p[k]) S.reglages[k] = p[k]; break;
     case "par": appliquerPar(S, p, e.t); break;
@@ -607,6 +611,7 @@ const I = {
   enl: '<path d="M3 7h11v9H3z M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   hab: '<path d="M10 2h4v5l2 4v10H8V11l2-4z M8 13h8v5H8z"/>',
   imp: '<path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z M3.5 8l8.5 4 8.5-4 M12 12v8.5 M6 13.2l3 1.4"/>',
+  arch: '<path d="M3 4h18v5H3z M5 9v11h14V9 M10 13h4"/>',
   lot: '<path d="M4 4h8l8 8-8 8-8-8z M8 8h.01"/>',
   check: '<path d="m5 12 5 5 9-10"/>'
 };
@@ -693,7 +698,7 @@ function vPres() {
 }
 function presStats() {
   const c = s => S.orders.filter(o => o.statut === s).length;
-  const rows = [["Au bureau", c("nouvelle") + c("attente")], ["À étiqueter ou en étiquetage", c("etiquetage") + c("encours")], ["Prêtes ou enlèvement réservé", c("prete") + c("enlevement")], ["Enlevées", c("expediee")]];
+  const rows = [["Au bureau", c("nouvelle") + c("attente")], ["À étiqueter ou en étiquetage", c("etiquetage") + c("encours")], ["Prêtes ou enlèvement réservé", c("prete") + c("enlevement")], ["Enlevées", enListe().filter(o => o.statut === "expediee").length]];
   return `<table class="cf-tableau"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="cf-nombre cf-principal">${r[1]}</td></tr>`).join("")}</tbody></table>
   <p class="meta" style="margin-top:10px">Dernière action : ${esc(lastLog())}</p>`;
 }
@@ -703,7 +708,7 @@ function vPC() {
   const na = S.orders.filter(o => o.statut === "nouvelle" || (o.pb && ACTIVE_ST.includes(o.statut))).length;
   const ne = S.orders.filter(o => o.statut === "prete").length;
   const lien = (id, lib, icone, n) => `<a href="#" data-act="pctab" data-v="${id}" ${ui.pcTab === id ? 'aria-current="page"' : ""}>${ico(icone)}${lib}${n ? `<span class="cf-badge${id === "cmd" ? " urgent" : ""}">${n}</span>` : ""}</a>`;
-  const corps = ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "imps" ? pcImps() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "param" ? pcPar() : pcCmd();
+  const corps = ui.pcTab === "stock" ? pcStock() : ui.pcTab === "habs" ? pcHabs() : ui.pcTab === "imps" ? pcImps() : ui.pcTab === "lots" ? pcLots() : ui.pcTab === "enl" ? pcEnl() : ui.pcTab === "arch" ? pcArch() : ui.pcTab === "param" ? pcPar() : pcCmd();
   return `<div class="app">
     <aside class="cf-nav">
       ${LOGO}<div class="cf-app">Commandes</div>
@@ -713,6 +718,7 @@ function vPC() {
       ${lien("imps", "Impressions carton", "imp", 0)}
       ${lien("lots", "Lots et traçabilité", "lot", 0)}
       ${lien("enl", "Enlèvements", "enl", ne)}
+      ${lien("arch", "Archives", "arch", 0)}
       ${lien("param", "Paramètres", "param", 0)}
       ${TABLETTE ? "" : `<a href="#" class="m-seul" data-act="view" data-v="tab">${ico("cmd")}Préparation (atelier)</a><a href="#" class="m-seul" data-act="view" data-v="pres">${ico("lot")}Mode d'emploi</a>`}
       <div class="cf-utilisateur"><strong>${esc(Domaine.utilisateur().nom)}</strong></div>
@@ -735,7 +741,7 @@ const carteCmd = o => `<button type="button" class="kk ${flashIds.has(o.id) ? "f
   <span class="bas"><span>${fmtD(o.souhaitee)}</span><span>${pluriel(totCartons(o), "carton")}</span></span></button>`;
 function tableauCmd() {
   const o = ord(ui.order);
-  return `<div class="corps tableau ${o ? "ouvert" : ""}"><div class="kb">${COLONNES.map(([titre, st]) => { const l = S.orders.filter(x => st.includes(x.statut)).sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1); return `<section class="kc"><h3>${titre}<span>${l.length}</span></h3>${l.map(carteCmd).join("")}</section>`; }).join("")}</div>
+  return `<div class="corps tableau ${o ? "ouvert" : ""}"><div class="kb">${COLONNES.map(([titre, st]) => { const l = enListe().filter(x => st.includes(x.statut)).sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1); return `<section class="kc"><h3>${titre}<span>${l.length}</span></h3>${l.map(carteCmd).join("")}</section>`; }).join("")}</div>
     ${o ? `<section class="cf-detail"><button type="button" class="kx" data-act="kfermer" aria-label="Fermer la commande">×</button>${orderPane(o)}</section>` : ""}</div>`;
 }
 
@@ -756,12 +762,13 @@ addEventListener("resize", () => { if (document.querySelector(".corps.tableau"))
 
 function pcCmd() {
   const F = { actives: o => ACTIVE_ST.includes(o.statut), bureau: o => ["nouvelle", "attente"].includes(o.statut), atelier: o => ["etiquetage", "encours"].includes(o.statut), depart: o => ["prete", "enlevement"].includes(o.statut), expediee: o => ["expediee", "annulee"].includes(o.statut), toutes: () => true };
-  const list = S.orders.filter(F[ui.filtre]).sort((a, b) => FLOW.indexOf(a.statut) - FLOW.indexOf(b.statut) || (a.souhaitee < b.souhaitee ? -1 : 1));
+  const list = enListe().filter(F[ui.filtre]).sort((a, b) => FLOW.indexOf(a.statut) - FLOW.indexOf(b.statut) || (a.souhaitee < b.souhaitee ? -1 : 1));
   const barre = `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions">${basculeVue()}<button class="btn" data-act="msgnew">Message à l'atelier</button><button class="btn p" data-act="neworder">Ajouter une commande</button></div></div>`;
+  if (ord(ui.order) && estArchivee(ord(ui.order))) ui.order = null;
   if (enTableau()) return barre + tableauCmd();
   if (!ui.order || !ord(ui.order)) ui.order = (list[0] || {}).id;
   const o = ord(ui.order);
-  const onglet = (id, lib, att) => { const n = S.orders.filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
+  const onglet = (id, lib, att) => { const n = enListe().filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
   return `${barre}
   <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("bureau", "Au bureau", true)}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
   <div class="corps">
@@ -894,7 +901,7 @@ document.addEventListener("click", e => {
     case "view": setView(v); break;
     case "copy": copy(b.dataset.txt); break;
     case "pctab": ui.pcTab = v; render(true); break;
-    case "goorder": ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
+    case "goorder": if (ord(id) && estArchivee(ord(id))) { const s = semaineDe(jourEnl(ord(id))); ui.pcTab = "arch"; ui.arch = id; ui.archAn = s.an; ui.archSem = { [`${s.an}-${nn(s.n)}`]: true }; render(true); break; } ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
     case "filtre": ui.filtre = v; ui.order = null; render(true); break;
     case "order": ui.order = id; render(true); centrerCarte(); break;
     case "kvue": lsSet("rossi2-tableau", v); ui.order = null; render(true); break;
@@ -985,6 +992,7 @@ function enlModal(o) {
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-fiche.js"></script>
+<script src="commandes-archives.js"></script>
 <script src="commandes-serie.js"></script>
 <script src="commandes-ajout.js"></script>
 <script src="commandes-tv.js"></script>

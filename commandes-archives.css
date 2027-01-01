@@ -1,0 +1,8 @@
+/* Archives par semaine et box vides */
+.ar-aide { margin: 0; padding: 14px var(--espace-7); }
+.ar-tete { display: flex; align-items: center; gap: 12px; padding: 0 var(--espace-7) 0 0; border-top: 1px solid var(--trait); background: var(--fond-alt); }
+.ar-titre { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 13px 0 13px var(--espace-7); border: 0; background: none; color: var(--encre); text-align: left; font: inherit; font-size: 16px; cursor: pointer; }
+.ar-titre b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 11px 3px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); } .ar-titre[aria-expanded="true"] b::before { transform: rotate(45deg); }
+.ar-titre span { font-size: 14px; color: var(--encre-2); }
+.tb .tb-pan .tb-vides { margin-left: auto; background: none; font-size: 16px; } .tb .tb-pan button.vide[aria-checked] { text-decoration: line-through; color: var(--encre-3); background: var(--fond-alt); border: 1px dashed var(--trait-champ); }
+@media (max-width: 760px) { .ar-tete { padding-right: 16px; } .ar-titre { padding-left: 16px; } .ar-aide { padding: 12px 16px; } }

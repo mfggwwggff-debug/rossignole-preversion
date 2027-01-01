@@ -69,8 +69,11 @@ function tracePanneau(o, x) {
   const [id, i, k] = (ui.pan || "").split(":"); if (id !== o.id || +i !== x.i) return "";
   const l = x.l, cx = (k, v, txt) => `<button type="button" role="checkbox" aria-checked="${(l[k] || []).includes(v)}" data-act="tcoche" data-id="${o.id}" data-i="${x.i}" data-k="${k}" data-v="${esc(v)}">${txt}</button>`;
   if (k === "qui") return `<div class="tb-pan">${etiqueteurs(l.qui).map(n => cx("qui", n, `<b>${esc(initiales(n))}</b> ${esc(n)}`)).join("")}</div>`;
-  const mises = misesDe(S, l.cuvee).filter(m => m.box > 0 || (l.box || []).some(b => deBox(b)[0] === m.num));
-  return `<div class="tb-pan">${mises.map(m => `<div class="tb-pm"><span>Mise <b>${esc(m.num)}</b><small>${fmtD(m.date).replace(/^\S+\s/, "")}</small></span>${Array.from({ length: Math.max(m.box || 0, ...(l.box || []).filter(b => deBox(b)[0] === m.num).map(b => +deBox(b)[1])) }, (_, n) => cx("box", `${m.num}/${n + 1}`, nn(n + 1))).join("")}</div>`).join("") || `<p>Aucun box connu pour ce vin : leur nombre se note dans Cave, à la mise en bouteille.</p>`}</div>`;
+  const coche = m => (l.box || []).filter(b => deBox(b)[0] === m.num).map(b => +deBox(b)[1]), pris = new Set((l.box || []));
+  const numeros = m => Array.from({ length: Math.max(m.box || 0, ...coche(m)) }, (_, n) => n + 1).filter(n => ui.vides || !boxVide(m, n) || pris.has(`${m.num}/${n}`));
+  const toutes = misesDe(S, l.cuvee).filter(m => m.box > 0 || coche(m).length), mises = toutes.filter(m => numeros(m).length);
+  const puce = (m, n) => ui.vides ? `<button type="button" role="checkbox" aria-checked="${boxVide(m, n)}" class="${boxVide(m, n) ? "vide" : ""}" data-act="tvide" data-m="${esc(m.num)}" data-n="${n}" aria-label="Box ${nn(n)} vide">${nn(n)}</button>` : cx("box", `${m.num}/${n}`, nn(n));
+  return `<div class="tb-pan">${ui.vides ? `<p class="tb-pv">Touchez les box vides : ils ne seront plus proposés. Touchez à nouveau pour en remettre un.</p>` : ""}${mises.map(m => `<div class="tb-pm"><span>Mise <b>${esc(m.num)}</b><small>${fmtD(m.date).replace(/^\S+\s/, "")}</small></span>${numeros(m).map(n => puce(m, n)).join("")}</div>`).join("") || `<p>${toutes.length ? "Tous les box de ce vin sont vides." : "Aucun box connu pour ce vin : leur nombre se note dans Cave, à la mise en bouteille."}</p>`}${toutes.length ? `<button type="button" class="tb-vides" data-act="tvides">${ui.vides ? "Terminé" : "Box vide"}</button>` : ""}</div>`;
 }
 /* Ce qui arrive par le canal : des textes courts, et les mises suivent les box cochés */
 function noterTrace(l, patch) {
