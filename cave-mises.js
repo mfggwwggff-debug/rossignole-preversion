@@ -58,9 +58,9 @@ function detailMise(m, annulee) {
 }
 function majMise(e) {
   const f = document.querySelector('[data-form="mise"]'); if (!f) return; const v = [...f.querySelectorAll("[data-mc]")].reduce((a, i) => a + (num(i.value) || 0), 0); const b = Math.floor(v * 100 / .75 + 1e-6);
-  document.getElementById("mise-calc").textContent = v ? `${nb(v)} HL font ${nb(b, 0)} bouteilles au plus.` : "Le calcul se fait à partir du volume."; if (v && !f.bt.dataset.main) f.bt.value = b;
+  document.getElementById("mise-calc").textContent = v ? `${nb(v)} HL font ${nb(b, 0)} bouteilles au plus.` : "Le calcul se fait à partir du volume.";
 }
-document.addEventListener("input", e => { if (e.target.name === "bt") e.target.dataset.main = "1"; if (e.target.dataset.mc) majMise(); });
+document.addEventListener("input", e => { if (e.target.dataset.mc) majMise(); });
 document.addEventListener("submit", ev => {
   const f = ev.target, t = f.dataset.form; if (t !== "mise" && t !== "encuver") return; ev.preventDefault(); const stop = m => { flash(m, "erreur"); if (t === "mise") { const z = f.querySelector(".err-m") || f.insertBefore(Object.assign(document.createElement("p"), { className: "cf-alerte cf-alerte-erreur err-m" }), f.firstChild); z.setAttribute("role", "alert"); z.innerHTML = m; ui.flash.pop(); window.scrollTo(0, 0); } else rendre(); };
   if (t === "encuver") {
