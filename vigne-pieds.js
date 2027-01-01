@@ -38,7 +38,7 @@ function noterRang(el, val) {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-pas]"); if (b) { const i = b.parentElement.querySelector("input"), v = +b.dataset.pas, a = num(i.value); const n = v === 0 ? 0 : Math.max(0, (a || 0) + v); i.value = n; i.classList.remove("faux"); noterRang(b, n); return; }
-  const a = e.target.closest("[data-pm]"); if (!a) return; const z = document.querySelector(".pm"), p = parc(z.dataset.p); if (a.dataset.pm === "imprimer") window.print(); else navigator.share({ title: `Pieds morts, ${p.nom}`, text: texteFiche(p, +z.dataset.camp) }).catch(() => {});
+  const a = e.target.closest("[data-pm]"); if (!a) return; const z = document.querySelector(".pm"), p = parc(z.dataset.p); if (a.dataset.pm === "imprimer") imprimerOuPdf(z.querySelector(".pm-fiche"), `Pieds morts ${p.nom}`, "pm"); else navigator.share({ title: `Pieds morts, ${p.nom}`, text: texteFiche(p, +z.dataset.camp) }).catch(() => {});
 });
 document.addEventListener("input", e => { if (!e.target.closest(".pm-r")) return; const t = e.target.value.trim(), ok = t === "" || /^\d{1,4}$/.test(t); e.target.classList.toggle("faux", !ok); if (ok) noterRang(e.target, t === "" ? null : +t); });
 document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.closest(".pm-r")) return; e.preventDefault(); const n = e.target.closest(".pm-r").nextElementSibling; if (n) { const i = n.querySelector("input"); i.focus(); i.select(); } });

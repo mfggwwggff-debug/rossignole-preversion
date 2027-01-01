@@ -6,11 +6,22 @@ const chargerScript = src => new Promise((ok, non) => {
   if (document.querySelector(`script[src="${src}"][data-pret]`)) return ok();
   const s = document.createElement("script"); s.src = src; s.onload = () => { s.dataset.pret = "1"; ok(); }; s.onerror = () => { s.remove(); non(new Error(src)); }; document.head.appendChild(s);
 });
+/* Vigne, Commandes et les outils de Cave : la partie à imprimer est recopiée, avec le logo, dans la même feuille que Cave.
+   Ailleurs que sur iPad et iPhone, l'impression habituelle ne change pas. */
+function imprimerOuPdf(source, nom, classe = "") {
+  if (!SANS_IMPRESSION || !source) { window.print(); return; }
+  let el = document.getElementById("impression"); if (!el) { el = document.createElement("div"); el.id = "impression"; document.body.appendChild(el); }
+  const copie = source.cloneNode(true), champs = [...source.querySelectorAll("input, select, textarea")];
+  copie.querySelectorAll("input, select, textarea").forEach((n, i) => { const v = champs[i].tagName === "SELECT" ? champs[i].selectedOptions[0]?.text || "" : champs[i].value; const t = document.createElement("span"); t.textContent = v; t.style.fontWeight = "600"; n.replaceWith(t); });
+  copie.querySelectorAll("button, .actions, .cf-actions, .cf-btn").forEach(n => n.remove()); copie.removeAttribute("id");
+  const logo = new Image(); logo.src = "img/logo.png"; logo.alt = "Cherrier Frères"; logo.style.cssText = "display:block;width:38mm;height:auto;margin:0 auto 5mm";
+  const boite = document.createElement("div"); boite.className = classe; boite.appendChild(copie); el.replaceChildren(logo, boite); montrerPdf(el, nom);
+}
 /* La copie photographiée reçoit les règles d'impression, et ses dessins leurs couleurs écrites sur place */
 function preparerCopie(doc, feuille) {
   const regles = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } })
     .filter(r => r.media && /print/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]).filter(r => r.selectorText).map(r => r.cssText);
-  const style = doc.createElement("style"); style.textContent = regles.join("\n") + " #impression { display: block !important; width: 1060px; padding: 4px 8px; background: #fff; color: #1E1E1E; } *, *::before, *::after { animation: none !important; transition: none !important; } #impression, #impression * { font-variant-numeric: normal !important; letter-spacing: 0 !important; text-wrap: wrap !important; word-spacing: 0 !important; } #impression .asm-c > * { width: max-content !important; margin-inline: auto !important; text-align: left !important; }"; doc.head.appendChild(style);
+  const style = doc.createElement("style"); style.textContent = regles.join("\n") + " #impression#impression#impression { display: block !important; } #impression { width: 1060px; padding: 4px 8px; background: #fff; color: #1E1E1E; } *, *::before, *::after { animation: none !important; transition: none !important; } #impression, #impression * { font-variant-numeric: normal !important; letter-spacing: 0 !important; text-wrap: wrap !important; word-spacing: 0 !important; } #impression .asm-c > * { width: max-content !important; margin-inline: auto !important; text-align: left !important; }"; doc.head.appendChild(style);
   feuille.querySelectorAll("svg, svg *").forEach(n => {
     const c = doc.defaultView.getComputedStyle(n);
     ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "opacity", "font-size", "font-weight"].forEach(p => n.style.setProperty(p, c.getPropertyValue(p)));
@@ -51,5 +62,7 @@ async function montrerPdf(el, nom) {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fichier.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     });
   } catch (e) { console.error(e); dire("Le PDF n'a pas pu être préparé. Vérifiez la connexion et réessayez."); }
+  el.replaceChildren();
 }
-document.addEventListener("click", e => { if (e.target.closest('[data-pdf="fermer"]')) document.getElementById("pdf-vue").close(); });
+/* Un clic dans cette fenêtre ne doit pas atteindre ce qui est derrière (la fenêtre du plan de palette) */
+window.addEventListener("click", e => { if (!e.target.closest("#pdf-vue")) return; if (e.target.closest('[data-pdf="fermer"]')) document.getElementById("pdf-vue").close(); });

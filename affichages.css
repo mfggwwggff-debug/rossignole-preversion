@@ -203,11 +203,3 @@ body.tag #suite, body.tag .m-tab { display: none !important; } body.tag { paddin
 @media (max-width: 1180px) { .sk-blocs { position: sticky; left: 0; box-sizing: border-box; width: calc(100vw - 320px); } }
 @media (max-width: 820px) { .sk-blocs { width: calc(100vw - 44px); } }
 @media (max-width: 760px) { .stock-tab { min-width: 0; } .stock-tab tr[data-stock] td { min-width: 0; max-width: 100%; } .sk-blocs { position: static; width: auto; } .sk-blocs fieldset, .sk-blocs fieldset:last-child { flex: 1 1 100%; } }
-
-/* La feuille en PDF, sur iPad et iPhone. #impression reste hors de l'écran mais mesurable, le temps d'être photographiée. */
-#impression { position: absolute; left: -12000px; top: 0; }
-@media print { #impression { position: static; } }
-#pdf-vue { width: min(1000px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 0; border: 0; border-radius: 8px; background: var(--fond); color: var(--encre); box-shadow: 0 18px 50px rgb(0 0 0 / .3); }
-#pdf-vue::backdrop { background: rgb(0 0 0 / .45); }
-.pdf-barre { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; background: var(--fond); border-bottom: 1px solid var(--trait); } .pdf-barre p { margin: 0 auto 0 0; } .pdf-barre .cf-btn { min-height: 48px; }
-.pdf-page { padding: 12px; } .pdf-page img { display: block; width: 100%; height: auto; border: 1px solid var(--trait); background: #fff; }
