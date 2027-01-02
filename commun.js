@@ -164,7 +164,10 @@ const Domaine = (() => {
   /* Dessine une page sans refaire le menu de gauche. Sur tablette, un menu refait à chaque appui recharge son logo, perd son défilement, et tout tressaute.
      On ne touche qu'à ce qui change dans le menu (rubrique choisie, compteurs) ; le reste de la page est remplacé. Sur téléphone, mobile.js range le menu ailleurs : tout est redessiné. */
   let menuDe = null; const petit = matchMedia("(max-width: 760px)");
-  function poser(el, html) {
+  /* Même fiche redessinée (case cochée, saisie refusée, commande mise à jour) : le volet et la liste restent où ils étaient */
+  const defilements = () => { const v = document.querySelector(".cf-detail"), g = v && v.parentNode.querySelector(":scope > :is(.principal, .liste)"), t = v && v.querySelector(":scope > :is(.v-tete, div)"); return v && { v, g, cle: location.hash + "|" + (t ? t.textContent : ""), y: v.scrollTop, x: g ? g.scrollLeft : 0 }; };
+  function poser(el, html) { const a = defilements(); dessiner(el, html); const b = a && defilements(); if (!b) return; if (b.g) b.g.scrollLeft = a.x; if (a.cle === b.cle) b.v.scrollTop = a.y; }
+  function dessiner(el, html) {
     const t = document.createElement("template"); t.innerHTML = html; const neuf = t.content.querySelector(".cf-nav"), nav = el.querySelector(".cf-nav");
     const src = neuf ? [...neuf.children].map(x => x.cloneNode(true)) : null, avant = menuDe && menuDe.nav === nav ? menuDe.src : null;
     if (petit.matches || !nav || !neuf || !avant || avant.length !== src.length || nav.children.length !== src.length || src.some((x, i) => x.tagName !== nav.children[i].tagName)) { el.replaceChildren(t.content); menuDe = neuf ? { nav: neuf, src } : null; return; }
@@ -265,8 +268,13 @@ const Domaine = (() => {
 
 /* Ordinateur : le volet de droite s'arrête au bas de la fenêtre, même quand le titre de la page est encore visible au-dessus ; on peut donc toujours le faire défiler jusqu'au bout */
 (() => {
-  let prevu = 0;
-  const regler = () => { prevu = 0; const v = document.querySelector(".zone > .cf-detail:not(.carte-detail), .corps:not(.tableau) > .cf-detail"); if (v) { const h = Math.min(Math.max(46, Math.round(v.parentNode.getBoundingClientRect().top)), Math.round(innerHeight / 2)) + "px", s = document.documentElement.style; if (s.getPropertyValue("--haut-volet") !== h) s.setProperty("--haut-volet", h); } };
+  let prevu = 0; const style = document.documentElement.style, noter = (n, v) => { if (style.getPropertyValue(n) === v) return false; style.setProperty(n, v); return true; };
+  const regler = () => {
+    prevu = 0; const v = document.querySelector(".zone > .cf-detail, .corps:not(.tableau) > .cf-detail"); if (!v) return; const haut = Math.round(v.parentNode.getBoundingClientRect().top);
+    /* La carte prévient Leaflet de sa nouvelle hauteur */
+    if (v.classList.contains("carte-detail")) { if (noter("--haut-carte", haut + Math.round(scrollY) + "px")) dispatchEvent(new Event("resize")); return; }
+    noter("--haut-volet", Math.min(Math.max(46, haut), Math.max(46, innerHeight - 260)) + "px");
+  };
   const demander = () => { if (!prevu) prevu = requestAnimationFrame(regler); };
   addEventListener("scroll", demander, { passive: true }); addEventListener("resize", demander); new MutationObserver(demander).observe(document.documentElement, { childList: true, subtree: true }); demander();
 })();

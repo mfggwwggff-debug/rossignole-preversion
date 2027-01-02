@@ -33,7 +33,7 @@ function pcArch() {
   <div class="corps"><div class="liste"><p class="cf-aide ar-aide">${ann ? `Une commande annulée arrive ici au bout de ${ARCH_JOURS} jours, dans la semaine de son annulation.` : `Une commande enlevée arrive ici ${ARCH_JOURS} jours après son envoi, dans la semaine de l'envoi.`}</p>
     ${vues.map((s, i) => { const ouv = ouverte(s, i); return `<section class="ar-sem"><div class="ar-tete"><button type="button" class="ar-titre" data-act="archsem" data-v="${s.cle}" aria-expanded="${ouv}"><b>Semaine ${s.n}</b><span>du ${jourCourt(s.lundi)} au ${jourCourt(s.dimanche, true)}, ${nbMots(s.l.length, "commande")}</span></button><button class="btn s" data-act="archxl" data-v="${s.cle}" aria-label="Exporter la semaine ${s.n} en Excel">Excel</button></div>
       ${ouv ? `<table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th>${ann ? "Annulée le" : "Envoyée le"}</th><th class="cf-nombre">Cartons</th><th>Lot</th></tr></thead><tbody>${s.l.map(x => `<tr data-act="arch" data-id="${x.id}" ${sel === x ? 'aria-selected="true"' : ""}><td class="cf-ref">${x.num}</td><td class="cf-principal">${esc(cli(x.client).nom)}</td><td class="muted">${fmtD(jourEnl(x))}</td><td class="cf-nombre">${totCartons(x)}</td><td class="muted">${x.lot ? esc(x.lot.num) : ""}</td></tr>`).join("")}</tbody></table>` : ""}</section>`; }).join("") || `<div class="empty">Aucune commande ${ann ? "annulée " : ""}archivée pour l'instant.</div>`}</div>
-    <section class="cf-detail">${sel ? orderPane(sel) : `<div class="meta">Choisissez une commande pour voir son détail.</div>`}</section></div>`;
+    ${sel ? `<section class="cf-detail">${orderPane(sel)}</section>` : ""}</div>`;
 }
 
 /* ---------- Excel : une ligne par vin */

@@ -152,7 +152,7 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-detail .lignes th{text-align:left;font-size:13px;font-weight:600;color:var(--encre-3);padding:6px 0;border-bottom:1px solid var(--trait)}
 .cf-detail .lignes td{padding:9px 0;border-bottom:1px solid var(--trait);vertical-align:top}
 .cf-detail .lignes .n{text-align:right;padding-left:10px;white-space:nowrap}
-.cf-detail .lignes input{width:78px;padding:4px 8px;text-align:right}
+.cf-detail .lignes input{width:72px;padding:4px 8px;text-align:right}
 .sous{color:var(--encre-3);font-size:13px}.sous+.sous{display:block}
 .ajout{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2)}
 .ajout select,.ajout input{width:100%;font-size:15px;padding:6px 8px}
@@ -186,7 +186,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .kk .bas{flex-wrap:wrap;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:18px;color:var(--encre-3);border-top:1px solid var(--trait);padding-top:6px}
 .kk .cf-progression{height:6px;display:block}.kk .cf-progression>span{display:block;height:100%}
 /* La commande ouverte prend la droite ; les six colonnes se resserrent à gauche */
-.corps.tableau .cf-detail{position:relative;top:0;align-self:stretch;max-height:none;margin-left:0;flex:none;width:clamp(340px,40%,480px);overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--trait);border-top:0;padding:20px}
+.corps.tableau .cf-detail{position:relative;top:0;align-self:stretch;max-height:none;margin-left:0;flex:none;width:clamp(340px,40%,480px);overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--trait);border-top:0}
 .tableau.ouvert .kc{padding:0 4px 40vh;gap:6px}
 .tableau.ouvert .kc h3{font-size:11px;line-height:14px;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:2px}
 .tableau.ouvert .kk{padding:6px;gap:4px}
@@ -203,8 +203,7 @@ body.kb-ouvert .cf-nav .cf-logo{width:46px!important;height:auto!important;margi
 body.kb-ouvert .cf-nav .cf-app,body.kb-ouvert .cf-nav .cf-utilisateur{display:none}
 body.kb-ouvert .cf-nav a{position:relative;justify-content:center;font-size:0;gap:0;min-height:44px;padding:0}
 body.kb-ouvert .cf-nav .cf-badge{position:absolute;top:0;right:0;font-size:11px;padding:0 5px}}
-@media (max-width:900px){.corps.tableau .cf-detail{width:360px;padding:12px}.tableau .cf-detail .lignes{font-size:13px}.tableau .cf-detail .lignes select{max-width:150px;font-size:13px}.tableau .cf-detail .lignes .n{padding-left:6px}}
-.kx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:1px solid var(--trait-champ);border-radius:var(--angle-2);background:var(--fond);color:var(--encre);font-size:22px;cursor:pointer}
+@media (max-width:900px){.corps.tableau .cf-detail{width:360px;--vx:12px;--vy:12px}.tableau .cf-detail .lignes{font-size:13px}.tableau .cf-detail .lignes select{max-width:150px;font-size:13px}.tableau .cf-detail .lignes .n{padding-left:6px}}
 @media (max-width:820px){.cf-onglets{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:0 16px}.cf-barre{padding:16px}.app{flex-direction:column}.app .cf-nav{position:static;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.cf-nav .cf-logo{width:96px;margin:0 8px 0 0}.cf-nav .cf-app,.cf-nav .cf-utilisateur{display:none}}
 
 /* ===== Tablette : commandes-tablette.css ===== */
@@ -762,8 +761,13 @@ const carteCmd = o => `<button type="button" class="kk ${flashIds.has(o.id) ? "f
 function tableauCmd() {
   const o = ord(ui.order);
   return `<div class="corps tableau ${o ? "ouvert" : ""}"><div class="kb">${COLONNES.map(([titre, st]) => { const l = enListe().filter(x => st.includes(x.statut)).sort((a, b) => a.souhaitee < b.souhaitee ? -1 : 1); return `<section class="kc"><h3>${titre}<span>${l.length}</span></h3>${l.map(carteCmd).join("")}</section>`; }).join("")}</div>
-    ${o ? `<section class="cf-detail"><button type="button" class="kx" data-act="kfermer" aria-label="Fermer la commande">×</button>${orderPane(o)}</section>` : ""}</div>`;
+    ${o ? `<section class="cf-detail">${orderPane(o)}</section>` : ""}</div>`;
 }
+
+/* Croix des volets. Le volet fermé le reste ; sinon la première ligne s'ouvre d'elle-même, sauf sur tablette où le volet passe devant la liste. */
+const croixVolet = `<button type="button" class="kx" data-act="kfermer" aria-label="Fermer">×</button>`;
+const volLarge = matchMedia("(min-width: 1181px)"); if (volLarge.addEventListener) volLarge.addEventListener("change", () => render(true));
+const voletAuto = () => telephone.matches || (volLarge.matches && !ui.ferme);
 
 /* Le tableau occupe le reste de l'écran et chaque colonne défile seule. Un rafraîchissement ne doit pas la faire remonter. */
 const defilement = () => ({ cols: [...document.querySelectorAll(".kb .kc")].map(c => c.scrollTop), volet: (document.querySelector(".tableau .cf-detail") || {}).scrollTop || 0, cmd: ui.order, vu: ui.voletDe });
@@ -786,17 +790,17 @@ function pcCmd() {
   const barre = `<div class="cf-barre"><h1>Commandes</h1><div class="cf-actions">${basculeVue()}<button class="btn" data-act="msgnew">Message à l'atelier</button><button class="btn p" data-act="neworder">Ajouter une commande</button></div></div>`;
   if (ord(ui.order) && estArchivee(ord(ui.order))) ui.order = null;
   if (enTableau()) return barre + tableauCmd();
-  if (!ui.order || !ord(ui.order)) ui.order = (list[0] || {}).id;
-  const o = ord(ui.order);
+  if (!ui.order || !ord(ui.order)) ui.order = voletAuto() ? (list[0] || {}).id : null;
+  const o = ui.order && ord(ui.order);
   const onglet = (id, lib, att) => { const n = enListe().filter(F[id]).length; return `<a href="#" data-act="filtre" data-v="${id}" ${ui.filtre === id ? 'aria-current="page"' : ""}>${lib}${n ? `<span class="${att ? "cf-compte-attention" : "cf-compte"}">${n}</span>` : ""}</a>`; };
   return `${barre}
   <nav class="cf-onglets">${onglet("actives", "En cours")}${onglet("bureau", "Au bureau", true)}${onglet("atelier", "À l'étiquetage")}${onglet("depart", "Prêtes")}${onglet("expediee", "Enlevées")}${onglet("toutes", "Toutes")}</nav>
   <div class="corps">
-    <div class="liste"><table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th>Reçue</th><th>Pour le</th><th class="cf-nombre">Cartons</th><th>Statut</th></tr></thead><tbody>
+    <div class="liste"><table class="cf-tableau"><thead><tr><th>Réf.</th><th>Client</th><th class="masquer-volet">Reçue</th><th>Pour le</th><th class="cf-nombre">Cartons</th><th>Statut</th></tr></thead><tbody>
     ${list.map(x => `<tr data-act="order" data-id="${x.id}" ${x.id === ui.order ? 'aria-selected="true"' : ""} class="${flashIds.has(x.id) ? "flash" : ""}">
-      <td class="cf-ref">${x.num}</td><td class="cf-principal">${esc(cli(x.client).nom)}</td><td class="muted">${fmtD(isoD(new Date(x.recu)))}</td><td class="muted">${fmtD(x.souhaitee)}</td><td class="cf-nombre">${totCartons(x)}</td><td>${stat(x)}</td></tr>`).join("")}
+      <td class="cf-ref">${x.num}</td><td class="cf-principal">${esc(cli(x.client).nom)}</td><td class="muted masquer-volet">${fmtD(isoD(new Date(x.recu)))}</td><td class="muted">${fmtD(x.souhaitee)}</td><td class="cf-nombre">${totCartons(x)}</td><td>${stat(x)}</td></tr>`).join("")}
     </tbody></table>${list.length ? "" : `<div class="empty">Aucune commande ici.</div>`}</div>
-    <section class="cf-detail">${o ? orderPane(o) : `<div class="meta">Sélectionnez une commande.</div>`}</section>
+    ${o ? `<section class="cf-detail">${orderPane(o)}</section>` : ""}
   </div>`;
 }
 
@@ -829,7 +833,7 @@ function orderPane(o) {
     case "expediee": act = `<span class="meta">Commande enlevée. Le stock nu a été mis à jour.</span>`; break;
     case "annulee": act = `<button class="btn" data-act="st" data-id="${o.id}" data-v="attente" data-txt="Commande réactivée">Réactiver la commande</button>`; break;
   }
-  return `<div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(villeDe(o))}</h2>${expo(o)}${o.adresse && o.adresse.rue ? `<div class="muted" style="font-size:15px">${esc(adrTxt(o.adresse))}</div>` : ""}
+  return `<div class="v-tete"><div><div class="cf-meta">Commande ${o.num} · reçue ${quand(o.recu)}</div><h2>${esc(c.nom)} — ${esc(villeDe(o))}</h2></div>${croixVolet}</div><div style="margin-top:-12px">${expo(o)}${o.adresse && o.adresse.rue ? `<div class="muted" style="font-size:15px">${esc(adrTxt(o.adresse))}</div>` : ""}
     <div class="muted" style="font-size:15px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${stat(o)}<span>· pour le</span>${edit ? `<input type="date" value="${o.souhaitee}" data-k="dt-${o.id}" data-ch="souhaitee" data-id="${o.id}" style="padding:3px 8px;font-size:15px">` : `<b style="color:var(--encre)">${fmtD(o.souhaitee)}</b>`}</div></div>
   ${o.pb ? `<div class="cf-alerte cf-alerte-erreur"><strong>Problème signalé à ${fmtT(o.pb.t)} :</strong> ${esc(o.pb.txt)}<div style="margin-top:8px"><button class="btn s" data-act="pbok" data-id="${o.id}">Marquer comme résolu</button></div></div>` : ""}
   <table class="lignes"><tr><th>Vin, habillage, impression</th><th class="n">Demandé</th><th class="n">${edit ? "Accordé" : "Préparé"}</th></tr>${rows}</table>
@@ -920,12 +924,12 @@ document.addEventListener("click", e => {
   switch (act) {
     case "view": setView(v); break;
     case "copy": copy(b.dataset.txt); break;
-    case "pctab": ui.pcTab = v; render(true); break;
+    case "pctab": ui.pcTab = v; ui.ferme = false; render(true); break;
     case "goorder": if (ord(id) && estArchivee(ord(id))) { const s = semaineDe(jourEnl(ord(id))); ui.pcTab = "arch"; ui.arch = id; ui.archOng = ord(id).statut; ui.archAn = s.an; ui.archSem = { [`${s.an}-${nn(s.n)}`]: true }; render(true); break; } ui.pcTab = "cmd"; ui.order = id; ui.filtre = "toutes"; render(true); break;
     case "filtre": ui.filtre = v; ui.order = null; render(true); break;
     case "order": ui.order = id; render(true); centrerCarte(); break;
     case "kvue": lsSet("rossi2-tableau", v); ui.order = null; render(true); break;
-    case "kfermer": ui.order = null; render(true); break;
+    case "kfermer": if (!b.closest(".tableau")) ui.ferme = true; ui.order = ui.arch = ui.hab = ui.imp = ui.parId = null; render(true); break;
     case "neworder": newOrderModal(); break;
     case "delline": emit("line_del", { id, i }); break;
     case "addline": if (!+ui.add.qte) { toast("Indiquez une quantité"); break; } emit("line_add", { id, line: Object.assign({}, ui.add) }); break;

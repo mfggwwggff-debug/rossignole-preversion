@@ -54,7 +54,7 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 .cf-statut.cf-statut-attention { color: var(--orange-texte); } .cf-statut.cf-statut-attention::before { background: var(--orange-point); }
 .cf-alerte.cf-alerte-info { background: var(--fond-alt); border: 1px solid var(--trait); } .cf-alerte.cf-alerte-info strong { color: var(--encre); }
 @media (min-width: 761px) and (max-width: 1040px) { #suite #sync span, #suite .s-qui > span { display: none; } #suite .s-fin, #suite .s-fin button { white-space: nowrap; } }
-@media (min-width: 761px) and (max-width: 900px) { .cf-nav { width: auto !important; display: flex !important; flex-direction: row !important; align-items: center; overflow-x: auto; white-space: nowrap; } .cf-nav > * { flex: none; } .cf-nav .grp { display: none; } .cf-nav a[aria-current="page"] { font-weight: 500; } #suite { padding: 0 12px; } #suite nav a { padding: 0 9px; } #suite .s-fin { gap: 8px; } }
+@media (min-width: 761px) and (max-width: 900px) { .cf-nav { width: auto !important; display: flex !important; flex-direction: row !important; align-items: center; overflow-x: auto; white-space: nowrap; } .cf-nav > * { flex: none; } .cf-nav .grp { display: none; } .cf-nav a[aria-current="page"] { font-weight: 500; } #suite { padding: 0 12px; } #suite nav a { padding: 0 9px; } #suite .s-fin { gap: 8px; } #suite:has(.s-vue) { gap: 10px; } #suite:has(.s-vue) nav a { padding: 0 6px; } }
 
 /* Choisir avant de remplir : liste sous le bouton (ordinateur), page de choix (travail, engin, opération) */
 .s-menu { position: fixed; z-index: 60; min-width: 250px; background: var(--releve, #FFFFFF); border-radius: 8px; padding: 6px; box-shadow: 0 12px 34px rgb(0 0 0 / .22), 0 2px 8px rgb(0 0 0 / .1); display: flex; flex-direction: column; animation: s-menu 150ms cubic-bezier(.23, 1, .32, 1); } @keyframes s-menu { from { opacity: 0; transform: scale(.96); } }
@@ -70,9 +70,24 @@ small { font-size: 13px; } .cf-principal .cf-statut { margin-left: 10px; font-si
 .par-v { width: 84px; } .par-v .engin { border-radius: 6px; width: 72px; } tr.retire .engin { opacity: .5; } .nu { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 24px; } .nu li + li { margin-top: 2px; } .nu .vide-l { color: var(--encre-3); } .nu .note { color: var(--encre-2); margin-top: 8px; }
 @media (max-width: 760px) { .par-aide { padding: 12px 16px; } table.cf-tableau tbody td.par-v { order: 0; flex: none; width: 78px !important; align-self: center; } table.cf-tableau tbody td.par-v + td.m-nom { flex: 1 1 40%; } }
 .cf-onglets { row-gap: 0 !important; }
-/* Ordinateur : la fiche reste sous les yeux pendant que la liste défile */
-@media (min-width: 861px) { .zone > .cf-detail:not(.carte-detail) { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - var(--haut-volet, 46px)); overflow-y: auto; margin-left: -1px; } .zone:has(> .cf-detail:not(.carte-detail)) > .principal { border-right: 1px solid var(--trait); } }
+/* ---------- Volets de détail, dans les quatre logiciels ----------
+   Ordinateur : à droite de la liste, toujours sous les yeux. Tablette : par-dessus la liste, qui ne bouge pas. Téléphone : panneau du bas (mobile.css).
+   L'en-tête (titre et croix) reste en haut pendant que le volet défile. --vx et --vy : marges du volet. */
+.cf-detail { --vx: 28px; --vy: 24px; } .cf-detail > * { flex-shrink: 0; }
+.cf-detail > :is(.v-tete, div:has(> .fermer)) { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: 12px; margin: 0 calc(-1 * var(--vx)) -10px; padding: var(--vy) var(--vx) 10px; background: inherit; } .cf-detail > :is(.v-tete, div:has(> .fermer)) > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 761px) {
+  .cf-detail:is(section:has(> .v-tete), section:has(> div > .fermer)) { padding: 0 var(--vx) var(--vy); background: var(--fond); overscroll-behavior: contain; } .corps.tableau > .cf-detail { --vx: 20px; --vy: 18px; }
+  .cf-detail :is(a, button):is(.fermer, .kx) { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; box-sizing: border-box; margin: 0 0 0 auto; padding: 0; border: 1px solid var(--trait-champ, #8F887C); border-radius: 4px; background: var(--fond); color: var(--encre); font-size: 22px; line-height: 1; text-decoration: none; cursor: pointer; } .cf-detail :is(.fermer, .kx):focus-visible { outline: 2px solid var(--accent-texte); outline-offset: 2px; }
+}
+@media (hover: hover) and (pointer: fine) { .cf-detail :is(.fermer, .kx):hover { background: var(--fond-alt); } }
+@media (min-width: 861px) { .zone > .cf-detail:not(.carte-detail) { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - var(--haut-volet, 46px)); overflow-y: auto; margin-left: -1px; } .zone:has(> .cf-detail:not(.carte-detail)) > .principal { border-right: 1px solid var(--trait); } .zone > .carte-detail { max-height: calc(100vh - var(--haut-carte, 196px)); } .zone #carte { height: calc(100vh - var(--haut-carte, 196px)); } }
 @media (min-width: 1181px) { .corps > .cf-detail { position: sticky; top: 46px; align-self: flex-start; max-height: calc(100vh - var(--haut-volet, 46px)); overflow-y: auto; margin-left: -1px; } .corps:has(> .cf-detail) > .liste { border-right: 1px solid var(--trait); } }
+@media (min-width: 761px) and (max-width: 1100px) { .zone > .cf-detail { --vx: 20px; --vy: 20px; } }
+/* La liste se resserre quand le volet s'ouvre : les colonnes secondaires s'effacent au lieu d'être coupées */
+@media (min-width: 861px) and (max-width: 1500px) { .zone:has(> .cf-detail:not(.carte-detail)) > .principal .masquer-mobile, .zone:has(> .cf-detail:not(.carte-detail)) > .principal .masquer-volet, .corps:not(.tableau):has(> .cf-detail) > .liste .masquer-volet { display: none; } .zone:has(> .cf-detail) .releve .petit-champ { width: 58px; } .zone:has(> .cf-detail) .releve select.petit-champ { width: 86px; } :is(.zone, .corps):has(> .cf-detail) > :is(.principal, .liste) .cf-tableau :is(th, td):not(:first-child, :last-child) { padding-left: 8px; padding-right: 8px; } }
+/* Tablette : le volet passe devant la liste au lieu de s'afficher tout en bas */
+@media (min-width: 761px) and (max-width: 860px) { .carte-principal { isolation: isolate; } .zone > .cf-detail:is(:not(.carte-detail), :has(> div > .fermer)) { max-height: none; position: fixed; z-index: 20; top: 46px; right: 0; bottom: 0; width: 440px; overflow-y: auto; border: 0; border-left: 1px solid var(--trait); box-shadow: -12px 0 34px rgb(0 0 0 / .18); } }
+@media (min-width: 761px) and (max-width: 1180px) { .corps:not(.tableau) > .cf-detail { --vx: 20px; --vy: 20px; position: fixed; z-index: 20; top: 46px; right: 0; bottom: 0; width: 440px; box-sizing: border-box; overflow-y: auto; border: 0; border-left: 1px solid var(--trait); box-shadow: -12px 0 34px rgb(0 0 0 / .18); } }
 /* Sans couleur fixée, l'iPhone écrit les boutons en bleu */
 :where(button, input, select, textarea) { color: inherit; }
 /* Compte « Affichage » : choisir l'écran de cet appareil */

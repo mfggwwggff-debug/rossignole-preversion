@@ -1086,9 +1086,9 @@ function vFermentations(q) {
   const saisie = onglet === "encours" && cuves.length ? `<form class="section" data-form="densites" autocomplete="off">
       <h2>Relevé du jour</h2><p class="cf-aide">Une ligne par cuve en fermentation. Les lignes laissées vides ne sont pas enregistrées.</p>
       <div class="ligne-form">${`<label class="cf-label">Date<span class="cf-champ"><input type="date" name="date" value="${auj()}"></span></label><label class="cf-label">Heure<span class="cf-champ"><input type="time" name="heure" value="${heureAct()}"></span></label><label class="cf-label">Opérateur<span class="cf-champ">${choixQui()}</span></label>`}</div>
-      <table class="cf-tableau releve"><thead><tr><th>Cuve</th><th>Lot</th><th class="cf-nombre">Dernière</th><th>Densité</th><th>T° (°C)</th><th>T° chapeau</th><th>Remontage (min)</th><th>Mode</th></tr></thead><tbody>
+      <table class="cf-tableau releve"><thead><tr><th>Cuve</th><th>Lot</th><th class="cf-nombre masquer-volet">Dernière</th><th>Densité</th><th>T° (°C)</th><th>T° chapeau</th><th>Remontage (min)</th><th>Mode</th></tr></thead><tbody>
       ${cuves.map(c => { const e = E[c.id]; const m = e.mesures[e.mesures.length - 1]; const r = e.couleur === "Rouge";
-        return `<tr data-cuve="${c.id}"><td class="cf-principal">${esc(c.nom)}</td><td>${esc(nomVin(e))}</td><td class="cf-nombre">${m ? `${nb(m.densite, 1)} <span class="texte-3">${dateC(m.date)}</span>` : "—"}</td>
+        return `<tr data-cuve="${c.id}"><td class="cf-principal">${esc(c.nom)}</td><td>${esc(nomVin(e))}</td><td class="cf-nombre masquer-volet">${m ? `${nb(m.densite, 1)} <span class="texte-3">${dateC(m.date)}</span>` : "—"}</td>
           <td><input class="petit-champ" name="densite" inputmode="decimal" aria-label="Densité ${esc(c.nom)}"></td><td><input class="petit-champ" name="temp" inputmode="decimal" aria-label="Température ${esc(c.nom)}"></td>
           <td>${r ? `<input class="petit-champ" name="tchap" inputmode="decimal" aria-label="Température du chapeau ${esc(c.nom)}">` : ""}</td><td>${r ? `<input class="petit-champ" name="remontage" inputmode="numeric" aria-label="Durée de remontage ${esc(c.nom)}">` : ""}</td>
           <td>${r ? `<select class="petit-champ" name="mode" aria-label="Mode ${esc(c.nom)}">${opts(liste("mode"), "", "—")}</select>` : ""}</td></tr>`; }).join("")}</tbody></table>
