@@ -45,3 +45,6 @@ div.tb-ligne { box-sizing: border-box; gap: 14px; padding: 0 28px 0 0 !important
 .tv-l .exp, .tv-o .exp { font-size: 20px; line-height: 28px; }
 /* Tablette tenue debout */
 @media (min-width: 761px) and (max-width: 1100px) { div.tb-ligne { flex-wrap: wrap; gap: 2px 14px; padding: 6px 20px !important; } .tb .tb-l1 { flex: 1 1 100%; padding: 4px 0; } .tb .tb-l2 { flex: 1 1 0; width: auto; } .f-corps { grid-template-columns: 1fr; } .f-d { border-left: 0; } }
+/* Habillages : étiquettes du domaine */
+.dom-vues { display: flex; flex-wrap: wrap; gap: 12px; } .dom-vues:empty { display: none; } .dom-vues img { height: 130px; max-width: 170px; object-fit: contain; background: #FFFFFF; border: 1px solid var(--trait); border-radius: 4px; }
+.dom-nom { display: flex; align-items: center; gap: 10px; } .dom-mini { flex: none; width: 34px; height: 40px; object-fit: contain; } img.dom-mini { background: #FFFFFF; }

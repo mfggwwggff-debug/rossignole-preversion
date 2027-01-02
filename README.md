@@ -29,7 +29,8 @@ Quatre logiciels reliés, à essayer dans le navigateur : https://mfggwwggff-deb
 - Saisie d'une commande (`commandes-ajout.js`) : bouton « Ajouter une commande », tout en une fois ; la commande part directement à l'étiquetage. Les mails ne sont pas suivis.
 - Adresses des clients (`commandes-adresses.js`) : suggestions de la Base Adresse Nationale (IGN), plusieurs adresses par client, adresse de livraison choisie par commande.
 - Tablette de l'étiquetage (`commandes-serie.js`, `commandes-tablette.css`) : choisir les commandes, étiqueter vin par vin, terminer. Message du bureau affiché jusqu'à « Vu ».
-- Export, étiquettes cartons (une face, 4 places), fiche « i », box et initiales à l'étiquetage (`commandes-fiche.js`). Étiquettes de `img/etiquettes/` : exemples, remplacés par les photos ajoutées dans Habillages.
+- Export, étiquettes cartons (une face, 4 places), fiche « i », box et initiales à l'étiquetage (`commandes-fiche.js`).
+- Étiquettes du domaine (`commandes-etiquettes.js`, `img/etiquettes/`) : vraies étiquettes, choisies selon l'habillage, l'appellation et la couleur ; une photo ajoutée dans Habillages passe devant. Aucune étiquette qui nomme un importateur : le dépôt est public.
 - Box : Cave note leur nombre à la mise ; l'étiquetage coche ceux utilisés ; la recherche par mise les liste.
 - Box vides : bouton « Box vide » dans le panneau des box (étape 2), défaisable ; la commande et la recherche par lot gardent le box (`commandes-archives.js`).
 - Archives : une commande envoyée ou annulée quitte les listes 7 jours après, deux onglets, rangée par semaine d'envoi ou d'annulation (semaine ISO ; jour d'envoi demandé avec « Enlevée »), export Excel par semaine ou par année.

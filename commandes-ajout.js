@@ -3,7 +3,7 @@
 "use strict";
 const ligneNeuve = () => ({ cuvee: actifs("cuvees")[0].id, hab: "", qte: "", type: "", imp: undefined });
 const ajNeuve = () => ({ client: "", nouveau: false, nom: "", adr: "", adresse: 0, date: plusJ(5), transp: (actifs("transp")[0] || {}).nom || "", via: "", notes: "", export: false, etc: [], brouillon: null, lignes: [ligneNeuve()] });
-const habDefaut = client => (habsPour(client).find(h => h.client === client && client) || habsPour(client).find(h => h.id === "h1") || habsPour(client)[0] || { id: "h1" }).id;
+const habDefaut = (client, cid) => { const l = habsPour(client).filter(h => habConvient(h, cid)); return (l.find(h => h.client === client && client) || l.find(h => h.id === "h1") || l[0] || { id: "h1" }).id; };
 /* La saisie devient une commande : habillage et type de carton par défaut tant qu'on n'a rien choisi */
 function ajCommande() {
   const a = ui.aj, client = a.nouveau ? "" : a.client;
@@ -11,7 +11,7 @@ function ajCommande() {
     /* Sans choix : carton de 6, ou le carton à demies pour une demie */
     const demie = +cuv(l.cuvee).cl === 37.5 && actifs("types").find(x => /demi/i.test(x.nom));
     const t = typeDe({ cuvee: l.cuvee, carton: (S.types.find(x => x.id === l.type) || demie || {}).q || 6, type: l.type }), qte = Math.max(0, Math.round(+l.qte || 0));
-    return { cuvee: l.cuvee, hab: habsPour(client).some(h => h.id === l.hab) ? l.hab : habDefaut(client), qte, alloc: qte, carton: +t.q, type: t.id, ...(l.imp !== undefined ? { imp: l.imp } : {}) };
+    return { cuvee: l.cuvee, hab: habsPour(client).some(h => h.id === l.hab && habConvient(h, l.cuvee)) ? l.hab : habDefaut(client, l.cuvee), qte, alloc: qte, carton: +t.q, type: t.id, ...(l.imp !== undefined ? { imp: l.imp } : {}) };
   });
   return { client, lignes };
 }
@@ -30,7 +30,7 @@ function ajLigne(o, l, i) {
   const seule = o.lignes.length === 1, s = ui.aj.lignes[i];
   return `<div class="aj-l">
     <div class="aj-vin"><span class="aj-btl">${dessin(l.cuvee, 62, l.hab)}</span><div><select data-aj="cuvee" data-i="${i}" data-k="aj-cuvee-${i}" aria-label="Vin">${actifs("cuvees", l.cuvee).map(c => `<option value="${esc(c.id)}" ${c.id === l.cuvee ? "selected" : ""}>${esc(c.nom)} ${c.mill}</option>`).join("")}</select><small data-stock="${i}">${ajStock(o, l.cuvee)}</small></div></div>
-    <label><span>Habillage</span><select data-aj="hab" data-i="${i}" data-k="aj-hab-${i}">${optHabs(o.client, l.hab)}</select></label>
+    <label><span>Habillage</span><select data-aj="hab" data-i="${i}" data-k="aj-hab-${i}">${optHabs(o.client, l.hab, l.cuvee)}</select></label>
     <label><span>Bouteilles</span><input type="number" min="1" inputmode="numeric" data-aj="qte" data-i="${i}" data-k="aj-qte-${i}" value="${esc(s.qte)}"></label>
     <label><span>Type de carton</span><select data-aj="type" data-i="${i}" data-k="aj-type-${i}">${optTypes(l.type)}</select></label>
     <label class="aj-imp"><span>Impression carton</span><select data-aj="imp" data-i="${i}" data-k="aj-imp-${i}" ${impDe(o, l) === undefined ? 'class="achoisir"' : ""}>${ajImpressions(o, l)}</select></label>

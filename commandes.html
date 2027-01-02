@@ -318,13 +318,33 @@ function SEED() {
       { id: "c11", nom: "Sancerre blanc, magnum", mill: 2025, coul: "blanc", cl: 150, stock: 60, res: 0, kg: 2.6 }
     ],
     habs: [
-      { id: "h1", nom: "Cherrier Frères", etq: "Cherrier Frères classique", contre: "Française", caps: "Classique" },
-      { id: "h2", nom: "Pierre Cherrier et Fils, export BE", etq: "Pierre Cherrier et Fils", contre: "Belgique, mention EN", caps: "Classique" },
-      { id: "h3", nom: "Remparts classique", client: "k1", etq: "Domaine de la Rossignole", contre: "Française", caps: "Classique" },
-      { id: "h7", nom: "Remparts fleurie", client: "k1", etq: "Fleurie, Cave des Remparts", contre: "Cave des Remparts", caps: "Blanche", note: "Ne pas mélanger avec la classique dans un même carton" },
-      { id: "h4", nom: "Pierre Cherrier et Fils", etq: "Pierre Cherrier et Fils", contre: "Française", caps: "Classique" },
-      { id: "h5", nom: "Le Bouchon", client: "k3", etq: "Personnalisée Le Bouchon", contre: "Française", caps: "Classique" },
-      { id: "h6", nom: "Coffret cadeau", etq: "Cherrier Frères classique", contre: "Française", caps: "Cire", note: "Mettre en coffret" }
+      { id: "h1", nom: "Cherrier Frères", etq: "Cherrier Frères classique", contre: "Française", caps: "Classique", img: "classique" },
+      { id: "h8", nom: "Cherrier Frères, export GB", etq: "Cherrier Frères classique", contre: "Anglaise", caps: "Classique", img: "classique", imgc: "gb" },
+      { id: "h4", nom: "Pierre Cherrier et Fils", etq: "Rossignole ou Loriot, dessin d'Erik Staal", contre: "Française", caps: "Classique", img: "staal" },
+      { id: "h2", nom: "Pierre Cherrier et Fils, export BE", etq: "Rossignole ou Loriot, dessin d'Erik Staal", contre: "Belgique, mention EN", caps: "Classique", img: "staal", imgc: "staal" },
+      { id: "h3", nom: "Remparts classique", client: "k1", etq: "Domaine de la Rossignole", contre: "Française", caps: "Classique", img: "rossignole", imgc: "rossignole" },
+      { id: "h7", nom: "Remparts fleurie", client: "k1", etq: "Bonne Aventure, fleurie", contre: "Cave des Remparts", caps: "Blanche", note: "Ne pas mélanger avec la classique dans un même carton", img: "fleurie" },
+      { id: "h5", nom: "Le Bouchon", client: "k3", etq: "Les 7 Hommes", contre: "Française", caps: "Classique", img: "hommes" },
+      { id: "h6", nom: "Coffret cadeau", etq: "Cherrier Frères classique", contre: "Française", caps: "Cire", note: "Mettre en coffret", img: "coffret" },
+      { id: "e-rossignole", nom: "Domaine de la Rossignole", etq: "Domaine de la Rossignole", img: "rossignole", contre: "Française", imgc: "rossignole" },
+      { id: "e-vieilles", nom: "Rossignole, Vieilles Vignes", etq: "Rossignole, Vieilles Vignes", img: "vieilles" },
+      { id: "e-mangellerie", nom: "La Mangellerie", etq: "La Mangellerie", img: "mangellerie" },
+      { id: "e-renarderies", nom: "Les Renarderies", etq: "Les Renarderies", img: "renarderies" },
+      { id: "e-renardsobre", nom: "Les Renarderies, sans dessin", etq: "Les Renarderies, sans dessin", img: "renardsobre" },
+      { id: "e-chailloux", nom: "Les Chailloux", etq: "Les Chailloux", img: "chailloux" },
+      { id: "e-hommes", nom: "Les 7 Hommes", etq: "Les 7 Hommes", img: "hommes" },
+      { id: "e-croix", nom: "La Croix Poignant", etq: "La Croix Poignant", img: "croix" },
+      { id: "e-fleuins", nom: "Les Fleuins", etq: "Les Fleuins", img: "fleuins" },
+      { id: "e-ecusson", nom: "L'écusson", etq: "L'écusson", img: "ecusson" },
+      { id: "e-monnaies", nom: "Les monnaies", etq: "Les monnaies", img: "monnaies" },
+      { id: "e-aventure", nom: "Bonne Aventure", etq: "Bonne Aventure", img: "aventure" },
+      { id: "e-boisbelle", nom: "Bois-Belle", etq: "Bois-Belle", img: "boisbelle" },
+      { id: "e-loriot", nom: "Domaine du Loriot", etq: "Domaine du Loriot", img: "loriot" },
+      { id: "e-guerlets", nom: "Loriot, Les Guerlets", etq: "Loriot, Les Guerlets", img: "guerlets" },
+      { id: "e-chezeaux", nom: "Les Chezeaux", etq: "Les Chezeaux", img: "chezeaux" },
+      { id: "e-cepage", nom: "Les Chezeaux, Sauvignon blanc", etq: "Les Chezeaux, Sauvignon blanc", img: "cepage" },
+      { id: "e-potiers", nom: "Les Chezeaux, Cuvée des Potiers", etq: "Les Chezeaux, Cuvée des Potiers", img: "potiers" },
+      { id: "e-loup", nom: "Les Chezeaux, Pas de Loup", etq: "Les Chezeaux, Pas de Loup", img: "loup" }
     ],
     types: [
       { id: "t1", nom: "Manu 12 export", q: 12 }, { id: "t2", nom: "Manu 6", q: 6 }, { id: "t3", nom: "6", q: 6 },
@@ -796,7 +816,7 @@ function orderPane(o) {
     <div style="margin-top:8px"><button class="btn s" data-act="maxalloc" data-id="${o.id}">Accorder le maximum possible</button></div></div>` : "";
   const ajout = o.statut === "nouvelle" ? `<div class="ajout">
     <select class="plein" data-ch="add" data-f="cuvee">${actifs("cuvees", ui.add.cuvee).map(x => `<option value="${x.id}" ${ui.add.cuvee === x.id ? "selected" : ""}>${esc(x.nom)} ${x.mill}</option>`).join("")}</select>
-    <select class="plein" data-ch="add" data-f="hab">${optHabs(o.client, ui.add.hab)}</select>
+    <select class="plein" data-ch="add" data-f="hab">${optHabs(o.client, ui.add.hab, ui.add.cuvee)}</select>
     <input type="number" min="1" value="${ui.add.qte}" data-ch="add" data-f="qte" title="Bouteilles">
     <select data-ch="add" data-f="type" aria-label="Type de carton">${optTypes(typeDe(ui.add).id)}</select>
     <button class="btn s plein" data-act="addline" data-id="${o.id}">Ajouter la ligne</button></div>` : "";
@@ -966,7 +986,7 @@ document.addEventListener("change", e => {
     case "notes": emit("order_patch", { id, patch: { notes: el.value }, txt: "Consignes modifiées" }); break;
     case "stock": { const val = Math.max(0, Math.round(+el.value || 0)); emit("stock", { id, patch: { [el.dataset.f]: val } }); break; }
     case "type": { const t = S.types.find(x => x.id === el.value); if (t) emit("line_patch", { id, i: +el.dataset.i, patch: { type: t.id, carton: +t.q } }); break; }
-    case "add": ui.add[el.dataset.f] = el.value; if (el.dataset.f === "type") { const t = S.types.find(x => x.id === el.value); if (t) ui.add.carton = +t.q; render(true); } if (el.dataset.f === "carton" || el.dataset.f === "qte") ui.add[el.dataset.f] = +el.value; break;
+    case "add": ui.add[el.dataset.f] = el.value; if (el.dataset.f === "cuvee") { if (!habConvient(hab(ui.add.hab), el.value)) ui.add.hab = habDefaut((ord(ui.order) || {}).client || "", el.value); render(true); } if (el.dataset.f === "type") { const t = S.types.find(x => x.id === el.value); if (t) ui.add.carton = +t.q; render(true); } if (el.dataset.f === "carton" || el.dataset.f === "qte") ui.add[el.dataset.f] = +el.value; break;
   }
 });
 
@@ -991,7 +1011,7 @@ function enlModal(o) {
 </script>
 <script src="commandes-adresses.js"></script>
 <script src="commandes-lots.js"></script><script src="pdf.js"></script>
-<script src="commandes-habillages.js"></script>
+<script src="commandes-etiquettes.js"></script><script src="commandes-habillages.js"></script>
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-fiche.js"></script>
