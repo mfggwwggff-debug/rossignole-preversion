@@ -262,3 +262,11 @@ const Domaine = (() => {
   });
   addEventListener("afterprint", () => logo.remove());
 })();
+
+/* Ordinateur : le volet de droite s'arrête au bas de la fenêtre, même quand le titre de la page est encore visible au-dessus ; on peut donc toujours le faire défiler jusqu'au bout */
+(() => {
+  let prevu = 0;
+  const regler = () => { prevu = 0; const v = document.querySelector(".zone > .cf-detail:not(.carte-detail), .corps:not(.tableau) > .cf-detail"); if (v) { const h = Math.min(Math.max(46, Math.round(v.parentNode.getBoundingClientRect().top)), Math.round(innerHeight / 2)) + "px", s = document.documentElement.style; if (s.getPropertyValue("--haut-volet") !== h) s.setProperty("--haut-volet", h); } };
+  const demander = () => { if (!prevu) prevu = requestAnimationFrame(regler); };
+  addEventListener("scroll", demander, { passive: true }); addEventListener("resize", demander); new MutationObserver(demander).observe(document.documentElement, { childList: true, subtree: true }); demander();
+})();

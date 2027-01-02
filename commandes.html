@@ -153,7 +153,7 @@ textarea{width:100%;resize:vertical;line-height:21px}
 .cf-detail .lignes td{padding:9px 0;border-bottom:1px solid var(--trait);vertical-align:top}
 .cf-detail .lignes .n{text-align:right;padding-left:10px;white-space:nowrap}
 .cf-detail .lignes input{width:78px;padding:4px 8px;text-align:right}
-.sous{color:var(--encre-3);font-size:13px}
+.sous{color:var(--encre-3);font-size:13px}.sous+.sous{display:block}
 .ajout{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--fond-alt);border:1px solid var(--trait);border-radius:var(--angle-2)}
 .ajout select,.ajout input{width:100%;font-size:15px;padding:6px 8px}
 .ajout .plein{grid-column:1/-1}
@@ -186,7 +186,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--encre-
 .kk .bas{flex-wrap:wrap;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:18px;color:var(--encre-3);border-top:1px solid var(--trait);padding-top:6px}
 .kk .cf-progression{height:6px;display:block}.kk .cf-progression>span{display:block;height:100%}
 /* La commande ouverte prend la droite ; les six colonnes se resserrent à gauche */
-.corps.tableau .cf-detail{position:relative;flex:none;width:clamp(340px,40%,480px);overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--trait);border-top:0;padding:20px}
+.corps.tableau .cf-detail{position:relative;top:0;align-self:stretch;max-height:none;margin-left:0;flex:none;width:clamp(340px,40%,480px);overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--trait);border-top:0;padding:20px}
 .tableau.ouvert .kc{padding:0 4px 40vh;gap:6px}
 .tableau.ouvert .kc h3{font-size:11px;line-height:14px;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:2px}
 .tableau.ouvert .kk{padding:6px;gap:4px}
