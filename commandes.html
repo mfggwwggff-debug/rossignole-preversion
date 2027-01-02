@@ -375,7 +375,7 @@ function SEED() {
       ...[["a1", 1037, "k3", 17, [L("c5", "h5", 48, 6, true, true, true, 8)], "", {}], ["a2", 1038, "k2", 16, [{ ...L("c6", "h4", 360, 12, true, true, true, 30), mises: ["M26-01"], box: ["M26-01/1"] }], "L26-019", {}], ["a3", 1039, "k5", 9, [{ ...L("c1", "h2", 300, 12, true, true, true, 25), mises: ["M26-02"], box: ["M26-02/1"] }, L("c4", "h2", 60, 12, true, true, true, 5)], "L26-020", { export: true }], ["a5", 1036, "k6", 12, [L("c1", "h1", 12, 6)], "", { statut: "annulee", colis: 0, enl: null, parti: null, annuleeT: ago(1440 * 12), hist: [{ t: ago(1440 * 12), txt: "Commande annulée" }] }], ["a4", 1040, "k4", 3, [L("c1", "h1", 36, 6, true, true, true, 6)], "", {}]]
         .map(([id, num, k, j, l, lot, x]) => mkOrder(id, num, k, "expediee", plusJ(-j), ago(1440 * (j + 6)), l, "", { colis: l.reduce((a, y) => a + y.faits, 0), parti: ago(1440 * j), enl: { tr: "DSV", date: plusJ(-j), ref: "" }, ...(lot ? { lot: { num: lot, t: ago(1440 * (j + 4)) } } : {}), ...x })),
       mkOrder("o1", 1041, "k1", "etiquetage", plusJ(1), ago(60 * 26), [{ ...L("c1", "h3", 60, 6), type: "t2" }, { ...L("c1", "h7", 60, 6), type: "t2" }, { ...L("c4", "h1", 60, 6), type: "t2" }], "Mettre 2 cartons de dégustation à part (étiquette standard).", { vue: true }),
-      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) }, export: true, etc: [{ s: "etq", pos: 0 }, { s: "fragile", pos: 1 }, { s: "import", pos: 2 }, { s: "haut", pos: 3 }] }),
+      mkOrder("o2", 1042, "k5", "encours", TODAY(), ago(60 * 30), [{ ...L("c1", "h2", 240, 12, true, true, false, 12), mises: ["M26-02"], type: "t1" }, { ...L("c6", "h2", 120, 12, true, true, true, 10), mises: ["M26-01"], type: "t1" }], "Export Belgique : vérifier la mention EN sur la contre-étiquette.", { lot: { num: "L26-021", t: ago(60 * 28) }, export: true, etc: [{ s: "etq", pos: 0 }, { s: "contre", pos: 1 }, { s: "lot", pos: 2 }, { s: "import", pos: 3 }] }),
       mkOrder("o3", 1043, "k3", "prete", plusJ(2), ago(60 * 50), [L("c5", "h5", 36, 6, true, true, true, 6), L("c2", "h5", 24, 6, true, true, true, 4)], "", { colis: 10 }),
       mkOrder("o4", 1044, "k2", "enlevement", plusJ(1), ago(60 * 70), [{ ...L("c6", "h4", 600, 12, true, true, true, 50), mises: ["M26-01"] }], "", { lot: { num: "L26-022", t: ago(60 * 60) }, colis: 50, enl: { tr: "DSV", date: plusJ(1), ref: "EX-48213" } }),
       mkOrder("o5", 1045, "k4", "attente", plusJ(6), ago(60 * 20), [L("c3", "h1", 60, 6)], ""),
@@ -1011,7 +1011,7 @@ function enlModal(o) {
 </script>
 <script src="commandes-adresses.js"></script>
 <script src="commandes-lots.js"></script><script src="pdf.js"></script>
-<script src="commandes-etiquettes.js"></script><script src="commandes-habillages.js"></script>
+<script src="commandes-etiquettes.js"></script><script src="commandes-habillages.js"></script><script src="commandes-reserve.js"></script>
 <script src="commandes-impressions.js"></script>
 <script src="commandes-parametres.js"></script>
 <script src="commandes-fiche.js"></script>

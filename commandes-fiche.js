@@ -9,7 +9,8 @@ const habUnique = p => new Set(p.l.map(x => x.l.hab)).size === 1 ? p.l[0].l.hab 
 const expo = o => o.export ? `<span class="exp">Export</span>` : "";
 
 /* ---------- Étiquettes collées sur les cartons : une seule face, quatre places */
-const STK = { etq: "Étiquette de l'habillage", contre: "Contre-étiquette de l'habillage", fragile: "Fragile", haut: "Haut", import: "Importateur", lot: "Vin et lot" };
+/* « Fragile » et « Haut » ne se proposent plus (Étienne, 02/01/2027) : gardés pour les commandes qui les ont déjà */
+const STK = { etq: "Étiquette de l'habillage", contre: "Contre-étiquette de l'habillage", fragile: "Fragile", haut: "Haut", import: "Importateur", lot: "Vin, lot, code-barres" };
 const PLACES = ["en haut à gauche", "en haut à droite", "en bas à gauche", "en bas à droite"];
 const propreEtc = l => (Array.isArray(l) ? l : []).filter(e => e && STK[e.s] && [0, 1, 2, 3].includes(e.pos)).slice(0, 4).map(e => ({ s: e.s, pos: e.pos }));
 const svgUri = (w, h, corps) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial" text-anchor="middle"><rect width="${w}" height="${h}" fill="#fff"/>${corps}</svg>`);
@@ -35,7 +36,7 @@ function panneauEtc() {
   const a = ui.aj, o = ajCommande(), l = o.lignes[0], c = a.nouveau ? { nom: a.nom, ville: "" } : a.client ? cli(a.client) : null;
   const infos = c ? { nom: c.nom, ville: c.ville, carton: +l.carton } : null, libre = [0, 1, 2, 3].find(p => !a.brouillon.some(e => e.pos === p)), ici = a.place != null && !a.brouillon.some(e => e.pos === a.place) ? a.place : libre;
   return `<h3>Étiquettes cartons</h3><p class="muted">Jusqu'à 4, sur une seule face. Touchez une étiquette pour la poser, touchez-la sur le carton pour la retirer.</p>
-  <div class="etc">${faceCarton(a.brouillon, l.cuvee, l.hab, infos, ici ?? -1)}<div class="etc-lib">${[["De l'habillage", ["etq", "contre"]], ["Normatives", ["fragile", "haut", "import", "lot"]]].map(([t, liste]) => `<h4>${t}</h4><div>${liste.map(s => `<button type="button" data-act="etcmettre" data-s="${s}" ${ici === undefined ? "disabled" : ""}><img src="${stkImg(s, l.cuvee, l.hab, infos)}" alt=""><span>${STK[s]}</span></button>`).join("")}</div>`).join("")}</div></div>
+  <div class="etc">${faceCarton(a.brouillon, l.cuvee, l.hab, infos, ici ?? -1)}<div class="etc-lib">${[["De l'habillage", ["etq", "contre"]], ["À scanner, importateur", ["lot", "import"]]].map(([t, liste]) => `<h4>${t}</h4><div>${liste.map(s => `<button type="button" data-act="etcmettre" data-s="${s}" ${ici === undefined ? "disabled" : ""}><img src="${stkImg(s, l.cuvee, l.hab, infos)}" alt=""><span>${STK[s]}</span></button>`).join("")}</div>`).join("")}</div></div>
   <div class="actions"><span>${a.brouillon.length} sur 4</span><span class="sp"></span><button type="button" class="btn" data-act="etcannul">Annuler</button><button type="button" class="btn p" data-act="etcok">Valider</button></div>`;
 }
 document.addEventListener("click", e => {
